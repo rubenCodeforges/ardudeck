@@ -2420,16 +2420,17 @@ let missionDownloadState: {
 } | null = null;
 
 // Mission upload state
-let missionUploadState: {
+interface MissionUploadState {
   items: MissionItem[];
-  currentSeq: number;
+  controller: AbortController;
   timeout: NodeJS.Timeout | null;
   // Per-vehicle override: when set, the upload targets this transport+sysid
   // instead of the legacy primary, and completion is reported via onComplete
   // instead of the legacy MISSION_UPLOAD_COMPLETE / MISSION_ERROR events.
   target?: { transport: Transport; sysid: number };
   onComplete?: (ok: boolean, error?: string) => void;
-} | null = null;
+}
+let missionUploadState: MissionUploadState | null = null;
 
 /**
  * Terminal-state helper for an in-flight mission upload. Centralizes timer
@@ -2443,6 +2444,7 @@ function settleMissionUpload(mainWindow: BrowserWindow, ok: boolean, error?: str
   // The renderer offers ways to make a mission fit (split, SD storage, FC terrain following).
   if (noSpace && !state.onComplete) safeSend(mainWindow, IPC_CHANNELS.MISSION_NO_SPACE, state.items.length);
   if (state.timeout) clearTimeout(state.timeout);
+  state.controller.abort();
   missionUploadState = null;
   if (state.onComplete) {
     state.onComplete(ok, error);
@@ -2480,7 +2482,6 @@ function handleMissionRequestForUpload(mainWindow: BrowserWindow, packet: MAVLin
 
     if (seq < missionUploadState.items.length) {
       sendMissionItem(mainWindow, missionUploadState.items[seq]!);
-      missionUploadState.currentSeq = seq;
       const progress: MissionProgress = {
         total: missionUploadState.items.length,
         transferred: seq + 1,
@@ -4594,7 +4595,9 @@ async function requestMissionItem(mainWindow: BrowserWindow, seq: number, missio
 async function sendMissionItem(mainWindow: BrowserWindow, item: MissionItem): Promise<void> {
   // Honor a per-vehicle upload target (survey / multi-vehicle); fall back to the
   // legacy primary connection for single-vehicle uploads.
-  const override = missionUploadState?.target;
+  const upload = missionUploadState;
+  if (!upload) return;
+  const override = upload.target;
   const transport = override?.transport ?? currentTransport;
   // A per-vehicle upload (fleet / orchestrator) carries its own open transport, and
   // in pure multi-vehicle mode the primary connectionState is idle (isConnected
@@ -4653,9 +4656,13 @@ async function sendMissionItem(mainWindow: BrowserWindow, item: MissionItem): Pr
     packet = serializeV1(MISSION_ITEM_ID, payload, MISSION_ITEM_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(transport) });
   }
 
+  if (upload.controller.signal.aborted) return;
   sendLog(mainWindow, 'debug', `Sending mission item ${item.seq} (MAVLink v${detectedMavlinkVersion})`);
 
-  transport.write(packet).catch(err => {
+  const write = transport instanceof UdpTransport
+    ? transport.write(packet, { upload: upload.controller.signal, seq: item.seq })
+    : transport.write(packet);
+  write.catch(err => {
     sendLog(mainWindow, 'error', `Failed to send mission item ${item.seq}`, String(err));
   });
 }
@@ -11169,12 +11176,17 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       return { success: false, error: t('main:ipc.noMissionItems') };
     }
 
+    if (missionUploadState) {
+      return { success: false, error: t('main:ipc.missionUploadInProgress') };
+    }
+
     // Initialize upload state
-    missionUploadState = {
+    const upload: MissionUploadState = {
       items,
-      currentSeq: 0,
+      controller: new AbortController(),
       timeout: null,
     };
+    missionUploadState = upload;
 
     try {
       // Send MISSION_COUNT to start upload
@@ -11220,18 +11232,22 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       sendLog(mainWindow, 'debug', `Sent MISSION_COUNT: ${hexBytes}`);
       sendLog(mainWindow, 'info', `Uploading ${items.length} mission items (MAVLink v${detectedMavlinkVersion})...`);
 
-      // Set timeout waiting for FC to request first item
-      missionUploadState.timeout = setTimeout(() => {
-        if (missionUploadState && missionUploadState.currentSeq === 0) {
+      // A request or ACK may already have arrived during the UDP write.
+      if (missionUploadState === upload && !upload.timeout) {
+        upload.timeout = setTimeout(() => {
           settleMissionUpload(mainWindow, false, 'Timeout: FC did not request mission items');
-        }
-      }, 10000);
+        }, 10000);
+      }
 
       return { success: true };
     } catch (error) {
       const message = error instanceof Error ? error.message : t('common:unknownError');
       sendLog(mainWindow, 'error', 'Failed to upload mission', message);
-      missionUploadState = null;
+      if (missionUploadState === upload) {
+        if (upload.timeout) clearTimeout(upload.timeout);
+        upload.controller.abort();
+        missionUploadState = null;
+      }
       return { success: false, error: message };
     }
   });
@@ -11258,13 +11274,14 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     progress('uploading', 0);
 
     const result = await new Promise<{ success: boolean; error?: string }>((resolve) => {
-      missionUploadState = {
+      const upload: MissionUploadState = {
         items,
-        currentSeq: 0,
+        controller: new AbortController(),
         timeout: null,
         target: { transport: target.transport, sysid: target.sysid },
         onComplete: (ok, error) => resolve({ success: ok, error }),
       };
+      missionUploadState = upload;
 
       void (async () => {
         try {
@@ -11287,16 +11304,14 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
           }
           await target.transport.write(packet);
           connectionState.packetsSent++;
-          if (missionUploadState) {
-            missionUploadState.timeout = setTimeout(() => {
-              if (missionUploadState && missionUploadState.currentSeq === 0) {
-                settleMissionUpload(mainWindow, false, 'Timeout: FC did not request mission items');
-              }
+          if (missionUploadState === upload && !upload.timeout) {
+            upload.timeout = setTimeout(() => {
+              settleMissionUpload(mainWindow, false, 'Timeout: FC did not request mission items');
             }, 10000);
           }
         } catch (error) {
           const message = error instanceof Error ? error.message : t('common:unknownError');
-          settleMissionUpload(mainWindow, false, message);
+          if (missionUploadState === upload) settleMissionUpload(mainWindow, false, message);
         }
       })();
     });
