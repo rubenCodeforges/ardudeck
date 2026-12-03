@@ -337,6 +337,7 @@ function generateOneCorridor(
 
   const waypointsLocal: XY[] = [];
   const legStarts: number[] = [];
+  const legEnds: number[] = [];
   const photoSamples: { pt: XY; heading: number }[] = [];
 
   const passes: Array<{ stripIdx: number; reverse: boolean }> = only
@@ -352,19 +353,23 @@ function generateOneCorridor(
     if (!isManual) {
       photoSamples.push(...samplePolyline(strip, photoSpacing > 0 ? photoSpacing : lineSpacing));
     }
+    // The overshoot points are lining-up room, not corridor: the camera starts and stops at the strip itself.
+    let startExt = 0;
+    let endExt = 0;
     if (planeTurns) {
       strip = applyTurnLoops(strip, config.maxTurnAngle ?? 15, loopRadius);
       // invertPath already reversed the source, so the strip's first point is
       // the centerline's last whenever exactly one of the two flips applied.
       const flipped = !!config.invertPath !== reverse;
-      strip = extendEnds(
-        strip,
-        config.overshoot,
-        flipped ? freeEnds.end : freeEnds.start,
-        flipped ? freeEnds.start : freeEnds.end,
-      );
+      const atStart = flipped ? freeEnds.end : freeEnds.start;
+      const atEnd = flipped ? freeEnds.start : freeEnds.end;
+      const extends_ = strip.length >= 2 && config.overshoot > 0;
+      startExt = extends_ && atStart ? 1 : 0;
+      endExt = extends_ && atEnd ? 1 : 0;
+      strip = extendEnds(strip, config.overshoot, atStart, atEnd);
     }
-    legStarts.push(waypointsLocal.length);
+    legStarts.push(waypointsLocal.length + startExt);
+    legEnds.push(waypointsLocal.length + strip.length - 1 - endExt);
     waypointsLocal.push(...strip);
   });
 
@@ -420,6 +425,7 @@ function generateOneCorridor(
     footprints,
     stats,
     legStarts: legStarts.map((i) => i + leadShift),
+    legEnds: legEnds.map((i) => i + leadShift),
   };
 }
 
@@ -522,27 +528,34 @@ export function generateCorridor(config: SurveyConfig): SurveyResult {
   // flown curve belongs on the map, not in the mission.
   const joined = parts.flatMap((part) => part.waypoints);
 
-  // Leg starts are indices, so they have to survive the duplicate merge below.
-  const joinedLegStarts = new Set<number>();
+  // Leg starts and ends are indices, so they have to survive the duplicate merge below.
+  const joinedStarts: number[] = [];
+  const joinedEnds: number[] = [];
   let offset = 0;
   for (const part of parts) {
-    for (const start of part.legStarts ?? []) joinedLegStarts.add(offset + start);
+    for (const start of part.legStarts ?? []) joinedStarts.push(offset + start);
+    for (const end of part.legEnds ?? []) joinedEnds.push(offset + end);
     offset += part.waypoints.length;
   }
 
+  // A dropped duplicate maps onto the kept waypoint it coincides with.
   const merged: LatLng[] = [];
-  const mergedLegStarts: number[] = [];
-  joined.forEach((wp, i) => {
+  const indexMap: number[] = [];
+  joined.forEach((wp) => {
     const previous = merged[merged.length - 1];
-    if (previous && distanceLatLng(previous, wp) <= WAYPOINT_MERGE_M) return;
-    if (joinedLegStarts.has(i)) mergedLegStarts.push(merged.length);
+    if (previous && distanceLatLng(previous, wp) <= WAYPOINT_MERGE_M) {
+      indexMap.push(merged.length - 1);
+      return;
+    }
+    indexMap.push(merged.length);
     merged.push(wp);
   });
 
-  // The lead-in shifts every index by one, legStarts included.
+  // The lead-in shifts every index by one, leg starts and ends included.
   const waypoints = withLeadIn(merged, config.leadIn ?? 0);
   const shift = waypoints.length - merged.length;
-  const legStarts = mergedLegStarts.map((i) => i + shift);
+  const legStarts = joinedStarts.map((i) => indexMap[i]! + shift);
+  const legEnds = joinedEnds.map((i) => indexMap[i]! + shift);
   const photoPositions = parts.flatMap((p) => p.photoPositions);
   const footprints = parts.flatMap((p) => p.footprints);
 
@@ -570,5 +583,5 @@ export function generateCorridor(config: SurveyConfig): SurveyResult {
     photoSpacing: first.photoSpacing,
   };
 
-  return { waypoints, photoPositions, footprints, stats, legStarts };
+  return { waypoints, photoPositions, footprints, stats, legStarts, ...(legEnds.length === legStarts.length ? { legEnds } : {}) };
 }

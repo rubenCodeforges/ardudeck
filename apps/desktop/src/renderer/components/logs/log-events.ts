@@ -27,6 +27,10 @@ export const MODE_COLORS: Record<string, string> = {
   ACRO: '#f97316', CIRCLE: '#84cc16', BRAKE: '#6366f1', SMART_RTL: '#fbbf24',
   MANUAL: '#6b7280', CRUISE: '#06b6d4', FBWA: '#3b82f6', FBWB: '#0ea5e9',
   STEERING: '#3b82f6', HOLD: '#6366f1', TAKEOFF: '#84cc16', QLOITER: '#10b981',
+  // INAV
+  ANGLE: '#3b82f6', HORIZON: '#0ea5e9', RTH: '#f59e0b', WAYPOINT: '#8b5cf6', ALTHOLD: '#3b82f6',
+  'COURSE HOLD': '#06b6d4', 'ANGLE HOLD': '#6366f1', FAILSAFE: '#ef4444', LAUNCH: '#84cc16',
+  AUTOLAND: '#ef4444', TURTLE: '#6b7280', 'SEND TO': '#ec4899',
 };
 
 /** ArduPilot LogErrorSubsystem ids (AP_Logger). */

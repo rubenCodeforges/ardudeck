@@ -136,7 +136,8 @@
     "waypointCount": "{{count}} 个航点",
     "exists": "这里已存在名为“{{name}}”的项目。",
     "replace": "替换",
-    "saveCopy": "另存为副本"
+    "saveCopy": "另存为副本",
+    "guideCount_other": "{{count}} 个参考图形和标记"
   },
   "surveyAreaBrowser": {
     "alreadyLocal": " · 已在这台电脑上",

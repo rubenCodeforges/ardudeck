@@ -940,7 +940,12 @@
     "openAsCopy": "Ouvrir comme copie",
     "loadShared": "Charger la version partagée",
     "copyName": "{{name}} (de {{who}})",
-    "shareButton": "Partager la mission"
+    "shareButton": "Partager la mission",
+    "includeGuides_one": "{{count}} guide ou repère de ce plan",
+    "includeGuides_many": "{{count}} guides et repères de ce plan",
+    "includeGuides_other": "{{count}} guides et repères de ce plan",
+    "guides": "Guides",
+    "guidesReplace": "Remplacer les guides de ce plan"
   },
   "hazards": {
     "title": "Le tronçon {{from}} vers {{to}} traverse le danger « {{zone}} »",

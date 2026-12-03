@@ -444,5 +444,27 @@
   "virtualSticks": {
     "left": "油门 / 偏航",
     "right": "俯仰 / 横滚"
+  },
+  "cameraFeedback": {
+    "kind_confirmed": "已确认",
+    "kind_triggered": "未确认",
+    "kind_bad": "坏照片",
+    "kind_missed": "漏拍",
+    "title_confirmed": "照片已确认",
+    "title_triggered": "已触发，未确认",
+    "title_bad": "坏照片",
+    "title_missed": "此处应拍照，未拍到",
+    "tip_confirmed": "相机热靴已确认",
+    "tip_triggered": "相机已触发，热靴未确认",
+    "tip_bad": "飞控报告坏照片",
+    "tip_missed": "按触发距离此处应有照片，但没有",
+    "image": "照片",
+    "time": "时间",
+    "altitude": "高度",
+    "attitude": "横滚 / 俯仰",
+    "spacing": "触发距离 {{spacing}}",
+    "stopped": "在 WP {{wp}} 附近停止拍照",
+    "stoppedNoWp": "已停止拍照",
+    "stoppedDetail": "已飞 {{distance}} 无照片（触发距离 {{spacing}}），漏拍 {{count}} 张。"
   }
 }

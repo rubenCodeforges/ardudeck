@@ -99,5 +99,13 @@
     "selected": "Sélection uniquement",
     "selectedTip": "Tracer uniquement la trajectoire du véhicule sélectionné",
     "title": "Trajectoires de mission"
+  },
+  "mesh": {
+    "hops_one": "{{count}} saut",
+    "hops_many": "{{count}} sauts",
+    "hops_other": "{{count}} sauts",
+    "noRoute": "pas de mesh",
+    "unreachableTip": "Aucune route mesh du nœud sol vers cet aéronef",
+    "pathTip": "Mesh : {{hops}} sauts jusqu'au nœud sol, lien le plus faible coût {{cost}}"
   }
 }

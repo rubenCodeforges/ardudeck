@@ -178,7 +178,8 @@
     "processes": "Processus",
     "services": "Services",
     "status": "État",
-    "terminal": "Terminal"
+    "terminal": "Terminal",
+    "meshNode": "Nœud mesh"
   },
   "processes": {
     "count": "{{count}} processus",
@@ -457,5 +458,51 @@
     "unavailable": "Terminal indisponible",
     "unavailableHint": "Connectez-vous à l'agent de l'ordinateur de bord pour ouvrir une session de terminal."
   },
-  "waitingAgent": "En attente de la connexion de l'agent..."
+  "waitingAgent": "En attente de la connexion de l'agent...",
+  "mesh": {
+    "title": "Flotte mesh",
+    "hint": "Les nœuds flashés avec l'image ArduDeck Mesh s'appairent avec la clé de flotte de leur mesh.txt.",
+    "fleetKey": "Clé de flotte",
+    "fleetKeySaved": "Clé de flotte (enregistrée)",
+    "address": "Adresse du nœud sol (facultatif, trouvée automatiquement)",
+    "scan": "Trouver les nœuds",
+    "scanning": "Recherche",
+    "none": "Aucun nœud n'a répondu.",
+    "node": "Nœud {{node}}",
+    "wrongKey": "Clé de flotte différente",
+    "connect": "Connecter"
+  },
+  "meshNode": {
+    "notMesh": "Cet agent n'est pas un nœud ArduDeck Mesh.",
+    "thisNode": "Ce nœud",
+    "ground": "Sol",
+    "air": "Aéronef",
+    "links": "Liens mesh",
+    "noLinks": "Aucun voisin entendu pour l'instant.",
+    "setup": "Configuration du nœud",
+    "setupHint": "Règle l'identifiant système et le port MAVLink de l'aéronef, active la signature de flotte et donne le même numéro à ce nœud. Les changements de paramètres s'ouvrent d'abord pour validation.",
+    "nodeNumber": "Numéro de nœud",
+    "serialPort": "Pi relié à",
+    "serialN": "SERIAL{{n}}",
+    "apply": "Appliquer",
+    "applying": "Application",
+    "reason": "Nœud ArduDeck Mesh {{node}}",
+    "noFc": "Aucun contrôleur de vol connecté",
+    "sameNode": "Déjà ce numéro",
+    "nodeRestarts": "Le nœud redémarre son mesh avec le nouveau numéro",
+    "state": {
+      "pending": "En attente",
+      "ok": "Fait",
+      "skipped": "Ignoré",
+      "failed": "Échec"
+    },
+    "step": {
+      "params": "Paramètres du contrôleur de vol",
+      "signing": "Signature de flotte",
+      "node": "Numéro de nœud"
+    },
+    "signingOptIn": "Activer la signature de flotte",
+    "signingWarning": "Une fois la signature active, seul ArduDeck avec cette clé de flotte peut commander l'aéronef. Une autre station sol ou une nouvelle installation est bloquée jusqu'à la désactivation de la signature par USB.",
+    "signingOff": "Désactiver la signature sur cet aéronef"
+  }
 }

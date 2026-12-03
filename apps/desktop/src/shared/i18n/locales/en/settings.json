@@ -589,6 +589,14 @@
       "offer": "Offer to connect to a running Trainer",
       "offerHint": "When the Trainer is open on this computer, the connection screen shows a card to connect to its simulated drone with one click.",
       "offerNot": "It does not start the Trainer, connect without your click, or change anything in the Trainer. It only reads a small status file the Trainer writes on this computer. Nothing goes over the network."
+    },
+    "wifiVehicle": {
+      "title": "Vehicles on the network",
+      "offer": "Offer to connect to a vehicle heard on the network",
+      "offerHint": "While nothing is connected, ArduDeck listens on UDP port 14550. When a WiFi telemetry adapter broadcasts a vehicle there, the connection screen shows a card to connect with one click.",
+      "auto": "Connect without asking",
+      "autoHint": "Connects as soon as the vehicle is heard, while the connection screen is open. A simulator on this computer always waits for your click.",
+      "note": "Listening never sends anything to the vehicle. Anyone on the same network can reach a vehicle that broadcasts this way, so change the adapter’s default WiFi password."
     }
   },
   "signingSection": {

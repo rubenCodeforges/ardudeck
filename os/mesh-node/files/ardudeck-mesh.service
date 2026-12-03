@@ -1,0 +1,14 @@
+[Unit]
+Description=ArduDeck Mesh: apply mesh.txt
+Wants=network-pre.target
+Before=network.target babeld.service wg-quick@wg0.service mavlink-router.service ardudeck-agent.service
+After=local-fs.target systemd-udev-settle.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 20); do ls /sys/class/net | grep -q "^wlan[1-9]" && exit 0; sleep 1; done; exit 0'
+ExecStart=/usr/local/sbin/ardudeck-mesh-setup
+
+[Install]
+WantedBy=multi-user.target

@@ -8,9 +8,9 @@ const MSG_PARAM_REQUEST_READ = 20;
 const MSG_COMMAND_LONG = 76;
 const CMD_ARM = 400;
 
-function v2Frame(msgid: number, payload: number[]): Uint8Array {
+function v2Frame(msgid: number, payload: number[], sysid = 255): Uint8Array {
   return new Uint8Array([
-    0xfd, payload.length, 0, 0, 1, 255, 190,
+    0xfd, payload.length, 0, 0, 1, sysid, 190,
     msgid & 0xff, (msgid >> 8) & 0xff, (msgid >> 16) & 0xff,
     ...payload,
     0, 0,
@@ -85,6 +85,32 @@ describe('UdpTransport reply detection', () => {
     await sleep(50);
     expect(vehicle2.received.length).toBe(1);
     expect(vehicle.received.length).toBe(1);
+  });
+
+  it('keeps every mesh node and routes targeted frames to the sysid behind it', async () => {
+    const port = transportPort();
+    const transport = new UdpTransport({ localPort: port });
+    await transport.open();
+    cleanup.push(() => transport.close());
+    const nodeA = await peer();
+    const nodeB = await peer();
+    cleanup.push(() => nodeA.socket.close(), () => nodeB.socket.close());
+
+    nodeA.socket.send(Buffer.from(v2Frame(MSG_HEARTBEAT, [0, 0, 0, 0, 2, 3, 0, 0, 3], 1)), port, '127.0.0.1');
+    nodeB.socket.send(Buffer.from(v2Frame(MSG_HEARTBEAT, [0, 0, 0, 0, 2, 3, 0, 0, 3], 2)), port, '127.0.0.1');
+    await sleep(50);
+
+    // A broadcast reaches both aircraft.
+    await transport.write(heartbeat());
+    await sleep(50);
+    expect(nodeA.received.length).toBe(1);
+    expect(nodeB.received.length).toBe(1);
+
+    // PARAM_REQUEST_READ for sysid 1 goes only to the node sysid 1 sends from.
+    await transport.write(paramRead(0));
+    await sleep(300);
+    expect(nodeA.received.length).toBe(2);
+    expect(nodeB.received.length).toBe(1);
   });
 
   it('never overwrites a configured target', async () => {

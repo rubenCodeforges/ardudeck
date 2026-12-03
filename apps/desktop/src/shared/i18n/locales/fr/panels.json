@@ -444,5 +444,27 @@
   "virtualSticks": {
     "left": "Gaz / Lacet",
     "right": "Tangage / Roulis"
+  },
+  "cameraFeedback": {
+    "kind_confirmed": "confirmées",
+    "kind_triggered": "non confirmées",
+    "kind_bad": "ratées",
+    "kind_missed": "manquées",
+    "title_confirmed": "Photo confirmée",
+    "title_triggered": "Déclenchée, non confirmée",
+    "title_bad": "Photo ratée",
+    "title_missed": "Attendue ici, pas de photo",
+    "tip_confirmed": "Confirmée par la griffe flash de l'appareil",
+    "tip_triggered": "Appareil déclenché, sans confirmation de la griffe flash",
+    "tip_bad": "L'autopilote a signalé une photo ratée",
+    "tip_missed": "Une photo était due ici selon la distance de déclenchement, aucune n'est venue",
+    "image": "Image",
+    "time": "Heure",
+    "altitude": "Altitude",
+    "attitude": "Roulis / tangage",
+    "spacing": "Distance de déclenchement {{spacing}}",
+    "stopped": "Prises de vue arrêtées près du WP {{wp}}",
+    "stoppedNoWp": "Prises de vue arrêtées",
+    "stoppedDetail": "Aucune photo depuis {{distance}} avec une distance de déclenchement de {{spacing}}, {{count}} manquées."
   }
 }

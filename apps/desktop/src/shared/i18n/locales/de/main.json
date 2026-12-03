@@ -150,7 +150,8 @@
     "xplaneExecutable": "X-Plane-Programmdatei",
     "zipArchive": "Zip-Archiv",
     "qgcParameterFiles": "QGroundControl-Parameterdateien",
-    "allParameterFiles": "Parameterdateien (.param, .params)"
+    "allParameterFiles": "Parameterdateien (.param, .params)",
+    "guideFiles": "Markierungen und Hilfslinien"
   },
   "firmwareDownloader": {
     "aborted": "Download abgebrochen",
@@ -330,7 +331,24 @@
     "replayPickTitle": "Flug wiedergeben",
     "replayEmpty": "Diese Datei enthält keine Flugdaten, die ArduDeck abspielen kann",
     "replayFilterTlog": "Telemetrie-Logs (.tlog)",
-    "replayFilterBin": "Bord-Logs (.bin)"
+    "replayFilterBin": "Bord-Logs (.bin)",
+    "importGuidesTitle": "Markierungen und Hilfslinien importieren",
+    "exportGuidesTitle": "Markierungen und Hilfslinien exportieren",
+    "notABoundaryFile": "Diese Datei enthält keine Gebietsgrenze. Importieren Sie sie stattdessen im Tab Hilfslinien.",
+    "noKmlInKmz": "Keine .kml-Datei im KMZ-Archiv gefunden",
+    "noShpInZip": "Keine .shp-Datei im ZIP-Archiv gefunden",
+    "fileTooLarge": "Die Datei ist zu groß für den Import.",
+    "missionUploadUnconfirmed": "Upload nicht bestätigt: Das Fahrzeug hat alle Punkte erhalten, aber seine Bestätigung ging verloren. Laden Sie die Mission vor dem Flug herunter und prüfen Sie sie.",
+    "missionUploadDiffers": "Upload nicht bestätigt: Die Mission auf dem Fahrzeug weicht vom Plan ab (WP {{items}}). Vor dem Flug erneut hochladen.",
+    "fenceError": "Geofence-Fehler: {{reason}}",
+    "rallyError": "Rallypunkt-Fehler: {{reason}}",
+    "transferNoResponse": "Zeitüberschreitung: keine Antwort vom Flugcontroller",
+    "transferStalled": "Zeitüberschreitung: {{got}} von {{total}} Elementen empfangen",
+    "uploadNotRequested": "Zeitüberschreitung: der Flugcontroller hat die Elemente nicht angefordert",
+    "uploadStalled": "Upload-Zeitüberschreitung: der Flugcontroller fordert keine Elemente mehr an",
+    "auxUploadUnconfirmed": "Upload nicht bestätigt: das Fahrzeug hat alle Elemente erhalten, aber die Bestätigung ging verloren. Vor dem Flug herunterladen und prüfen.",
+    "auxUploadDiffers": "Upload nicht bestätigt: der Inhalt im Fahrzeug weicht vom Gesendeten ab (Element {{items}}). Vor dem Flug erneut hochladen.",
+    "clearUnconfirmed": "Löschen nicht bestätigt: das Fahrzeug hat nicht geantwortet. Vor dem Flug herunterladen und prüfen."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Ungültiges Schlüsselformat",
@@ -736,5 +754,16 @@
     "invalidPackage": "Dies ist kein ArduDeck-Missionspaket.",
     "saveTitle": "Missionspaket speichern",
     "fileFilter": "ArduDeck-Missionspaket"
+  },
+  "linkBond": {
+    "serial": "Seriell",
+    "link": "Verbindung",
+    "joined": "{{link}} als weitere Verbindung zu diesem Fahrzeug hinzugefügt",
+    "switchedLost": "Auf {{to}} gewechselt, {{from}} verloren",
+    "switchedBack": "Wieder auf {{to}}",
+    "switchedManual": "Hauptverbindung ist jetzt {{to}}",
+    "linkLost": "{{link}} verloren",
+    "linkRegained": "{{link}} wieder da",
+    "noOpenLink": "Keine offene Verbindung zum Fahrzeug"
   }
 }

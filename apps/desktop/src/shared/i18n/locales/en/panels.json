@@ -444,5 +444,27 @@
   "virtualSticks": {
     "left": "Throttle / Yaw",
     "right": "Pitch / Roll"
+  },
+  "cameraFeedback": {
+    "kind_confirmed": "confirmed",
+    "kind_triggered": "not confirmed",
+    "kind_bad": "bad",
+    "kind_missed": "missed",
+    "title_confirmed": "Photo confirmed",
+    "title_triggered": "Triggered, not confirmed",
+    "title_bad": "Bad photo",
+    "title_missed": "Expected here, no photo",
+    "tip_confirmed": "Confirmed by the camera hotshoe",
+    "tip_triggered": "Camera was triggered, no hotshoe confirmation",
+    "tip_bad": "The autopilot reported a bad photo",
+    "tip_missed": "A photo was due here from the trigger distance and none came",
+    "image": "Image",
+    "time": "Time",
+    "altitude": "Altitude",
+    "attitude": "Roll / pitch",
+    "spacing": "Trigger distance {{spacing}}",
+    "stopped": "Photos stopped near WP {{wp}}",
+    "stoppedNoWp": "Photos stopped",
+    "stoppedDetail": "No photo for {{distance}} with {{spacing}} trigger distance, {{count}} missed."
   }
 }

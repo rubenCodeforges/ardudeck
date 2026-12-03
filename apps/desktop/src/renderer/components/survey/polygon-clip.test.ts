@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { routeScanSegments, type ClippedSegment, routeTransitAroundHoles, legEntersRing } from './polygon-clip';
+import { routeScanSegments, type ClippedSegment, routeTransitAroundHoles, legEntersRing, clipScanLines } from './polygon-clip';
 
 // Horizontal distance between the exit of one ordered segment and the entry of
 // the next — i.e. the "deadhead" connector the vehicle flies between lines.
@@ -87,5 +87,46 @@ describe('routeTransitAroundHoles', () => {
       expect(legEntersRing(path[i]!, path[i + 1]!, HOLE), `subleg ${i}`).toBe(false);
     }
     expect(detour.every((p) => p.y === 100)).toBe(true);
+  });
+});
+
+describe('clipScanLines overshoot', () => {
+  // A U: two 40 m arms joined at the bottom, with a 120 m wide notch between them.
+  const U = [
+    { x: 0, y: 0 }, { x: 200, y: 0 }, { x: 200, y: 100 }, { x: 160, y: 100 },
+    { x: 160, y: 20 }, { x: 40, y: 20 }, { x: 40, y: 100 }, { x: 0, y: 100 },
+  ];
+
+  it('extends both sides of a concave notch, not only the outer ends', () => {
+    const arms = clipScanLines(U, 10, 15).filter((s) => s.y > 20);
+    expect(arms.length).toBeGreaterThan(0);
+    for (const s of arms.filter((_, i) => i % 2 === 0)) {
+      expect(s.x1).toBeCloseTo(-15);
+      expect(s.x2).toBeCloseTo(55);
+    }
+    for (const s of arms.filter((_, i) => i % 2 === 1)) {
+      expect(s.x1).toBeCloseTo(145);
+      expect(s.x2).toBeCloseTo(215);
+    }
+  });
+
+  it('flies straight across a notch narrower than two overshoots', () => {
+    const rows = clipScanLines(U, 10, 70).filter((s) => s.y > 20);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const s of rows) {
+      expect(s.x1).toBeCloseTo(-70);
+      expect(s.x2).toBeCloseTo(270);
+    }
+  });
+
+  it('never extends a span end into a no-fly hole', () => {
+    const square = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }];
+    const hole = [{ x: 40, y: 40 }, { x: 60, y: 40 }, { x: 60, y: 60 }, { x: 40, y: 60 }];
+    const row = clipScanLines(square, 10, 15, [hole]).filter((s) => s.y === 45);
+    expect(row.length).toBe(2);
+    expect(row[0]!.x1).toBeCloseTo(-15);
+    expect(row[0]!.x2).toBeCloseTo(40);
+    expect(row[1]!.x1).toBeCloseTo(60);
+    expect(row[1]!.x2).toBeCloseTo(115);
   });
 });

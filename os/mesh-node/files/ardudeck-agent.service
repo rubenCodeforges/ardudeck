@@ -1,0 +1,13 @@
+[Unit]
+Description=ArduDeck Companion Agent
+After=ardudeck-mesh.service network-online.target
+
+[Service]
+User=ardudeck
+Environment=ARDUDECK_AGENT_TOKEN_PATH=/home/ardudeck/.ardudeck-agent/token
+ExecStart=/usr/bin/node /opt/ardudeck-agent/dist/index.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

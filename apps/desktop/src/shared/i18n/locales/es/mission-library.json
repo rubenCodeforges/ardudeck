@@ -136,7 +136,10 @@
     "waypointCount": "{{count}} waypoints",
     "exists": "Ya existe aquí un proyecto llamado “{{name}}”.",
     "replace": "Reemplazar",
-    "saveCopy": "Guardar como copia"
+    "saveCopy": "Guardar como copia",
+    "guideCount_one": "{{count}} guía o marcador",
+    "guideCount_many": "{{count}} guías y marcadores",
+    "guideCount_other": "{{count}} guías y marcadores"
   },
   "surveyAreaBrowser": {
     "alreadyLocal": " · ya está en este ordenador",

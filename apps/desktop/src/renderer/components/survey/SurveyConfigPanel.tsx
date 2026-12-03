@@ -1637,7 +1637,7 @@ export function SurveyConfigPanel() {
                 </Section>
               )}
 
-              {!externalEngine && !isManualCamera && !isSensor && (config.pattern === 'grid' || config.pattern === 'crosshatch') && (
+              {!externalEngine && !isManualCamera && !isSensor && (config.pattern === 'grid' || config.pattern === 'crosshatch' || config.pattern === 'corridor') && (
                 <div className="flex items-center justify-between px-1">
                   <span className="text-xs text-content-secondary" title={t('survey:surveyConfigPanel.cameraOffTitle')}>{t('survey:surveyConfigPanel.cameraOffOnTurns')}</span>
                   <button

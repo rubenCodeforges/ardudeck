@@ -395,7 +395,7 @@ export function AiAnalysisPanel() {
 
 ## Reading the Log (IMPORTANT)
 You have tools to query the raw telemetry of THIS log on demand, you are not limited to the summary below. Use them to ground every claim in actual data instead of guessing:
-- list_message_types: discover what's recorded (${isUlog ? 'vehicle_attitude, actuator_outputs, sensor_combined, vehicle_gps_position, battery_status, vehicle_status, …' : 'ATT, RCOU, VIBE, GPS, BAT, ERR, MODE, RATE, …'}). Call this first if unsure what's available.
+- list_message_types: discover what's recorded (${isUlog ? 'vehicle_attitude, actuator_outputs, sensor_combined, vehicle_gps_position, battery_status, vehicle_status, …' : currentLog.format === 'blackbox' ? 'ATT, RATE, IMU, GPS, BAT, BARO, VIBE, RCIN, RCOU, MODE, MSG, and the raw INAV, INAV_GPS, INAV_S frames' : 'ATT, RCOU, VIBE, GPS, BAT, ERR, MODE, RATE, …'}). Call this first if unsure what's available.
 - get_field_stats(type, fields?, startS?, endS?): count/min/max/mean/stddev/first/last for numeric fields. Use for aggregate questions.
 - read_samples(type, fields?, startS?, endS?, maxPoints?): decimated time-series to inspect the shape of a trend, spike, or oscillation.
 - get_parameters(names? | search?): parameter values from the log.

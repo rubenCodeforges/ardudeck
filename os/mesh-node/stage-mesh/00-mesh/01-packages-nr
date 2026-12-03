@@ -1,0 +1,6 @@
+git
+meson
+ninja-build
+pkg-config
+g++
+python3

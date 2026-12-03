@@ -589,6 +589,14 @@
       "offer": "Çalışan bir Trainer'a bağlanmayı öner",
       "offerHint": "Trainer bu bilgisayarda açıkken bağlantı ekranı, simüle edilen drone'una tek tıkla bağlanmak için bir kart gösterir.",
       "offerNot": "Trainer'ı başlatmaz, tıklaman olmadan bağlanmaz ve Trainer'da hiçbir şeyi değiştirmez. Yalnızca Trainer'ın bu bilgisayara yazdığı küçük bir durum dosyasını okur. Ağ üzerinden hiçbir şey gitmez."
+    },
+    "wifiVehicle": {
+      "title": "Ağdaki araçlar",
+      "offer": "Ağda duyulan araca bağlanmayı öner",
+      "offerHint": "Hiçbir şey bağlı değilken ArduDeck UDP 14550 portunu dinler. Bir WiFi telemetri adaptörü orada araç yayınladığında, bağlantı ekranı tek tıkla bağlanmak için bir kart gösterir.",
+      "auto": "Sormadan bağlan",
+      "autoHint": "Bağlantı ekranı açıkken araç duyulur duyulmaz bağlanır. Bu bilgisayardaki simülatör her zaman tıklamanı bekler.",
+      "note": "Dinleme araca hiçbir şey göndermez. Aynı ağdaki herkes bu şekilde yayın yapan araca ulaşabilir, bu yüzden adaptörün varsayılan WiFi şifresini değiştir."
     }
   },
   "signingSection": {

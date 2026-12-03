@@ -150,7 +150,8 @@
     "xplaneExecutable": "X-Plane 執行檔",
     "zipArchive": "Zip 壓縮檔",
     "qgcParameterFiles": "QGroundControl 參數檔案",
-    "allParameterFiles": "參數檔案（.param、.params）"
+    "allParameterFiles": "參數檔案（.param、.params）",
+    "guideFiles": "標記和參考圖形"
   },
   "firmwareDownloader": {
     "aborted": "下載已中止",
@@ -330,7 +331,24 @@
     "replayPickTitle": "回放飛行",
     "replayEmpty": "此檔案不包含 ArduDeck 可回放的飛行資料",
     "replayFilterTlog": "遙測日誌 (.tlog)",
-    "replayFilterBin": "機載日誌 (.bin)"
+    "replayFilterBin": "機載日誌 (.bin)",
+    "importGuidesTitle": "匯入標記和參考圖形",
+    "exportGuidesTitle": "匯出標記和參考圖形",
+    "notABoundaryFile": "此檔案不含區域邊界。請改從「參考圖形」分頁匯入。",
+    "noKmlInKmz": "KMZ 壓縮檔中找不到 .kml",
+    "noShpInZip": "zip 壓縮檔中找不到 .shp",
+    "fileTooLarge": "檔案過大，無法匯入。",
+    "missionUploadUnconfirmed": "上傳未確認：載具已收到所有航點，但其確認遺失。飛行前請下載任務進行檢查。",
+    "missionUploadDiffers": "上傳未確認：載具上的任務與計畫不同（航點 {{items}}）。飛行前請重新上傳。",
+    "fenceError": "地理圍欄錯誤：{{reason}}",
+    "rallyError": "集結點錯誤：{{reason}}",
+    "transferNoResponse": "逾時：飛控無回應",
+    "transferStalled": "逾時：已收到 {{got}}/{{total}} 項",
+    "uploadNotRequested": "逾時：飛控未請求這些項目",
+    "uploadStalled": "上傳逾時：飛控已停止請求項目",
+    "auxUploadUnconfirmed": "上傳未確認：載具已收到所有項目，但確認遺失。起飛前請下載檢查。",
+    "auxUploadDiffers": "上傳未確認：載具中的內容與傳送的不一致（第 {{items}} 項）。起飛前請重新上傳。",
+    "clearUnconfirmed": "清除未確認：載具沒有回應。起飛前請下載檢查。"
   },
   "licenseValidator": {
     "invalidKeyFormat": "金鑰格式無效",
@@ -736,5 +754,16 @@
     "invalidPackage": "這不是 ArduDeck 任務包。",
     "saveTitle": "儲存任務包",
     "fileFilter": "ArduDeck 任務包"
+  },
+  "linkBond": {
+    "serial": "序列埠",
+    "link": "鏈路",
+    "joined": "{{link}} 已作為此飛行器的另一條鏈路加入",
+    "switchedLost": "已切換到 {{to}}，{{from}} 中斷",
+    "switchedBack": "已切回 {{to}}",
+    "switchedManual": "主鏈路已設為 {{to}}",
+    "linkLost": "{{link}} 中斷",
+    "linkRegained": "{{link}} 已恢復",
+    "noOpenLink": "沒有與載具的可用鏈路"
   }
 }

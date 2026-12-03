@@ -12,6 +12,7 @@ import { useSurveyStore } from '../../stores/survey-store';
 import { useMissionStore } from '../../stores/mission-store';
 import { useMissionLibraryStore } from '../../stores/mission-library-store';
 import { useNavigationStore } from '../../stores/navigation-store';
+import { loadPlanGuides } from '../../stores/guide-store';
 import type { MissionSummary } from '../../../shared/mission-library-types';
 import type { SurveyDocumentSummary } from '../../../shared/survey-document-types';
 import type { VaultMission, VaultSurveyArea } from '../../../shared/ipc-channels';
@@ -64,6 +65,7 @@ export function ProjectsBrowser({ tabs }: { tabs: React.ReactNode }) {
   const addSavedArea = useSurveyStore((s) => s.addSavedArea);
   const setMissionItemsFromFile = useMissionStore((s) => s.setMissionItemsFromFile);
   const setHomePosition = useMissionStore((s) => s.setHomePosition);
+  const setProjectRef = useMissionStore((s) => s.setProjectRef);
   const setView = useNavigationStore((s) => s.setView);
 
   useEffect(() => {
@@ -91,6 +93,14 @@ export function ProjectsBrowser({ tabs }: { tabs: React.ReactNode }) {
       setHomePosition(mission.homePosition.lat, mission.homePosition.lon, mission.homePosition.alt);
     }
     setMissionItemsFromFile(mission.items, mission.groups);
+    loadPlanGuides(mission.guides);
+    setProjectRef({
+      id: mission.id,
+      name: mission.name,
+      description: mission.description ?? '',
+      ...(mission.site ? { site: mission.site } : {}),
+      tags: mission.tags ?? [],
+    });
     setView('mission');
   };
 

@@ -589,6 +589,14 @@
       "offer": "Ofrecer conectar a un Trainer en ejecución",
       "offerHint": "Cuando el Trainer está abierto en este ordenador, la pantalla de conexión muestra una tarjeta para conectar con su dron simulado con un clic.",
       "offerNot": "No inicia el Trainer, no conecta sin tu clic ni cambia nada en el Trainer. Solo lee un pequeño archivo de estado que el Trainer escribe en este ordenador. No pasa nada por la red."
+    },
+    "wifiVehicle": {
+      "title": "Vehículos en la red",
+      "offer": "Ofrecer conexión a un vehículo detectado en la red",
+      "offerHint": "Mientras no hay nada conectado, ArduDeck escucha en el puerto UDP 14550. Cuando un adaptador de telemetría WiFi emite un vehículo ahí, la pantalla de conexión muestra una tarjeta para conectar con un clic.",
+      "auto": "Conectar sin preguntar",
+      "autoHint": "Conecta en cuanto se detecta el vehículo, mientras la pantalla de conexión está abierta. Un simulador en este ordenador siempre espera tu clic.",
+      "note": "Escuchar nunca envía nada al vehículo. Cualquiera en la misma red puede llegar a un vehículo que emite así, así que cambia la contraseña WiFi por defecto del adaptador."
     }
   },
   "signingSection": {

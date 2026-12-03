@@ -77,7 +77,8 @@ export async function probeAgent(
   port: number = AGENT_DEFAULT_PORT,
 ): Promise<CompanionDiscoveryResult | null> {
   try {
-    const url = `http://${host}:${port}/api/v1/info`;
+    // /api/v1/* needs the pairing token, which the user has not entered yet; /health is open.
+    const url = `http://${host}:${port}/health`;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 3000);
 
@@ -85,11 +86,10 @@ export async function probeAgent(
     clearTimeout(timeout);
 
     if (res.ok) {
-      const info = await res.json() as { hostname: string };
       return {
         host,
         port,
-        hostname: info.hostname ?? host,
+        hostname: host,
         source: 'manual',
       };
     }

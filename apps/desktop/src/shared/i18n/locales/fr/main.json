@@ -150,7 +150,8 @@
     "xplaneExecutable": "Exécutable X-Plane",
     "zipArchive": "Archive Zip",
     "qgcParameterFiles": "Fichiers de paramètres QGroundControl",
-    "allParameterFiles": "Fichiers de paramètres (.param, .params)"
+    "allParameterFiles": "Fichiers de paramètres (.param, .params)",
+    "guideFiles": "Repères et guides"
   },
   "firmwareDownloader": {
     "aborted": "Téléchargement interrompu",
@@ -330,7 +331,24 @@
     "replayPickTitle": "Rejouer un vol",
     "replayEmpty": "Ce fichier ne contient aucune donnée de vol qu'ArduDeck puisse rejouer",
     "replayFilterTlog": "Logs de télémétrie (.tlog)",
-    "replayFilterBin": "Logs embarqués (.bin)"
+    "replayFilterBin": "Logs embarqués (.bin)",
+    "importGuidesTitle": "Importer les repères et les guides",
+    "exportGuidesTitle": "Exporter les repères et les guides",
+    "notABoundaryFile": "Ce fichier ne contient aucun contour de zone. Importez-le plutôt depuis l'onglet Guides.",
+    "noKmlInKmz": "Aucun .kml trouvé dans l'archive KMZ",
+    "noShpInZip": "Aucun .shp trouvé dans l'archive zip",
+    "fileTooLarge": "Le fichier est trop volumineux pour être importé.",
+    "missionUploadUnconfirmed": "Envoi non confirmé : le véhicule a reçu tous les points mais sa confirmation s’est perdue. Téléchargez la mission pour la vérifier avant de voler.",
+    "missionUploadDiffers": "Envoi non confirmé : la mission sur le véhicule diffère du plan (WP {{items}}). Renvoyez-la avant de voler.",
+    "fenceError": "Erreur de géobarrière : {{reason}}",
+    "rallyError": "Erreur de point de ralliement : {{reason}}",
+    "transferNoResponse": "Délai dépassé : aucune réponse du contrôleur de vol",
+    "transferStalled": "Délai dépassé : {{got}} éléments reçus sur {{total}}",
+    "uploadNotRequested": "Délai dépassé : le contrôleur de vol n’a pas demandé les éléments",
+    "uploadStalled": "Délai d’envoi dépassé : le contrôleur de vol ne demande plus d’éléments",
+    "auxUploadUnconfirmed": "Envoi non confirmé : le véhicule a reçu tous les éléments mais sa confirmation s’est perdue. Téléchargez pour vérifier avant de voler.",
+    "auxUploadDiffers": "Envoi non confirmé : le contenu du véhicule diffère de ce qui a été envoyé (élément {{items}}). Renvoyez avant de voler.",
+    "clearUnconfirmed": "Effacement non confirmé : le véhicule n’a pas répondu. Téléchargez pour vérifier avant de voler."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Format de clé invalide",
@@ -736,5 +754,16 @@
     "invalidPackage": "Ce n'est pas un paquet de mission ArduDeck.",
     "saveTitle": "Enregistrer le paquet de mission",
     "fileFilter": "Paquet de mission ArduDeck"
+  },
+  "linkBond": {
+    "serial": "Série",
+    "link": "Liaison",
+    "joined": "{{link}} ajoutée comme liaison supplémentaire de ce véhicule",
+    "switchedLost": "Basculé sur {{to}}, {{from}} perdue",
+    "switchedBack": "De retour sur {{to}}",
+    "switchedManual": "Liaison principale : {{to}}",
+    "linkLost": "{{link}} perdue",
+    "linkRegained": "{{link}} rétablie",
+    "noOpenLink": "Aucune liaison ouverte vers le véhicule"
   }
 }

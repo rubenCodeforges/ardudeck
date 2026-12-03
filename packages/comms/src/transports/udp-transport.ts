@@ -35,6 +35,45 @@ const CMD_SET_MESSAGE_INTERVAL = 511;
 // COMMAND_LONG and COMMAND_INT: uint16 command after the seven floats.
 const COMMAND_FIELD_OFFSET = 28;
 
+// A mesh delivers every aircraft from its own node address; a sender quiet this long is gone.
+const PEER_TTL_MS = 10_000;
+
+// target_system payload offsets; a v2-truncated byte reads as 0 (broadcast), so it still reaches every node.
+const TARGET_SYSTEM_OFFSET: ReadonlyMap<number, number> = new Map([
+  [11, 4], // SET_MODE
+  [20, 2], // PARAM_REQUEST_READ
+  [21, 0], // PARAM_REQUEST_LIST
+  [23, 4], // PARAM_SET
+  [39, 32], // MISSION_ITEM
+  [40, 2], // MISSION_REQUEST
+  [41, 2], // MISSION_SET_CURRENT
+  [43, 0], // MISSION_REQUEST_LIST
+  [44, 2], // MISSION_COUNT
+  [45, 0], // MISSION_CLEAR_ALL
+  [47, 0], // MISSION_ACK
+  [51, 2], // MISSION_REQUEST_INT
+  [66, 2], // REQUEST_DATA_STREAM
+  [69, 10], // MANUAL_CONTROL
+  [70, 16], // RC_CHANNELS_OVERRIDE
+  [73, 32], // MISSION_ITEM_INT
+  [75, 30], // COMMAND_INT
+  [76, 30], // COMMAND_LONG
+  [84, 50], // SET_POSITION_TARGET_LOCAL_NED
+  [86, 50], // SET_POSITION_TARGET_GLOBAL_INT
+  [110, 1], // FILE_TRANSFER_PROTOCOL
+  [117, 4], // LOG_REQUEST_LIST
+  [119, 10], // LOG_REQUEST_DATA
+  [121, 0], // LOG_ERASE
+  [122, 0], // LOG_REQUEST_END
+  [256, 8], // SETUP_SIGNING
+]);
+
+interface UdpPeer {
+  host: string;
+  port: number;
+  lastSeen: number;
+}
+
 interface QueuedFrame {
   msgid: number;
   packet: Uint8Array;
@@ -76,6 +115,37 @@ function isPilotTraffic(msgid: number, packet: Uint8Array): boolean {
   }
 }
 
+/** The target_system an outgoing frame names, or 0 when it is a broadcast or unknown. */
+function frameTargetSystem(packet: Uint8Array): number {
+  const msgid = frameMsgid(packet);
+  const offset = TARGET_SYSTEM_OFFSET.get(msgid);
+  if (offset === undefined) return 0;
+  const payloadStart = packet[0] === MAVLINK_STX_V2 ? 10 : 6;
+  const payloadLength = packet[1] ?? 0;
+  if (offset >= payloadLength) return 0;
+  return packet[payloadStart + offset] ?? 0;
+}
+
+/** Every sender sysid in one datagram: a router can pack frames from several aircraft together. */
+function datagramSysids(data: Uint8Array): number[] {
+  const sysids: number[] = [];
+  let at = 0;
+  while (at < data.length) {
+    const stx = data[at];
+    if (stx === MAVLINK_STX_V2 && at + 10 <= data.length) {
+      sysids.push(data[at + 5]!);
+      const signed = (data[at + 2]! & 0x01) !== 0;
+      at += 10 + data[at + 1]! + 2 + (signed ? 13 : 0);
+    } else if (stx === MAVLINK_STX_V1 && at + 6 <= data.length) {
+      sysids.push(data[at + 3]!);
+      at += 6 + data[at + 1]! + 2;
+    } else {
+      break;
+    }
+  }
+  return sysids;
+}
+
 function sameBytes(a: Uint8Array, b: Uint8Array): boolean {
   if (a.length !== b.length) return false;
   for (let i = 0; i < a.length; i++) {
@@ -99,6 +169,10 @@ export class UdpTransport extends BaseTransport {
   private _isOpen = false;
 
   private _explicitRemote: boolean;
+
+  // Listen mode: every node that sends MAVLink, and which node each sysid lives behind.
+  private _peers = new Map<string, UdpPeer>();
+  private _routes = new Map<number, string>();
 
   // Metered send queue: an ELRS transmitter's 1 KB FIFO corrupts frames on overflow.
   private _queue: QueuedFrame[] = [];
@@ -172,6 +246,8 @@ export class UdpTransport extends BaseTransport {
 
     this._provenWide = false;
     this._inboundBytes = 0;
+    this._peers.clear();
+    this._routes.clear();
 
     return new Promise((resolve, reject) => {
       // reuseAddr matches standard GCS behavior (QGC binds 14550 shared) and
@@ -193,6 +269,7 @@ export class UdpTransport extends BaseTransport {
           && (uint8[0] === MAVLINK_STX_V1 || uint8[0] === MAVLINK_STX_V2)) {
           this._remoteHost = rinfo.address;
           this._remotePort = rinfo.port;
+          this._learnPeer(rinfo.address, rinfo.port, uint8);
         }
       });
 
@@ -304,15 +381,51 @@ export class UdpTransport extends BaseTransport {
     return this._enqueue(msgid, data);
   }
 
-  private _send(data: Uint8Array): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const socket = this.socket;
-      const host = this._remoteHost;
-      const port = this._remotePort;
-      if (!socket || !host || !port) {
-        reject(new Error('Socket is not bound'));
-        return;
+  private _learnPeer(host: string, port: number, data: Uint8Array): void {
+    const key = `${host}:${port}`;
+    const now = Date.now();
+    const peer = this._peers.get(key);
+    if (peer) {
+      peer.lastSeen = now;
+    } else {
+      this._peers.set(key, { host, port, lastSeen: now });
+    }
+    for (const sysid of datagramSysids(data)) {
+      const previous = this._routes.get(sysid);
+      this._routes.set(sysid, key);
+      // An aircraft that moved address (backpack reboot) leaves its old node behind.
+      if (previous !== undefined && previous !== key && ![...this._routes.values()].includes(previous)) {
+        this._peers.delete(previous);
       }
+    }
+  }
+
+  /** Where a frame goes: the node its target sysid sends from, else every live node. */
+  private _destinations(data: Uint8Array): { host: string; port: number }[] {
+    const last = this._remoteHost && this._remotePort
+      ? [{ host: this._remoteHost, port: this._remotePort }]
+      : [];
+    if (this._explicitRemote || this._peers.size <= 1) return last;
+
+    const now = Date.now();
+    for (const [key, peer] of this._peers) {
+      if (now - peer.lastSeen > PEER_TTL_MS) this._peers.delete(key);
+    }
+    const target = frameTargetSystem(data);
+    if (target !== 0) {
+      const routed = this._peers.get(this._routes.get(target) ?? '');
+      if (routed) return [routed];
+    }
+    const live = [...this._peers.values()];
+    return live.length > 0 ? live : last;
+  }
+
+  private _send(data: Uint8Array): Promise<void> {
+    const socket = this.socket;
+    if (!socket) return Promise.reject(new Error('Socket is not bound'));
+    const destinations = this._destinations(data);
+    if (destinations.length === 0) return Promise.reject(new Error('Socket is not bound'));
+    return Promise.all(destinations.map(({ host, port }) => new Promise<void>((resolve, reject) => {
       socket.send(Buffer.from(data), port, host, (err) => {
         if (err) {
           reject(new Error(`Write failed: ${err.message}`));
@@ -324,7 +437,7 @@ export class UdpTransport extends BaseTransport {
       if (port !== ELRS_UPLINK_PORT) {
         socket.send(Buffer.from(data), ELRS_UPLINK_PORT, host, () => { /* best effort */ });
       }
-    });
+    }))).then(() => undefined);
   }
 
   private _enqueue(msgid: number, packet: Uint8Array): Promise<void> {

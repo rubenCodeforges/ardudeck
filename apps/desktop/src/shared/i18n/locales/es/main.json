@@ -150,7 +150,8 @@
     "xplaneExecutable": "Ejecutable de X-Plane",
     "zipArchive": "Archivo zip",
     "qgcParameterFiles": "Archivos de parámetros de QGroundControl",
-    "allParameterFiles": "Archivos de parámetros (.param, .params)"
+    "allParameterFiles": "Archivos de parámetros (.param, .params)",
+    "guideFiles": "Marcadores y guías"
   },
   "firmwareDownloader": {
     "aborted": "Descarga abortada",
@@ -330,7 +331,24 @@
     "replayPickTitle": "Reproducir un vuelo",
     "replayEmpty": "Este archivo no contiene datos de vuelo que ArduDeck pueda reproducir",
     "replayFilterTlog": "Registros de telemetría (.tlog)",
-    "replayFilterBin": "Registros a bordo (.bin)"
+    "replayFilterBin": "Registros a bordo (.bin)",
+    "importGuidesTitle": "Importar marcadores y guías",
+    "exportGuidesTitle": "Exportar marcadores y guías",
+    "notABoundaryFile": "Este archivo no contiene ningún límite de área. Impórtalo desde la pestaña Guías.",
+    "noKmlInKmz": "No se encontró ningún .kml dentro del archivo KMZ",
+    "noShpInZip": "No se encontró ningún .shp dentro del archivo zip",
+    "fileTooLarge": "El archivo es demasiado grande para importarlo.",
+    "missionUploadUnconfirmed": "Subida no confirmada: el vehículo recibió todos los puntos pero su confirmación se perdió. Descarga la misión para comprobarla antes de volar.",
+    "missionUploadDiffers": "Subida no confirmada: la misión del vehículo difiere del plan (WP {{items}}). Vuelve a subirla antes de volar.",
+    "fenceError": "Error de geocerca: {{reason}}",
+    "rallyError": "Error de punto de reunión: {{reason}}",
+    "transferNoResponse": "Tiempo agotado: el controlador de vuelo no responde",
+    "transferStalled": "Tiempo agotado: recibidos {{got}} de {{total}} elementos",
+    "uploadNotRequested": "Tiempo agotado: el controlador de vuelo no pidió los elementos",
+    "uploadStalled": "Tiempo de subida agotado: el controlador de vuelo dejó de pedir elementos",
+    "auxUploadUnconfirmed": "Subida no confirmada: el vehículo recibió todos los elementos pero su confirmación se perdió. Descarga para comprobar antes de volar.",
+    "auxUploadDiffers": "Subida no confirmada: lo que tiene el vehículo difiere de lo enviado (elemento {{items}}). Vuelve a subirlo antes de volar.",
+    "clearUnconfirmed": "Borrado no confirmado: el vehículo no respondió. Descarga para comprobar antes de volar."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Formato de clave no válido",
@@ -736,5 +754,16 @@
     "invalidPackage": "Este no es un paquete de misión de ArduDeck.",
     "saveTitle": "Guardar paquete de misión",
     "fileFilter": "Paquete de misión de ArduDeck"
+  },
+  "linkBond": {
+    "serial": "Serie",
+    "link": "Enlace",
+    "joined": "{{link}} añadido como otro enlace de este vehículo",
+    "switchedLost": "Cambiado a {{to}}, {{from}} perdido",
+    "switchedBack": "De vuelta en {{to}}",
+    "switchedManual": "Enlace principal: {{to}}",
+    "linkLost": "{{link}} perdido",
+    "linkRegained": "{{link}} recuperado",
+    "noOpenLink": "No hay ningún enlace abierto al vehículo"
   }
 }

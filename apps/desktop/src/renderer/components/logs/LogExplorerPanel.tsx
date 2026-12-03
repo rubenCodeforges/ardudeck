@@ -92,6 +92,18 @@ const QUICK_PRESETS: ChartPreset[] = [
 // PX4 ULog quick presets. Keyed by PX4 topic name with flattened array fields
 // (q[0], gyro_rad[0], ...). Preset-filtering by messageTypes.includes hides any
 // preset whose topic a given log lacks.
+/** INAV blackbox logs: the parser fills ArduPilot-named types (ATT, RATE, GPS, BAT...) wherever the meaning matches. */
+const INAV_PRESETS: ChartPreset[] = [
+  { id: 'attitude', labelKey: 'logs:explorer.preset.attitude', descKey: 'logs:explorer.preset.attitudeDesc', types: ['ATT'], fields: { ATT: ['Roll', 'Pitch'] } },
+  { id: 'rateTuning', labelKey: 'logs:explorer.preset.rateTuning', descKey: 'logs:explorer.preset.rateTuningDesc', types: ['RATE'], fields: { RATE: ['RDes', 'R', 'PDes', 'P', 'YDes', 'Y'] } },
+  { id: 'vibration', labelKey: 'logs:explorer.preset.vibration', descKey: 'logs:explorer.preset.vibrationDesc', types: ['VIBE'], fields: { VIBE: ['Vibe'] } },
+  { id: 'gps', labelKey: 'logs:explorer.preset.gps', descKey: 'logs:explorer.preset.gpsDesc', types: ['GPS'], fields: { GPS: ['NSats', 'HDop'] } },
+  { id: 'battery', labelKey: 'logs:explorer.preset.battery', descKey: 'logs:explorer.preset.batteryDesc', types: ['BAT'], fields: { BAT: ['Volt', 'Curr'] } },
+  { id: 'altitude', labelKey: 'logs:explorer.preset.altitude', descKey: 'logs:explorer.preset.altitudeDesc', types: ['BARO', 'POS'], fields: { BARO: ['Alt'], POS: ['RelHomeAlt'] } },
+  { id: 'motorOutputs', labelKey: 'logs:explorer.preset.motorOutputs', descKey: 'logs:explorer.preset.motorOutputsDesc', types: ['RCOU'], fields: { RCOU: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8'] } },
+  { id: 'inputsVsOutputs', labelKey: 'logs:explorer.preset.inputsVsOutputs', descKey: 'logs:explorer.preset.inputsVsOutputsDesc', types: ['RCIN', 'RCOU'], fields: { RCIN: ['C1', 'C2', 'C3', 'C4'], RCOU: ['C1', 'C2', 'C3', 'C4'] } },
+];
+
 const PX4_PRESETS: ChartPreset[] = [
   { id: 'attitude', labelKey: 'logs:explorer.px4Preset.attitude', descKey: 'logs:explorer.px4Preset.attitudeDesc', types: ['vehicle_attitude'], fields: { vehicle_attitude: ['q[0]', 'q[1]', 'q[2]', 'q[3]'] } },
   { id: 'ratesGyro', labelKey: 'logs:explorer.px4Preset.ratesGyro', descKey: 'logs:explorer.px4Preset.ratesGyroDesc', types: ['sensor_combined'], fields: { sensor_combined: ['gyro_rad[0]', 'gyro_rad[1]', 'gyro_rad[2]'] } },
@@ -123,7 +135,10 @@ function getModeTimeline(log: ReturnType<typeof useLogStore.getState>['currentLo
   for (let i = 0; i < modes.length; i++) {
     const m = modes[i]!;
     const modeNum = (typeof m.fields['ModeNum'] === 'number' ? m.fields['ModeNum'] : m.fields['Mode']) as number;
-    const name = getModeName(modeNum, log.metadata?.vehicleType);
+    // INAV modes are flag sets, so the parser stores the name INAV itself shows.
+    const name = log.format === 'blackbox' && typeof m.fields['Name'] === 'string'
+      ? m.fields['Name']
+      : getModeName(modeNum, log.metadata?.vehicleType);
     const startS = m.timeUs / 1_000_000;
     const endS = i + 1 < modes.length ? (modes[i + 1]!.timeUs / 1_000_000) : endTimeS;
     segments.push({ startS, endS, name, color: MODE_COLORS[name] ?? '#6b7280' });
@@ -290,7 +305,7 @@ function ChartPanel({ chartId }: { chartId: string }) {
   const [yZoomed, setYZoomed] = useState(false);
 
   const messageTypes = currentLog?.messageTypes ?? [];
-  const presets = currentLog?.format === 'ulog' ? PX4_PRESETS : QUICK_PRESETS;
+  const presets = currentLog?.format === 'ulog' ? PX4_PRESETS : currentLog?.format === 'blackbox' ? INAV_PRESETS : QUICK_PRESETS;
   const modeTimeline = useMemo(() => getModeTimeline(currentLog), [currentLog]);
   const totalTimeS = currentLog ? (currentLog.timeRange.endUs - currentLog.timeRange.startUs) / 1_000_000 : 0;
   const startTimeS = currentLog ? currentLog.timeRange.startUs / 1_000_000 : 0;
@@ -430,7 +445,14 @@ function ChartPanel({ chartId }: { chartId: string }) {
     // If all series share the same time axis (single type), use it directly
     const allSeries = perType.flat();
     const firstTime = allSeries[0]!.time;
-    const allSameTime = allSeries.every((s) => s.time === firstTime || s.time.length === firstTime.length);
+    // Same length is not enough: two instances of one type (ESC[0], ESC[1]) can log the same count at different times.
+    const sameTimes = (a: ArrayLike<number>, b: ArrayLike<number>) => {
+      if (a === b) return true;
+      if (a.length !== b.length) return false;
+      for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) return false;
+      return true;
+    };
+    const allSameTime = allSeries.every((s) => sameTimes(s.time, firstTime));
 
     if (allSameTime && perType.length === 1) {
       return {
@@ -445,14 +467,18 @@ function ChartPanel({ chartId }: { chartId: string }) {
     for (const s of allSeries) for (const t of s.time) timeSet.add(t);
     const unionTime = Float64Array.from(timeSet).sort();
 
+    // Exact time to index, so one out-of-order sample cannot stall the merge and blank the rest of a series.
+    const unionIndex = new Map<number, number>();
+    for (let i = 0; i < unionTime.length; i++) unionIndex.set(unionTime[i]!, i);
+    // Padding stays undefined, never NaN: uPlot skips undefined but takes NaN as a value, which empties
+    // decimated pixel columns and auto-ranged Y scales, so a slower series vanished on zoom or scroll.
     const aligned = allSeries.map((s) => {
-      const out = new Float64Array(unionTime.length).fill(NaN);
-      let j = 0;
-      for (let i = 0; i < unionTime.length && j < s.time.length; i++) {
-        if (Math.abs(unionTime[i]! - s.time[j]!) < 0.0001) {
-          out[i] = s.values[j]!;
-          j++;
-        }
+      const out: (number | null | undefined)[] = new Array(unionTime.length);
+      for (let j = 0; j < s.time.length; j++) {
+        const i = unionIndex.get(s.time[j]!);
+        if (i === undefined) continue;
+        const v = s.values[j]!;
+        out[i] = Number.isFinite(v) ? v : null;
       }
       return out;
     });
@@ -539,8 +565,12 @@ function ChartPanel({ chartId }: { chartId: string }) {
           let mn = Infinity;
           let mx = -Infinity;
           for (const i of members) {
-            const st = columnStats(u.data[i + 1] as ArrayLike<number>, lo, hi);
-            if (st) { if (st.min < mn) mn = st.min; if (st.max > mx) mx = st.max; }
+            const col = u.data[i + 1] as ArrayLike<number>;
+            const st = columnStats(col, lo, hi);
+            if (st) { if (st.min < mn) mn = st.min; if (st.max > mx) mx = st.max; continue; }
+            // No sample inside the window: frame the line that crosses it, from the nearest samples either side.
+            for (let k = lo - 1; k >= 0; k--) { const v = col[k]!; if (Number.isFinite(v)) { mn = Math.min(mn, v); mx = Math.max(mx, v); break; } }
+            for (let k = hi + 1; k < xn; k++) { const v = col[k]!; if (Number.isFinite(v)) { mn = Math.min(mn, v); mx = Math.max(mx, v); break; } }
           }
           if (mn > mx) continue;
           const [a, b] = padRange({ min: mn, max: mx, avg: 0, last: 0, count: 1 });
@@ -568,7 +598,8 @@ function ChartPanel({ chartId }: { chartId: string }) {
     // stacks its YAxisList / Y2AxisList. Every scale gets a gutter: an axis a
     // series rides but that is nowhere on screen is unreadable by definition.
     const scales: uPlot.Scales = { x: { time: false } };
-    for (const key of scaleKeys) scales[key] = { auto: true };
+    // refitY owns Y: uPlot's own auto-range would undo a pinned Y and null an empty window on every X change.
+    for (const key of scaleKeys) scales[key] = { auto: false };
 
     const axisLabelFor = (key: string, members: number[]): string | undefined => {
       if (yMode === 'field') return chartData.series[members[0]!]!.label;
@@ -669,9 +700,10 @@ function ChartPanel({ chartId }: { chartId: string }) {
             // not clobber the box we are about to set.
             yPinnedRef.current = true;
             setYZoomed(true);
-            const a = u.posToVal(u.select.top, 'y');
-            const b = u.posToVal(u.select.top + u.select.height, 'y');
-            u.setScale('y', { min: Math.min(a, b), max: Math.max(a, b) });
+            const yKey = scaleKeys[0]!;
+            const a = u.posToVal(u.select.top, yKey);
+            const b = u.posToVal(u.select.top + u.select.height, yKey);
+            u.setScale(yKey, { min: Math.min(a, b), max: Math.max(a, b) });
           }
           if (zoomX) {
             const minX = u.posToVal(u.select.left, 'x');
@@ -748,6 +780,7 @@ function ChartPanel({ chartId }: { chartId: string }) {
 
     if (plotRef.current) plotRef.current.destroy();
     const plot = new uPlot(opts, chartData.data, container);
+    refitY(plot);
     plotRef.current = plot;
     refitYRef.current = refitY;
     refitY(plot);
@@ -927,16 +960,17 @@ function ChartPanel({ chartId }: { chartId: string }) {
       const xShift = Math.min(Math.max(-(dx / rect.width) * xr, x0 - pan.xMin), x1 - pan.xMax);
       const nxMin = pan.xMin + xShift;
       const nxMax = pan.xMax + xShift;
-      yPinnedRef.current = true; // hold Y while panning so the X hook won't refit
+      // Only a vertical drag takes Y over; a sideways pan keeps auto-fit, so lines that move out of the old band stay visible.
+      if (Math.abs(dy) > 4) yPinnedRef.current = true;
       plot.batch(() => {
         plot.setScale('x', { min: nxMin, max: nxMax });
-        for (const k of Object.keys(pan!.y)) {
+        if (yPinnedRef.current) for (const k of Object.keys(pan!.y)) {
           const r = pan!.y[k]!;
           const yShift = (dy / rect.height) * (r.max - r.min);
           plot.setScale(k, { min: r.min + yShift, max: r.max + yShift });
         }
       });
-      setYZoomed(true);
+      if (yPinnedRef.current) setYZoomed(true);
       applyZoom({ min: nxMin, max: nxMax });
     };
     const onPanUp = () => {
@@ -954,7 +988,7 @@ function ChartPanel({ chartId }: { chartId: string }) {
       const y: Record<string, { min: number; max: number }> = {};
       for (const k of yScaleKeys) {
         const s = plot.scales[k];
-        if (s && s.min != null && s.max != null) y[k] = { min: s.min, max: s.max };
+        if (s && Number.isFinite(s.min) && Number.isFinite(s.max)) y[k] = { min: s.min!, max: s.max! };
       }
       pan = { cx: e.clientX, cy: e.clientY, xMin: plot.scales.x?.min ?? 0, xMax: plot.scales.x?.max ?? 1, y };
       window.addEventListener('mousemove', onPanMove);
@@ -1966,7 +2000,7 @@ function FieldPickerPanel() {
   const [expandedInstanceFields, setExpandedInstanceFields] = useState<Set<string>>(new Set());
 
   const messageTypes = currentLog?.messageTypes ?? [];
-  const presets = currentLog?.format === 'ulog' ? PX4_PRESETS : QUICK_PRESETS;
+  const presets = currentLog?.format === 'ulog' ? PX4_PRESETS : currentLog?.format === 'blackbox' ? INAV_PRESETS : QUICK_PRESETS;
 
   const filteredTypes = useMemo(() => {
     if (!search.trim()) return messageTypes;

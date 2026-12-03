@@ -150,7 +150,8 @@
     "xplaneExecutable": "X-Plane Executable",
     "zipArchive": "Zip Archive",
     "qgcParameterFiles": "QGroundControl parameter files",
-    "allParameterFiles": "Parameter files (.param, .params)"
+    "allParameterFiles": "Parameter files (.param, .params)",
+    "guideFiles": "Markers and guides"
   },
   "firmwareDownloader": {
     "aborted": "Download aborted",
@@ -330,7 +331,24 @@
     "replayPickTitle": "Replay a flight",
     "replayEmpty": "This file holds no flight data ArduDeck can replay",
     "replayFilterTlog": "Telemetry logs (.tlog)",
-    "replayFilterBin": "Onboard logs (.bin)"
+    "replayFilterBin": "Onboard logs (.bin)",
+    "importGuidesTitle": "Import markers and guides",
+    "exportGuidesTitle": "Export markers and guides",
+    "notABoundaryFile": "This file holds no area boundary. Import it from the Guides tab instead.",
+    "noKmlInKmz": "No .kml found inside the KMZ archive",
+    "noShpInZip": "No .shp found inside the zip archive",
+    "fileTooLarge": "The file is too large to import.",
+    "missionUploadUnconfirmed": "Upload not confirmed: the vehicle received every item but its confirmation was lost. Download the mission to check it before flying.",
+    "missionUploadDiffers": "Upload not confirmed: the mission on the vehicle differs from the plan (WP {{items}}). Upload again before flying.",
+    "fenceError": "Fence error: {{reason}}",
+    "rallyError": "Rally point error: {{reason}}",
+    "transferNoResponse": "Timeout: no response from the flight controller",
+    "transferStalled": "Timeout: received {{got}} of {{total}} items",
+    "uploadNotRequested": "Timeout: the flight controller did not ask for the items",
+    "uploadStalled": "Upload timeout: the flight controller stopped asking for items",
+    "auxUploadUnconfirmed": "Upload not confirmed: the vehicle received every item but its confirmation was lost. Download to check before flying.",
+    "auxUploadDiffers": "Upload not confirmed: what the vehicle holds differs from what was sent (item {{items}}). Upload again before flying.",
+    "clearUnconfirmed": "Clear not confirmed: the vehicle did not answer. Download to check before flying."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Invalid key format",
@@ -736,5 +754,16 @@
     "invalidPackage": "This is not an ArduDeck mission package.",
     "saveTitle": "Save mission package",
     "fileFilter": "ArduDeck mission package"
+  },
+  "linkBond": {
+    "serial": "Serial",
+    "link": "Link",
+    "joined": "{{link}} joined as another link to this vehicle",
+    "switchedLost": "Switched to {{to}}, {{from}} lost",
+    "switchedBack": "Back on {{to}}",
+    "switchedManual": "Primary link set to {{to}}",
+    "linkLost": "{{link}} lost",
+    "linkRegained": "{{link}} regained",
+    "noOpenLink": "No open link to the vehicle"
   }
 }

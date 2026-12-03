@@ -1,11 +1,14 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { startMapOverlaysMirror } from './utils/map-overlays-mirror';
+import { startLinkBondFeed } from './stores/link-bond-store';
 import { t as i18nT } from '../shared/i18n/index.js';
 import {
   shouldResetStoresOnDisconnect,
   vehicleIdentityOf,
   isNewVehicleIdentity,
 } from './utils/connection-reset';
+import { startViewSettingsMirrorPublisher } from './utils/view-settings-mirror';
 import { AppShell } from './components/layout/AppShell';
 import { ConnectionPanel } from './components/connection/ConnectionPanel';
 import { OsLinkPanel } from './components/connection/OsLinkPanel';
@@ -91,11 +94,13 @@ import { ProfileApplyOverlay } from './components/settings/vehicle-profile/Profi
 import { ParameterCompareModalRoot } from './components/parameters/ParameterCompareModalRoot';
 import { WiringCheckPrompt } from './components/parameters/WiringCheckPrompt';
 import { GlobalTooltip } from './components/GlobalTooltip';
+import { GuideImportChoice } from './components/guides/GuideImportChoice';
 import { ActivityIndicator } from './components/ui/ActivityIndicator';
 import type { ElectronAPI } from '../main/preload';
 import type { LegacyStreamConsentRequest } from '../shared/ipc-channels';
 import logoImage from './assets/logo.png';
 import { isPrimaryLinkUp } from './lib/primary-link';
+import { useCameraFeedbackFeed } from './hooks/useCameraFeedbackFeed';
 
 // Welcome-screen quick-link cards. Every entry works WITHOUT a connected
 // vehicle - the welcome screen only shows while disconnected. Add a card by
@@ -877,6 +882,11 @@ function App() {
     return () => { unsubscribe?.(); };
   }, [updateAttitude, updatePosition, updateGps, updateBattery, updateVfrHud, updateFlight]);
 
+  // CAMERA_FEEDBACK photos and missed-photo watch for the telemetry map
+  useCameraFeedbackFeed();
+  useEffect(() => startMapOverlaysMirror(), []);
+  useEffect(() => startLinkBondFeed(), []);
+
   // MAVLink STATUSTEXT handler
   useEffect(() => {
     const unsubscribe = window.electronAPI?.onStatusText((msg) => {
@@ -1002,6 +1012,9 @@ function App() {
     });
     return () => { offPlanner(); offVehicle(); };
   }, []);
+
+  // Mirror live SVT/HUD/instrument/display settings to Remote Deck clients.
+  useEffect(() => startViewSettingsMirrorPublisher(), []);
 
   // Fence events
   useEffect(() => {
@@ -1333,6 +1346,7 @@ function App() {
     <AppTourProvider>
     <AppShell>
       <GlobalTooltip />
+      <GuideImportChoice />
       <ReplayChooser />
       <ActivityIndicator />
       <SitlAutoApplyWatcher />

@@ -58,6 +58,8 @@ import { useParameterStore } from '../../stores/parameter-store';
 import { useConnectionStore } from '../../stores/connection-store';
 import { useTelemetryStore } from '../../stores/telemetry-store';
 import { ResetParamsDialog } from './ResetParamsDialog';
+import { FleetParamsDialog } from '../parameters/FleetParamsDialog';
+import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
 import { useConfigTabMenuStore } from '../../stores/config-tab-menu-store';
 import { useNavigationStore } from '../../stores/navigation-store';
 import { formatParamValue } from '../../../shared/parameter-types';
@@ -409,6 +411,8 @@ export const MavlinkConfigView: React.FC = () => {
   const isLoading = useParameterStore((s) => s.isLoading);
   const fetchParameters = useParameterStore((s) => s.fetchParameters);
   const modifiedCount = useParameterStore((s) => s.modifiedCount);
+  const fleetCount = useActiveVehicleStore((s) => Object.keys(s.knownVehicles).length);
+  const [showFleetParams, setShowFleetParams] = useState(false);
   const modifiedParameters = useParameterStore((s) => s.modifiedParameters);
   const commitStagedParams = useParameterStore((s) => s.commitStagedParams);
   const markAllAsSaved = useParameterStore((s) => s.markAllAsSaved);
@@ -859,6 +863,20 @@ export const MavlinkConfigView: React.FC = () => {
               <History className="w-4 h-4" />
               {!compactHeader && t('mavlink-config:mavlinkConfigView.history')}
             </button>
+
+            {fleetCount > 1 && (
+              <button
+                {...ui('button', { variant: 'secondary' })}
+                onClick={() => setShowFleetParams(true)}
+                className={`${headerBtn} text-content`}
+                data-tip={t('parameters:fleetParams.buttonTip')}
+                aria-label={t('parameters:fleetParams.button')}
+              >
+                <Network className="w-4 h-4" />
+                {!compactHeader && t('parameters:fleetParams.button')}
+              </button>
+            )}
+            {showFleetParams && <FleetParamsDialog onClose={() => setShowFleetParams(false)} />}
 
             <button
               {...ui('button', { variant: 'primary' })}

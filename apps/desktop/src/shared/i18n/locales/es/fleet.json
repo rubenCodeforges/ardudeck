@@ -99,5 +99,13 @@
     "selected": "Solo el seleccionado",
     "selectedTip": "Dibuja solo la ruta de vuelo del vehículo seleccionado",
     "title": "Rutas de misión"
+  },
+  "mesh": {
+    "hops_one": "{{count}} salto",
+    "hops_many": "{{count}} saltos",
+    "hops_other": "{{count}} saltos",
+    "noRoute": "sin mesh",
+    "unreachableTip": "No hay ruta mesh del nodo de tierra a esta aeronave",
+    "pathTip": "Mesh: {{hops}} saltos hasta el nodo de tierra, enlace más débil coste {{cost}}"
   }
 }

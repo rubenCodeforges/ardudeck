@@ -113,6 +113,16 @@ export class CompanionConnection {
     return res.json() as Promise<T>;
   }
 
+  async restGetText(path: string): Promise<string> {
+    if (!this.options) throw new Error(t('main:companion.notConnected'));
+    const url = `http://${this.options.host}:${this.options.port}/api/v1${path}`;
+    const res = await fetch(url, {
+      headers: { Authorization: `Bearer ${this.options.token}` } as Record<string, string>,
+    });
+    if (!res.ok) throw new Error(`Agent API error: ${res.status} ${res.statusText}`);
+    return res.text();
+  }
+
   /** Make an authenticated REST POST to the agent */
   async restPost<T>(path: string, body?: unknown): Promise<T> {
     if (!this.options) throw new Error(t('main:companion.notConnected'));

@@ -940,7 +940,11 @@
     "openAsCopy": "Open as a copy",
     "loadShared": "Load shared version",
     "copyName": "{{name}} (from {{who}})",
-    "shareButton": "Share mission"
+    "shareButton": "Share mission",
+    "includeGuides_one": "{{count}} guide or marker of this plan",
+    "includeGuides_other": "{{count}} guides and markers of this plan",
+    "guides": "Guides",
+    "guidesReplace": "Replace this plan's guides"
   },
   "hazards": {
     "title": "Leg {{from}} to {{to}} crosses the hazard \"{{zone}}\"",

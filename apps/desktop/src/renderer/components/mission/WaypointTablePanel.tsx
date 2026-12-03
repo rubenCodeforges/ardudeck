@@ -2939,7 +2939,7 @@ function WaypointListContent({ readOnly = false }: { readOnly?: boolean }) {
       {groupZoneConflict && (
         <HazardConflict
           crossings={groupZoneConflict.crossings}
-          missionName={useMissionLibraryStore.getState().selectedMission?.name ?? t('mission:missionShare.defaultName')}
+          missionName={useMissionStore.getState().projectRef?.name ?? useMissionLibraryStore.getState().selectedMission?.name ?? t('mission:missionShare.defaultName')}
           onClose={() => setGroupZoneConflict(null)}
           onContinue={() => {
             const run = groupZoneConflict.run;

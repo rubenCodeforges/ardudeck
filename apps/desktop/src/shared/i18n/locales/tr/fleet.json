@@ -99,5 +99,12 @@
     "selected": "Yalnızca seçili",
     "selectedTip": "Yalnızca seçili aracın uçuş yolunu çiz",
     "title": "Görev yolları"
+  },
+  "mesh": {
+    "hops_one": "{{count}} atlama",
+    "hops_other": "{{count}} atlama",
+    "noRoute": "mesh yok",
+    "unreachableTip": "Yer düğümünden bu hava aracına mesh rotası yok",
+    "pathTip": "Mesh: yer düğümüne {{hops}} atlama, en zayıf bağlantı maliyeti {{cost}}"
   }
 }

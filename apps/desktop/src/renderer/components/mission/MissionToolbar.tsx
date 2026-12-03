@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next';
 import { GuidesButton } from './GuidesButton';
+import { loadPlanGuides } from '../../stores/guide-store';
 import { Fragment, useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { FileCode, Globe, Library, ListOrdered, Share2 } from 'lucide-react';
 import { useConnectionStore } from '../../stores/connection-store';
-import { useMissionStore, clearHazardCrossingOverride } from '../../stores/mission-store';
+import { useMissionStore, clearHazardCrossingOverride, projectNameFromPath } from '../../stores/mission-store';
 import { useSurveyStore } from '../../stores/survey-store';
 import {
   getModuleMissionPanels,
@@ -545,6 +546,8 @@ export function MissionToolbar({ onResetLayout, showToast }: MissionToolbarProps
   const doClearMission = () => {
     setShowNewConfirm(false);
     missionStore.clearMission();
+    const keptNew = loadPlanGuides([]);
+    if (keptNew > 0) showToast?.(t('map:markers.keptForAllPlans', { count: keptNew }), 'info');
     // clearMission only owns mission-store; the survey draft (polygon + preview
     // waypoints on the map) lives in survey-store, so reset it too or its points
     // linger after New.
@@ -559,8 +562,13 @@ export function MissionToolbar({ onResetLayout, showToast }: MissionToolbarProps
       const exportItems = format === 'waypoints'
         ? buildArduPilotWireMission(missionStore.missionItems, missionStore.homePosition)
         : missionStore.missionItems;
-      const result = await window.electronAPI?.saveMissionToFile(exportItems, format);
+      const ref = missionStore.projectRef;
+      const result = await window.electronAPI?.saveMissionToFile(exportItems, format, ref?.name);
       if (result?.success) {
+        if (result.filePath) {
+          const name = projectNameFromPath(result.filePath);
+          if (name) missionStore.setProjectRef({ description: '', tags: [], ...ref, name });
+        }
         showToast?.(t('mission:missionToolbar.exported', { count: missionStore.missionItems.length, ext: format === 'plan' ? '.plan' : format === 'kmz' ? '.kmz' : '.waypoints' }), 'success');
       } else if (result?.error && result.error !== 'Cancelled') {
         showToast?.(result.error, 'error');
@@ -581,6 +589,10 @@ export function MissionToolbar({ onResetLayout, showToast }: MissionToolbarProps
         useMissionShareStore.setState({ opened: result.pkg });
       } else if (result?.success && result.items) {
         missionStore.setMissionItemsFromFile(result.items);
+        const keptLoad = loadPlanGuides([]);
+        if (keptLoad > 0) showToast?.(t('map:markers.keptForAllPlans', { count: keptLoad }), 'info');
+        const name = result.filePath ? projectNameFromPath(result.filePath) : '';
+        if (name) missionStore.setProjectRef({ name, description: '', tags: [] });
         showToast?.(t('mission:missionToolbar.loaded', { count: result.items.length }), 'success');
       } else if (result?.error && result.error !== 'Cancelled') {
         showToast?.(result.error, 'error');
@@ -998,7 +1010,7 @@ export function MissionToolbar({ onResetLayout, showToast }: MissionToolbarProps
       {zoneConflict && (
         <HazardConflict
           crossings={zoneConflict}
-          missionName={useMissionLibraryStore.getState().selectedMission?.name ?? t('mission:missionShare.defaultName')}
+          missionName={useMissionStore.getState().projectRef?.name ?? useMissionLibraryStore.getState().selectedMission?.name ?? t('mission:missionShare.defaultName')}
           onClose={() => setZoneConflict(null)}
           onContinue={() => {
             setZoneConflict(null);

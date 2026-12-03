@@ -49,7 +49,7 @@ import { FlightControlInstrument } from './FlightControlInstrument';
 import { InFlightAdjustInstrument } from './InFlightAdjustInstrument';
 import { SticksInstrument } from './SticksInstrument';
 import { WindInstrument, WindNumeric, RangefinderInstrument, ProximityInstrument, EkfInstrument, EkfCompact, FlightTimerInstrument } from './SensorInstruments';
-import { CompactReadout, type ReadoutSource } from './CompactReadout';
+import { BatteryInstanceReadout, CompactReadout, type ReadoutSource } from './CompactReadout';
 import { PANEL_WIDTH } from './stripMetrics';
 import { useLinkUp, useHeartbeatAgeMs, HEARTBEAT_STALE_MS } from './useLinkUp';
 import { useInDock } from './dock-context';
@@ -57,8 +57,10 @@ import { NumericReadout } from './NumericReadout';
 import { LinkInstrument } from './LinkInstrument';
 import { useTelemetryFresh } from './useTelemetryFresh';
 import { RtkInstrument } from './RtkInstrument';
-import { FleetMatrixInstrument, FleetBatteryInstrument, FleetSeparationInstrument, FleetOpsInstrument, FleetRadarInstrument, FleetMatrixCompact, FleetBatteryCompact, FleetSeparationCompact, FleetOpsCompact } from './FleetInstruments';
+import { FleetMatrixInstrument, FleetSeparationInstrument, FleetOpsInstrument, FleetRadarInstrument, FleetMatrixCompact, FleetSeparationCompact, FleetOpsCompact } from './FleetInstruments';
+import { makeVisionComponents } from './VisionInstrument';
 import { useCoordinateFormat } from '../../../utils/coordinate-format';
+import { SurveyInstrument, SurveyDetailedInstrument } from './SurveyInstrument';
 
 /** An alternative rendering of an instrument, chosen per-instrument and
  * persisted alongside the analog/numeric choice. */
@@ -157,6 +159,7 @@ export function isRoundInMode(def: MapInstrumentDef, mode: string): boolean {
 function compactVariants(source: ReadoutSource): MapInstrumentVariant[] {
   return [
     { id: 'strip', labelKey: 'map:instrumentDisplay.strip', Component: () => <CompactReadout source={source} treatment="strip" /> },
+    { id: 'vstrip', labelKey: 'map:instrumentDisplay.vstrip', Component: () => <CompactReadout source={source} treatment="vstrip" /> },
     { id: 'cell', labelKey: 'map:instrumentDisplay.cell', Component: () => <CompactReadout source={source} treatment="cell" /> },
     { id: 'inline', labelKey: 'map:instrumentDisplay.inline', Component: () => <CompactReadout source={source} treatment="inline" /> },
   ];
@@ -206,16 +209,34 @@ interface BatteryLevels {
   lowVolt: number;
   critVolt: number;
   level: (remaining: number, voltage: number) => 'ok' | 'low' | 'crit';
+  charge: (remaining: number, voltage: number) => { pct: number; estimated: boolean };
+}
+
+const CELL_FULL_V = 4.2;
+const CELL_CRIT_V = 3.3;
+const CELL_LOW_V = 3.5;
+const CELL_NOMINAL_V = 3.7;
+
+// ArduPilot counts mAh from boot and assumes a full pack at power-on.
+function voltageCharge(voltage: number, lowVolt: number, critVolt: number): number | null {
+  if (voltage <= 0) return null;
+  const cells = Math.round(critVolt > 0 ? critVolt / CELL_CRIT_V : lowVolt > 0 ? lowVolt / CELL_LOW_V : voltage / CELL_NOMINAL_V);
+  if (cells < 1) return null;
+  const empty = critVolt > 0 ? critVolt : cells * CELL_CRIT_V;
+  const full = cells * CELL_FULL_V;
+  if (full <= empty) return null;
+  return Math.min(100, Math.max(0, ((voltage - empty) / (full - empty)) * 100));
 }
 
 /** The dial bands follow the vehicle's own failsafe settings: BATT_LOW_MAH / BATT_CRT_MAH against BATT_CAPACITY, and BATT_LOW_VOLT / BATT_CRT_VOLT for the voltage readout. Defaults apply when unset. */
 function useBatteryLevels(monitorId: number): BatteryLevels {
-  const prefix = monitorId === 0 ? 'BATT' : `BATT${monitorId + 1}`;
+  const prefix = batteryParamPrefix(monitorId);
   const capacity = useParameterStore((st) => st.parameters.get(`${prefix}_CAPACITY`)?.value ?? 0);
   const lowMah = useParameterStore((st) => st.parameters.get(`${prefix}_LOW_MAH`)?.value ?? 0);
   const crtMah = useParameterStore((st) => st.parameters.get(`${prefix}_CRT_MAH`)?.value ?? 0);
   const lowVolt = useParameterStore((st) => st.parameters.get(`${prefix}_LOW_VOLT`)?.value ?? 0);
   const critVolt = useParameterStore((st) => st.parameters.get(`${prefix}_CRT_VOLT`)?.value ?? 0);
+  const armed = useTelemetryStore((s) => s.flight.armed);
   return useMemo(() => {
     const pct = (mah: number, fallback: number): number =>
       capacity > 0 && mah > 0 ? Math.min(99, Math.max(1, Math.round((mah / capacity) * 100))) : fallback;
@@ -236,8 +257,14 @@ function useBatteryLevels(monitorId: number): BatteryLevels {
         if (lowVolt > 0 && voltage > 0 && voltage <= lowVolt) return 'low';
         return 'ok';
       },
+      charge: (remaining, voltage) => {
+        const byVoltage = armed ? null : voltageCharge(voltage, lowVolt, critVolt);
+        if (byVoltage === null) return { pct: remaining, estimated: false };
+        if (remaining < 0 || byVoltage < remaining) return { pct: byVoltage, estimated: true };
+        return { pct: remaining, estimated: false };
+      },
     };
-  }, [capacity, lowMah, crtMah, lowVolt, critVolt]);
+  }, [capacity, lowMah, crtMah, lowVolt, critVolt, armed]);
 }
 
 const BATTERY_LEVEL_TEXT = { ok: 'text-[var(--gauge-green)]', low: 'text-[var(--gauge-amber)]', crit: 'text-[var(--gauge-red)]' } as const;
@@ -296,16 +323,17 @@ function makeBatteryInstanceGauge(monitorId: number): () => JSX.Element {
     const { t } = useTranslation();
     const { voltage, remaining, fresh } = useBatteryInstance(monitorId);
     const levels = useBatteryLevels(monitorId);
-    const known = fresh && remaining >= 0;
-    const valueColor = !known ? 'text-[var(--gauge-text)]' : BATTERY_LEVEL_TEXT[levels.level(remaining, voltage)];
+    const charge = levels.charge(remaining, voltage);
+    const known = fresh && charge.pct >= 0;
+    const valueColor = !known ? 'text-[var(--gauge-text)]' : BATTERY_LEVEL_TEXT[levels.level(charge.pct, voltage)];
     return (
-      <RoundGauge label={t('map:instrument.batN', { n: monitorId + 1 })} scale={levels.scale} needleValue={known ? remaining : null}>
+      <RoundGauge label={t('map:instrument.batN', { n: monitorId + 1 })} scale={levels.scale} needleValue={known ? charge.pct : null}>
         <span className={`text-[15px] font-semibold leading-none ${valueColor}`}>
           {fresh ? voltage.toFixed(1) : '--'}
           {fresh && <span className="text-[8px] font-normal text-[var(--gauge-text-dim)] ml-0.5">V</span>}
         </span>
         <span className="mt-1 text-[9px] leading-none text-[var(--gauge-text-dim)]">
-          {known ? `${Math.round(remaining)}%` : '--%'}
+          {known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
         </span>
       </RoundGauge>
     );
@@ -317,14 +345,16 @@ function makeBatteryInstanceNumeric(monitorId: number): () => JSX.Element {
     const { t } = useTranslation();
     const { voltage, remaining, fresh } = useBatteryInstance(monitorId);
     const levels = useBatteryLevels(monitorId);
-    const known = fresh && remaining >= 0;
-    const valueClassName = !known ? undefined : BATTERY_LEVEL_TEXT[levels.level(remaining, voltage)];
+    const charge = levels.charge(remaining, voltage);
+    const known = fresh && charge.pct >= 0;
+    const valueClassName = !known ? undefined : BATTERY_LEVEL_TEXT[levels.level(charge.pct, voltage)];
     return (
       <NumericReadout
         label={t('map:instrument.batN', { n: monitorId + 1 })}
         value={fresh ? voltage.toFixed(1) : '--'}
+      valueCh={4}
         unit={fresh ? 'V' : undefined}
-        sub={known ? `${Math.round(remaining)}%` : '--%'}
+        sub={known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
         valueClassName={valueClassName}
       />
     );
@@ -338,17 +368,18 @@ function BatteryInstrument(): JSX.Element {
   const remaining = useTelemetryStore((s) => s.battery.remaining);
   const levels = useBatteryLevels(useTelemetryStore((s) => s.primaryBatteryId) ?? 0);
 
-  const known = connected && remaining >= 0;
-  const valueColor = !known ? 'text-[var(--gauge-text)]' : BATTERY_LEVEL_TEXT[levels.level(remaining, voltage)];
+  const charge = levels.charge(remaining, voltage);
+  const known = connected && charge.pct >= 0;
+  const valueColor = !known ? 'text-[var(--gauge-text)]' : BATTERY_LEVEL_TEXT[levels.level(charge.pct, voltage)];
 
   return (
-    <RoundGauge label={t('map:instrument.bat')} scale={levels.scale} needleValue={known ? remaining : null}>
+    <RoundGauge label={t('map:instrument.bat')} scale={levels.scale} needleValue={known ? charge.pct : null}>
       <span className={`text-[15px] font-semibold leading-none ${valueColor}`}>
         {connected ? voltage.toFixed(1) : '--'}
         {connected && <span className="text-[8px] font-normal text-[var(--gauge-text-dim)] ml-0.5">V</span>}
       </span>
       <span className="mt-1 text-[9px] leading-none text-[var(--gauge-text-dim)]">
-        {known ? `${Math.round(remaining)}%` : '--%'}
+        {known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
       </span>
       <BatteryMonitorBadge className="mt-1" />
     </RoundGauge>
@@ -364,20 +395,29 @@ function BatteryInstrument(): JSX.Element {
  * is the voltage. Earlier revisions put the second value in 9 px type, which
  * is unreadable at a glance and wastes the dial.
  */
-function BatteryUsedInstrument(): JSX.Element {
-  const { t } = useTranslation();
-  const connected = useTelemetryFresh('battery');
-  const voltage = useTelemetryStore((s) => s.battery.voltage);
-  const remaining = useTelemetryStore((s) => s.battery.remaining);
-  const drawn = useTelemetryStore((s) => s.battery.mahDrawn);
-  const capacityMah = useParameterStore((s) => s.parameters.get('BATT_CAPACITY')?.value as number | undefined);
+function batteryParamPrefix(monitorId: number): string {
+  return monitorId === 0 ? 'BATT' : `BATT${monitorId + 1}`;
+}
 
-  const levels = useBatteryLevels(useTelemetryStore((s) => s.primaryBatteryId) ?? 0);
+interface BatteryUsedDialProps {
+  label: string;
+  connected: boolean;
+  voltage: number;
+  remaining: number;
+  drawn: number | undefined;
+  monitorId: number;
+  badge: boolean;
+}
 
-  const known = connected && remaining >= 0;
+function BatteryUsedDial({ label, connected, voltage, remaining, drawn, monitorId, badge }: BatteryUsedDialProps): JSX.Element {
+  const capacityMah = useParameterStore((s) => s.parameters.get(`${batteryParamPrefix(monitorId)}_CAPACITY`)?.value as number | undefined);
+  const levels = useBatteryLevels(monitorId);
+
+  const charge = levels.charge(remaining, voltage);
+  const known = connected && charge.pct >= 0;
   const valueColor = !known
     ? 'text-[var(--gauge-text)]'
-    : BATTERY_LEVEL_TEXT[levels.level(remaining, voltage)];
+    : BATTERY_LEVEL_TEXT[levels.level(charge.pct, voltage)];
 
   const usedPct = connected && typeof drawn === 'number' && drawn >= 0 && capacityMah && capacityMah > 0
     ? Math.min(100, (drawn / capacityMah) * 100)
@@ -407,14 +447,43 @@ function BatteryUsedInstrument(): JSX.Element {
   );
 
   return (
-    <RoundGauge label={t('map:instrument.bat')} scale={levels.scale} needleValue={known ? remaining : null} svgContent={usedTrack}>
+    <RoundGauge label={label} scale={levels.scale} needleValue={known ? charge.pct : null} svgContent={usedTrack}>
       <span className={`text-[19px] font-semibold leading-none ${valueColor}`}>
         {connected ? voltage.toFixed(1) : '--'}
         {connected && <span className="text-[9px] font-normal text-[var(--gauge-text-dim)] ml-0.5">V</span>}
       </span>
-      <BatteryMonitorBadge className="mt-1.5" />
+      {badge && <BatteryMonitorBadge className="mt-1.5" />}
     </RoundGauge>
   );
+}
+
+function BatteryUsedInstrument(): JSX.Element {
+  const { t } = useTranslation();
+  const connected = useTelemetryFresh('battery');
+  const voltage = useTelemetryStore((s) => s.battery.voltage);
+  const remaining = useTelemetryStore((s) => s.battery.remaining);
+  const drawn = useTelemetryStore((s) => s.battery.mahDrawn);
+  const monitorId = useTelemetryStore((s) => s.primaryBatteryId) ?? 0;
+  return <BatteryUsedDial label={t('map:instrument.bat')} connected={connected} voltage={voltage} remaining={remaining} drawn={drawn} monitorId={monitorId} badge />;
+}
+
+function makeBatteryInstanceUsed(monitorId: number): () => JSX.Element {
+  return function BatteryInstanceUsed(): JSX.Element {
+    const { t } = useTranslation();
+    const { voltage, remaining, fresh } = useBatteryInstance(monitorId);
+    const drawn = useTelemetryStore((s) => s.batteries[monitorId]?.mahDrawn);
+    return <BatteryUsedDial label={t('map:instrument.batN', { n: monitorId + 1 })} connected={fresh} voltage={voltage} remaining={remaining} drawn={drawn} monitorId={monitorId} badge={false} />;
+  };
+}
+
+function batteryInstanceVariants(monitorId: number): MapInstrumentVariant[] {
+  return [
+    { id: 'used', labelKey: 'map:instrumentDisplay.batteryUsed', Component: makeBatteryInstanceUsed(monitorId), round: true },
+    { id: 'strip', labelKey: 'map:instrumentDisplay.strip', Component: () => <BatteryInstanceReadout monitorId={monitorId} treatment="strip" /> },
+    { id: 'vstrip', labelKey: 'map:instrumentDisplay.vstrip', Component: () => <BatteryInstanceReadout monitorId={monitorId} treatment="vstrip" /> },
+    { id: 'cell', labelKey: 'map:instrumentDisplay.cell', Component: () => <BatteryInstanceReadout monitorId={monitorId} treatment="cell" /> },
+    { id: 'inline', labelKey: 'map:instrumentDisplay.inline', Component: () => <BatteryInstanceReadout monitorId={monitorId} treatment="inline" /> },
+  ];
 }
 
 // Short faces of GPS_FIX_TYPES in shared/telemetry-types.ts, keyed by the same
@@ -985,14 +1054,16 @@ function BatteryNumeric(): JSX.Element {
   const voltage = useTelemetryStore((s) => s.battery.voltage);
   const remaining = useTelemetryStore((s) => s.battery.remaining);
   const levels = useBatteryLevels(useTelemetryStore((s) => s.primaryBatteryId) ?? 0);
-  const known = connected && remaining >= 0;
-  const valueClassName = !known ? undefined : BATTERY_LEVEL_TEXT[levels.level(remaining, voltage)];
+  const charge = levels.charge(remaining, voltage);
+  const known = connected && charge.pct >= 0;
+  const valueClassName = !known ? undefined : BATTERY_LEVEL_TEXT[levels.level(charge.pct, voltage)];
   return (
     <NumericReadout
       label={t('map:instrument.bat')}
       value={connected ? voltage.toFixed(1) : '--'}
+      valueCh={4}
       unit={connected ? 'V' : undefined}
-      sub={known ? `${Math.round(remaining)}%` : '--%'}
+      sub={known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
       valueClassName={valueClassName}
       footer={<BatteryMonitorBadge className="mt-1" />}
     />
@@ -1026,6 +1097,7 @@ function AltitudeNumeric(): JSX.Element {
     <NumericReadout
       label={t('map:instrument.alt')}
       value={connected ? fmtAlt(agl) : '--'}
+      valueCh={5}
       unit={connected ? UNIT_LABELS.altitude[altitudeUnit] : undefined}
       sub={connected ? t('map:instrument.mslValue', { alt: fmtAlt(msl) }) : undefined}
     />
@@ -1043,6 +1115,7 @@ function SpeedNumeric(): JSX.Element {
     <NumericReadout
       label={t('map:instrument.spd')}
       value={connected ? fmt(groundspeed) : '--'}
+      valueCh={5}
       unit={connected ? UNIT_LABELS.speed[speedUnit] : undefined}
       sub={connected && airspeed > 0 ? t('map:instrument.air', { speed: fmt(airspeed) }) : undefined}
     />
@@ -1058,6 +1131,7 @@ function HeadingNumeric(): JSX.Element {
     <NumericReadout
       label={t('map:instrument.hdg')}
       value={connected ? String(deg) : '--'}
+      valueCh={3}
       unit={connected ? '°' : undefined}
       sub={connected ? t(CARDINAL_KEYS[Math.round(deg / 45) % 8]!) : undefined}
     />
@@ -1075,6 +1149,7 @@ function VsiNumeric(): JSX.Element {
     <NumericReadout
       label={t('map:instrument.vsi')}
       value={connected ? valueText : '--'}
+      valueCh={5}
       unit={connected ? UNIT_LABELS.verticalSpeed[verticalSpeedUnit] : undefined}
       valueClassName={connected && Math.abs(climb) > 3 ? 'text-[var(--gauge-amber)]' : undefined}
     />
@@ -1096,6 +1171,7 @@ function HomeNumeric(): JSX.Element {
     <NumericReadout
       label={t('map:instrument.home')}
       value={distance !== null ? formatDistanceFromMeters(distance, distanceUnit) : '--'}
+      valueCh={7}
       sub={active ? t('map:instrument.brg', { deg: Math.round((bearing + 360) % 360) }) : undefined}
       valueClassName={active ? 'text-[var(--gauge-green)]' : undefined}
     />
@@ -1364,6 +1440,7 @@ function AttitudeBallInstrument(): JSX.Element {
 // Static class strings (Tailwind only compiles literals): default drop spots
 // for battery 2..9 stagger down the left gauge column.
 const BATTERY_INSTANCE_DEFAULT_POS = [
+  'absolute left-[236px] top-[288px] z-[1000]',
   'absolute left-3 top-[288px] z-[1000]',
   'absolute left-3 top-[400px] z-[1000]',
   'absolute left-3 top-[512px] z-[1000]',
@@ -1374,6 +1451,31 @@ const BATTERY_INSTANCE_DEFAULT_POS = [
   'absolute left-[124px] top-[624px] z-[1000]',
 ];
 
+const VISION_DEFAULT_POS = [
+  'absolute right-[160px] bottom-[150px] z-[1000]',
+  'absolute right-[160px] bottom-[340px] z-[1000]',
+  'absolute right-[490px] bottom-[150px] z-[1000]',
+  'absolute right-[490px] bottom-[340px] z-[1000]',
+];
+
+const VISION_INSTRUMENTS: MapInstrumentDef[] = VISION_DEFAULT_POS.map((cls, k) => {
+  const id = k === 0 ? 'vision' : `vision${k + 1}`;
+  const c = makeVisionComponents(id);
+  return {
+    id,
+    labelKey: k === 0 ? 'map:instrumentRegistry.vision' : 'map:instrumentRegistry.visionN',
+    labelValues: k === 0 ? undefined : { n: k + 1 },
+    defaultClassName: cls,
+    defaultVisible: false,
+    Component: c.Medium,
+    defaultLabelKey: 'map:instrumentDisplay.medium',
+    variants: [
+      { id: 'small', labelKey: 'map:instrumentDisplay.small', Component: c.Small },
+      { id: 'large', labelKey: 'map:instrumentDisplay.large', Component: c.Large },
+    ],
+  };
+});
+
 export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
   { id: 'attitude', round: true, profiles: ['air'], labelKey: 'map:instrumentRegistry.attitude', defaultClassName: 'absolute bottom-3 left-1/2 -translate-x-1/2 z-[1000]', defaultVisible: true, Component: AttitudeBallInstrument },
   { id: 'flight-data', labelKey: 'map:instrumentRegistry.flightData', defaultClassName: 'absolute bottom-2 left-2 z-[1000]', defaultVisible: true, Component: FlightDataInstrument },
@@ -1382,15 +1484,16 @@ export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
   // specific pack regardless of the primary selection. The catalog surfaces
   // only the ones this vehicle actually streams.
   ...BATTERY_INSTANCE_DEFAULT_POS.map((cls, k): MapInstrumentDef => ({
-    id: `battery${k + 2}`,
-    monitorId: k + 1,
+    id: `battery${k + 1}`,
+    monitorId: k,
     round: true,
     labelKey: 'map:instrumentRegistry.batteryN',
-    labelValues: { n: k + 2 },
+    labelValues: { n: k + 1 },
     defaultClassName: cls,
     defaultVisible: false,
-    Component: makeBatteryInstanceGauge(k + 1),
-    NumericComponent: makeBatteryInstanceNumeric(k + 1),
+    Component: makeBatteryInstanceGauge(k),
+    NumericComponent: makeBatteryInstanceNumeric(k),
+    variants: batteryInstanceVariants(k),
   })),
   { id: 'gps', round: true, labelKey: 'map:instrumentRegistry.gps', defaultClassName: 'absolute left-3 top-[176px] z-[1000]', defaultVisible: false, Component: GpsInstrument, NumericComponent: GpsNumeric, variants: compactVariants('gps') },
   { id: 'altitude', round: true, profiles: ['air'], labelKey: 'map:instrumentRegistry.altitude', defaultClassName: 'absolute left-3 top-[288px] z-[1000]', defaultVisible: false, Component: AltitudeInstrument, NumericComponent: AltitudeNumeric, variants: compactVariants('altitude') },
@@ -1406,6 +1509,7 @@ export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
   { id: 'flight-mode', labelKey: 'map:instrumentRegistry.flightMode', defaultClassName: 'absolute left-[124px] top-16 z-[1000]', defaultVisible: false, Component: FlightModeInstrument },
   { id: 'link', labelKey: 'map:instrumentRegistry.link', defaultClassName: 'absolute left-[124px] top-[128px] z-[1000]', defaultVisible: false, Component: LinkInstrument, variants: compactVariants('link') },
   { id: 'mission', labelKey: 'map:instrumentRegistry.mission', defaultClassName: 'absolute left-[124px] top-[192px] z-[1000]', defaultVisible: false, Component: MissionInstrument },
+  { id: 'survey', labelKey: 'map:instrumentRegistry.survey', defaultClassName: 'absolute right-[160px] top-16 z-[1000]', defaultVisible: false, Component: SurveyInstrument, variants: [{ id: 'detailed', labelKey: 'map:instrumentDisplay.detailed', Component: SurveyDetailedInstrument }] },
   { id: 'annunciator', labelKey: 'map:instrumentRegistry.annunciator', defaultClassName: 'absolute left-[124px] top-[268px] z-[1000]', defaultVisible: false, Component: AnnunciatorInstrument },
   { id: 'rtk', labelKey: 'map:instrumentRegistry.rtk', defaultClassName: 'absolute left-[124px] top-[600px] z-[1000]', defaultVisible: false, Component: RtkInstrument },
   { id: 'mavlink-fields', labelKey: 'map:instrumentRegistry.mavlinkFields', defaultClassName: 'absolute right-3 top-64 z-[1000]', defaultVisible: false, Component: MavlinkFieldInstrument, Settings: MavlinkFieldSettings, settingsWidth: 460 },
@@ -1430,7 +1534,7 @@ export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
   { id: 'fleet-separation', labelKey: 'map:instrumentRegistry.fleetSeparation', defaultClassName: 'absolute right-3 top-[340px] z-[1000]', defaultVisible: false, Component: FleetSeparationInstrument, variants: [{ id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: FleetSeparationCompact }] },
   { id: 'fleet-ops', labelKey: 'map:instrumentRegistry.fleetOps', defaultClassName: 'absolute right-3 bottom-3 z-[1000]', defaultVisible: false, Component: FleetOpsInstrument, variants: [{ id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: FleetOpsCompact }] },
   { id: 'fleet-radar', labelKey: 'map:instrumentRegistry.fleetRadar', defaultClassName: 'absolute right-[260px] bottom-3 z-[1000]', defaultVisible: false, Component: FleetRadarInstrument },
-  { id: 'fleet-battery', labelKey: 'map:instrumentRegistry.fleetBattery', defaultClassName: 'absolute right-3 top-[480px] z-[1000]', defaultVisible: false, Component: FleetBatteryInstrument, variants: [{ id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: FleetBatteryCompact }] },
+  ...VISION_INSTRUMENTS,
   { id: 'in-flight-adjust', profiles: ['air'], labelKey: 'map:instrumentRegistry.inFlightAdjust', defaultClassName: 'absolute left-[124px] top-[540px] z-[1000]', defaultVisible: false, Component: InFlightAdjustInstrument, variants: [
     { id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: () => <InFlightAdjustInstrument variant="compact" /> },
     { id: 'bar', labelKey: 'map:instrumentDisplay.bar', Component: () => <InFlightAdjustInstrument variant="bar" /> },

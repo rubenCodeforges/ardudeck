@@ -28,6 +28,7 @@ import type {
   BoundingBox,
 } from '../../shared/mission-library-types.js';
 import { MISSION_FILE_VERSION } from '../../shared/mission-library-types.js';
+import { sanitizeGuides } from '../../shared/guide-types.js';
 import {
   migrateStoredMission,
   migrateSavePayload,
@@ -219,6 +220,7 @@ export class LocalMissionLibraryProvider implements MissionLibraryProvider {
       groups: v2Payload.groups,
       items: v2Payload.items,
       homePosition: v2Payload.homePosition,
+      guides: sanitizeGuides(v2Payload.guides),
     };
     writeJson(join(this.missionsDir, `${id}.json`), storedMission);
 
@@ -268,6 +270,7 @@ export class LocalMissionLibraryProvider implements MissionLibraryProvider {
       groups: original.groups,
       items: original.items,
       homePosition: original.homePosition,
+      guides: original.guides,
     });
   }
 

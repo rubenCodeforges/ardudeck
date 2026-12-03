@@ -99,5 +99,12 @@
     "selected": "Selected only",
     "selectedTip": "Draw only the selected vehicle's flight path",
     "title": "Mission paths"
+  },
+  "mesh": {
+    "hops_one": "{{count}} hop",
+    "hops_other": "{{count}} hops",
+    "noRoute": "no mesh",
+    "unreachableTip": "No mesh route from the ground node to this aircraft",
+    "pathTip": "Mesh: {{hops}} hops to the ground node, weakest link cost {{cost}}"
   }
 }

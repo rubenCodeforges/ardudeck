@@ -178,7 +178,8 @@
     "processes": "Procesos",
     "services": "Servicios",
     "status": "Estado",
-    "terminal": "Terminal"
+    "terminal": "Terminal",
+    "meshNode": "Nodo mesh"
   },
   "processes": {
     "count": "{{count}} procesos",
@@ -457,5 +458,51 @@
     "unavailable": "Terminal no disponible",
     "unavailableHint": "Conéctate al agente de el ordenador de a bordo para abrir una sesión de terminal."
   },
-  "waitingAgent": "Esperando la conexión del agente..."
+  "waitingAgent": "Esperando la conexión del agente...",
+  "mesh": {
+    "title": "Flota mesh",
+    "hint": "Los nodos con la imagen ArduDeck Mesh se emparejan con la clave de flota de su mesh.txt.",
+    "fleetKey": "Clave de flota",
+    "fleetKeySaved": "Clave de flota (guardada)",
+    "address": "Dirección del nodo de tierra (opcional, se encuentra sola)",
+    "scan": "Buscar nodos",
+    "scanning": "Buscando",
+    "none": "Ningún nodo respondió.",
+    "node": "Nodo {{node}}",
+    "wrongKey": "Clave de flota distinta",
+    "connect": "Conectar"
+  },
+  "meshNode": {
+    "notMesh": "Este agente no es un nodo ArduDeck Mesh.",
+    "thisNode": "Este nodo",
+    "ground": "Tierra",
+    "air": "Aeronave",
+    "links": "Enlaces mesh",
+    "noLinks": "Aún no se oye ningún vecino.",
+    "setup": "Configuración del nodo",
+    "setupHint": "Ajusta el ID de sistema y el puerto MAVLink de la aeronave, activa la firma de flota y da a este nodo el mismo número. Los cambios de parámetros se abren antes para revisión.",
+    "nodeNumber": "Número de nodo",
+    "serialPort": "Pi conectada a",
+    "serialN": "SERIAL{{n}}",
+    "apply": "Aplicar",
+    "applying": "Aplicando",
+    "reason": "Nodo ArduDeck Mesh {{node}}",
+    "noFc": "No hay controladora de vuelo conectada",
+    "sameNode": "Ya tiene este número",
+    "nodeRestarts": "El nodo reinicia su mesh con el nuevo número",
+    "state": {
+      "pending": "Esperando",
+      "ok": "Hecho",
+      "skipped": "Omitido",
+      "failed": "Error"
+    },
+    "step": {
+      "params": "Parámetros de la controladora",
+      "signing": "Firma de flota",
+      "node": "Número de nodo"
+    },
+    "signingOptIn": "Activar la firma de flota",
+    "signingWarning": "Con la firma activa, solo ArduDeck con esta clave de flota puede controlar la aeronave. Otra estación de tierra o una instalación nueva queda bloqueada hasta desactivar la firma por USB.",
+    "signingOff": "Desactivar la firma en esta aeronave"
+  }
 }

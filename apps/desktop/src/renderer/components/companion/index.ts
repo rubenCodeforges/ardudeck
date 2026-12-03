@@ -17,6 +17,7 @@ export const COMPANION_PANEL_COMPONENTS = {
   extensions: { component: 'CompanionExtensionsPanel', titleKey: 'companion:panels.extensions' },
   droneBridgeStatus: { component: 'CompanionDroneBridgeStatusPanel', titleKey: 'companion:panels.droneBridgeStatus' },
   droneBridgeSettings: { component: 'CompanionDroneBridgeSettingsPanel', titleKey: 'companion:panels.droneBridgeSettings' },
+  meshNode: { component: 'CompanionMeshNodePanel', titleKey: 'companion:panels.meshNode' },
 } as const;
 
 export type CompanionPanelId = keyof typeof COMPANION_PANEL_COMPONENTS;

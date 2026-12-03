@@ -136,7 +136,9 @@
     "waypointCount": "{{count}} waypoint",
     "exists": "Burada “{{name}}” adlı bir proje zaten var.",
     "replace": "Değiştir",
-    "saveCopy": "Kopya olarak kaydet"
+    "saveCopy": "Kopya olarak kaydet",
+    "guideCount_one": "{{count}} kılavuz veya işaretçi",
+    "guideCount_other": "{{count}} kılavuz ve işaretçi"
   },
   "surveyAreaBrowser": {
     "alreadyLocal": " · zaten bu bilgisayarda",

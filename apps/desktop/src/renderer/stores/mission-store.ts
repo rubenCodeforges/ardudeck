@@ -266,6 +266,21 @@ function adoptOrphanItems(
   return { items: nextItems, groups: [...groups, recovered] };
 }
 
+export interface PlannerProjectRef {
+  /** Library id when the plan came from or went to the library; absent for plans loaded from a file. */
+  id?: string;
+  name: string;
+  description: string;
+  site?: string;
+  tags: string[];
+}
+
+/** Plan name taken from a file path: the file name without folder and extensions. */
+export function projectNameFromPath(filePath: string): string {
+  const file = filePath.split(/[\\/]/).pop() ?? '';
+  return file.replace(/(\.(mission|survey))?\.[^.]+$/i, '').trim();
+}
+
 interface MissionStore {
   // State
   missionItems: MissionItem[];
@@ -481,6 +496,9 @@ interface MissionStore {
     inserts: Array<{ afterSeq: number; latitude: number; longitude: number; altitude: number; frame?: AltReferenceFrame }>;
   }) => void;
   clearMission: () => void;
+  /** The library project this plan was opened from or last saved as; prefills the next Save project. */
+  projectRef: PlannerProjectRef | null;
+  setProjectRef: (ref: PlannerProjectRef | null) => void;
 
   // UI state
   setSelectedSeq: (seq: number | null) => void;
@@ -744,6 +762,7 @@ export const useMissionStore = create<MissionStore>((set, get) => ({
   hasTerrainCollisions: false,
   loadCounter: 0,
   lastUploadedAt: null,
+  projectRef: null,
   lastUploadedGroupIds: [],
   lastUploadedItemCount: 0,
   pendingUploadGroupIds: [],
@@ -1382,6 +1401,7 @@ export const useMissionStore = create<MissionStore>((set, get) => ({
     // for the debounce) so a New + close doesn't resurrect the old mission.
     clearMissionAutosave();
     set({
+      projectRef: null,
       missionItems: [],
       groups: [],
       homePosition: null,
@@ -1888,6 +1908,8 @@ export const useMissionStore = create<MissionStore>((set, get) => ({
   },
 
   // For file loading (toolbar handles toast via showToast prop)
+  setProjectRef: (projectRef) => set({ projectRef }),
+
   setMissionItemsFromFile: (items: MissionItem[], groups?: Group[]) => {
     // Extract home waypoint: seq=0 with current=true is the home/launch position.
     // In QGC WPL format: "0  1  0  16  ..." where second field (current=1) marks home.
@@ -1938,6 +1960,7 @@ export const useMissionStore = create<MissionStore>((set, get) => ({
       progress: null,
       isDirty: false,
       error: null,
+      projectRef: null,
       loadCounter: get().loadCounter + 1,
     });
   },

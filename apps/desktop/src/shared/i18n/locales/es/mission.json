@@ -940,7 +940,12 @@
     "openAsCopy": "Abrir como copia",
     "loadShared": "Cargar la versión compartida",
     "copyName": "{{name}} (de {{who}})",
-    "shareButton": "Compartir misión"
+    "shareButton": "Compartir misión",
+    "includeGuides_one": "{{count}} guía o marcador de este plan",
+    "includeGuides_many": "{{count}} guías y marcadores de este plan",
+    "includeGuides_other": "{{count}} guías y marcadores de este plan",
+    "guides": "Guías",
+    "guidesReplace": "Reemplazar las guías de este plan"
   },
   "hazards": {
     "title": "El tramo {{from}} a {{to}} cruza el peligro \"{{zone}}\"",

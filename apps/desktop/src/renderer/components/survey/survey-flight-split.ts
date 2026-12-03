@@ -42,10 +42,14 @@ export function buildFlightSplitEntries(args: {
   return sorties.map((slice, i) => {
     // each flight keeps only its own whole lines, renumbered from its first waypoint
     const offset = slice.length > 0 ? result.waypoints.indexOf(slice[0]!) : -1;
-    const legStarts = offset < 0 ? undefined : (result.legStarts ?? [])
-      .filter((s) => s >= offset && s + 1 < offset + slice.length)
-      .map((s) => s - offset);
-    const items = surveyToMissionItems({ ...result, waypoints: slice, legStarts }, fullConfig, firmware);
+    const allStarts = result.legStarts ?? [];
+    const allEnds = result.legEnds && result.legEnds.length === allStarts.length ? result.legEnds : allStarts.map((s) => s + 1);
+    const kept = offset < 0 ? [] : allStarts
+      .map((s, k) => ({ s, e: allEnds[k]! }))
+      .filter(({ s, e }) => s >= offset && e < offset + slice.length);
+    const legStarts = offset < 0 ? undefined : kept.map(({ s }) => s - offset);
+    const legEnds = offset < 0 ? undefined : kept.map(({ e }) => e - offset);
+    const items = surveyToMissionItems({ ...result, waypoints: slice, legStarts, legEnds }, fullConfig, firmware);
     const group = createManualGroup({
       name: `${baseName} · ${isCorridor && mode === 'sections' ? t('survey:surveyConfigPanel.sectionWord') : t('survey:surveyConfigPanel.flightWord')} ${i + 1}/${sorties.length}`,
       color: GROUP_COLOR_PALETTE[i % GROUP_COLOR_PALETTE.length]!,

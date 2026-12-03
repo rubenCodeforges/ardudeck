@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { Pentagon, Spline, MapPin, Eye, EyeOff, Crosshair, Grid3x3, Trash2, Tag, FileUp, ListPlus, Plus, Layers } from 'lucide-react';
+import { Pentagon, Spline, MapPin, Eye, EyeOff, Crosshair, Grid3x3, Trash2, Tag, FileUp, FileDown, ListPlus, Plus, Layers, FolderClosed, Globe } from 'lucide-react';
 import {
   useGuideStore,
+  isMarker,
   GUIDE_ROLES,
   GUIDE_ROLE_COLORS,
   GUIDE_PALETTE,
@@ -10,6 +12,9 @@ import {
   type GuideGeometry,
   type GuideRole,
 } from '../../stores/guide-store';
+import { ExportGuidesDialog } from '../guides/ExportGuidesDialog';
+import { MARKER_ICON_GLYPHS } from '../guides/marker-icons';
+import { MarkerCoordsInput } from '../guides/MarkerCoordsInput';
 import { startPick } from '../../modules/module-map-registry';
 import { polygonArea } from '../survey/geo-math';
 import { SurveyedPointsDialog } from './SurveyedPointsDialog';
@@ -50,18 +55,25 @@ function Section({ icon, title, action, children, flush }: {
 }
 
 function GuideRow({ guide }: { guide: MapGuide }): JSX.Element {
-  const { t } = useTranslation();
-  const { patchGuide, toggleGuide, removeGuide, focusGuide, startSurveyFromGuide } = useGuideStore.getState();
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  const { t, i18n } = useTranslation();
+  const { patchGuide, toggleGuide, removeGuide, focusGuide, startSurveyFromGuide, setGuideInProject, openMarker } = useGuideStore.getState();
+  const marker = isMarker(guide);
+  const inProject = guide.scope === 'project';
+  const [paletteAt, setPaletteAt] = useState<{ left: number; top: number } | null>(null);
+  const paletteOpen = paletteAt !== null;
+  const setPaletteOpen = (open: boolean) => { if (!open) setPaletteAt(null); };
   const [confirmDelete, setConfirmDelete] = useState(false);
   const geometry = geometryOf(guide);
-  const Icon = GEOMETRY_ICON[geometry];
+  const Icon = marker ? MARKER_ICON_GLYPHS[guide.icon ?? 'pin'] : GEOMETRY_ICON[geometry];
+
   const canSurvey = geometry === 'polygon' ? guide.polygon.length >= 3 : geometry === 'line' ? guide.polygon.length >= 2 : false;
-  const size = geometry === 'polygon'
-    ? t('mission:guidesPanel.hectares', { value: (polygonArea(guide.polygon) / 10_000).toFixed(1) })
-    : geometry === 'line'
-      ? t('mission:guidesPanel.km', { value: lineKm(guide.polygon).toFixed(2) })
-      : t('mission:guidesPanel.points', { count: guide.polygon.length });
+  const size = marker
+    ? (guide.markedAt ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' }).format(guide.markedAt) : '')
+    : geometry === 'polygon'
+      ? t('mission:guidesPanel.hectares', { value: (polygonArea(guide.polygon) / 10_000).toFixed(1) })
+      : geometry === 'line'
+        ? t('mission:guidesPanel.km', { value: lineKm(guide.polygon).toFixed(2) })
+        : t('mission:guidesPanel.points', { count: guide.polygon.length });
   const iconBtn = 'w-7 h-7 grid place-items-center rounded-md text-content-tertiary hover:text-content hover:bg-surface-raised transition-colors';
   const pinned = confirmDelete || paletteOpen;
 
@@ -70,15 +82,22 @@ function GuideRow({ guide }: { guide: MapGuide }): JSX.Element {
       <div className="relative shrink-0">
         <button
           type="button"
-          onClick={() => setPaletteOpen((o) => !o)}
+          onClick={(e) => {
+            if (paletteOpen) { setPaletteAt(null); return; }
+            const r = e.currentTarget.getBoundingClientRect();
+            setPaletteAt({ left: r.left, top: r.bottom + 4 });
+          }}
           className={`w-8 h-8 rounded-lg grid place-items-center transition-opacity ${guide.visible ? '' : 'opacity-40 grayscale'}`}
           style={{ backgroundColor: `${guide.color}22` }}
           data-tip={t('mission:guidesPanel.color')}
         >
           <Icon className="w-4 h-4" style={{ color: guide.color }} />
         </button>
-        {paletteOpen && (
-          <div className="absolute left-0 top-full mt-1 z-20 grid grid-cols-4 gap-1 p-1.5 rounded-lg border border-subtle bg-surface-solid shadow-xl">
+        {paletteAt && createPortal(
+          <>
+          {/* the section card clips overflow, so the palette renders on the body */}
+          <div className="fixed inset-0 z-[9998]" onMouseDown={() => setPaletteAt(null)} />
+          <div className="fixed z-[9999] grid grid-cols-4 gap-1 p-1.5 rounded-lg border border-subtle bg-surface-solid shadow-xl" style={{ left: paletteAt.left, top: paletteAt.top }}>
             {GUIDE_PALETTE.map((c) => (
               <button
                 key={c}
@@ -90,6 +109,8 @@ function GuideRow({ guide }: { guide: MapGuide }): JSX.Element {
               />
             ))}
           </div>
+          </>,
+          document.body,
         )}
       </div>
 
@@ -113,15 +134,15 @@ function GuideRow({ guide }: { guide: MapGuide }): JSX.Element {
           >
             {GUIDE_ROLES.map((r) => <option key={r} value={r}>{t(`mission:guidesPanel.roles.${r}`)}</option>)}
           </select>
-          <span>·</span>
-          <span className="font-mono tabular-nums shrink-0">{size}</span>
+          {size && <span>·</span>}
+          {size && <span className="font-mono tabular-nums shrink-0">{size}</span>}
           {guide.holes.length > 0 && <span className="shrink-0">· {t('mission:guidesPanel.holes', { count: guide.holes.length })}</span>}
           {(guide.source || guide.notes) && <span className="truncate" data-tip={guide.notes}>· {guide.source ?? guide.notes}</span>}
         </div>
       </div>
 
       <div className={`items-center gap-0.5 shrink-0 ${pinned ? 'flex' : 'hidden group-hover:flex group-focus-within:flex'}`}>
-        <button type="button" className={iconBtn} onClick={() => focusGuide(guide.id)} data-tip={t('mission:guidesPanel.zoomTo')}>
+        <button type="button" className={iconBtn} onClick={() => { if (marker) { if (!guide.visible) toggleGuide(guide.id); openMarker(guide.id); } else focusGuide(guide.id); }} data-tip={t('mission:guidesPanel.zoomTo')}>
           <Crosshair className="w-3.5 h-3.5" />
         </button>
         {canSurvey && (
@@ -139,6 +160,16 @@ function GuideRow({ guide }: { guide: MapGuide }): JSX.Element {
           {confirmDelete ? t('mission:guidesPanel.confirmDelete') : <Trash2 className="w-3.5 h-3.5" />}
         </button>
       </div>
+      <button
+        type="button"
+        className={`${iconBtn} shrink-0 relative`}
+        onClick={() => setGuideInProject(guide.id, !inProject)}
+        data-tip={inProject ? t('map:markers.scopeProjectTip') : t('map:markers.scopeGlobalTip')}
+        aria-label={inProject ? t('map:markers.scopeProject') : t('map:markers.scopeGlobal')}
+      >
+        {inProject ? <FolderClosed className="w-3.5 h-3.5 text-sky-500" /> : <Globe className="w-3.5 h-3.5 text-violet-500" />}
+        {inProject && guide.unsaved && <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-500" />}
+      </button>
       <button type="button" className={`${iconBtn} shrink-0`} onClick={() => toggleGuide(guide.id)} data-tip={guide.visible ? t('mission:guidesPanel.hide') : t('mission:guidesPanel.show')}>
         {guide.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
       </button>
@@ -163,6 +194,12 @@ export function GuidesPanel(): JSX.Element {
   const [drawing, setDrawing] = useState<GuideGeometry | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [pointsDialog, setPointsDialog] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const projectDeletions = useGuideStore((s) => s.projectDeletions);
+  const markers = useMemo(() => guides.filter((g) => isMarker(g)).sort((a, b) => (b.markedAt ?? 0) - (a.markedAt ?? 0)), [guides]);
+  const shapes = useMemo(() => guides.filter((g) => !isMarker(g)), [guides]);
+  const unsaved = guides.filter((g) => g.scope === 'project' && g.unsaved).length;
+  const projectCount = guides.filter((g) => g.scope === 'project').length;
   const [notice, setNotice] = useState<{ text: string; ok: boolean } | null>(null);
   const showToast = (text: string, kind: 'success' | 'error') => setNotice({ text, ok: kind === 'success' });
   const anyHidden = guides.some((g) => !g.visible);
@@ -174,7 +211,7 @@ export function GuidesPanel(): JSX.Element {
       const points = await startPick(t(`mission:guidesPanel.drawPrompt.${geometry}`), geometry === 'line' ? 'path' : geometry === 'points' ? 'point' : 'polygon');
       if (!points || points.length === 0) return;
       const n = useGuideStore.getState().guides.filter((g) => geometryOf(g) === geometry).length + 1;
-      const guide = upsertGuide({ name: t(`mission:guidesPanel.defaultName.${geometry}`, { n }), kind: geometry, polygon: points, role: geometry === 'points' ? 'note' : 'area' });
+      const guide = upsertGuide({ name: t(`mission:guidesPanel.defaultName.${geometry}`, { n }), kind: geometry, polygon: points, role: geometry === 'points' ? 'note' : 'area', scope: 'project' });
       focusGuide(guide.id);
     } finally {
       setDrawing(null);
@@ -184,8 +221,8 @@ export function GuidesPanel(): JSX.Element {
   const runTool = (id: (typeof ADD_TOOLS)[number]['id']) => {
     if (id === 'import') {
       void importGuides().then((res) => {
-        if (res.ok) showToast(t('mission:guidesButton.added', { count: res.count }), 'success');
-        else if (res.error) showToast(res.error, 'error');
+        if (res.ok && !res.pending) showToast(t('mission:guidesButton.added', { count: res.count ?? 0 }), 'success');
+        else if (!res.ok && res.error) showToast(res.error, 'error');
       });
     } else if (id === 'enter') {
       setPointsDialog(true);
@@ -218,6 +255,9 @@ export function GuidesPanel(): JSX.Element {
             );
           })}
         </div>
+        <div className="mt-2.5">
+          <MarkerCoordsInput onAdded={(name) => showToast(t('map:markers.dropped', { name }), 'success')} />
+        </div>
         {drawing && <div className="mt-2 text-[11px] text-content-secondary">{t(`mission:guidesPanel.drawPrompt.${drawing}`)}</div>}
         {notice && (
           <div className={`mt-2 text-[11px] ${notice.ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500'}`}>{notice.text}</div>
@@ -230,6 +270,11 @@ export function GuidesPanel(): JSX.Element {
         flush
         action={
           <div className="flex items-center gap-0.5">
+            {guides.length > 0 && (
+              <button type="button" className={headerBtn} onClick={() => setExporting(true)} data-tip={t('map:markers.export')}>
+                <FileDown className="w-3.5 h-3.5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setShowLabels(!showLabels)}
@@ -258,16 +303,37 @@ export function GuidesPanel(): JSX.Element {
           </div>
         }
       >
+        {(unsaved > 0 || projectDeletions > 0) && (
+          <div className="px-3 py-2 border-b border-subtle bg-amber-500/10 text-[11px] text-content">
+            {t('map:markers.unsavedPlanHint', { count: unsaved + projectDeletions })}
+          </div>
+        )}
         {guides.length === 0 ? (
           <div className="px-3 py-6 text-center text-[11px] text-content-tertiary">{t('mission:guidesPanel.empty')}</div>
         ) : (
-          <div className="divide-y divide-subtle">
-            {guides.map((g) => <GuideRow key={g.id} guide={g} />)}
-          </div>
+          <>
+            {markers.length > 0 && (
+              <>
+                <div className="px-3 pt-2 pb-1 text-[10px] font-medium uppercase tracking-wide text-content-tertiary">{t('map:markers.title')} · {markers.length}</div>
+                <div className="divide-y divide-subtle">
+                  {markers.map((g) => <GuideRow key={g.id} guide={g} />)}
+                </div>
+              </>
+            )}
+            {shapes.length > 0 && (
+              <>
+                {markers.length > 0 && <div className="px-3 pt-3 pb-1 text-[10px] font-medium uppercase tracking-wide text-content-tertiary border-t border-subtle">{t('map:markers.fileGuides')} · {shapes.length}</div>}
+                <div className="divide-y divide-subtle">
+                  {shapes.map((g) => <GuideRow key={g.id} guide={g} />)}
+                </div>
+              </>
+            )}
+          </>
         )}
       </Section>
 
       {pointsDialog && <SurveyedPointsDialog onClose={() => setPointsDialog(false)} showToast={showToast} />}
+      {exporting && <ExportGuidesDialog initialScope={projectCount > 0 ? 'project' : 'all'} onClose={() => setExporting(false)} />}
     </div>
   );
 }

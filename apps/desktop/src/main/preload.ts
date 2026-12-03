@@ -3,12 +3,13 @@
  * Exposes safe APIs to the renderer process
  */
 
+import type { FleetParamReadResult, FleetParamWrite, FleetParamWriteResult, FleetParamProgress } from '../shared/fleet-param-types.js';
 import type { OsIntegrationInfo, OsLinksState, OsDiscoveredVehicle } from '../shared/ardudeck-os-types.js';
 import type { CameraStartPhase } from '../shared/camera-types.js';
 import type { GpsDiagEvent } from '../shared/gps-diagnostics-types.js';
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { UserModel, UserModelsApi } from '../shared/scene-models/user-models.js';
-import { IPC_CHANNELS, type ConnectOptions, type ConnectionState, type ConsoleLogEntry, type SavedLayout, type SettingsStoreSchema, type MSPConnectOptions, type MSPConnectionState, type MSPTelemetryData, type SitlConfig, type SitlStatus, type SitlExitData, type VirtualRCState, type ArduPilotSitlConfig, type ArduPilotSitlStatus, type ArduPilotSitlExitData, type ArduPilotSitlStartedData, type ArduPilotFlightGearConfig, type ArduPilotSitlDownloadProgress, type ArduPilotSitlBinaryInfo, type ArduPilotFrameCatalog, type ArduPilotVehicleType, type ArduPilotSitlBuild, type ArduPilotReleaseTrack, type Px4SitlConfig, type Px4SitlStatus, type Px4SitlExitData, type Px4SitlStartedData, type Px4SitlDownloadProgress, type Px4SitlBinaryInfo, type Px4ReleaseTrack, type SwarmSitlConfig, type SwarmSitlStatus, type SwarmInstanceStatus, type SwarmSitlLogLine, type AppUpdateInfo, type SigningStatus, type TelemetrySpeed, type LegacyStreamConsentRequest, type StatusMessage, type TileCacheStats, type TileCacheDownloadProgress, type TileCacheSettings, type TileCacheDownloadRegion, type CompanionConnectOptions, type CompanionConnectionIpcState, type CompanionDiscoveryResult, type TransportInfoIpc, type VehicleInfoIpc, type SetActiveSelectionPayload, type VehicleCommand, type MissionVehicleProgress, type OrchestrationIntentIpc, type OrchestrationStatusIpc, type OrchestratorSource, type OrchestratorStatus, type CameraSourceConfig, type CameraStartResult, type CameraMediaActionResult, type CameraMediaItem, type MediaEngineStatus, type GimbalCommand, type CameraCommand, type VideoStreamInfoIpc, type GimbalAttitudeIpc, type GimbalInfoIpc, type FrameBlueprintResult, type FrameBlueprintRequest } from '../shared/ipc-channels.js';
+import { IPC_CHANNELS, type ConnectOptions, type ConnectionState, type ConsoleLogEntry, type SavedLayout, type SettingsStoreSchema, type MSPConnectOptions, type MSPConnectionState, type MSPTelemetryData, type SitlConfig, type SitlStatus, type SitlExitData, type VirtualRCState, type ArduPilotSitlConfig, type ArduPilotSitlStatus, type ArduPilotSitlExitData, type ArduPilotSitlStartedData, type ArduPilotFlightGearConfig, type ArduPilotSitlDownloadProgress, type ArduPilotSitlBinaryInfo, type ArduPilotFrameCatalog, type ArduPilotVehicleType, type ArduPilotSitlBuild, type ArduPilotReleaseTrack, type Px4SitlConfig, type Px4SitlStatus, type Px4SitlExitData, type Px4SitlStartedData, type Px4SitlDownloadProgress, type Px4SitlBinaryInfo, type Px4ReleaseTrack, type SwarmSitlConfig, type SwarmSitlStatus, type SwarmInstanceStatus, type SwarmSitlLogLine, type AppUpdateInfo, type SigningStatus, type TelemetrySpeed, type LegacyStreamConsentRequest, type StatusMessage, type TileCacheStats, type TileCacheDownloadProgress, type TileCacheSettings, type TileCacheDownloadRegion, type CompanionConnectOptions, type CompanionConnectionIpcState, type CompanionDiscoveryResult, type MeshScanOptions, type MeshSettings, type RemoteDeckStatus, type RemoteDeckLayout, type PhonePairStatus, type LinkStation, type LinkStationTarget, type LinkClientStatus, type LinkBondStatus, type LinkBondNotice, type CameraFeedbackIpc, type ViewSettingsMirrorSnapshot, type MeshNodeFound, type MeshTopology, type TransportInfoIpc, type VehicleInfoIpc, type SetActiveSelectionPayload, type VehicleCommand, type MissionVehicleProgress, type OrchestrationIntentIpc, type OrchestrationStatusIpc, type OrchestratorSource, type OrchestratorStatus, type CameraSourceConfig, type CameraStartResult, type CameraMediaActionResult, type CameraMediaItem, type MediaEngineStatus, type GimbalCommand, type CameraCommand, type VideoStreamInfoIpc, type GimbalAttitudeIpc, type GimbalInfoIpc, type FrameBlueprintResult, type FrameBlueprintRequest } from '../shared/ipc-channels.js';
 import type { SigningAuditSnapshot } from '../shared/signing-audit-types.js';
 import type { LanguageState } from './i18n-main.js';
 import type { DroneCanParam, DroneCanParamValue, DroneCanResult, DroneCanState } from '../shared/dronecan-types.js';
@@ -22,7 +23,7 @@ import type { ExportArea } from '../shared/kml-export.js';
 import type { AuthoredObstacle } from '../shared/sim-obstacle-types.js';
 import type { TrafficBatch, TrafficConfig, TrafficSource, ViewportBbox } from '../shared/traffic-types.js';
 import type { NtripConfig, NtripStatus, NtripSourcetableResult } from '../shared/ntrip-types.js';
-import type { SystemInfo, NetworkInfo, MetricsData, ProcessInfo, LogEntry, FileEntry, ServiceInfo, ServiceAction, ContainerInfo, ContainerAction, ExtensionInfo } from '@ardudeck/companion-types';
+import type { SystemInfo, NetworkInfo, MetricsData, ProcessInfo, LogEntry, FileEntry, ServiceInfo, ServiceAction, ContainerInfo, ContainerAction, ExtensionInfo, MeshInfo } from '@ardudeck/companion-types';
 import type { CargoDetail, InstalledModule, ModuleProgress, PublicCargo, UpdateAvailable } from '../shared/module-types.js';
 import type { AppProgress, HangarApp, InstalledApp } from '../shared/app-types.js';
 import type { ParamChange, ParamCheckpoint } from '../shared/param-history-types.js';
@@ -59,6 +60,8 @@ import type {
   TrainerLive,
   TrainerStatus,
 } from '../shared/trainer-types.js';
+import type { UdpVehicleSighting } from '../shared/udp-vehicle-types.js';
+import type { GuideExportFormat, GuideImportFormat } from '../shared/guide-files.js';
 import { BASEMAP_IPC, type ModuleBasemapInfo } from '../shared/basemap-types.js';
 import type { SceneMeshEntry, TileSourceEntry } from '../shared/tile-source-types.js';
 import type { TerrainUplinkStatus } from '../shared/tile-source-types.js';
@@ -649,6 +652,12 @@ const api = {
     return () => ipcRenderer.removeListener(IPC_CHANNELS.TELEMETRY_BATCH, handler);
   },
 
+  onCameraFeedback: (callback: (feedback: CameraFeedbackIpc) => void) => {
+    const handler = (_: unknown, feedback: CameraFeedbackIpc) => callback(feedback);
+    ipcRenderer.on(IPC_CHANNELS.CAMERA_FEEDBACK, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.CAMERA_FEEDBACK, handler);
+  },
+
   // MAVLink STATUSTEXT messages
   onStatusText: (callback: (msg: { severity: number; severityLabel: string; text: string }) => void) => {
     const handler = (_: unknown, msg: { severity: number; severityLabel: string; text: string }) => callback(msg);
@@ -742,6 +751,18 @@ const api = {
     failed: string[];
     error?: string;
   }> => ipcRenderer.invoke(IPC_CHANNELS.PARAM_SET_BATCH, params),
+
+  fleetParamsRead: (keys: string[], paramIds: string[]): Promise<FleetParamReadResult[]> =>
+    ipcRenderer.invoke(IPC_CHANNELS.FLEET_PARAMS_READ, keys, paramIds),
+
+  fleetParamsWrite: (writes: FleetParamWrite[]): Promise<FleetParamWriteResult[]> =>
+    ipcRenderer.invoke(IPC_CHANNELS.FLEET_PARAMS_WRITE, writes),
+
+  onFleetParamsProgress: (callback: (progress: FleetParamProgress) => void) => {
+    const handler = (_: unknown, progress: FleetParamProgress) => callback(progress);
+    ipcRenderer.on(IPC_CHANNELS.FLEET_PARAMS_PROGRESS, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.FLEET_PARAMS_PROGRESS, handler);
+  },
 
   // Read a batch of params by name (forces fresh values from FC, bypasses cache)
   readParameterBatch: (paramIds: string[]): Promise<{
@@ -998,15 +1019,21 @@ const api = {
   setCurrentWaypoint: (seq: number): Promise<{ success: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.MISSION_SET_CURRENT, seq),
 
-  saveMissionToFile: (items: MissionItem[], format?: 'waypoints' | 'plan' | 'kmz'): Promise<{ success: boolean; filePath?: string; error?: string }> =>
-    ipcRenderer.invoke(IPC_CHANNELS.MISSION_SAVE_FILE, items, format),
+  saveMissionToFile: (items: MissionItem[], format?: 'waypoints' | 'plan' | 'kmz', baseName?: string): Promise<{ success: boolean; filePath?: string; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.MISSION_SAVE_FILE, items, format, baseName),
 
-  loadMissionFromFile: (): Promise<{ success: boolean; items?: MissionItem[]; pkg?: import('../shared/mission-share-types').MissionPackage; error?: string }> =>
+  loadMissionFromFile: (): Promise<{ success: boolean; items?: MissionItem[]; filePath?: string; pkg?: import('../shared/mission-share-types').MissionPackage; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.MISSION_LOAD_FILE),
 
   importSurveyArea: (): Promise<{ success: boolean; error?: string; format?: 'kml' | 'geojson'; content?: string; fileName?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.MISSION_IMPORT_AREA),
 
+  guidesImportFile: (): Promise<{ success: boolean; error?: string; format?: GuideImportFormat; content?: string; fileName?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.GUIDES_IMPORT_FILE),
+  guidesExportFile: (req: { defaultName: string; format: GuideExportFormat; content: string }): Promise<{ success: boolean; error?: string; filePath?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.GUIDES_EXPORT_FILE, req),
+  saveHtmlAsPdf: (req: { defaultName: string; html: string; landscape?: boolean; pageSize?: 'A4' | 'Letter' }): Promise<string | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.DIALOG_SAVE_HTML_AS_PDF, req),
   pickFolder: (title?: string): Promise<string | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.DIALOG_PICK_FOLDER, title),
 
@@ -1052,6 +1079,15 @@ const api = {
    * cached one on mount and subscribes for live pushes. See IPC_CHANNELS.
    * MISSION_MIRROR.
    */
+  publishMapOverlaysMirror: (snapshot: unknown): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.MAP_OVERLAYS_MIRROR, snapshot),
+  requestMapOverlaysMirror: (): Promise<unknown> =>
+    ipcRenderer.invoke(IPC_CHANNELS.MAP_OVERLAYS_MIRROR_REQUEST),
+  onMapOverlaysMirror: (callback: (snapshot: unknown) => void) => {
+    const handler = (_: unknown, snapshot: unknown) => callback(snapshot);
+    ipcRenderer.on(IPC_CHANNELS.MAP_OVERLAYS_MIRROR, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.MAP_OVERLAYS_MIRROR, handler);
+  },
   publishMissionMirror: (snapshot: MissionMirrorSnapshot): Promise<void> =>
     ipcRenderer.invoke(IPC_CHANNELS.MISSION_MIRROR, snapshot),
   requestMissionMirror: (): Promise<MissionMirrorSnapshot | null> =>
@@ -1060,6 +1096,17 @@ const api = {
     const handler = (_: unknown, snapshot: MissionMirrorSnapshot) => callback(snapshot);
     ipcRenderer.on(IPC_CHANNELS.MISSION_MIRROR, handler);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.MISSION_MIRROR, handler);
+  },
+
+  /** Live view-settings mirror (SVT/HUD camera settings, Fighter HUD, instruments, theme/units). */
+  publishViewSettingsMirror: (snapshot: ViewSettingsMirrorSnapshot): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.VIEW_SETTINGS_MIRROR, snapshot),
+  requestViewSettingsMirror: (): Promise<ViewSettingsMirrorSnapshot | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.VIEW_SETTINGS_MIRROR_REQUEST),
+  onViewSettingsMirror: (callback: (snapshot: ViewSettingsMirrorSnapshot) => void) => {
+    const handler = (_: unknown, snapshot: ViewSettingsMirrorSnapshot) => callback(snapshot);
+    ipcRenderer.on(IPC_CHANNELS.VIEW_SETTINGS_MIRROR, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.VIEW_SETTINGS_MIRROR, handler);
   },
 
   onMissionReached: (callback: (seq: number) => void) => {
@@ -1204,6 +1251,24 @@ const api = {
     const handler = (_: unknown, state: LanguageState) => callback(state);
     ipcRenderer.on(IPC_CHANNELS.I18N_LANGUAGE_CHANGED, handler);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.I18N_LANGUAGE_CHANGED, handler);
+  },
+
+  remoteDeckStart: (): Promise<RemoteDeckStatus> => ipcRenderer.invoke(IPC_CHANNELS.REMOTE_DECK_START),
+  remoteDeckStop: (): Promise<RemoteDeckStatus> => ipcRenderer.invoke(IPC_CHANNELS.REMOTE_DECK_STOP),
+  remoteDeckStatus: (): Promise<RemoteDeckStatus> => ipcRenderer.invoke(IPC_CHANNELS.REMOTE_DECK_STATUS),
+  remoteDeckKick: (clientId: string): Promise<RemoteDeckStatus> => ipcRenderer.invoke(IPC_CHANNELS.REMOTE_DECK_KICK, clientId),
+  remoteDeckGetLayout: (): Promise<RemoteDeckLayout | null> => ipcRenderer.invoke(IPC_CHANNELS.REMOTE_DECK_LAYOUT_GET),
+  remoteDeckSetLayout: (layout: RemoteDeckLayout): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.REMOTE_DECK_LAYOUT, layout),
+  requestRemoteDeckLayout: (): Promise<RemoteDeckLayout | null> => ipcRenderer.invoke(IPC_CHANNELS.REMOTE_DECK_LAYOUT_GET),
+  onRemoteDeckLayout: (callback: (layout: RemoteDeckLayout) => void) => {
+    const handler = (_: unknown, layout: RemoteDeckLayout) => callback(layout);
+    ipcRenderer.on(IPC_CHANNELS.REMOTE_DECK_LAYOUT, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.REMOTE_DECK_LAYOUT, handler);
+  },
+  onRemoteDeckStatusChanged: (callback: (status: RemoteDeckStatus) => void) => {
+    const handler = (_: unknown, status: RemoteDeckStatus) => callback(status);
+    ipcRenderer.on(IPC_CHANNELS.REMOTE_DECK_STATUS_CHANGED, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.REMOTE_DECK_STATUS_CHANGED, handler);
   },
 
   // Settings/Vehicle profiles
@@ -1547,6 +1612,45 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.MAVLINK_FORWARD_STOP),
   mavlinkForwardStatus: (): Promise<unknown> =>
     ipcRenderer.invoke(IPC_CHANNELS.MAVLINK_FORWARD_STATUS),
+  phonePairStart: (): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_START),
+  phonePairStop: (): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_STOP),
+  phonePairStatus: (): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_STATUS),
+  phonePairSetCommands: (allow: boolean): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_SET_COMMANDS, allow),
+  phonePairKick: (host: string, port: number): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_KICK, host, port),
+  phonePairApprove: (host: string, port: number): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_APPROVE, host, port),
+  phonePairDeny: (host: string, port: number): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_DENY, host, port),
+  onPhonePairStatusChanged: (callback: (status: PhonePairStatus) => void) => {
+    const handler = (_: unknown, status: PhonePairStatus) => callback(status);
+    ipcRenderer.on(IPC_CHANNELS.PHONE_PAIR_STATUS_CHANGED, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.PHONE_PAIR_STATUS_CHANGED, handler);
+  },
+  linkNearbyWatch: (): Promise<LinkStation[]> => ipcRenderer.invoke(IPC_CHANNELS.LINK_NEARBY_WATCH),
+  linkNearbyUnwatch: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.LINK_NEARBY_UNWATCH),
+  linkJoin: (target: LinkStationTarget): Promise<{ ok: true; localPort: number } | { ok: false; reason: string }> => ipcRenderer.invoke(IPC_CHANNELS.LINK_JOIN, target),
+  linkJoinCancel: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.LINK_JOIN_CANCEL),
+  linkClientStatus: (): Promise<LinkClientStatus> => ipcRenderer.invoke(IPC_CHANNELS.LINK_CLIENT_STATUS),
+  onLinkClientChanged: (callback: (status: LinkClientStatus) => void) => {
+    const handler = (_: unknown, status: LinkClientStatus) => callback(status);
+    ipcRenderer.on(IPC_CHANNELS.LINK_CLIENT_CHANGED, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.LINK_CLIENT_CHANGED, handler);
+  },
+  linkBondStatus: (): Promise<LinkBondStatus | null> => ipcRenderer.invoke(IPC_CHANNELS.LINK_BOND_STATUS),
+  linkBondPin: (id: string | null): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.LINK_BOND_PIN, id),
+  onLinkBondChanged: (callback: (status: LinkBondStatus | null) => void) => {
+    const handler = (_: unknown, status: LinkBondStatus | null) => callback(status);
+    ipcRenderer.on(IPC_CHANNELS.LINK_BOND_CHANGED, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.LINK_BOND_CHANGED, handler);
+  },
+  onLinkBondEvent: (callback: (notice: LinkBondNotice) => void) => {
+    const handler = (_: unknown, notice: LinkBondNotice) => callback(notice);
+    ipcRenderer.on(IPC_CHANNELS.LINK_BOND_EVENT, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.LINK_BOND_EVENT, handler);
+  },
+  onLinkNearbyChanged: (callback: (stations: LinkStation[]) => void) => {
+    const handler = (_: unknown, stations: LinkStation[]) => callback(stations);
+    ipcRenderer.on(IPC_CHANNELS.LINK_NEARBY_CHANGED, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.LINK_NEARBY_CHANGED, handler);
+  },
 
   // Rendered 3D view RTSP streams
   canvasStreamStart: (path: string): Promise<CanvasStreamStartResult> =>
@@ -2831,6 +2935,23 @@ const api = {
   companionDisconnect: (): Promise<void> =>
     ipcRenderer.invoke(IPC_CHANNELS.COMPANION_DISCONNECT),
 
+  companionMeshSettings: (): Promise<MeshSettings> =>
+    ipcRenderer.invoke(IPC_CHANNELS.COMPANION_MESH_SETTINGS),
+  companionMeshScan: (options: MeshScanOptions): Promise<MeshNodeFound[]> =>
+    ipcRenderer.invoke(IPC_CHANNELS.COMPANION_MESH_SCAN, options),
+  companionMeshConnect: (host: string, port: number): Promise<boolean> =>
+    ipcRenderer.invoke(IPC_CHANNELS.COMPANION_MESH_CONNECT, host, port),
+  companionMeshInfo: (): Promise<MeshInfo> =>
+    ipcRenderer.invoke(IPC_CHANNELS.COMPANION_MESH_INFO),
+  companionMeshSetNode: (node: number): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.COMPANION_MESH_SET_NODE, node),
+  companionMeshSigningPassphrase: (): Promise<string | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.COMPANION_MESH_SIGNING_PASSPHRASE),
+  onCompanionMeshTopology: (callback: (topology: MeshTopology) => void): (() => void) => {
+    const handler = (_: unknown, topology: MeshTopology) => callback(topology);
+    ipcRenderer.on(IPC_CHANNELS.COMPANION_MESH_TOPOLOGY, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.COMPANION_MESH_TOPOLOGY, handler);
+  },
   companionDiscover: (host?: string): Promise<CompanionDiscoveryResult | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.COMPANION_DISCOVER, host),
 
@@ -3012,6 +3133,7 @@ const api = {
   // ─── ArduDeck Trainer ───
   trainerStatus: (): Promise<TrainerStatus> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_STATUS),
   trainerLive: (): Promise<TrainerLive | null> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_LIVE),
+  udpVehicleSeen: (): Promise<UdpVehicleSighting | null> => ipcRenderer.invoke(IPC_CHANNELS.UDP_VEHICLE_SEEN),
   trainerBake: (request: TrainerBakeRequest): Promise<TrainerBakeDone> =>
     ipcRenderer.invoke(IPC_CHANNELS.TRAINER_BAKE, request),
   trainerBakeCancel: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_BAKE_CANCEL),

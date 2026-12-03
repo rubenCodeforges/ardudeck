@@ -8,6 +8,7 @@ import { FleetForensicsPanel } from './FleetForensicsPanel';
 import { ADVISOR_CARGO_SLUG, useCargoEnabled } from '../../modules/capabilities';
 import { useTranslation } from 'react-i18next';
 import { ui } from '../ui/ui-hooks';
+import { logFormatLabel } from './log-format';
 
 export function LogsView() {
   const { t } = useTranslation();
@@ -37,7 +38,7 @@ export function LogsView() {
             className="text-xs font-medium px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30 mr-4"
             title={currentLog.metadata.firmwareString || undefined}
           >
-            {currentLog.format === 'ulog' ? 'PX4 ULog' : 'ArduPilot'}
+            {logFormatLabel(currentLog)}
           </span>
         )}
         {tabs.map((tab) => (

@@ -25,6 +25,7 @@ import { variantGlyph } from './variant-glyphs';
 import { useGroupShapeStore } from '../../../stores/group-shape-store';
 import { GAUGE_COLORS } from './RoundGauge';
 import { DockedContext } from './dock-context';
+import { useFocusAccent, followsFocus } from './focus-accent';
 import { groupOverlayKey, isCluster, groupDisplayOptions, CLUSTER_ANCHOR, type DockGroup } from './dock-groups';
 import { memberInsertionIndex, isOutsideUndockZone, snapToBallEdge, type DockRect } from './dock-snap';
 import { useDockPreviewStore, measureGroupDockCandidate, commitGroupDock, type MeasuredCandidate } from './dock-tracking';
@@ -191,6 +192,42 @@ export function DockedGroup({ gid, group }: { gid: string; group: DockGroup }): 
     return out;
   })();
   const shapedGroup = !cluster && bulgeIds.size > 0;
+  const focus = useFocusAccent();
+  const accent = focus && members.some((d) => followsFocus(d.id)) ? focus.color : null;
+  // A fleet instrument docked in among focus ones keeps a neutral edge: the colour then outlines only the focus runs.
+  const mixed = !!accent && !cluster && members.some((d) => !followsFocus(d.id));
+  const edgeColor = accent && !mixed ? accent : GAUGE_COLORS.bezelEdge;
+  const edgeWidth = accent && !mixed ? '2px' : '1.5px';
+  const [focusRuns, setFocusRuns] = useState<Array<{ x: number; y: number; w: number; h: number }>>([]);
+  useLayoutEffect(() => {
+    if (!mixed) { setFocusRuns([]); return; }
+    const measure = () => {
+      const wrap = wrapperRef.current;
+      if (!wrap) return;
+      const wr = wrap.getBoundingClientRect();
+      const runs: Array<{ x: number; y: number; w: number; h: number }> = [];
+      let cur: { l: number; t: number; r: number; b: number } | null = null;
+      for (const id of group.members) {
+        const el = cellRefs.current.get(id);
+        if (!el || !followsFocus(id)) {
+          if (cur) runs.push({ x: cur.l, y: cur.t, w: cur.r - cur.l, h: cur.b - cur.t });
+          cur = null;
+          continue;
+        }
+        const r = el.getBoundingClientRect();
+        const box = { l: r.left - wr.left, t: r.top - wr.top, r: r.right - wr.left, b: r.bottom - wr.top };
+        cur = cur ? { l: Math.min(cur.l, box.l), t: Math.min(cur.t, box.t), r: Math.max(cur.r, box.r), b: Math.max(cur.b, box.b) } : box;
+      }
+      if (cur) runs.push({ x: cur.l, y: cur.t, w: cur.r - cur.l, h: cur.b - cur.t });
+      setFocusRuns((prev) => (JSON.stringify(prev) === JSON.stringify(runs) ? prev : runs));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (wrapperRef.current) ro.observe(wrapperRef.current);
+    for (const el of cellRefs.current.values()) ro.observe(el);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mixed, group, scale, displayMode]);
   const stretched = !cluster && group.stretch === true;
   const tray = !cluster && !shapedGroup && members.some((d) => isRoundInMode(d, displayMode[d.id] ?? 'analog'));
   const row = group.orientation === 'row';
@@ -530,16 +567,18 @@ export function DockedGroup({ gid, group }: { gid: string; group: DockGroup }): 
     window.addEventListener('pointerup', onUp);
   };
 
-  const chromeStyle: CSSProperties = tray || cluster || shapedGroup
+  const chromeStyle: CSSProperties = cluster || shapedGroup
     ? {}
-    : {
-        background: GAUGE_COLORS.face,
-        ...(stretched
-          ? row
-            ? { borderTop: `1.5px solid ${GAUGE_COLORS.bezelEdge}`, borderBottom: `1.5px solid ${GAUGE_COLORS.bezelEdge}` }
-            : { borderLeft: `1.5px solid ${GAUGE_COLORS.bezelEdge}`, borderRight: `1.5px solid ${GAUGE_COLORS.bezelEdge}` }
-          : { border: `1.5px solid ${GAUGE_COLORS.bezelEdge}` }),
-      };
+    : tray
+      ? (accent && !mixed ? { boxShadow: `0 0 0 ${edgeWidth} ${accent}, 0 20px 25px -5px rgba(0, 0, 0, 0.25)` } : {})
+      : {
+          background: GAUGE_COLORS.face,
+          ...(stretched
+            ? row
+              ? { borderTop: `${edgeWidth} solid ${edgeColor}`, borderBottom: `${edgeWidth} solid ${edgeColor}` }
+              : { borderLeft: `${edgeWidth} solid ${edgeColor}`, borderRight: `${edgeWidth} solid ${edgeColor}` }
+            : { border: `${edgeWidth} solid ${edgeColor}` }),
+        };
 
   // One card rect spans every non-bulging member; each bulge's circle unions on top.
   const trayish = bulgeIds.has(CLUSTER_ANCHOR) && members.some((d) => d.id !== CLUSTER_ANCHOR && isRoundInMode(d, displayMode[d.id] ?? 'analog'));
@@ -579,6 +618,17 @@ export function DockedGroup({ gid, group }: { gid: string; group: DockGroup }): 
         y2 = Math.max(y2, cy);
       }
       shapes.push({ kind: 'rect', x, y, w: x2 - x, h: y2 - y, rx: stretched ? 0 : 10 });
+    } else if (bulging.length > 1) {
+      // Only round gauges: bridge their centres so they share one backdrop instead of touching circles.
+      const centres = bulging.map(({ cell }) => ({ cx: cell.x + cell.w / 2, cy: cell.y + cell.h / 2, r: Math.min(cell.w, cell.h) / 2 }));
+      const half = Math.min(...centres.map((c) => c.r)) + INFLATE;
+      const x = Math.min(...centres.map((c) => c.cx));
+      const y = Math.min(...centres.map((c) => c.cy));
+      const x2 = Math.max(...centres.map((c) => c.cx));
+      const y2 = Math.max(...centres.map((c) => c.cy));
+      shapes.push(row
+        ? { kind: 'rect', x, y: y - half, w: x2 - x, h: 2 * half }
+        : { kind: 'rect', x: x - half, y, w: 2 * half, h: y2 - y });
     }
     // Only the ball needs the extra proud margin; an edge gauge is the
     // run's own size.
@@ -593,6 +643,9 @@ export function DockedGroup({ gid, group }: { gid: string; group: DockGroup }): 
     const maxY = Math.max(...shapes.map((sh) => (sh.kind === 'circle' ? sh.cy + sh.r : sh.y + sh.h)));
     return { shapes, PAD, minX, minY, maxX, maxY };
   })();
+
+  const focusTab = accent && focus && group.members.includes(CLUSTER_ANCHOR) ? focus : null;
+  const contourRect = contour?.shapes.find((sh): sh is Extract<typeof sh, { kind: 'rect' }> => sh.kind === 'rect') ?? null;
 
   overhangRef.current = (() => {
     if (!shapedGroup || !cellSizes || !bodySize) return null;
@@ -613,13 +666,14 @@ export function DockedGroup({ gid, group }: { gid: string; group: DockGroup }): 
     };
   })();
 
+  const ringWidth = accent ? 5 : 3;
   const contourShapes = (fill: string, stroke?: string): JSX.Element[] | null =>
     contour
       ? contour.shapes.map((sh, i) =>
           sh.kind === 'circle' ? (
-            <circle key={i} cx={sh.cx - contour.minX + contour.PAD} cy={sh.cy - contour.minY + contour.PAD} r={sh.r} fill={fill} stroke={stroke} strokeWidth={stroke ? 3 : undefined} />
+            <circle key={i} cx={sh.cx - contour.minX + contour.PAD} cy={sh.cy - contour.minY + contour.PAD} r={sh.r} fill={fill} stroke={stroke} strokeWidth={stroke ? ringWidth : undefined} />
           ) : (
-            <rect key={i} x={sh.x - contour.minX + contour.PAD} y={sh.y - contour.minY + contour.PAD} width={sh.w} height={sh.h} rx={sh.rx ?? 10} fill={fill} stroke={stroke} strokeWidth={stroke ? 3 : undefined} />
+            <rect key={i} x={sh.x - contour.minX + contour.PAD} y={sh.y - contour.minY + contour.PAD} width={sh.w} height={sh.h} rx={sh.rx ?? 10} fill={fill} stroke={stroke} strokeWidth={stroke ? ringWidth : undefined} />
           ),
         )
       : null;
@@ -695,6 +749,7 @@ export function DockedGroup({ gid, group }: { gid: string; group: DockGroup }): 
             <svg
               className="absolute pointer-events-none"
               style={{
+                overflow: 'visible',
                 left: -BLOB_PAD,
                 top: -BLOB_PAD,
                 width: clusterSize.w + 2 * BLOB_PAD,
@@ -702,20 +757,25 @@ export function DockedGroup({ gid, group }: { gid: string; group: DockGroup }): 
                 filter: 'drop-shadow(0 5px 14px rgba(0, 0, 0, 0.28))',
               }}
             >
-              <mask id={`dock-blob-${gid}`}>
-                {members.map((def) => {
-                  const s = cellSizes[def.id];
-                  if (!s) return null;
-                  const o = offsetOf(def.id);
-                  const x = o.x + shift.x + BLOB_PAD;
-                  const y = o.y + shift.y + BLOB_PAD;
-                  return isRoundInMode(def, displayMode[def.id] ?? 'analog') ? (
-                    <circle key={def.id} cx={x + s.w / 2} cy={y + s.h / 2} r={Math.min(s.w, s.h) / 2 + BLOB_PAD} fill="#fff" />
-                  ) : (
-                    <rect key={def.id} x={x - BLOB_PAD} y={y - BLOB_PAD} width={s.w + 2 * BLOB_PAD} height={s.h + 2 * BLOB_PAD} rx={14} fill="#fff" />
-                  );
-                })}
-              </mask>
+              {([['blob', 0], ['edge', 2]] as const).map(([kind, grow]) => (
+                <mask key={kind} id={`dock-${kind}-${gid}`}>
+                  {members.map((def) => {
+                    const s = cellSizes[def.id];
+                    if (!s) return null;
+                    const o = offsetOf(def.id);
+                    const x = o.x + shift.x + BLOB_PAD;
+                    const y = o.y + shift.y + BLOB_PAD;
+                    if (kind === 'edge' && !followsFocus(def.id)) return null;
+                    const pad = BLOB_PAD + grow;
+                    return isRoundInMode(def, displayMode[def.id] ?? 'analog') ? (
+                      <circle key={def.id} cx={x + s.w / 2} cy={y + s.h / 2} r={Math.min(s.w, s.h) / 2 + pad} fill="#fff" />
+                    ) : (
+                      <rect key={def.id} x={x - pad} y={y - pad} width={s.w + 2 * pad} height={s.h + 2 * pad} rx={14 + grow} fill="#fff" />
+                    );
+                  })}
+                </mask>
+              ))}
+              {accent && <rect width="100%" height="100%" fill={accent} mask={`url(#dock-edge-${gid})`} />}
               <rect width="100%" height="100%" fill="var(--bg-overlay-light)" mask={`url(#dock-blob-${gid})`} />
             </svg>
           )}
@@ -781,15 +841,26 @@ export function DockedGroup({ gid, group }: { gid: string; group: DockGroup }): 
                   <g>{contourShapes('#000')}</g>
                 </mask>
                 <mask id={`dock-contour-fill-${gid}`}>{contourShapes('#fff')}</mask>
-                {!trayish && (
-                  <rect width="100%" height="100%" fill={GAUGE_COLORS.bezelEdge} mask={`url(#dock-contour-ring-${gid})`} />
+                {(!trayish || accent) && (
+                  <rect width="100%" height="100%" fill={edgeColor} mask={`url(#dock-contour-ring-${gid})`} />
                 )}
                 <rect width="100%" height="100%" fill={trayish ? 'var(--bg-overlay-light)' : GAUGE_COLORS.face} mask={`url(#dock-contour-fill-${gid})`} />
               </svg>
             )}
+            {focusTab && shapedGroup && contourRect && (
+              <FocusTab focus={focusTab} style={{ left: contourRect.x + 14, top: contourRect.y }} />
+            )}
             {members.map((def, i) => memberCell(def, i))}
           </div>
         </div>
+        {focusTab && !shapedGroup && <FocusTab focus={focusTab} style={{ left: 12, top: 0 }} />}
+        {mixed && accent && focusRuns.map((r, i) => (
+          <div
+            key={i}
+            className="absolute rounded-lg pointer-events-none"
+            style={{ left: r.x - 1, top: r.y - 1, width: r.w + 2, height: r.h + 2, border: `2px solid ${accent}` }}
+          />
+        ))}
         </>
       )}
       {!cluster && (
@@ -872,6 +943,20 @@ export function DockedGroup({ gid, group }: { gid: string; group: DockGroup }): 
           onClose={() => setDisplayOpen(false)}
         />
       )}
+    </div>
+  );
+}
+
+function FocusTab({ focus, style }: { focus: { color: string; sysid: number }; style: CSSProperties }): JSX.Element {
+  const { t } = useTranslation();
+  return (
+    <div
+      className="absolute z-10 flex items-center gap-2 rounded-t-lg px-2.5 py-1 font-mono leading-none shadow-md pointer-events-auto select-none"
+      style={{ ...style, transform: 'translateY(-100%)', background: focus.color, color: '#0b1220' }}
+      data-tip={t('map:instrument.focusTip', { sysid: focus.sysid })}
+    >
+      <span className="text-[15px] font-bold">{t('map:instrument.focusSys', { sysid: focus.sysid })}</span>
+      <span className="text-[11px] font-semibold uppercase tracking-wider opacity-75">{t('map:instrument.inFocus')}</span>
     </div>
   );
 }

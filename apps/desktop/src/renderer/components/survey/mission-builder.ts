@@ -63,13 +63,17 @@ export function surveyToMissionItems(
   // Camera-off-outside: trigger only along the scan lines, off in the turns. A line is its start waypoint
   // and the next one; the starts come from the generator, because a lead-in, a hole detour or a sortie
   // split shifts every index and an even/odd guess then flips the camera. No starts: trigger throughout.
-  const lineStarts = new Set(result.legStarts ?? []);
-  const lineEnds = new Set([...lineStarts].map((i) => i + 1));
+  const starts = result.legStarts ?? [];
+  const ends = result.legEnds && result.legEnds.length === starts.length ? result.legEnds : starts.map((i) => i + 1);
+  const lineStarts = new Set(starts);
+  const lineEnds = new Set(ends.filter((e, k) => e > starts[k]!));
   const bracketCamera =
     !noCamera &&
     !!config.cameraOffOutside &&
-    (config.pattern === 'grid' || config.pattern === 'crosshatch') &&
+    (config.pattern === 'grid' || config.pattern === 'crosshatch' || config.pattern === 'corridor') &&
     lineStarts.size > 0;
+  // Trigger-throughout still waits for the first line: the lead-in ("Anlauf") is not survey area.
+  const firstLineStart = starts.length > 0 ? Math.min(...starts) : 0;
   const triggerDist = result.stats.photoSpacing > 0 ? result.stats.photoSpacing : 10;
   const camTrigg = (dist: number): MissionItem => ({
     seq: 0, // re-stamped below via seq++
@@ -255,19 +259,19 @@ export function surveyToMissionItems(
         longitude: 0,
         altitude: 0,
       });
+    }
 
-      // DO_SET_CAM_TRIGG_DIST — aircraft only. Mower has no camera to trigger.
+    if (i === firstLineStart && !noCamera && !bracketCamera) {
+      // DO_SET_CAM_TRIGG_DIST — aircraft only, from the first line on.
       // Skipped when bracketing per-line (the brackets below own the trigger).
-      if (!noCamera && !bracketCamera) {
-        items.push({ ...camTrigg(triggerDist), seq: seq++ });
-      }
+      items.push({ ...camTrigg(triggerDist), seq: seq++ });
     }
 
     // Per-line camera bracketing: on after each line start, off after each line end. Lead-in and
     // detour waypoints get neither, so the camera stays off on them.
     if (bracketCamera) {
+      if (lineEnds.has(i)) items.push({ ...camTrigg(0), seq: seq++ });
       if (lineStarts.has(i)) items.push({ ...camTrigg(triggerDist), seq: seq++ });
-      else if (lineEnds.has(i)) items.push({ ...camTrigg(0), seq: seq++ });
     }
   }
 

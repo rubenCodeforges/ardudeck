@@ -11,6 +11,7 @@
  */
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useMissionStore } from '../../stores/mission-store';
 import type { OsdLayers } from '../../../shared/camera-types';
 import type { FleetVehicle } from '../../hooks/useFleet';
 import { useTelemetryStore } from '../../stores/telemetry-store';
@@ -25,6 +26,7 @@ import {
   approxDistanceM,
   buildTerrainGeometry,
   loadElevationGrid,
+  lonLatToLocal,
   metersPerDegLon,
   M_PER_DEG_LAT,
   sampleElevation,
@@ -58,6 +60,8 @@ import { meshesFor, useSceneMeshStore } from '../../stores/scene-mesh-store';
  * vehicles so it never grows unbounded.
  */
 const gridCache = new Map<string, ElevationGrid>();
+/** Offset from a vehicle's reported MSL to the terrain model, per vehicle: each one has its own home and baro datum. */
+const datumByVehicle = new Map<string, { offset: number; fromGround: boolean }>();
 subscribeTerrainChanged(() => gridCache.clear());
 const GRID_CACHE_MAX = 6;
 
@@ -287,13 +291,35 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     // measured from HOME, which can sit metres above or below the ground the
     // vehicle is actually on, and a wrong offset pins the camera to the terrain
     // floor for the first several metres of a climb.
-    if (armed || !drapeGrid || !position) return;
-    if (Math.abs(climbRate) > 0.5 || groundspeed > 1) return;
-    const altMsl = isPrimary ? flatAltMsl : vehicle?.altitudeMsl ?? 0;
+    if (!drapeGrid || !position || !vehicle) return;
+    const altMsl = isPrimary ? flatAltMsl : vehicle.altitudeMsl ?? 0;
     if (altMsl === 0) return;
-    datumOffsetRef.current = sampleElevation(drapeGrid, position[0], position[1]) - altMsl;
+    const ground = sampleElevation(drapeGrid, position[0], position[1]);
+    if (!Number.isFinite(ground)) return;
+    const onGround = !armed && Math.abs(climbRate) <= 0.5 && groundspeed <= 1;
+    const known = datumByVehicle.get(vehicle.key);
+    if (onGround) {
+      datumByVehicle.set(vehicle.key, { offset: ground - altMsl, fromGround: true });
+    } else if (!known) {
+      // Opened in the air: no ground fix, so take home's terrain (focused vehicle, home nearby) or else the terrain below, plus the height above home.
+      const home = vehicle.isActive ? useMissionStore.getState().homePosition : null;
+      const homeLocal = home ? lonLatToLocal(drapeGrid, home.lat, home.lon) : null;
+      const homeInGrid = !!homeLocal && Math.abs(homeLocal.x) < drapeGrid.halfSizeM && Math.abs(homeLocal.z) < drapeGrid.halfSizeM;
+      const homeGround = home && homeInGrid ? sampleElevation(drapeGrid, home.lat, home.lon) : NaN;
+      const base = Number.isFinite(homeGround) ? homeGround : ground;
+      datumByVehicle.set(vehicle.key, { offset: base + (vehicle.altitudeAgl ?? 0) - altMsl, fromGround: false });
+    } else {
+      return;
+    }
+    datumOffsetRef.current = datumByVehicle.get(vehicle.key)!.offset;
     dirtyRef.current = true;
-  }, [armed, drapeGrid, position, climbRate, groundspeed, vehicle?.altitudeMsl, flatAltMsl, isPrimary]);
+  }, [armed, drapeGrid, position, climbRate, groundspeed, vehicle, vehicle?.altitudeMsl, flatAltMsl, isPrimary]);
+
+  useEffect(() => {
+    const known = vehicle ? datumByVehicle.get(vehicle.key) : undefined;
+    datumOffsetRef.current = known?.offset ?? 0;
+    dirtyRef.current = true;
+  }, [vehicle?.key]);
 
   // Latest pose for the render loop — assigned during render (cheap, idempotent).
   const nextPose = position

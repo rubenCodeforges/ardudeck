@@ -368,6 +368,12 @@ interface SettingsStore {
   setRecordTlog: (enabled: boolean) => void;
   offerTrainerConnect: boolean;
   setOfferTrainerConnect: (enabled: boolean) => void;
+  /** Show a card on the connection screen when a vehicle is heard broadcasting on UDP 14550. */
+  offerWifiVehicle: boolean;
+  setOfferWifiVehicle: (enabled: boolean) => void;
+  /** Connect to that vehicle without a click. */
+  autoConnectWifiVehicle: boolean;
+  setAutoConnectWifiVehicle: (enabled: boolean) => void;
   /** Voice volume 0-100 while every vehicle is disarmed (setup on the bench) and while one is armed (#165). */
   voiceVolumeDisarmed: number;
   voiceVolumeArmed: number;
@@ -457,6 +463,9 @@ interface SettingsStore {
   setSurveySavedConfig: (config: Record<string, unknown> | null) => void;
   /** Imported boundary guides shown on the mission map (guide-store owns the shape). */
   mapGuides: Record<string, unknown>[];
+  /** Draw guides and markers on the telemetry map. */
+  telemShowGuides: boolean;
+  setTelemShowGuides: (show: boolean) => void;
   setMapGuides: (guides: Record<string, unknown>[]) => void;
   /** Last mission-map camera, restored across sessions so the map opens where you work. */
   missionMapViewport: { lat: number; lng: number; zoom: number } | null;
@@ -671,6 +680,25 @@ function parsePropSize(propSize: string | undefined): { diameter: number; pitch:
  * Uses advanced fields (motor KV, ESC rating, prop size) when available
  * for more accurate estimates; falls back to weight-based formulas.
  */
+/** Cruise speed of any profile, m/s (the active-vehicle getter uses the same). */
+export function vehicleCruiseSpeed(vehicle: VehicleProfile): number {
+  return vehicle._cruiseSpeed || estimateCruiseSpeed(vehicle);
+}
+
+/** Energy of one battery pack, Wh. */
+export function vehiclePackWh(vehicle: VehicleProfile): number {
+  return (vehicle.batteryCapacity * getCellVoltage(vehicle.batteryCells || 4, vehicle.batteryChemistry)) / 1000;
+}
+
+/** Flight time on one pack, seconds, at 80 % usable capacity; 20 min when the profile cannot say. */
+export function vehicleEnduranceSec(vehicle: VehicleProfile): number {
+  const powerDraw = vehicle._avgPowerDraw || estimatePowerDraw(vehicle);
+  if (!powerDraw || powerDraw <= 0 || !isFinite(powerDraw)) return 20 * 60;
+  const seconds = ((vehiclePackWh(vehicle) / powerDraw) * 0.8) * 3600;
+  if (!isFinite(seconds) || seconds < 0) return 20 * 60;
+  return Math.min(Math.round(seconds), 24 * 3600);
+}
+
 function estimatePowerDraw(vehicle: VehicleProfile): number {
   const weight = vehicle.weight || 1000;
   const weightKg = weight / 1000;
@@ -887,6 +915,16 @@ export const useSettingsStore = create<SettingsStore>()(
     set({ offerTrainerConnect: enabled });
     void get()._saveSettings();
   },
+  offerWifiVehicle: true,
+  setOfferWifiVehicle: (enabled: boolean) => {
+    set({ offerWifiVehicle: enabled });
+    void get()._saveSettings();
+  },
+  autoConnectWifiVehicle: false,
+  setAutoConnectWifiVehicle: (enabled: boolean) => {
+    set({ autoConnectWifiVehicle: enabled });
+    void get()._saveSettings();
+  },
 
   gcsSysid: 255,
   setGcsSysid: (sysid: number) => {
@@ -937,6 +975,11 @@ export const useSettingsStore = create<SettingsStore>()(
   lastSurveyPresetId: null as string | null,
   surveySavedConfig: null as Record<string, unknown> | null,
   mapGuides: [] as Record<string, unknown>[],
+  telemShowGuides: true,
+  setTelemShowGuides: (show: boolean) => {
+    set({ telemShowGuides: show });
+    void get()._saveSettings();
+  },
   missionMapViewport: null as { lat: number; lng: number; zoom: number } | null,
   saveSurveyPreset: (preset: PersistedSurveyPreset) => {
     set((s) => {
@@ -986,29 +1029,14 @@ export const useSettingsStore = create<SettingsStore>()(
   getCruiseSpeed: () => {
     const vehicle = get().getActiveVehicle();
     if (!vehicle) return 10;
-    return vehicle._cruiseSpeed || estimateCruiseSpeed(vehicle);
+    return vehicleCruiseSpeed(vehicle);
   },
 
   // Estimated flight time in seconds based on battery and power draw
   getEstimatedFlightTime: () => {
     const vehicle = get().getActiveVehicle();
     if (!vehicle) return 20 * 60; // Default 20 minutes
-
-    const voltage = getCellVoltage(vehicle.batteryCells || 4, vehicle.batteryChemistry);
-    const powerDraw = vehicle._avgPowerDraw || estimatePowerDraw(vehicle);
-
-    if (!powerDraw || powerDraw <= 0 || !isFinite(powerDraw)) return 20 * 60;
-
-    // Energy in Wh = (mAh * V) / 1000
-    const energyWh = (vehicle.batteryCapacity * voltage) / 1000;
-    // Time in hours = Energy / Power, convert to seconds
-    // Apply 80% usable capacity for safety
-    const flightTimeSeconds = ((energyWh / powerDraw) * 0.8) * 3600;
-
-    // Guard against NaN/Infinity from edge-case inputs
-    if (!isFinite(flightTimeSeconds) || flightTimeSeconds < 0) return 20 * 60;
-    // Cap at 24 hours - anything beyond is clearly an estimation error
-    return Math.min(Math.round(flightTimeSeconds), 24 * 3600);
+    return vehicleEnduranceSec(vehicle);
   },
 
   // Estimated range in meters
@@ -1075,6 +1103,8 @@ export const useSettingsStore = create<SettingsStore>()(
           serveTerrain: settingsRecord.serveTerrain !== false,
           recordTlog: settingsRecord.recordTlog !== false,
           offerTrainerConnect: settingsRecord.offerTrainerConnect !== false,
+          offerWifiVehicle: settingsRecord.offerWifiVehicle !== false,
+          autoConnectWifiVehicle: settingsRecord.autoConnectWifiVehicle === true,
           voiceVolumeDisarmed: typeof settingsRecord.voiceVolumeDisarmed === 'number' ? Math.max(0, Math.min(100, settingsRecord.voiceVolumeDisarmed as number)) : 100,
           voiceVolumeArmed: typeof settingsRecord.voiceVolumeArmed === 'number' ? Math.max(0, Math.min(100, settingsRecord.voiceVolumeArmed as number)) : 100,
           gcsSysid: typeof settingsRecord.gcsSysid === 'number'
@@ -1086,6 +1116,7 @@ export const useSettingsStore = create<SettingsStore>()(
           lastSurveyPresetId: settings.lastSurveyPresetId ?? null,
           surveySavedConfig: (settings.surveySavedConfig as Record<string, unknown> | undefined) ?? null,
           mapGuides: (settingsRecord.mapGuides as Record<string, unknown>[] | undefined) ?? [],
+          telemShowGuides: settingsRecord.telemShowGuides !== false,
           missionMapViewport: (settingsRecord.missionMapViewport as { lat: number; lng: number; zoom: number } | undefined) ?? null,
           userCameraPresets: (settingsRecord.userCameraPresets as CameraPreset[] | undefined) ?? [],
           _isInitialized: true,
@@ -1120,6 +1151,8 @@ export const useSettingsStore = create<SettingsStore>()(
         serveTerrain: state.serveTerrain,
         recordTlog: state.recordTlog,
         offerTrainerConnect: state.offerTrainerConnect,
+        offerWifiVehicle: state.offerWifiVehicle,
+        autoConnectWifiVehicle: state.autoConnectWifiVehicle,
         voiceVolumeDisarmed: state.voiceVolumeDisarmed,
         voiceVolumeArmed: state.voiceVolumeArmed,
         telemetrySpeed: state.telemetrySpeed,
@@ -1146,6 +1179,7 @@ export const useSettingsStore = create<SettingsStore>()(
         ...(state.surveySavedConfig ? { surveySavedConfig: state.surveySavedConfig } : {}),
         userCameraPresets: state.userCameraPresets,
         mapGuides: state.mapGuides,
+        telemShowGuides: state.telemShowGuides,
     missionMapViewport: state.missionMapViewport,
         ...(state.missionMapViewport ? { missionMapViewport: state.missionMapViewport } : {}),
       };
@@ -1486,6 +1520,7 @@ useSettingsStore.subscribe(
     aiWarningDismissed: state.aiWarningDismissed,
     surveyPresets: state.surveyPresets,
     mapGuides: state.mapGuides,
+    telemShowGuides: state.telemShowGuides,
     lastSurveyPresetId: state.lastSurveyPresetId,
     surveySavedConfig: state.surveySavedConfig,
     userCameraPresets: state.userCameraPresets,

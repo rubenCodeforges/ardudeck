@@ -3,6 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { createDataFlashParser, HEALTH_CHECK_TYPES, runHealthChecks } from '@ardudeck/dataflash-parser';
 import { createUlogParser, runPx4HealthChecks } from '@ardudeck/ulog-parser';
+import { createBlackboxParser, isBlackboxLog, runInavHealthChecks } from '@ardudeck/blackbox-parser';
 import { extractFlightSummary, SUMMARY_LOG_TYPES, type LogLike, type HealthLike } from './logs/fleet-log-summary.js';
 
 if (!parentPort) {
@@ -12,10 +13,11 @@ if (!parentPort) {
 // Detect log format from the leading magic bytes. ULog files start with the
 // ASCII bytes 'U','L','o','g' (0x55 0x4C 0x6F 0x67). Everything else defaults
 // to dataflash so any non-ULog file behaves exactly as before.
-function detectLogFormat(buf: Uint8Array): 'dataflash' | 'ulog' {
+function detectLogFormat(buf: Uint8Array): 'dataflash' | 'ulog' | 'blackbox' {
   if (buf.length >= 4 && buf[0] === 0x55 && buf[1] === 0x4c && buf[2] === 0x6f && buf[3] === 0x67) {
     return 'ulog';
   }
+  if (isBlackboxLog(buf)) return 'blackbox';
   return 'dataflash';
 }
 
@@ -76,6 +78,8 @@ function handleParse(msg: ParseRequest): void {
       // flight runs into V8's 4 GB heap cap. Rows stay only for what the checks and summary read.
       const parser = logFormat === 'ulog'
         ? createUlogParser()
+        : logFormat === 'blackbox'
+        ? createBlackboxParser()
         : createDataFlashParser({ columnar: true, keepRows: new Set([...HEALTH_CHECK_TYPES, ...SUMMARY_LOG_TYPES]) });
 
       // Feed in chunks to report progress
@@ -132,7 +136,11 @@ function handleParse(msg: ParseRequest): void {
       };
 
       // Run health checks while we have the parsed log with Maps
-      const healthResults = logFormat === 'ulog' ? runPx4HealthChecks(log) : runHealthChecks(log);
+      const healthResults = log.format === 'blackbox'
+        ? runInavHealthChecks(log)
+        : logFormat === 'ulog'
+        ? runPx4HealthChecks(log)
+        : runHealthChecks(log);
 
       // Fleet Forensics summary, here rather than in main: it walks the whole
       // decoded log, which is exactly the work that must stay off that thread.

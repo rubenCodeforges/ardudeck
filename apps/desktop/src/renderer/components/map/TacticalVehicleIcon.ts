@@ -49,6 +49,7 @@ export interface TacticalIconDynamics {
   altitudeText: string;
   windDirection?: number;  // degrees - where wind comes FROM
   windSpeed?: number;      // m/s
+  windSpeedText?: string;
 }
 
 const ICON_SIZE = 52;
@@ -193,32 +194,25 @@ export function createTacticalVehicleIcon(opts: TacticalIconOptions): L.DivIcon 
         transform:rotate(0deg);
         display:none;
       ">
-        <div style="
-          position:absolute;
-          bottom:-16px;
-          left:50%;
-          transform:translateX(-50%);
-          display:flex;flex-direction:column;align-items:center;
-        ">
-          <div style="
-            width:0;height:0;
-            border-left:5px solid transparent;
-            border-right:5px solid transparent;
-            border-top:8px solid #93c5fd;
-          "></div>
-          <div style="width:1.5px;height:10px;background:#93c5fd;"></div>
-        </div>
+        <svg width="18" height="30" viewBox="0 0 18 30" style="position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);overflow:visible;">
+          <path d="M7 0 H11 V17 H17 L9 29 L1 17 H7 Z" fill="#38bdf8" stroke="#0b1220" stroke-width="2" stroke-linejoin="round" paint-order="stroke" />
+        </svg>
         <div class="tvi-wind-label" style="
           position:absolute;
-          bottom:-34px;
+          top:calc(100% + 34px);
           left:50%;
           transform:translateX(-50%);
+          padding:1px 5px;
+          border-radius:4px;
+          background:rgba(11,18,32,0.85);
+          border:1px solid #38bdf8;
           font-family:ui-monospace,monospace;
-          font-size:9px;
-          color:#93c5fd;
+          font-size:11px;
+          font-weight:700;
+          color:#e0f2fe;
           white-space:nowrap;
           pointer-events:none;
-        ">0m/s</div>
+        "></div>
       </div>` : '';
 
   // The viewBox stays 0 0 60 60, so a smaller width/height scales the whole composition.
@@ -296,12 +290,15 @@ export function updateTacticalIconDOM(
   if (windEl) {
     const windSpd = dynamics.windSpeed ?? 0;
     if (windSpd >= 0.5) {
-      // Wind direction is where it comes FROM. Arrow shows where it goes TO (+180).
-      const windGoingTo = ((dynamics.windDirection ?? 0) + 180) % 360;
-      windEl.style.transform = `rotate(${windGoingTo}deg)`;
+      // The arrow is drawn pointing south, so rotating by the FROM bearing makes it point where the wind goes.
+      const windFrom = (dynamics.windDirection ?? 0) % 360;
+      windEl.style.transform = `rotate(${windFrom}deg)`;
       windEl.style.display = '';
       const windLabel = windEl.querySelector<HTMLElement>('.tvi-wind-label');
-      if (windLabel) windLabel.textContent = `${windSpd.toFixed(1)}m/s`;
+      if (windLabel) {
+        windLabel.style.transform = `translateX(-50%) rotate(${-windFrom}deg)`;
+        windLabel.textContent = dynamics.windSpeedText ?? '';
+      }
     } else {
       windEl.style.display = 'none';
     }

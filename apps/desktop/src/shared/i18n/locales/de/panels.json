@@ -444,5 +444,27 @@
   "virtualSticks": {
     "left": "Gas / Gieren",
     "right": "Nicken / Rollen"
+  },
+  "cameraFeedback": {
+    "kind_confirmed": "bestätigt",
+    "kind_triggered": "unbestätigt",
+    "kind_bad": "fehlerhaft",
+    "kind_missed": "fehlend",
+    "title_confirmed": "Foto bestätigt",
+    "title_triggered": "Ausgelöst, nicht bestätigt",
+    "title_bad": "Fehlerhaftes Foto",
+    "title_missed": "Hier erwartet, kein Foto",
+    "tip_confirmed": "Vom Blitzschuh der Kamera bestätigt",
+    "tip_triggered": "Kamera wurde ausgelöst, keine Bestätigung vom Blitzschuh",
+    "tip_bad": "Der Autopilot meldete ein fehlerhaftes Foto",
+    "tip_missed": "Laut Auslösedistanz war hier ein Foto fällig, es kam keines",
+    "image": "Bild",
+    "time": "Zeit",
+    "altitude": "Höhe",
+    "attitude": "Rollen / Nicken",
+    "spacing": "Auslösedistanz {{spacing}}",
+    "stopped": "Fotos ausgesetzt bei WP {{wp}}",
+    "stoppedNoWp": "Fotos ausgesetzt",
+    "stoppedDetail": "Kein Foto seit {{distance}} bei {{spacing}} Auslösedistanz, {{count}} fehlen."
   }
 }

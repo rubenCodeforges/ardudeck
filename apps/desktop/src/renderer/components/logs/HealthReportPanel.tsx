@@ -2,11 +2,13 @@ import { useMemo, useCallback, useState } from 'react';
 import { useLogStore } from '../../stores/log-store';
 import { useSettingsStore } from '../../stores/settings-store';
 import { HealthCheckCard } from './HealthCheckCard';
+import { HealthShareModal } from './HealthShareModal';
 import { AiWarningDialog } from './AiAnalysisPanel';
 import type { ExplorerPreset, HealthCheckResult } from '@ardudeck/dataflash-parser';
 import { formatAltitudeFromMeters, formatCapacityFromMah, formatSpeedFromMetersPerSecond } from '../../../shared/user-units.js';
 import { ADVISOR_CARGO_SLUG, useCargoEnabled } from '../../modules/capabilities';
 import { useTranslation } from 'react-i18next';
+import { logFirmware } from './log-format';
 
 type ParsedLog = NonNullable<ReturnType<typeof useLogStore.getState>['currentLog']>;
 
@@ -131,6 +133,7 @@ export function HealthReportPanel() {
   const isAiInsightLoading = useLogStore((s) => s.isAiInsightLoading);
   const aiInsightError = useLogStore((s) => s.aiInsightError);
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
+  const [shareOpen, setShareOpen] = useState(false);
 
   const requireWarning = useCallback((action: () => void) => {
     if (aiWarningDismissed) {
@@ -141,7 +144,7 @@ export function HealthReportPanel() {
   }, [aiWarningDismissed]);
 
   const flightStats = useMemo(() => computeFlightStats(currentLog), [currentLog]);
-  const isUlog = currentLog?.format === 'ulog';
+  const firmware = logFirmware(currentLog);
 
   const handleAiAnalyze = useCallback(async () => {
     if (!aiProvider || !currentLog || !healthResults) return;
@@ -155,7 +158,7 @@ export function HealthReportPanel() {
     const dist = stats.totalDist > 1000 ? `${(stats.totalDist / 1000).toFixed(2)} km` : `${stats.totalDist.toFixed(0)} m`;
 
     // i18n-exempt: model prompt
-    const systemContext = `You are a flight log analyst for ${isUlog ? 'PX4' : 'ArduPilot'} vehicles. Analyze this flight and return ONLY a JSON array of insight cards. No other text.
+    const systemContext = `You are a flight log analyst for ${firmware} vehicles. Analyze this flight and return ONLY a JSON array of insight cards. No other text.
 
 ## This Flight
 - Vehicle: ${meta.vehicleType || 'Unknown'} running ${meta.firmwareString || meta.firmwareVersion || /* i18n-exempt */ 'Unknown firmware'}
@@ -173,7 +176,7 @@ Return a JSON array of objects with these fields:
 - "status": one of "fail", "warn", "info", "pass"
 - "summary": one-line finding
 - "details": supporting data/numbers
-- "recommendation": actionable advice with ${isUlog ? 'PX4' : 'ArduPilot'} parameter names where applicable
+- "recommendation": actionable advice with ${firmware} parameter names where applicable
 
 Focus on insights the automated checks might miss:
 - Correlations between issues (e.g. vibration causing GPS problems)
@@ -202,7 +205,7 @@ Return 3-6 cards. Most important issues first.`;
     } else {
       store.setAiInsightError(result?.error ?? t('logs:report.aiFailed'));
     }
-  }, [aiProvider, altitudeUnit, currentLog, electricCapacityUnit, healthResults, isUlog, speedUnit, t]);
+  }, [aiProvider, altitudeUnit, currentLog, electricCapacityUnit, healthResults, firmware, speedUnit, t]);
 
   if (!healthResults || !currentLog) {
     return (
@@ -243,24 +246,50 @@ Return 3-6 cards. Most important issues first.`;
         />
       )}
 
+      {shareOpen && (
+        <HealthShareModal
+          log={currentLog}
+          logPath={currentLogPath}
+          healthResults={healthResults}
+          flightStats={flightStats}
+          altitudeUnit={altitudeUnit}
+          speedUnit={speedUnit}
+          electricCapacityUnit={electricCapacityUnit}
+          onClose={() => setShareOpen(false)}
+        />
+      )}
+
       {/* Log info header */}
       <div className="bg-surface rounded-xl border border-subtle p-5">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-10 h-10 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
-            <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 shrink-0 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
+              <svg className="w-5 h-5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-content font-semibold truncate">
+                {meta.firmwareString || [meta.vehicleType, meta.firmwareVersion].filter(Boolean).join(' ').trim() || t('logs:report.flightLog')}
+              </h3>
+              <p className="text-xs text-content-secondary truncate">
+                {currentLogPath?.split(/[\\/]/).pop() ?? t('logs:report.unknownFile')}
+                {durationMin > 0 && ` \u00b7 ${t('logs:report.minutes', { n: durationMin.toFixed(1) })}`}
+                {currentLog.messageTypes.length > 0 && ` \u00b7 ${t('logs:report.messageTypes', { n: currentLog.messageTypes.length })}`}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setShareOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-500/15 hover:bg-blue-500/25 text-blue-400 border border-blue-500/30 transition-colors whitespace-nowrap"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
             </svg>
-          </div>
-          <div>
-            <h3 className="text-content font-semibold">
-              {meta.firmwareString || [meta.vehicleType, meta.firmwareVersion].filter(Boolean).join(' ').trim() || t('logs:report.flightLog')}
-            </h3>
-            <p className="text-xs text-content-secondary">
-              {currentLogPath?.split('/').pop() ?? t('logs:report.unknownFile')}
-              {durationMin > 0 && ` \u00b7 ${t('logs:report.minutes', { n: durationMin.toFixed(1) })}`}
-              {currentLog.messageTypes.length > 0 && ` \u00b7 ${t('logs:report.messageTypes', { n: currentLog.messageTypes.length })}`}
-            </p>
-          </div>
+            {t('logs:report.shareButton')}
+          </button>
         </div>
 
         {/* Summary badges */}

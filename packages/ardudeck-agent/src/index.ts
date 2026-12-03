@@ -12,6 +12,7 @@ import { listProcesses, killProcess } from './processes.js';
 import { listServices, controlService } from './services.js';
 import { listDirectory, readFile, writeFile } from './files.js';
 import { collectNetworkInfo } from './network.js';
+import { getMeshInfo } from './mesh.js';
 import { isDockerAvailable, listContainers, controlContainer, getContainerLogs } from './docker.js';
 import { isBlueOSAvailable, listInstalledExtensions, listAvailableExtensions, installExtension, removeExtension, getExtensionLogs } from './blueos.js';
 import { createSession, writeToSession, resizeSession, destroySession, destroyAllSessions, isTerminalAvailable } from './terminal.js';
@@ -82,6 +83,16 @@ app.get('/api/v1/info', (_req, res) => {
 // --- Network ---
 app.get('/api/v1/network', async (_req, res) => {
   res.json(await collectNetworkInfo());
+});
+
+// --- Mesh (ArduDeck Mesh image only) ---
+app.get('/api/v1/mesh', async (_req, res) => {
+  const info = await getMeshInfo();
+  if (!info) {
+    res.status(404).json({ error: 'Not a mesh node' });
+    return;
+  }
+  res.json(info);
 });
 
 // --- Processes ---

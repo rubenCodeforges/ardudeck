@@ -28,22 +28,25 @@ export function SegmentBar({
   segments = 12,
   width = 74,
   height = 9,
+  vertical = false,
 }: {
   fraction: number;
   color: string;
   segments?: number;
   width?: number;
   height?: number;
+  /** Stack the segments bottom-up, lit from the bottom like a tank level. */
+  vertical?: boolean;
 }): JSX.Element {
   const lit = Math.max(0, Math.min(segments, Math.round(clamp01(fraction) * segments)));
   return (
-    <div style={{ display: 'flex', gap: 2, width, height }}>
+    <div style={{ display: 'flex', flexDirection: vertical ? 'column-reverse' : 'row', gap: 2, width, height }}>
       {Array.from({ length: segments }, (_, i) => (
         <div
           key={i}
           style={{
             flex: 1,
-            height: '100%',
+            ...(vertical ? { width: '100%' } : { height: '100%' }),
             borderRadius: 1.5,
             background: i < lit ? color : GAUGE_COLORS.bezelEdge,
           }}

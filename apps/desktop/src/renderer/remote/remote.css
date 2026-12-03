@@ -1,0 +1,23 @@
+/* Remote Deck phone/tablet layout & read-only affordance polish */
+
+.remote-deck-root {
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+/* Hide desktop-only pop-out triggers and stream controls inside mounted panels. */
+.remote-deck-root [data-detach-trigger],
+.remote-deck-root [data-tour='vision-stream'],
+.remote-deck-root [data-remote-hide='true'] {
+  display: none !important;
+}
+
+/* In read-only flight mode / control panels on a phone, disable command inputs so pilots never see dead actions. */
+.remote-deck-readonly-slot button,
+.remote-deck-readonly-slot select,
+.remote-deck-readonly-slot input {
+  pointer-events: none;
+  opacity: 0.72;
+}

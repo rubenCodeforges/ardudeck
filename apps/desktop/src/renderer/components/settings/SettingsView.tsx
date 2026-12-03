@@ -2054,6 +2054,7 @@ export function SettingsView() {
             <VoiceVolumeSection />
             <TelemetryLogSection />
             <TrainerDetectSection />
+            <WifiVehicleSection />
             {/* SECTION: Console */}
             <ConsoleSettingsSection />
             {/* SECTION: Experimental Features (AI Flight Analysis lives here). */}
@@ -2312,6 +2313,46 @@ function TelemetryLogSection() {
             {t('settings:settingsView.telemetryLog.replay')}
           </button>
         </div>
+      </section>
+    </div>
+  );
+}
+
+function WifiVehicleSection() {
+  const { t } = useTranslation();
+  const offer = useSettingsStore((s) => s.offerWifiVehicle);
+  const setOffer = useSettingsStore((s) => s.setOfferWifiVehicle);
+  const auto = useSettingsStore((s) => s.autoConnectWifiVehicle);
+  const setAuto = useSettingsStore((s) => s.setAutoConnectWifiVehicle);
+  const rows = [
+    { key: 'offer', on: offer, set: setOffer, disabled: false },
+    { key: 'auto', on: auto && offer, set: setAuto, disabled: !offer },
+  ] as const;
+
+  return (
+    <div className="mt-8">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="w-1.5 h-5 bg-sky-500 rounded-full" />
+        <h2 className="text-sm font-medium text-content uppercase tracking-wider">{t('settings:settingsView.wifiVehicle.title')}</h2>
+      </div>
+      <section className="bg-gradient-to-br from-surface to-surface-base rounded-xl border border-subtle p-5 space-y-2">
+        {rows.map((row) => (
+          <div key={row.key} className={`flex items-center justify-between bg-surface-input rounded-lg p-3 ${row.disabled ? 'opacity-50' : ''}`}>
+            <div className="flex-1 mr-3">
+              <div className="text-sm text-content font-medium">{t(`settings:settingsView.wifiVehicle.${row.key}`)}</div>
+              <div className="text-xs text-content-secondary mt-0.5">{t(`settings:settingsView.wifiVehicle.${row.key}Hint`)}</div>
+            </div>
+            <button
+              onClick={() => row.set(!row.on)}
+              disabled={row.disabled}
+              data-testid={`settings-wifi-vehicle-${row.key}`}
+              className={`w-9 h-5 rounded-full transition-colors relative flex-shrink-0 ${row.on ? 'bg-blue-600' : 'bg-surface-inset'}`}
+            >
+              <div className={`w-4 h-4 rounded-full bg-white border border-strong shadow-sm absolute top-0.5 transition-all ${row.on ? 'left-[18px]' : 'left-0.5'}`} />
+            </button>
+          </div>
+        ))}
+        <div className="text-xs text-content-tertiary px-1">{t('settings:settingsView.wifiVehicle.note')}</div>
       </section>
     </div>
   );

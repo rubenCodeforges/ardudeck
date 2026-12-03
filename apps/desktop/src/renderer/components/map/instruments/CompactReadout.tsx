@@ -16,7 +16,7 @@
  * gauge palette; unit-bearing values convert via shared/user-units.
  */
 import { useTranslation } from 'react-i18next';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTelemetryStore } from '../../../stores/telemetry-store';
 import { useSettingsStore } from '../../../stores/settings-store';
 import {
@@ -37,13 +37,15 @@ import { useMapHomeStore } from './registry';
 import { STRIP_HEIGHT } from './stripMetrics';
 
 export type ReadoutSource = 'battery' | 'gps' | 'altitude' | 'speed' | 'heading' | 'vsi' | 'home' | 'link';
-export type ReadoutTreatment = 'strip' | 'cell' | 'inline';
+export type ReadoutTreatment = 'strip' | 'vstrip' | 'cell' | 'inline';
 
 interface Readout {
   /** Short tag: BAT, GPS. */
   tag: string;
   /** The already-formatted headline ("78%", "3D", "--"). */
   value: string;
+  /** Width of the widest real value in characters (speed 000.0, altitude -0000). */
+  valueCh?: number;
   /** The supporting line ("16.8V 12A", "14 sats  0.8 hdop"). */
   detail: string;
   /** 0..1 for the fill and segment treatments, or null when the quantity has
@@ -114,11 +116,47 @@ function StripReadout({ r, signalGlyph }: { r: Readout; signalGlyph: boolean }):
           className={`${monoBase} ${r.fraction === null ? 'ml-[7px]' : ''} text-[13px] font-bold`}
           style={{ color: r.known ? r.color : GAUGE_COLORS.textDim }}
         >
-          {r.value}
+          <Stable text={r.value} ch={r.valueCh ?? r.value.length + 1} />
         </span>
         <span className={`${monoBase} ml-2 text-[9px]`} style={{ color: GAUGE_COLORS.textDim }}>
-          {r.detail}
+          <Stable text={r.detail} />
         </span>
+      </div>
+    </Shell>
+  );
+}
+
+const VSTRIP_WIDTH = 50;
+const VSTRIP_BAR_HEIGHT = 96;
+
+function VerticalStripReadout({ r, signalGlyph }: { r: Readout; signalGlyph: boolean }): JSX.Element {
+  const detailLines = r.detail.split(/\s{2,}/).filter(Boolean);
+  return (
+    <Shell style={{ width: VSTRIP_WIDTH, padding: '6px 0' }}>
+      <div className="flex flex-col items-center">
+        <span className={`${monoBase} text-[8px] font-semibold`} style={{ color: GAUGE_COLORS.tickMinor }}>
+          {r.tag}
+        </span>
+        {r.fraction !== null && (
+          <div className="mt-[6px] flex items-end justify-center" style={{ height: signalGlyph ? 24 : VSTRIP_BAR_HEIGHT }}>
+            {signalGlyph ? (
+              <SignalBars fraction={r.fraction} color={r.color} width={26} height={22} />
+            ) : (
+              <SegmentBar fraction={r.fraction} color={r.color} vertical width={14} height={VSTRIP_BAR_HEIGHT} />
+            )}
+          </div>
+        )}
+        <span
+          className={`${monoBase} mt-[6px] text-[13px] font-bold`}
+          style={{ color: r.known ? r.color : GAUGE_COLORS.textDim }}
+        >
+          <Stable text={r.value} ch={r.valueCh ?? r.value.length + 1} />
+        </span>
+        {detailLines.map((line, i) => (
+          <span key={i} className={`${monoBase} mt-[3px] text-[9px]`} style={{ color: GAUGE_COLORS.textDim }}>
+            <Stable text={line} />
+          </span>
+        ))}
       </div>
     </Shell>
   );
@@ -130,7 +168,7 @@ function CellReadout({ r }: { r: Readout }): JSX.Element {
       <div style={{ width: 92 }}>
         <div className="flex items-baseline">
           <span className={`${monoBase} text-[19px] font-bold`} style={{ color: r.known ? r.color : GAUGE_COLORS.textDim }}>
-            {r.value}
+            <Stable text={r.value} ch={r.valueCh ?? r.value.length + 1} />
           </span>
           <span className={`${monoBase} ml-auto text-[8px] font-semibold`} style={{ color: GAUGE_COLORS.tickMinor }}>
             {r.tag}
@@ -149,7 +187,7 @@ function CellReadout({ r }: { r: Readout }): JSX.Element {
           className={`${monoBase} text-[9px] overflow-hidden text-ellipsis`}
           style={{ color: GAUGE_COLORS.textDim, marginTop: 5 }}
         >
-          {r.detail}
+          <Stable text={r.detail} />
         </div>
       </div>
     </Shell>
@@ -169,22 +207,31 @@ function InlineReadout({ r }: { r: Readout }): JSX.Element {
         >
           <div className="flex justify-center" style={{ padding: '5px 0' }}>
             <span className={`${monoBase} text-[17px] font-bold`} style={{ color: r.known ? r.color : GAUGE_COLORS.textDim }}>
-              {r.value}
+              <Stable text={r.value} ch={r.valueCh ?? r.value.length + 1} />
             </span>
           </div>
         </FillBehind>
         <span className={`${monoBase} ml-[9px] text-[10px]`} style={{ color: GAUGE_COLORS.textDim }}>
-          {r.detail}
+          <Stable text={r.detail} />
         </span>
       </div>
     </Shell>
   );
 }
 
+/** Text whose box only grows, so a value gaining a digit never reflows the docked group around it. */
+function Stable({ text, ch = 0 }: { text: string; ch?: number }): JSX.Element {
+  const most = useRef(Math.max(ch, text.length));
+  most.current = Math.max(most.current, text.length);
+  return <span className="inline-block" style={{ minWidth: `${most.current}ch` }}>{text}</span>;
+}
+
 function ReadoutView({ treatment, r, signalGlyph = false }: { treatment: ReadoutTreatment; r: Readout; signalGlyph?: boolean }): JSX.Element {
   switch (treatment) {
     case 'strip':
       return <StripReadout r={r} signalGlyph={signalGlyph} />;
+    case 'vstrip':
+      return <VerticalStripReadout r={r} signalGlyph={signalGlyph} />;
     case 'cell':
       return <CellReadout r={r} />;
     case 'inline':
@@ -208,7 +255,37 @@ function BatteryReadout({ treatment }: { treatment: ReadoutTreatment }): JSX.Ele
   const r: Readout = {
     tag: t('map:instrument.bat'),
     value: known ? `${Math.round(remaining)}%` : '--',
+    valueCh: 4,
     detail: connected ? `${voltage.toFixed(1)}V${currentKnown ? `  ${current.toFixed(0)}A` : ''}` : '--',
+    fraction: known ? remaining / 100 : 0,
+    known,
+    color: known ? bandColor(remaining) : GAUGE_COLORS.tickMinor,
+  };
+  return <ReadoutView treatment={treatment} r={r} />;
+}
+
+const BATTERY_INSTANCE_STALE_MS = 5000;
+
+/** One fixed battery monitor (0-based MAVLink id), not the primary selection. */
+export function BatteryInstanceReadout({ monitorId, treatment }: { monitorId: number; treatment: ReadoutTreatment }): JSX.Element {
+  const { t } = useTranslation();
+  const inst = useTelemetryStore((s) => s.batteries[monitorId]);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const fresh = !!inst && now - inst.updatedAt < BATTERY_INSTANCE_STALE_MS;
+  const remaining = inst?.remaining ?? -1;
+  const current = inst?.current ?? 0;
+
+  const known = fresh && remaining >= 0;
+  const currentKnown = fresh && current > 0;
+  const r: Readout = {
+    tag: t('map:instrument.batN', { n: monitorId + 1 }),
+    value: known ? `${Math.round(remaining)}%` : '--',
+    valueCh: 4,
+    detail: fresh && inst ? `${inst.voltage.toFixed(1)}V${currentKnown ? `  ${current.toFixed(0)}A` : ''}` : '--',
     fraction: known ? remaining / 100 : 0,
     known,
     color: known ? bandColor(remaining) : GAUGE_COLORS.tickMinor,
@@ -250,6 +327,7 @@ function AltitudeReadout({ treatment }: { treatment: ReadoutTreatment }): JSX.El
   const r: Readout = {
     tag: t('map:instrument.alt'),
     value: connected ? `${fmt(agl)}` : '--',
+    valueCh: 5,
     detail: connected ? t('map:compactReadout.mslValue', { alt: fmt(msl), unit }) : t('map:compactReadout.mslNone'),
     fraction: null,
     known: connected,
@@ -270,6 +348,7 @@ function SpeedReadout({ treatment }: { treatment: ReadoutTreatment }): JSX.Eleme
   const r: Readout = {
     tag: t('map:instrument.spd'),
     value: connected ? fmt(groundspeed) : '--',
+    valueCh: 5,
     detail: connected ? t('map:compactReadout.airValue', { speed: fmt(airspeed), unit }) : t('map:compactReadout.airNone'),
     fraction: null,
     known: connected,
@@ -287,6 +366,7 @@ function HeadingReadout({ treatment }: { treatment: ReadoutTreatment }): JSX.Ele
   const r: Readout = {
     tag: t('map:instrument.hdg'),
     value: connected ? `${Math.round(deg)}°` : '--',
+    valueCh: 4,
     detail: connected ? t(CARDINAL_KEYS[Math.floor(((deg + 22.5) % 360) / 45) % 8] ?? 'map:instrument.cardinalN') : '--',
     // Heading is the one unbounded quantity with a real range: a compass rose
     // is a full circle, so the fill reads as "where round the dial".
@@ -312,6 +392,7 @@ function VsiReadout({ treatment }: { treatment: ReadoutTreatment }): JSX.Element
   const r: Readout = {
     tag: t('map:instrument.vsi'),
     value: connected ? `${value < 0 ? '-' : '+'}${Math.abs(value).toFixed(vsiPrecision)}` : '--',
+    valueCh: 5,
     detail: connected ? unit : '--',
     fraction: null,
     known: connected,
@@ -335,6 +416,7 @@ function HomeReadout({ treatment }: { treatment: ReadoutTreatment }): JSX.Elemen
   const r: Readout = {
     tag: t('map:instrument.home'),
     value: distance !== null ? formatDistanceFromMeters(distance, distanceUnit) : '--',
+    valueCh: 7,
     detail: active ? t('map:compactReadout.toLaunch') : t('map:compactReadout.noHome'),
     fraction: null,
     known: active,

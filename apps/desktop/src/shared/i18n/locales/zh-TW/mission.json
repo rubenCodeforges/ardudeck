@@ -940,7 +940,10 @@
     "openAsCopy": "以副本開啟",
     "loadShared": "載入分享的版本",
     "copyName": "{{name}}(來自 {{who}})",
-    "shareButton": "分享任務"
+    "shareButton": "分享任務",
+    "includeGuides_other": "此計畫的 {{count}} 個參考圖形和標記",
+    "guides": "參考圖形",
+    "guidesReplace": "取代此計畫的參考圖形"
   },
   "hazards": {
     "title": "航段 {{from}} 到 {{to}} 穿越危險區「{{zone}}」",

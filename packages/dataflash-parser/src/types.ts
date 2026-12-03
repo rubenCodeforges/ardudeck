@@ -49,8 +49,9 @@ export interface DataFlashParserOptions {
 /** Complete parsed log */
 export interface DataFlashLog {
   /** Which parser produced this log. 'dataflash' for ArduPilot .bin (this
-   *  package), 'ulog' for PX4 .ulg (the @ardudeck/ulog-parser package). */
-  format: 'dataflash' | 'ulog';
+   *  package), 'ulog' for PX4 .ulg (the @ardudeck/ulog-parser package), 'blackbox' for INAV
+   *  .TXT/.BBL (the @ardudeck/blackbox-parser package). */
+  format: 'dataflash' | 'ulog' | 'blackbox';
   formats: Map<number, FMTMessage>;
   messages: Map<string, DataFlashMessage[]>;
   metadata: LogMetadata;

@@ -51,11 +51,13 @@ export function FleetCoordination({ compact = false }: { compact?: boolean } = {
     .sort((a, b) => a.leader.sysid - b.leader.sysid);
   const leaderKeys = groups.map((g) => g.leader.key);
 
-  const takeoffBtn = 'flex-1 px-2 py-1.5 text-[11px] font-medium rounded border border-cyan-500/30 bg-cyan-500/10 text-content hover:bg-cyan-500/20 transition-colors disabled:opacity-50';
+  const takeoffBtn = compact
+    ? 'flex-1 min-w-0 h-7 px-2 text-[11px] font-medium whitespace-nowrap truncate rounded border border-cyan-500/30 bg-cyan-500/10 text-content hover:bg-cyan-500/20 transition-colors disabled:opacity-50'
+    : 'flex-1 px-2 py-1.5 text-[11px] font-medium rounded border border-cyan-500/30 bg-cyan-500/10 text-content hover:bg-cyan-500/20 transition-colors disabled:opacity-50';
   const subtleBtn = 'flex-1 px-2 py-1.5 text-[11px] font-medium rounded border border-subtle bg-surface text-content-secondary hover:bg-surface-raised hover:text-content transition-colors disabled:opacity-50';
 
   return (
-    <div className="border-t border-subtle px-2 py-2 flex flex-col gap-2">
+    <div className={compact ? 'px-2 pb-2 pt-1 flex flex-col gap-1.5' : 'border-t border-subtle px-2 py-2 flex flex-col gap-2'}>
       {canTakeoff && (
         <div className="flex items-center gap-1.5">
           <button
@@ -73,7 +75,7 @@ export function FleetCoordination({ compact = false }: { compact?: boolean } = {
               {...ui('input')}
               min={1} max={120} integer value={alt}
               onCommit={setAlt}
-              className="w-11 px-1 py-1 text-[11px] text-center rounded bg-surface-input border border-subtle text-content"
+              className={`w-11 px-1 text-[11px] text-center rounded bg-surface-input border border-subtle text-content ${compact ? 'h-7' : 'py-1'}`}
             />
           </label>
         </div>
@@ -81,7 +83,7 @@ export function FleetCoordination({ compact = false }: { compact?: boolean } = {
 
       {lastControl && (
         <div
-          className={`px-1.5 py-1 rounded text-[10px] font-mono leading-snug break-words ${
+          className={`px-1.5 py-1 rounded text-[10px] font-mono leading-snug ${compact ? 'truncate' : 'break-words'} ${
             controlIsError
               ? 'bg-red-500/10 text-red-400'
               : lastControl.state === 'done'
@@ -112,7 +114,7 @@ export function FleetCoordination({ compact = false }: { compact?: boolean } = {
       {groups.map((g) => {
         const expanded = !compact && isFleetExpanded(uiOverrides, g.leader.key, leaderKeys.length);
         return (
-          <div key={g.leader.key} className="rounded-md border border-subtle bg-surface p-1.5 flex flex-col gap-1.5">
+          <div key={g.leader.key} className={compact ? 'px-1 flex flex-col' : 'rounded-md border border-subtle bg-surface p-1.5 flex flex-col gap-1.5'}>
             {/* One-line fleet header: chevron, label +N, quick take off. */}
             <div className="flex items-center gap-1.5 text-[10px]">
               {!compact && <button

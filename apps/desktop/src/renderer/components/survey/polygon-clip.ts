@@ -75,21 +75,27 @@ export function clipScanLines(
     // polygon AND outside every hole - so scan lines automatically break around
     // no-fly holes. (A hole crossing flips parity, turning a hole span into a
     // gap.)
-    const xs = scanLineIntersections(polygon, y);
-    if (xs.length < 2) continue;
+    const outer = scanLineIntersections(polygon, y);
+    if (outer.length < 2) continue;
+    const xs = outer.map((x) => ({ x, hole: false }));
     for (const hole of holes) {
-      if (hole.length >= 3) xs.push(...scanLineIntersections(hole, y));
+      if (hole.length >= 3) xs.push(...scanLineIntersections(hole, y).map((x) => ({ x, hole: true })));
     }
-    xs.sort((a, b) => a - b);
+    xs.sort((a, b) => a.x - b.x);
 
-    const lastIdx = xs.length - 1;
+    // Every outer-boundary end gets the overshoot, concave notch edges too; hole edges never do.
+    const row: ClippedSegment[] = [];
     for (let i = 0; i + 1 < xs.length; i += 2) {
-      // Overshoot only extends the true outer ends of the line (first/last
-      // crossings), never the hole-induced split points.
-      const x1 = xs[i]! - (i === 0 ? overshoot : 0);
-      const x2 = xs[i + 1]! + (i + 1 === lastIdx ? overshoot : 0);
-      segments.push({ x1, x2, y });
+      const a = xs[i]!;
+      const b = xs[i + 1]!;
+      const x1 = a.x - (a.hole ? 0 : overshoot);
+      const x2 = b.x + (b.hole ? 0 : overshoot);
+      const prev = row[row.length - 1];
+      // A notch narrower than two overshoots leaves no room to turn: fly straight across it.
+      if (prev && x1 <= prev.x2) prev.x2 = Math.max(prev.x2, x2);
+      else row.push({ x1, x2, y });
     }
+    segments.push(...row);
   }
 
   return segments;

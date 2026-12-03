@@ -136,7 +136,9 @@
     "waypointCount": "{{count}} Wegpunkte",
     "exists": "Ein Projekt namens „{{name}}“ gibt es hier schon.",
     "replace": "Ersetzen",
-    "saveCopy": "Als Kopie speichern"
+    "saveCopy": "Als Kopie speichern",
+    "guideCount_one": "{{count}} Hilfslinie oder Markierung",
+    "guideCount_other": "{{count}} Hilfslinien und Markierungen"
   },
   "surveyAreaBrowser": {
     "alreadyLocal": " · bereits auf diesem Computer",

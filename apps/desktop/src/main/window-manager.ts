@@ -20,7 +20,8 @@ import type {
   OpenDetachedRequest,
   WorkspaceStoreSchema,
 } from '../shared/window-types.js';
-import { IPC_CHANNELS } from '../shared/ipc-channels.js';
+import { IPC_CHANNELS, type RemoteDeckLayout } from '../shared/ipc-channels.js';
+import { remoteDeckServer, getPhoneLayout, setPhoneLayout } from './remote-deck/remote-deck-server.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -127,7 +128,35 @@ export function registerSecondaryWindow(win: BrowserWindow): void {
  * Broadcast an IPC event to every live window. Use this for telemetry / status
  * pushes that all windows (including pop-outs) need to receive.
  */
+type RemoteSink = (channel: string, args: unknown[]) => void;
+const remoteSinks = new Set<RemoteSink>();
+
+/** Remote Deck: every window push also reaches devices on the network. */
+export function addRemoteSink(sink: RemoteSink): () => void {
+  remoteSinks.add(sink);
+  return () => remoteSinks.delete(sink);
+}
+
+export function emitToRemote(channel: string, args: unknown[]): void {
+  for (const sink of remoteSinks) {
+    try {
+      sink(channel, args);
+    } catch {
+      // a remote client failing must never break a window push
+    }
+  }
+}
+
+export function getLastMissionMirror(): unknown {
+  return lastMissionMirror;
+}
+
+export function getLastViewSettingsMirror(): unknown {
+  return lastViewSettingsMirror;
+}
+
 export function broadcast(channel: string, ...args: unknown[]): void {
+  emitToRemote(channel, args);
   for (const win of getAllWindows()) {
     try {
       win.webContents.send(channel, ...args);
@@ -336,14 +365,31 @@ export interface InspectorBroadcast {
  * only reaches windows that already exist).
  */
 let lastMissionMirror: unknown = null;
+let lastViewSettingsMirror: unknown = null;
+let lastMapOverlaysMirror: unknown = null;
+
+export function getLastMapOverlaysMirror(): unknown {
+  return lastMapOverlaysMirror;
+}
 
 /** Wire renderer→main IPC for the window manager. Idempotent. */
 export function setupWindowManagerIpc(): void {
+  ipcMain.handle(IPC_CHANNELS.REMOTE_DECK_START, () => remoteDeckServer.start());
+  ipcMain.handle(IPC_CHANNELS.REMOTE_DECK_STOP, () => remoteDeckServer.stop());
+  ipcMain.handle(IPC_CHANNELS.REMOTE_DECK_STATUS, () => remoteDeckServer.status());
+  ipcMain.handle(IPC_CHANNELS.REMOTE_DECK_KICK, (_e, clientId: string) => remoteDeckServer.kick(clientId));
+  ipcMain.handle(IPC_CHANNELS.REMOTE_DECK_LAYOUT_GET, () => getPhoneLayout());
+  ipcMain.handle(IPC_CHANNELS.REMOTE_DECK_LAYOUT, (_e, layout: RemoteDeckLayout) => {
+    if (!setPhoneLayout(layout)) return false;
+    emitToRemote(IPC_CHANNELS.REMOTE_DECK_LAYOUT, [layout]);
+    return true;
+  });
   // Mission mirror: the primary window publishes its authored mission; we cache
   // it and push to every OTHER window (detached pop-outs). We skip echoing to
   // the sender so the primary never re-applies its own snapshot (no loop).
   ipcMain.handle(IPC_CHANNELS.MISSION_MIRROR, async (event, snapshot: unknown) => {
     lastMissionMirror = snapshot;
+    emitToRemote(IPC_CHANNELS.MISSION_MIRROR, [snapshot]);
     for (const win of getAllWindows()) {
       if (win.webContents === event.sender) continue;
       try {
@@ -356,6 +402,31 @@ export function setupWindowManagerIpc(): void {
     }
   });
   ipcMain.handle(IPC_CHANNELS.MISSION_MIRROR_REQUEST, async () => lastMissionMirror);
+
+  ipcMain.handle(IPC_CHANNELS.MAP_OVERLAYS_MIRROR, async (_event, snapshot: unknown) => {
+    lastMapOverlaysMirror = snapshot;
+    emitToRemote(IPC_CHANNELS.MAP_OVERLAYS_MIRROR, [snapshot]);
+  });
+  ipcMain.handle(IPC_CHANNELS.MAP_OVERLAYS_MIRROR_REQUEST, async () => lastMapOverlaysMirror);
+
+  // View-settings mirror: primary window publishes SVT/HUD/instrument/display
+  // preferences; main caches the latest snapshot and pushes to Remote Deck clients
+  // and any other windows (skipping the sender to avoid echo loops).
+  ipcMain.handle(IPC_CHANNELS.VIEW_SETTINGS_MIRROR, async (event, snapshot: unknown) => {
+    lastViewSettingsMirror = snapshot;
+    emitToRemote(IPC_CHANNELS.VIEW_SETTINGS_MIRROR, [snapshot]);
+    for (const win of getAllWindows()) {
+      if (win.webContents === event.sender) continue;
+      try {
+        if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+          win.webContents.send(IPC_CHANNELS.VIEW_SETTINGS_MIRROR, snapshot);
+        }
+      } catch {
+        // window destroyed between iteration and send; ignore
+      }
+    }
+  });
+  ipcMain.handle(IPC_CHANNELS.VIEW_SETTINGS_MIRROR_REQUEST, async () => lastViewSettingsMirror);
 
   ipcMain.handle(IPC_CHANNELS.INSPECTOR_BROADCAST, async (_, event: InspectorBroadcast) => {
     for (const win of getAllWindows()) {

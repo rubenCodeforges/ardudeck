@@ -1,4 +1,9 @@
 import { titleBarRegistry } from './title-bar-registry';
+import {
+  areaEditorPanelRegistry, areaEditorState, estimateSurvey, registerAreaEditorPanel,
+  setAreaEditorPanelWidth, subscribeAreaEditorState,
+  surveyCameras, surveyVehicles, unregisterAreaEditorForSlug, useAreaEditorOverlayStore,
+} from './module-area-editor';
 import type { ComponentType } from 'react';
 import { coordinateFormatRegistry } from '../utils/coordinate-format';
 import { useSettingsStore } from '../stores/settings-store';
@@ -210,6 +215,7 @@ export function unregisterModuleExtensionsForSlug(slug: string): void {
   themeRegistry.unregisterAll(slug);
   titleBarRegistry.unregisterAll(slug);
   unregisterModuleTemplatesForSlug(slug);
+  unregisterAreaEditorForSlug(slug);
 }
 
 export function createRendererHostApi(
@@ -625,6 +631,18 @@ export function createRendererHostApi(
 
     files: {
       pickFolder: (title) => window.electronAPI.pickFolder(title),
+      savePdf: (req) => window.electronAPI.saveHtmlAsPdf(req),
+    },
+
+    areaEditor: {
+      registerPanel: (reg) => registerAreaEditorPanel(slug, reg),
+      unregisterPanel: (id) => areaEditorPanelRegistry.unregister(slug, id),
+      setPanelWidth: (id, width) => setAreaEditorPanelWidth(slug, id, width),
+      getState: () => areaEditorState(),
+      subscribe: (listener) => subscribeAreaEditorState(listener),
+      setOverlay: (lines) => useAreaEditorOverlayStore.getState().set(slug, Array.isArray(lines) ? lines : []),
+      pickPoint: () => new Promise((resolve) => useAreaEditorOverlayStore.getState().requestPick(resolve)),
+      searchPlace: async (query) => (await window.electronAPI.geocodeSearch(query)).map((h) => ({ label: h.label, lat: h.lat, lng: h.lon })),
     },
 
     sitl: {
@@ -726,6 +744,9 @@ export function createRendererHostApi(
         unregisterSurveyGenerator(id);
         surveyGeneratorsBySlug.get(slug)?.delete(id);
       },
+      estimate: (req) => estimateSurvey(req),
+      cameras: () => surveyCameras(),
+      vehicles: () => surveyVehicles(),
     },
 
     vault: {

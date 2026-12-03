@@ -444,5 +444,27 @@
   "virtualSticks": {
     "left": "Gaz / Yaw",
     "right": "Pitch / Roll"
+  },
+  "cameraFeedback": {
+    "kind_confirmed": "onaylandı",
+    "kind_triggered": "onaylanmadı",
+    "kind_bad": "hatalı",
+    "kind_missed": "kaçırıldı",
+    "title_confirmed": "Fotoğraf onaylandı",
+    "title_triggered": "Tetiklendi, onaylanmadı",
+    "title_bad": "Hatalı fotoğraf",
+    "title_missed": "Burada beklendi, fotoğraf yok",
+    "tip_confirmed": "Kameranın flaş pabucu onayladı",
+    "tip_triggered": "Kamera tetiklendi, flaş pabucundan onay gelmedi",
+    "tip_bad": "Otopilot hatalı bir fotoğraf bildirdi",
+    "tip_missed": "Tetikleme mesafesine göre burada fotoğraf çekilmeliydi, çekilmedi",
+    "image": "Görüntü",
+    "time": "Saat",
+    "altitude": "İrtifa",
+    "attitude": "Yatış / yunuslama",
+    "spacing": "Tetikleme mesafesi {{spacing}}",
+    "stopped": "WP {{wp}} yakınında fotoğraf çekimi durdu",
+    "stoppedNoWp": "Fotoğraf çekimi durdu",
+    "stoppedDetail": "{{spacing}} tetikleme mesafesiyle {{distance}} boyunca fotoğraf yok, {{count}} kaçırıldı."
   }
 }

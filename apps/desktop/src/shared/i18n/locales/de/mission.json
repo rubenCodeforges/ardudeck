@@ -940,7 +940,11 @@
     "openAsCopy": "Als Kopie öffnen",
     "loadShared": "Geteilte Version laden",
     "copyName": "{{name}} (von {{who}})",
-    "shareButton": "Mission teilen"
+    "shareButton": "Mission teilen",
+    "includeGuides_one": "{{count}} Hilfslinie oder Markierung dieses Plans",
+    "includeGuides_other": "{{count}} Hilfslinien und Markierungen dieses Plans",
+    "guides": "Hilfslinien",
+    "guidesReplace": "Hilfslinien dieses Plans ersetzen"
   },
   "hazards": {
     "title": "Abschnitt {{from}} bis {{to}} kreuzt die Gefahrenzone \"{{zone}}\"",

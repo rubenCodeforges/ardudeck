@@ -9,6 +9,7 @@ import { useMissionLibraryStore } from '../../../stores/mission-library-store';
 import { useCargoEnabled, VAULT_CARGO_SLUG } from '../../../modules/capabilities';
 import { buildMissionPackage, type ShareContents } from '../../../utils/mission-share';
 import { ui } from '../../ui/ui-hooks';
+import { useGuideStore } from '../../../stores/guide-store';
 
 type Destination = 'site' | 'file';
 
@@ -28,8 +29,9 @@ export function ShareMissionDialog({ onClose, onShared }: { onClose: () => void;
 
   const fenceCount = polygons.length + circles.length;
   const hasSurvey = groups.some((g) => g.kind === 'survey');
+  const guideCount = useGuideStore((s) => s.guides.reduce((n, g) => n + (g.scope === 'project' ? 1 : 0), 0));
   const [name, setName] = useState(libraryName ?? t('mission:missionShare.defaultName'));
-  const [contents, setContents] = useState<ShareContents>({ fence: fenceCount > 0, rally: rallyPoints.length > 0, survey: hasSurvey, vehicleProfile: false });
+  const [contents, setContents] = useState<ShareContents>({ fence: fenceCount > 0, rally: rallyPoints.length > 0, survey: hasSurvey, guides: guideCount > 0, vehicleProfile: false });
   const [destination, setDestination] = useState<Destination>(vaultEnabled ? 'site' : 'file');
   const [site, setSite] = useState('');
   const [sites, setSites] = useState<string[]>([]);
@@ -54,8 +56,9 @@ export function ShareMissionDialog({ onClose, onShared }: { onClose: () => void;
     { key: 'fence', checked: contents.fence, disabled: fenceCount === 0, label: t('mission:missionShare.includeFence', { inclusion: fenceCount - exclusions, exclusion: exclusions }) },
     { key: 'rally', checked: contents.rally, disabled: rallyPoints.length === 0, label: t('mission:missionShare.includeRally', { count: rallyPoints.length }) },
     { key: 'survey', checked: contents.survey, disabled: !hasSurvey, label: t('mission:missionShare.includeSurvey') },
+    { key: 'guides', checked: !!contents.guides, disabled: guideCount === 0, label: t('mission:missionShare.includeGuides', { count: guideCount }) },
     { key: 'vehicleProfile', checked: contents.vehicleProfile, disabled: !vehicle, label: t('mission:missionShare.includeVehicle', { name: vehicle?.name ?? '-' }) },
-  ] as const, [t, items.length, contents, fenceCount, exclusions, rallyPoints.length, hasSurvey, vehicle]);
+  ] as const, [t, items.length, contents, fenceCount, exclusions, rallyPoints.length, hasSurvey, guideCount, vehicle]);
 
   const share = async () => {
     if (!name.trim()) return;

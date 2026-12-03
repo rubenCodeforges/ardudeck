@@ -940,7 +940,11 @@
     "openAsCopy": "Kopya olarak aç",
     "loadShared": "Paylaşılan sürümü yükle",
     "copyName": "{{name}} ({{who}} kaynaklı)",
-    "shareButton": "Görevi paylaş"
+    "shareButton": "Görevi paylaş",
+    "includeGuides_one": "Bu plana ait {{count}} kılavuz veya işaretçi",
+    "includeGuides_other": "Bu plana ait {{count}} kılavuz ve işaretçi",
+    "guides": "Kılavuzlar",
+    "guidesReplace": "Bu planın kılavuzlarını değiştir"
   },
   "hazards": {
     "title": "{{from}} - {{to}} bacağı \"{{zone}}\" tehlike bölgesini kesiyor",

@@ -140,7 +140,11 @@
     "waypointCount": "Точок маршруту: {{count}}",
     "exists": "Проєкт із назвою «{{name}}» тут уже існує.",
     "replace": "Замінити",
-    "saveCopy": "Зберегти як копію"
+    "saveCopy": "Зберегти як копію",
+    "guideCount_one": "{{count}} орієнтир або маркер",
+    "guideCount_few": "{{count}} орієнтири й маркери",
+    "guideCount_many": "{{count}} орієнтирів і маркерів",
+    "guideCount_other": "{{count}} орієнтирів і маркерів"
   },
   "surveyAreaBrowser": {
     "alreadyLocal": " · уже на цьому комп’ютері",

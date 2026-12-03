@@ -536,6 +536,9 @@ end
 -- ArduPilot's own remaining-% ("Bat%" sensor); 0x5007 BATT_CAPACITY may
 -- never arrive over ELRS.
 local lastSensorPollT = 0
+-- EdgeTX names the CRSF temperature sensor differently across versions
+local TEMP_SENSORS = { 'Temp', 'Tmp', 'Tmp1', 'TMP' }
+
 local function pollSensors()
   if now() - lastSensorPollT < 50 then return end
   lastSensorPollT = now()
@@ -553,13 +556,18 @@ local function pollSensors()
       V.tSensorPct = now()
     end
   end
-  -- EdgeTX decodes the CRSF temperature frame (0x0D) itself into the "Temp" sensor, so the frame
+  -- EdgeTX decodes the CRSF temperature frame (0x0D) itself into a sensor, so the frame
   -- never reaches crossfireTelemetryPop; read the sensor instead
-  if getFieldInfo and getFieldInfo('Temp') then
-    local tc = getValue('Temp')
-    if type(tc) == 'number' and tc ~= 0 then
-      V.crsfTemp = tc
-      V.tCrsfTemp = now()
+  if getFieldInfo then
+    for _, name in ipairs(TEMP_SENSORS) do
+      if getFieldInfo(name) then
+        local tc = getValue(name)
+        if type(tc) == 'number' and tc ~= 0 then
+          V.crsfTemp = tc
+          V.tCrsfTemp = now()
+          break
+        end
+      end
     end
   end
 end

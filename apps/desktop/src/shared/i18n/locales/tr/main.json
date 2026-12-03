@@ -150,7 +150,8 @@
     "xplaneExecutable": "X-Plane Çalıştırılabilir Dosyası",
     "zipArchive": "Zip Arşivi",
     "qgcParameterFiles": "QGroundControl parametre dosyaları",
-    "allParameterFiles": "Parametre dosyaları (.param, .params)"
+    "allParameterFiles": "Parametre dosyaları (.param, .params)",
+    "guideFiles": "İşaretçiler ve Kılavuzlar"
   },
   "firmwareDownloader": {
     "aborted": "İndirme iptal edildi",
@@ -330,7 +331,24 @@
     "replayPickTitle": "Bir uçuşu yeniden oynat",
     "replayEmpty": "Bu dosyada ArduDeck'in yeniden oynatabileceği uçuş verisi yok",
     "replayFilterTlog": "Telemetri günlükleri (.tlog)",
-    "replayFilterBin": "Dahili günlükler (.bin)"
+    "replayFilterBin": "Dahili günlükler (.bin)",
+    "importGuidesTitle": "İşaretçileri ve Kılavuzları İçe Aktar",
+    "exportGuidesTitle": "İşaretçileri ve Kılavuzları Dışa Aktar",
+    "notABoundaryFile": "Bu dosyada alan sınırı yok. Bunun yerine Kılavuzlar sekmesinden içe aktar.",
+    "noKmlInKmz": "KMZ arşivinde .kml bulunamadı",
+    "noShpInZip": "Zip arşivinde .shp bulunamadı",
+    "fileTooLarge": "Dosya içe aktarmak için çok büyük.",
+    "missionUploadUnconfirmed": "Yükleme onaylanmadı: araç tüm noktaları aldı ancak onayı kayboldu. Uçmadan önce görevi indirip kontrol edin.",
+    "missionUploadDiffers": "Yükleme onaylanmadı: araçtaki görev plandan farklı (WP {{items}}). Uçmadan önce yeniden yükleyin.",
+    "fenceError": "Çit hatası: {{reason}}",
+    "rallyError": "Toplanma noktası hatası: {{reason}}",
+    "transferNoResponse": "Zaman aşımı: uçuş kontrolcüsü yanıt vermiyor",
+    "transferStalled": "Zaman aşımı: {{total}} öğeden {{got}} tanesi alındı",
+    "uploadNotRequested": "Zaman aşımı: uçuş kontrolcüsü öğeleri istemedi",
+    "uploadStalled": "Yükleme zaman aşımı: uçuş kontrolcüsü öğe istemeyi bıraktı",
+    "auxUploadUnconfirmed": "Yükleme doğrulanmadı: araç tüm öğeleri aldı ama onay kayboldu. Uçmadan önce indirip kontrol et.",
+    "auxUploadDiffers": "Yükleme doğrulanmadı: araçtaki içerik gönderilenden farklı ({{items}}. öğe). Uçmadan önce yeniden yükle.",
+    "clearUnconfirmed": "Silme doğrulanmadı: araç yanıt vermedi. Uçmadan önce indirip kontrol et."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Geçersiz anahtar biçimi",
@@ -736,5 +754,16 @@
     "invalidPackage": "Bu bir ArduDeck görev paketi değil.",
     "saveTitle": "Görev paketini kaydet",
     "fileFilter": "ArduDeck görev paketi"
+  },
+  "linkBond": {
+    "serial": "Seri",
+    "link": "Bağlantı",
+    "joined": "{{link}} bu araca ek bağlantı olarak eklendi",
+    "switchedLost": "{{to}} bağlantısına geçildi, {{from}} koptu",
+    "switchedBack": "Yeniden {{to}} üzerinde",
+    "switchedManual": "Ana bağlantı artık {{to}}",
+    "linkLost": "{{link}} koptu",
+    "linkRegained": "{{link}} geri geldi",
+    "noOpenLink": "Araca açık bağlantı yok"
   }
 }

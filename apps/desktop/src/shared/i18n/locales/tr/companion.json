@@ -178,7 +178,8 @@
     "processes": "İşlemler",
     "services": "Servisler",
     "status": "Durum",
-    "terminal": "Terminal"
+    "terminal": "Terminal",
+    "meshNode": "Mesh düğümü"
   },
   "processes": {
     "count": "{{count}} işlem",
@@ -457,5 +458,51 @@
     "unavailable": "Terminal kullanılamıyor",
     "unavailableHint": "Terminal oturumu açmak için yardımcı bilgisayar agent'ına bağlan."
   },
-  "waitingAgent": "Agent bağlantısı bekleniyor..."
+  "waitingAgent": "Agent bağlantısı bekleniyor...",
+  "mesh": {
+    "title": "Mesh filo",
+    "hint": "ArduDeck Mesh imajı yüklü düğümler, mesh.txt dosyalarındaki filo anahtarıyla eşleşir.",
+    "fleetKey": "Filo anahtarı",
+    "fleetKeySaved": "Filo anahtarı (kayıtlı)",
+    "address": "Yer düğümü adresi (isteğe bağlı, otomatik bulunur)",
+    "scan": "Düğümleri bul",
+    "scanning": "Aranıyor",
+    "none": "Hiçbir düğüm yanıt vermedi.",
+    "node": "Düğüm {{node}}",
+    "wrongKey": "Farklı filo anahtarı",
+    "connect": "Bağlan"
+  },
+  "meshNode": {
+    "notMesh": "Bu ajan bir ArduDeck Mesh düğümü değil.",
+    "thisNode": "Bu düğüm",
+    "ground": "Yer",
+    "air": "Hava aracı",
+    "links": "Mesh bağlantıları",
+    "noLinks": "Henüz komşu duyulmadı.",
+    "setup": "Düğüm kurulumu",
+    "setupHint": "Hava aracının sistem kimliğini ve MAVLink portunu ayarlar, filo imzalamayı açar ve bu düğüme aynı numarayı verir. Parametre değişiklikleri önce incelemeye açılır.",
+    "nodeNumber": "Düğüm numarası",
+    "serialPort": "Pi bağlı olduğu port",
+    "serialN": "SERIAL{{n}}",
+    "apply": "Uygula",
+    "applying": "Uygulanıyor",
+    "reason": "ArduDeck Mesh düğümü {{node}}",
+    "noFc": "Uçuş kontrolcüsü bağlı değil",
+    "sameNode": "Zaten bu numara",
+    "nodeRestarts": "Düğüm mesh'i yeni numarayla yeniden başlatır",
+    "state": {
+      "pending": "Bekliyor",
+      "ok": "Tamam",
+      "skipped": "Atlandı",
+      "failed": "Başarısız"
+    },
+    "step": {
+      "params": "Uçuş kontrolcüsü parametreleri",
+      "signing": "Filo imzalama",
+      "node": "Düğüm numarası"
+    },
+    "signingOptIn": "Filo imzalamayı aç",
+    "signingWarning": "İmzalama açıkken bu hava aracını yalnızca bu filo anahtarına sahip ArduDeck kontrol edebilir. Başka bir yer istasyonu veya yeni kurulum, imzalama USB üzerinden kapatılana kadar erişemez.",
+    "signingOff": "Bu hava aracında imzalamayı kapat"
+  }
 }

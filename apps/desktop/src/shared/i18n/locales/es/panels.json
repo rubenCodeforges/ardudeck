@@ -444,5 +444,27 @@
   "virtualSticks": {
     "left": "Acelerador / Guiñada",
     "right": "Cabeceo / Alabeo"
+  },
+  "cameraFeedback": {
+    "kind_confirmed": "confirmadas",
+    "kind_triggered": "sin confirmar",
+    "kind_bad": "fallidas",
+    "kind_missed": "perdidas",
+    "title_confirmed": "Foto confirmada",
+    "title_triggered": "Disparada, sin confirmar",
+    "title_bad": "Foto fallida",
+    "title_missed": "Esperada aquí, sin foto",
+    "tip_confirmed": "Confirmada por la zapata de la cámara",
+    "tip_triggered": "La cámara se disparó, sin confirmación de la zapata",
+    "tip_bad": "El piloto automático informó de una foto fallida",
+    "tip_missed": "Según la distancia de disparo aquí tocaba una foto y no llegó",
+    "image": "Imagen",
+    "time": "Hora",
+    "altitude": "Altitud",
+    "attitude": "Alabeo / cabeceo",
+    "spacing": "Distancia de disparo {{spacing}}",
+    "stopped": "Fotos detenidas cerca del WP {{wp}}",
+    "stoppedNoWp": "Fotos detenidas",
+    "stoppedDetail": "Sin foto desde hace {{distance}} con {{spacing}} de distancia de disparo, {{count}} perdidas."
   }
 }

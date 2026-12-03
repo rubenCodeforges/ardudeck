@@ -13,6 +13,7 @@
  * flat toggle dropdown, which had outgrown itself now that instruments carry
  * three to five display variants each.
  */
+import { PreviewContext } from './dock-context';
 import { useTranslation } from 'react-i18next';
 import {
   useEffect,
@@ -48,10 +49,11 @@ const PRESET_ACCENTS: Record<PresetAccent, { edge: string }> = {
 };
 import { runAutoArrange, restorePreviousLayout } from './arrange-controller';
 import { semanticsOf } from './auto-arrange';
+import { RemoteDeckPane } from './RemoteDeckPane';
 
 // ---- Roles -----------------------------------------------------------------
 
-type InstrumentRole =
+export type InstrumentRole =
   | 'primaryFlight'
   | 'power'
   | 'navigation'
@@ -62,7 +64,7 @@ type InstrumentRole =
   | 'cargo';
 
 // Flight-critical first, chrome last. Mirrors the mobile rail order.
-const ROLE_ORDER: InstrumentRole[] = [
+export const ROLE_ORDER: InstrumentRole[] = [
   'primaryFlight',
   'power',
   'navigation',
@@ -87,6 +89,7 @@ const INSTRUMENT_ROLE: Record<string, InstrumentRole> = {
   rtk: 'navigation',
   home: 'navigation',
   mission: 'navigation',
+  survey: 'navigation',
   'flight-mode': 'status',
   link: 'status',
   annunciator: 'status',
@@ -94,12 +97,11 @@ const INSTRUMENT_ROLE: Record<string, InstrumentRole> = {
   'flight-data': 'summary',
   'fleet-matrix': 'swarm',
   'fleet-separation': 'swarm',
-  'fleet-battery': 'swarm',
   'fleet-ops': 'swarm',
   'fleet-radar': 'swarm',
 };
 
-function roleOf(id: string): InstrumentRole {
+export function roleOf(id: string): InstrumentRole {
   // The table holds deliberate DISPLAY grouping overrides (rtk/mission read
   // as navigation here); anything else, generated battery instances
   // included, follows its placement semantics instead of dumping to status.
@@ -109,7 +111,7 @@ function roleOf(id: string): InstrumentRole {
   return sem === 'video' ? 'status' : sem;
 }
 
-const ROLE_TITLE: Record<InstrumentRole, string> = {
+export const ROLE_TITLE: Record<InstrumentRole, string> = {
   primaryFlight: 'map:instrumentsCatalog.rolePrimaryFlight',
   power: 'map:instrumentsCatalog.rolePower',
   navigation: 'map:instrumentsCatalog.roleNavigation',
@@ -134,7 +136,7 @@ const ROLE_BLURB: Record<InstrumentRole, string> = {
 // One accent per role, vivid in both themes (same intent as the mobile
 // status/mode palette). Flight-relevant roles take distinct hues; summary
 // stays a quiet violet.
-const ROLE_COLOR: Record<InstrumentRole, string> = {
+export const ROLE_COLOR: Record<InstrumentRole, string> = {
   primaryFlight: '#3b82f6',
   power: '#f59e0b',
   navigation: '#22c55e',
@@ -145,7 +147,7 @@ const ROLE_COLOR: Record<InstrumentRole, string> = {
   cargo: '#f472b6',
 };
 
-function RoleIcon({ role, className }: { role: InstrumentRole; className?: string }): JSX.Element {
+export function RoleIcon({ role, className }: { role: InstrumentRole; className?: string }): JSX.Element {
   const p = { className, fill: 'none', viewBox: '0 0 24 24', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   switch (role) {
     case 'primaryFlight':
@@ -268,9 +270,10 @@ function componentFor(def: MapInstrumentDef, mode: InstrumentDisplayMode): () =>
 // ---- Instrument card -------------------------------------------------------
 
 function InstrumentCard({ def, accent }: { def: MapInstrumentDef; accent: string }): JSX.Element | null {
-  // Fixed-monitor instruments exist only while the vehicle streams that
-  // monitor; one already placed stays listed so it can be toggled off.
-  const monitorStreams = useTelemetryStore((s) => def.monitorId === undefined || s.batteries[def.monitorId] !== undefined);
+  // Per-pack instruments are offered only while the vehicle streams that pack and
+  // more than one (with one pack, Battery covers it); one already placed stays listed.
+  const monitorStreams = useTelemetryStore((s) => def.monitorId === undefined
+    || (s.batteries[def.monitorId] !== undefined && Object.keys(s.batteries).length > 1));
   const placed = useMapInstrumentsStore((s) => resolveInstrumentVisible(s.visible, def.id));
   // An aircraft instrument is not offered on a rover and the other way round,
   // but one already on the map stays listed so it can be taken off.
@@ -321,7 +324,7 @@ function InstrumentCardBody({ def, accent }: { def: MapInstrumentDef; accent: st
             opacity: visible ? 1 : 0.5,
           }}
         >
-          <FitPreview><Preview /></FitPreview>
+          <FitPreview><PreviewContext.Provider value><Preview /></PreviewContext.Provider></FitPreview>
         </div>
 
         <div className="mt-2.5 flex items-center gap-2">
@@ -744,13 +747,21 @@ function RailTile({
   );
 }
 
-export function InstrumentsCatalog({ onClose }: { onClose: () => void }): JSX.Element {
+const remoteIcon = (
+  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <rect x="7" y="2" width="10" height="20" rx="2" />
+    <path strokeLinecap="round" d="M11 18h2" />
+  </svg>
+);
+
+export function InstrumentsCatalog({ onClose, initialRemote = false }: { onClose: () => void; initialRemote?: boolean }): JSX.Element {
   const { t } = useTranslation();
   const visibleMap = useMapInstrumentsStore((s) => s.visible);
   // null selects the Layout and presets pane. It opens first: picking a
   // preset is what most visits to this dialog are for (mirrors mobile).
   const [role, setRole] = useState<InstrumentRole | null>(null);
   const [query, setQuery] = useState('');
+  const [remote, setRemote] = useState(initialRemote);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -810,29 +821,36 @@ export function InstrumentsCatalog({ onClose }: { onClose: () => void }): JSX.El
           <div className="flex-1 min-h-0 flex">
             <div className="w-48 shrink-0 border-r border-subtle overflow-y-auto p-2 space-y-1">
               <RailTile
-                active={role === null && query === ''}
+                active={role === null && query === '' && !remote}
                 accent="var(--text-secondary)"
                 icon={layoutIcon}
                 title={t('map:instrumentsCatalog.layoutAndPresets')}
-                onClick={() => { setRole(null); setQuery(''); }}
+                onClick={() => { setRole(null); setQuery(''); setRemote(false); }}
+              />
+              <RailTile
+                active={remote && query === ''}
+                accent="var(--text-secondary)"
+                icon={remoteIcon}
+                title={t('map:remoteDeck.title')}
+                onClick={() => { setRemote(true); setQuery(''); }}
               />
               <div className="my-1 border-t border-subtle" />
               {ROLE_ORDER.map((r) => (
                 <RailTile
                   key={r}
-                  active={role === r && query === ''}
+                  active={role === r && query === '' && !remote}
                   accent={ROLE_COLOR[r]}
                   icon={<RoleIcon role={r} className="w-4 h-4" />}
                   title={t(ROLE_TITLE[r])}
                   trailing={`${countsByRole[r].on}/${countsByRole[r].total}`}
-                  onClick={() => { setRole(r); setQuery(''); }}
+                  onClick={() => { setRole(r); setQuery(''); setRemote(false); }}
                 />
               ))}
             </div>
             {/* Cards float on the tinted canvas; the rail keeps the solid
                 shell colour so the two surfaces read as distinct planes. */}
             <div className="flex-1 min-w-0 overflow-y-auto bg-surface-base">
-              {query !== '' ? <SearchPane query={query} /> : role === null ? <LayoutPane onClose={onClose} /> : <GroupPane role={role} />}
+              {query !== '' ? <SearchPane query={query} /> : remote ? <RemoteDeckPane /> : role === null ? <LayoutPane onClose={onClose} /> : <GroupPane role={role} />}
             </div>
           </div>
         </div>

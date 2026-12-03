@@ -2,6 +2,8 @@ import { useMissionStore } from '../stores/mission-store';
 import { useFenceStore } from '../stores/fence-store';
 import { useRallyStore } from '../stores/rally-store';
 import { useSettingsStore } from '../stores/settings-store';
+import { loadPlanGuides, useGuideStore } from '../stores/guide-store';
+import { guidesForProjectFile } from '../../shared/guide-types';
 import { buildFenceItems } from '../../shared/fence-types';
 import { commandHasLocation, hasValidCoordinates } from '../../shared/mission-types';
 import type { Group } from '../../shared/mission-group-types';
@@ -13,6 +15,8 @@ export interface ShareContents {
   rally: boolean;
   /** Survey areas and camera settings travel inside the mission's survey groups. */
   survey: boolean;
+  /** The plan's own guides and markers. */
+  guides?: boolean;
   vehicleProfile: boolean;
 }
 
@@ -47,6 +51,7 @@ export function buildMissionPackage(name: string, contents: ShareContents, note:
     },
     fence: contents.fence ? buildFenceItems(fence.polygons, fence.circles, fence.returnPoint) : null,
     rally: contents.rally ? rally.rallyPoints : null,
+    guides: contents.guides ? guidesForProjectFile(useGuideStore.getState().guides) : null,
     vehicleProfile: contents.vehicleProfile && vehicle
       ? { name: vehicle.name, cruiseSpeedMs: settings.getCruiseSpeed(), enduranceSec: settings.getEstimatedFlightTime() }
       : null,
@@ -58,8 +63,10 @@ export function applyMissionPackage(pkg: MissionPackage): void {
   const mission = useMissionStore.getState();
   if (pkg.mission.home) mission.setHomePosition(pkg.mission.home.lat, pkg.mission.home.lon, pkg.mission.home.alt);
   mission.setMissionItemsFromFile(pkg.mission.items, pkg.mission.groups);
+  mission.setProjectRef({ name: pkg.name, description: pkg.note ?? '', tags: [] });
   if (pkg.fence) useFenceStore.getState().setFenceItemsFromFile(pkg.fence);
   if (pkg.rally) useRallyStore.getState().setRallyPoints(pkg.rally);
+  loadPlanGuides(pkg.guides);
 }
 
 /** Flight time of a plan at the package's cruise speed when it brought one, else the active profile's. */

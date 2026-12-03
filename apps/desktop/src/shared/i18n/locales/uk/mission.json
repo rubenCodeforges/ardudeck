@@ -998,7 +998,13 @@
     "openAsCopy": "Відкрити як копію",
     "loadShared": "Завантажити отриману версію",
     "copyName": "{{name}} (від {{who}})",
-    "shareButton": "Поділитися місією"
+    "shareButton": "Поділитися місією",
+    "includeGuides_one": "{{count}} орієнтир або маркер цього плану",
+    "includeGuides_few": "{{count}} орієнтири й маркери цього плану",
+    "includeGuides_many": "{{count}} орієнтирів і маркерів цього плану",
+    "includeGuides_other": "{{count}} орієнтирів і маркерів цього плану",
+    "guides": "Орієнтири",
+    "guidesReplace": "Замінити орієнтири цього плану"
   },
   "hazards": {
     "title": "Ділянка {{from}} - {{to}} перетинає небезпечну зону «{{zone}}»",

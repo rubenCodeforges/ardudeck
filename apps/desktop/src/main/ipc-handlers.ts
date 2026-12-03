@@ -34,7 +34,12 @@ import {
 import { registerCompanionIpcHandlers } from './companion/companion-ipc-handlers.js';
 import { registerDroneBridgeIpcHandlers } from './dronebridge/dronebridge-ipc-handlers.js';
 import { registerCameraSettingsIpcHandlers } from './camera-settings/camera-settings-ipc.js';
-import { mavlinkTee } from './mavlink-tee.js';
+import { mavlinkTee, phoneRelay } from './mavlink-tee.js';
+import { linkBeacon } from './link-beacon.js';
+import { linkClient } from './link-client.js';
+
+const PHONE_PAIR_PORT = 14560;
+const stationName = (): string => hostname().replace(/\.local$/, '');
 import { TlogRecorder } from './tlog/tlog-recorder.js';
 import { TlogReplayTransport } from './tlog/tlog-replay.js';
 import { setupOverlayHandlers, getApiKey } from './overlays/overlay-ipc-handlers.js';
@@ -45,8 +50,11 @@ import {
   setNtripOrchestrator,
   pushOrchestratorNtripStatus,
 } from './ntrip/ntrip-ipc-handlers.js';
-import { getAllWindows, getMainWindow } from './window-manager.js';
+import { emitToRemote, getAllWindows, getMainWindow } from './window-manager.js';
+import { remoteDeckServer, setRemoteGetter, lanAddresses } from './remote-deck/remote-deck-server.js';
 import { connectionRegistry } from './connection/connection-registry.js';
+import { readGisFile } from './gis/read-gis-file.js';
+import { startUdpVehicleWatch } from './udp-vehicle-watch.js';
 import { ProfileCollector, isProfileMessage } from './vehicle-profile/profile-collector.js';
 import { missionModeId } from '../shared/vehicle-profile.js';
 import { missionAutoMode } from '../shared/flight-mode-meta.js';
@@ -58,6 +66,7 @@ import {
 import { OrchestrationServerLink } from './connection/orchestration-link.js';
 import { makeVehicleKey } from './connection/types.js';
 import type { TransportConfig, TransportEntry, TransportId, VehicleEntry } from './connection/types.js';
+import { LinkBond, type BondLinkKind, type LinkBondEvent } from './link-bond.js';
 import {
   MAVLinkParser,
   type MAVLinkPacket,
@@ -148,7 +157,7 @@ import {
 import { flashRoute } from '../shared/flash-route.js';
 import { eraseAllParameters, type ResetMethod } from './params/reset-defaults.js';
 import { parseParamFile, formatParamFile, formatFromPath, type ParamFileEntry } from '../shared/param-file-format.js';
-import { IPC_CHANNELS, SEVERITY_LABELS, type ConnectOptions, type ConnectionState, type ConsoleLogEntry, type SavedLayout, type LayoutStoreSchema, type SettingsStoreSchema, type SigningStatus, type TelemetrySpeed, type LegacyStreamConsentRequest, type TransportInfoIpc, type VehicleInfoIpc, type SetActiveSelectionPayload, type VehicleCommand, type MissionVehicleProgress, type OrchestrationIntentIpc, type OrchestrationStatusIpc, type OrchestratorSource, type OrchestratorStatus, type CameraSourceConfig, type GimbalCommand, type CameraCommand, type FrameBlueprintResult, type FrameBlueprintRequest, type ReplayControl, type ReplayStatusIpc } from '../shared/ipc-channels.js';
+import { IPC_CHANNELS, SEVERITY_LABELS, type PhonePairStatus, type LinkBeaconVehicle, type LinkStationTarget, type ConnectOptions, type ConnectionState, type ConsoleLogEntry, type SavedLayout, type LayoutStoreSchema, type SettingsStoreSchema, type SigningStatus, type TelemetrySpeed, type LegacyStreamConsentRequest, type TransportInfoIpc, type VehicleInfoIpc, type SetActiveSelectionPayload, type VehicleCommand, type MissionVehicleProgress, type OrchestrationIntentIpc, type OrchestrationStatusIpc, type OrchestratorSource, type OrchestratorStatus, type CameraSourceConfig, type GimbalCommand, type CameraCommand, type FrameBlueprintResult, type FrameBlueprintRequest, type ReplayControl, type ReplayStatusIpc, type LinkBondNotice, type CameraFeedbackIpc } from '../shared/ipc-channels.js';
 import { DEFAULT_USER_UNIT_PREFERENCES } from '../shared/user-units.js';
 import { initAutoUpdater, checkForUpdates, downloadUpdate, installUpdate } from './updater.js';
 import type { ParamValuePayload, ParameterProgress } from '../shared/parameter-types.js';
@@ -230,8 +239,10 @@ import { isStoredMission, type StoredMission } from '../shared/mission-library-t
 import { wfbngReceiver } from './media/wfbng-receiver.js';
 import { decodeServoOutputRaw } from './servo-output-decode.js';
 import { decodePx4ParamValue, encodePx4ParamSetValue } from './px4-param-bytewise.js';
+import type { FleetParamValue, FleetParamReadResult, FleetParamWrite, FleetParamWriteResult } from '../shared/fleet-param-types.js';
 import { writeFile, readFile, mkdir } from 'node:fs/promises';
-import { networkInterfaces, tmpdir } from 'node:os';
+import { networkInterfaces, tmpdir, hostname } from 'node:os';
+import { randomBytes } from 'node:crypto';
 import { writeFile as writeFileAsync } from 'node:fs/promises';
 import { sitlProcess } from './sitl/sitl-process.js';
 import { simEngineProcess } from './sim/sim-engine-process.js';
@@ -283,6 +294,7 @@ import type { SitlConfig, SitlStatus, ArduPilotSitlConfig, ArduPilotSitlStatus, 
 import { openAreaEditorWindow, setMainMapViewport } from './area-editor-window.js';
 import { t } from '../shared/i18n/index.js';
 import { isMissionPackage, MISSION_PACKAGE_EXT, type MissionPackage } from '../shared/mission-share-types.js';
+import { fileNameFromTitle } from '../shared/file-name.js';
 import { HAZARDS_FILE_EXTENSION } from '../shared/hazard-types.js';
 import { HazardStore, type HazardResult } from './hazards/hazard-store.js';
 import { applyReversal, armStandInChannels, DEFAULT_STICK_MAP, overrideChannels, overrideFields, releaseChannels, reversedAxes, stickMapFrom, throttleLowPwm, type StickAxis, type StickChannelMap } from '../shared/rc-map.js';
@@ -1462,6 +1474,7 @@ function registerPrimarySession(config?: TransportConfig): void {
 
 /** Multi-vehicle shadow: drop the primary session from the registry, if any. */
 function clearPrimarySession(): void {
+  if (linkBond) dissolveBond(true);
   if (!primaryTransportId) return;
   // Notify the renderer of every vehicle going away before we drop the entry.
   const transport = connectionRegistry.getTransport(primaryTransportId);
@@ -1473,6 +1486,223 @@ function clearPrimarySession(): void {
   }
   connectionRegistry.unregister(primaryTransportId);
   primaryTransportId = null;
+}
+
+// ── One vehicle over several links (SiK, mLRS, LTE) ────────────────────────
+// A background link whose heartbeat carries the connected vehicle's sysid joins it instead of
+// becoming a second vehicle. currentTransport turns into a proxy that writes through the bond.
+
+const BOND_ORIGIN_ID = 'origin';
+const MSG_TIMESYNC = 111;
+const TIMESYNC_CRC_EXTRA = 34;
+let linkBond: LinkBond | null = null;
+let bondOriginTransport: Transport | null = null;
+let bondPacketSink: ((packet: MAVLinkPacket) => void) | null = null;
+let bondEvalTimer: NodeJS.Timeout | null = null;
+let bondProbeTimer: NodeJS.Timeout | null = null;
+let bondStatusTick = 0;
+let bondProbeSeq = 1n;
+const bondedTransportIds = new Set<TransportId>();
+const bondWaiting = new Set<TransportId>();
+
+function bondLinkKind(cfg?: TransportConfig | null): BondLinkKind {
+  if (cfg?.type === 'serial' || cfg?.type === 'udp' || cfg?.type === 'tcp') return cfg.type;
+  return 'other';
+}
+
+function bondLinkLabel(cfg?: TransportConfig | null): string {
+  if (cfg?.type === 'serial') return (cfg.port ?? '').split(/[\\/]/).pop() || t('main:linkBond.serial');
+  if (cfg?.type === 'udp') {
+    return cfg.udpMode === 'client' && cfg.udpRemoteHost
+      ? `UDP ${cfg.udpRemoteHost}:${cfg.udpRemotePort ?? ''}`
+      : `UDP ${cfg.udpPort ?? 14550}`;
+  }
+  if (cfg?.type === 'tcp') return `TCP ${cfg.host ?? ''}:${cfg.tcpPort ?? ''}`;
+  return t('main:linkBond.link');
+}
+
+function bondedTransportProxy(origin: Transport): Transport {
+  return new Proxy(origin, {
+    get(target, prop) {
+      if (prop === 'write') return (d: Uint8Array) => (linkBond ? linkBond.write(d) : target.write(d));
+      if (prop === 'isOpen') return linkBond ? linkBond.allTransports().length > 0 : target.isOpen;
+      if (prop === 'close') {
+        return async () => {
+          await closeBondedLinks();
+          if (target.isOpen) await target.close();
+        };
+      }
+      const v = Reflect.get(target, prop, target) as unknown;
+      return typeof v === 'function' ? (v as (...a: unknown[]) => unknown).bind(target) : v;
+    },
+  });
+}
+
+function bondLabel(id: string | null): string | null {
+  if (!id || !linkBond) return null;
+  return linkBond.status().members.find((m) => m.id === id)?.label ?? null;
+}
+
+function pushBondStatus(win: BrowserWindow | null): void {
+  if (!win) return;
+  safeSend(win, IPC_CHANNELS.LINK_BOND_CHANGED, linkBond && linkBond.size > 1 ? linkBond.status() : null);
+}
+
+function announceBondEvents(win: BrowserWindow | null, events: LinkBondEvent[]): void {
+  for (const event of events) {
+    const fromLabel = event.type === 'switched' ? bondLabel(event.fromId) : event.type === 'allLost' ? null : bondLabel(event.id);
+    const toLabel = event.type === 'switched' ? bondLabel(event.toId) : null;
+    if (win) {
+      if (event.type === 'switched') {
+        const key = event.reason === 'manual' ? 'main:linkBond.switchedManual' : event.reason === 'recovered' ? 'main:linkBond.switchedBack' : 'main:linkBond.switchedLost';
+        sendLog(win, 'warn', t(key, { to: toLabel ?? '', from: fromLabel ?? '' }));
+      } else if (event.type === 'lost') {
+        sendLog(win, 'warn', t('main:linkBond.linkLost', { link: fromLabel ?? '' }));
+      } else if (event.type === 'regained') {
+        sendLog(win, 'info', t('main:linkBond.linkRegained', { link: fromLabel ?? '' }));
+      }
+      const notice: LinkBondNotice = { event, fromLabel, toLabel, at: Date.now() };
+      safeSend(win, IPC_CHANNELS.LINK_BOND_EVENT, notice);
+    }
+  }
+  if (events.length > 0) pushBondStatus(win);
+}
+
+function startBondTimers(): void {
+  stopBondTimers();
+  bondEvalTimer = setInterval(() => {
+    if (!linkBond) return;
+    const win = getMainWindow();
+    announceBondEvents(win, linkBond.evaluate());
+    if (++bondStatusTick % 4 === 0) pushBondStatus(win);
+  }, 250);
+  // TIMESYNC on every link: ArduPilot answers on the link a request came in on, so each reply
+  // gives that link's round trip.
+  bondProbeTimer = setInterval(() => {
+    if (!linkBond) return;
+    for (const m of linkBond.status().members) {
+      const tr = linkBond.transportOf(m.id);
+      if (!tr?.isOpen) continue;
+      const ts1 = (BigInt(Date.now()) * 1_000_000n) + bondProbeSeq++;
+      const payload = new Uint8Array(16);
+      new DataView(payload.buffer).setBigInt64(8, ts1, true);
+      linkBond.noteProbe(m.id, ts1);
+      void sendMavlinkPacket(MSG_TIMESYNC, payload, TIMESYNC_CRC_EXTRA, { link: currentTransport ?? tr })
+        .then((pkt) => tr.write(pkt))
+        .catch(() => {});
+    }
+  }, 2000);
+}
+
+function stopBondTimers(): void {
+  if (bondEvalTimer) clearInterval(bondEvalTimer);
+  if (bondProbeTimer) clearInterval(bondProbeTimer);
+  bondEvalTimer = null;
+  bondProbeTimer = null;
+}
+
+/** Packets of a link that joined the vehicle: first copies go into the primary pipeline. */
+function acceptBondedPacket(transportId: TransportId, packet: MAVLinkPacket): void {
+  if (!linkBond?.accept(transportId, packet)) return;
+  bondPacketSink?.(packet);
+}
+
+/**
+ * Called for a heartbeat on a background link. True when that link belongs to the connected
+ * vehicle (it joined, or already had): the caller then skips fleet discovery for it.
+ */
+function tryJoinBond(transportId: TransportId, sysid: number, compid: number, vehicleType: number): boolean {
+  if (bondedTransportIds.has(transportId)) return true;
+  if (bondWaiting.has(transportId)) {
+    if (!connectionState.isConnected) return true;
+    bondWaiting.delete(transportId);
+  }
+  if (!connectionState.isConnected || !currentTransport || connectionState.protocol === 'msp') return false;
+  if (sysid !== connectionState.systemId || !bondPacketSink) return false;
+  const entry = connectionRegistry.getTransport(transportId);
+  if (!entry) return false;
+  const win = getMainWindow();
+  if (!linkBond) {
+    linkBond = new LinkBond({ sysid });
+    bondOriginTransport = currentTransport;
+    linkBond.addMember(BOND_ORIGIN_ID, currentTransport, bondLinkLabel(lastPrimaryConfig), bondLinkKind(lastPrimaryConfig), true, Date.now());
+    currentTransport = bondedTransportProxy(currentTransport);
+    if (primaryTransportId) connectionRegistry.replaceTransport(primaryTransportId, currentTransport);
+    startBondTimers();
+  }
+  const label = bondLinkLabel(entry.config);
+  linkBond.addMember(transportId, entry.transport, label, bondLinkKind(entry.config));
+  bondedTransportIds.add(transportId);
+  for (const v of entry.vehicles.values()) if (win) safeSend(win, IPC_CHANNELS.COMMS_VEHICLE_LOST, v.key);
+  entry.vehicles.clear();
+  // ArduPilot streams per port: this link's port stays heartbeat-only until asked.
+  const req = () => {
+    if (entry.transport.isOpen) void requestStreamsOnTransport(entry.transport, sysid, compid, currentTelemetrySpeed, vehicleType).catch(() => {});
+  };
+  req();
+  setTimeout(req, 1500);
+  if (win) {
+    sendLog(win, 'info', t('main:linkBond.joined', { link: label }));
+    pushBondStatus(win);
+  }
+  return true;
+}
+
+/** A link of the bond closed or was removed by the pilot. */
+function leaveBond(transportId: TransportId): void {
+  bondWaiting.delete(transportId);
+  if (!linkBond || !bondedTransportIds.delete(transportId)) return;
+  const event = linkBond.removeMember(transportId);
+  const win = getMainWindow();
+  if (event) announceBondEvents(win, [event]);
+  if (linkBond.size <= 1 && linkBond.has(BOND_ORIGIN_ID)) dissolveBond();
+  else pushBondStatus(win);
+}
+
+/**
+ * Back to a single link: currentTransport is the original connection again. With `keepWaiting`
+ * the extra links stay open and rejoin when the vehicle reconnects (reboot, link drop).
+ */
+function dissolveBond(keepWaiting = false): void {
+  if (keepWaiting) for (const id of bondedTransportIds) bondWaiting.add(id);
+  stopBondTimers();
+  if (bondOriginTransport && currentTransport && currentTransport !== bondOriginTransport) {
+    currentTransport = bondOriginTransport;
+    if (primaryTransportId) connectionRegistry.replaceTransport(primaryTransportId, currentTransport);
+  }
+  linkBond?.clear();
+  linkBond = null;
+  bondOriginTransport = null;
+  bondedTransportIds.clear();
+  pushBondStatus(getMainWindow());
+}
+
+async function closeBondedLinks(): Promise<void> {
+  const ids = [...bondedTransportIds, ...bondWaiting];
+  dissolveBond();
+  bondWaiting.clear();
+  for (const id of ids) {
+    const entry = connectionRegistry.getTransport(id);
+    try {
+      if (entry?.transport.isOpen) await entry.transport.close();
+    } catch {
+      // closing anyway
+    }
+    connectionRegistry.unregister(id);
+  }
+}
+
+/**
+ * The original connection closed. True when another link of the vehicle is alive and took over,
+ * so the caller must not tear the connection down.
+ */
+function bondSurvivesOriginLoss(): boolean {
+  if (!linkBond?.has(BOND_ORIGIN_ID)) return false;
+  const others = linkBond.status().members.filter((m) => m.id !== BOND_ORIGIN_ID && m.alive);
+  if (others.length === 0) return false;
+  const event = linkBond.removeMember(BOND_ORIGIN_ID);
+  if (event) announceBondEvents(getMainWindow(), [event]);
+  return true;
 }
 
 /**
@@ -1635,6 +1865,96 @@ function focusedVehicle(): FocusedVehicle | null {
     }
   }
   return primaryVehicleFocus();
+}
+
+/** Any connected vehicle by its fleet key, for work that addresses vehicles other than the focused one. */
+function vehicleTargetByKey(key: string): FocusedVehicle | null {
+  const vehicle = connectionRegistry.getVehicleByKey(key);
+  if (!vehicle) {
+    const m = /^primary:(\d+)$/.exec(key);
+    return m && Number(m[1]) === connectionState.systemId ? primaryVehicleFocus() : null;
+  }
+  if (vehicle.transportId === primaryTransportId && vehicle.sysid === connectionState.systemId) return primaryVehicleFocus();
+  const entry = connectionRegistry.getTransport(vehicle.transportId);
+  if (!entry?.transport.isOpen) return null;
+  return {
+    transport: entry.transport,
+    sysid: vehicle.sysid,
+    compid: vehicle.compid,
+    firmware: firmwareOfAutopilot(vehicle.autopilot),
+    autopilotType: vehicle.autopilot,
+    mavlinkVersion: 2,
+    vehicle,
+    isPrimaryVehicle: false,
+  };
+}
+
+interface FleetParamWaiter {
+  transport: Transport;
+  sysid: number;
+  paramId: string;
+  px4: boolean;
+  resolve: (v: FleetParamValue) => void;
+}
+const fleetParamWaiters = new Set<FleetParamWaiter>();
+
+/** Every PARAM_VALUE from any vehicle on any link, for the fleet parameter reads and writes. */
+function tapFleetParam(transport: Transport, packet: MAVLinkPacket): void {
+  if (fleetParamWaiters.size === 0) return;
+  try {
+    const param = deserializeParamValue(packet.payload);
+    for (const w of [...fleetParamWaiters]) {
+      if (w.transport !== transport || w.sysid !== packet.sysid || w.paramId !== param.paramId) continue;
+      fleetParamWaiters.delete(w);
+      w.resolve({ value: w.px4 ? decodePx4ParamValue(packet.payload, param.paramType) : param.paramValue, type: param.paramType });
+    }
+  } catch {
+    /* a short or foreign packet; the waiter times out */
+  }
+}
+
+function awaitFleetParam(target: FocusedVehicle, paramId: string, timeoutMs: number): Promise<FleetParamValue | null> {
+  return new Promise((resolve) => {
+    const waiter: FleetParamWaiter = {
+      transport: target.transport,
+      sysid: target.sysid,
+      paramId,
+      px4: target.firmware === 'px4',
+      resolve: (v) => { clearTimeout(timer); resolve(v); },
+    };
+    const timer = setTimeout(() => { fleetParamWaiters.delete(waiter); resolve(null); }, timeoutMs);
+    fleetParamWaiters.add(waiter);
+  });
+}
+
+const FLEET_PARAM_ATTEMPTS = 3;
+const FLEET_PARAM_TIMEOUT_MS = 1200;
+
+async function readFleetParam(target: FocusedVehicle, paramId: string): Promise<FleetParamValue | null> {
+  const payload = serializeParamRequestRead({ targetSystem: target.sysid, targetComponent: 1, paramId, paramIndex: -1 });
+  for (let attempt = 0; attempt < FLEET_PARAM_ATTEMPTS; attempt++) {
+    const answer = awaitFleetParam(target, paramId, FLEET_PARAM_TIMEOUT_MS);
+    await sendToFocusedVehicle(target, PARAM_REQUEST_READ_ID, payload, PARAM_REQUEST_READ_CRC_EXTRA);
+    const v = await answer;
+    if (v) return v;
+  }
+  return null;
+}
+
+async function writeFleetParam(target: FocusedVehicle, w: FleetParamWrite): Promise<FleetParamWriteResult> {
+  const setType = resolveParamSetType(w.type);
+  const payload = serializeParamSet({ targetSystem: target.sysid, targetComponent: 1, paramId: w.paramId, paramValue: w.value, paramType: setType });
+  if (target.firmware === 'px4') encodePx4ParamSetValue(payload, w.value, setType);
+  for (let attempt = 0; attempt < PARAM_SET_ATTEMPTS; attempt++) {
+    const echo = awaitFleetParam(target, w.paramId, PARAM_ECHO_TIMEOUT_MS);
+    await sendToFocusedVehicle(target, PARAM_SET_ID, payload, PARAM_SET_CRC_EXTRA);
+    const got = await echo;
+    if (!got) continue;
+    return Math.fround(got.value) === Math.fround(w.value)
+      ? { key: w.key, paramId: w.paramId, status: 'written', kept: got.value }
+      : { key: w.key, paramId: w.paramId, status: 'rejected', kept: got.value };
+  }
+  return { key: w.key, paramId: w.paramId, status: 'noEcho' };
 }
 
 /** Armed state of vehicles on fleet links, from their heartbeats. */
@@ -2050,6 +2370,10 @@ function createBackgroundDiscoveryHandler(
         const chunk = queue.shift()!;
         for await (const packet of entry.parser.parse(chunk)) {
           connectionRegistry.recordPacketRx(transportId);
+          if (bondedTransportIds.has(transportId)) {
+            acceptBondedPacket(transportId, packet);
+            continue;
+          }
           // In pure fleet mode there is no primary connection to detect the wire
           // version from, so adopt it from the fleet link (the orchestrator emits
           // v2). Keeps mission/fence uploads to fleet vehicles on MISSION_ITEM_INT
@@ -2061,6 +2385,10 @@ function createBackgroundDiscoveryHandler(
           if (packet.msgid === 0 && packet.payload.length >= 8) {
             const vehicleType = packet.payload[4]!;
             if (!isVehicleHeartbeat(vehicleType, packet.payload[5]!, packet.compid)) continue;
+            if (tryJoinBond(transportId, packet.sysid, packet.compid, vehicleType)) {
+              acceptBondedPacket(transportId, packet);
+              continue;
+            }
             recordFleetArmed(entry.transport, packet.sysid, packet.payload[6]!, packet.payload[7]!);
             const result = connectionRegistry.recordHeartbeat(
               transportId, packet.sysid, packet.compid, vehicleType, packet.payload[5]!,
@@ -2165,6 +2493,7 @@ function createBackgroundDiscoveryHandler(
             }
           }
 
+          if (packet.msgid === MSG_PARAM_VALUE && entry.transport !== currentTransport) tapFleetParam(entry.transport, packet);
           if (entry.transport !== currentTransport && isFromFocusedVehicle(entry.transport, packet.sysid)) {
             routeFocusedFleetPacket(mainWindow, packet);
           }
@@ -2181,6 +2510,10 @@ function createBackgroundDiscoveryHandler(
           ) {
             if (packet.msgid === MSG_MISSION_REQUEST || packet.msgid === MSG_MISSION_REQUEST_INT) {
               handleMissionRequestForUpload(mainWindow, packet);
+            } else if (packet.msgid === MSG_MISSION_COUNT) {
+              handleMissionCountForUpload(mainWindow, packet.payload);
+            } else if (packet.msgid === MSG_MISSION_ITEM || packet.msgid === MSG_MISSION_ITEM_INT) {
+              handleMissionItemForVerify(mainWindow, packet.msgid, packet.payload);
             } else if (packet.msgid === MSG_MISSION_ACK) {
               handleMissionAckForUpload(mainWindow, packet);
             }
@@ -2413,6 +2746,9 @@ let missionDownloadState: {
   expected: number;
   received: Map<number, MissionItem>;
   timeout: NodeJS.Timeout | null;
+  /** Re-asks in a row without progress; a lossy link (LTE) drops requests and items. */
+  retries: number;
+  resendList?: () => Promise<void>;
   // Per-vehicle override (multi-vehicle / fleet): when set, the download targets
   // this transport+sysid instead of the legacy primary, and its MISSION_COUNT /
   // MISSION_ITEM responses are routed in from the background-link handler.
@@ -2424,12 +2760,226 @@ let missionUploadState: {
   items: MissionItem[];
   currentSeq: number;
   timeout: NodeJS.Timeout | null;
+  retries: number;
+  /** The FC has asked for an item: MISSION_COUNT got through, never send it again (that restarts the FC). */
+  started: boolean;
+  /** Every item is out but the closing ACK never came: read the mission back and compare before calling it done. */
+  verify?: { phase: 'wait' | 'count' | 'items'; next: number; differs: number[] };
+  resendCount?: () => Promise<void>;
   // Per-vehicle override: when set, the upload targets this transport+sysid
   // instead of the legacy primary, and completion is reported via onComplete
   // instead of the legacy MISSION_UPLOAD_COMPLETE / MISSION_ERROR events.
   target?: { transport: Transport; sysid: number };
   onComplete?: (ok: boolean, error?: string) => void;
 } | null = null;
+
+const MISSION_RETRY_MS = 1500;
+const MISSION_MAX_RETRIES = 5;
+
+/** Wait before re-asking: 1.5 s, longer on a link whose round trip is slow (LTE runs 300-800 ms). */
+function missionRetryMs(): number {
+  const rtt = linkBond?.status().members.find((m) => m.active)?.rttMs ?? null;
+  return Math.max(MISSION_RETRY_MS, rtt !== null ? rtt * 3 : 0);
+}
+
+function firstMissingSeq(st: { expected: number; received: Map<number, unknown> }): number | null {
+  for (let i = 0; i < st.expected; i++) if (!st.received.has(i)) return i;
+  return null;
+}
+
+/** Re-ask for the list or the first missing item until it arrives, then give up after a few tries. */
+function armDownloadRetry(mainWindow: BrowserWindow): void {
+  const st = missionDownloadState;
+  if (!st) return;
+  if (st.timeout) clearTimeout(st.timeout);
+  st.timeout = setTimeout(() => {
+    if (missionDownloadState !== st) return;
+    if (st.retries >= MISSION_MAX_RETRIES) {
+      safeSend(mainWindow, IPC_CHANNELS.MISSION_ERROR, st.expected === 0
+        ? 'Timeout: no response from flight controller'
+        : `Timeout: received ${st.received.size}/${st.expected} mission items`);
+      missionDownloadState = null;
+      return;
+    }
+    st.retries++;
+    if (st.expected === 0) {
+      sendLog(mainWindow, 'debug', `No mission count yet, asking again (${st.retries}/${MISSION_MAX_RETRIES})`);
+      void st.resendList?.().catch(() => {});
+    } else {
+      const seq = firstMissingSeq(st);
+      sendLog(mainWindow, 'debug', `Mission item ${seq} lost, asking again (${st.retries}/${MISSION_MAX_RETRIES})`);
+      if (seq !== null) void requestMissionItem(mainWindow, seq);
+    }
+    armDownloadRetry(mainWindow);
+  }, missionRetryMs());
+}
+
+/**
+ * Before the first request: resend MISSION_COUNT. Mid-upload: resend the item the FC last asked for.
+ * After the last item: never resend it (ArduPilot answers a late item with an ERROR ACK although it
+ * saved the mission). Give the FC time to ask again on its own, then read the whole mission back and
+ * compare: a matching count alone could be the old mission.
+ */
+function armUploadRetry(mainWindow: BrowserWindow, delayMs = missionRetryMs()): void {
+  const st = missionUploadState;
+  if (!st) return;
+  if (st.timeout) clearTimeout(st.timeout);
+  st.timeout = setTimeout(() => {
+    if (missionUploadState !== st) return;
+    const last = st.started && st.currentSeq >= st.items.length - 1;
+    if (last && !st.verify) {
+      st.verify = { phase: 'wait', next: 0, differs: [] };
+      armUploadRetry(mainWindow, Math.max(3000, missionRetryMs() * 2));
+      return;
+    }
+    if (st.verify?.phase === 'wait') {
+      st.verify.phase = 'count';
+      st.retries = 0;
+    }
+    if (st.retries >= MISSION_MAX_RETRIES) {
+      settleMissionUpload(mainWindow, false, !st.started
+        ? 'Timeout: FC did not request mission items'
+        : st.verify ? t('main:ipc.missionUploadUnconfirmed') : 'Upload timeout: FC stopped requesting items');
+      return;
+    }
+    st.retries++;
+    const tx = st.target?.transport ?? currentTransport;
+    const sysid = st.target?.sysid ?? connectionState.systemId ?? 1;
+    if (!st.started) {
+      sendLog(mainWindow, 'debug', `No item request yet, sending the mission count again (${st.retries}/${MISSION_MAX_RETRIES})`);
+      void st.resendCount?.().catch(() => {});
+    } else if (st.verify?.phase === 'count') {
+      sendLog(mainWindow, 'debug', `Upload confirmation lost, reading the mission back (${st.retries}/${MISSION_MAX_RETRIES})`);
+      void sendMissionRequestList(tx, sysid).catch(() => {});
+    } else if (st.verify?.phase === 'items') {
+      void requestMissionItemOn(tx, sysid, st.verify.next).catch(() => {});
+    } else {
+      sendLog(mainWindow, 'debug', `Item ${st.currentSeq} may be lost, sending it again (${st.retries}/${MISSION_MAX_RETRIES})`);
+      void sendMissionItem(mainWindow, st.items[st.currentSeq]!);
+    }
+    armUploadRetry(mainWindow);
+  }, delayMs);
+}
+
+async function sendMissionRequestList(transport: Transport | null, sysid: number): Promise<void> {
+  if (!transport?.isOpen) return;
+  let packet: Uint8Array;
+  if (detectedMavlinkVersion === 2) {
+    const payload = serializeMissionRequestList({ targetSystem: sysid, targetComponent: 1, missionType: MAV_MISSION_TYPE.MISSION });
+    packet = await sendMavlinkPacket(MISSION_REQUEST_LIST_ID, payload, MISSION_REQUEST_LIST_CRC_EXTRA, { link: transport });
+  } else {
+    packet = serializeV1(MISSION_REQUEST_LIST_ID, new Uint8Array([sysid & 0xff, 1]), MISSION_REQUEST_LIST_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(transport) });
+  }
+  await transport.write(packet);
+  connectionState.packetsSent++;
+}
+
+async function requestMissionItemOn(transport: Transport | null, sysid: number, seq: number): Promise<void> {
+  if (!transport?.isOpen) return;
+  let packet: Uint8Array;
+  if (detectedMavlinkVersion === 2) {
+    const payload = serializeMissionRequestInt({ targetSystem: sysid, targetComponent: 1, seq, missionType: MAV_MISSION_TYPE.MISSION });
+    packet = await sendMavlinkPacket(MISSION_REQUEST_INT_ID, payload, MISSION_REQUEST_INT_CRC_EXTRA, { link: transport });
+  } else {
+    packet = serializeV1(MISSION_REQUEST_ID, new Uint8Array([seq & 0xff, (seq >> 8) & 0xff, sysid & 0xff, 1]), MISSION_REQUEST_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(transport) });
+  }
+  await transport.write(packet);
+  connectionState.packetsSent++;
+}
+
+async function sendMissionAckOn(transport: Transport | null, sysid: number, result: number): Promise<void> {
+  if (!transport?.isOpen) return;
+  let packet: Uint8Array;
+  if (detectedMavlinkVersion === 2) {
+    const payload = serializeMissionAck({ targetSystem: sysid, targetComponent: 1, type: result, missionType: MAV_MISSION_TYPE.MISSION });
+    packet = await sendMavlinkPacket(MISSION_ACK_ID, payload, MISSION_ACK_CRC_EXTRA, { link: transport });
+  } else {
+    packet = serializeV1(MISSION_ACK_ID, new Uint8Array([sysid & 0xff, 1, result & 0xff]), MISSION_ACK_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(transport) });
+  }
+  await transport.write(packet);
+  connectionState.packetsSent++;
+}
+
+function parseMissionCount(payload: Uint8Array): number {
+  const countAtOffset0 = payload[0]! | (payload[1]! << 8);
+  const countAtOffset2 = payload[2]! | (payload[3]! << 8);
+  const looksLikeV2Order = (payload[2] === 0xFF && payload[3] === 0xBE) ||
+                           (payload[2] === 0xFF && payload[3] === 0x01) ||
+                           countAtOffset2 > 1000;
+  return (payload.length >= 5 || looksLikeV2Order) ? countAtOffset0 : countAtOffset2;
+}
+
+/** The FC's count while reading back an upload whose ACK was lost. Returns true when it was ours. */
+function handleMissionCountForUpload(mainWindow: BrowserWindow, payload: Uint8Array): boolean {
+  const st = missionUploadState;
+  if (st?.verify?.phase !== 'count') return false;
+  if ((payload.length >= 5 ? payload[4]! : 0) !== MAV_MISSION_TYPE.MISSION) return false;
+  const count = parseMissionCount(payload);
+  if (count !== st.items.length) {
+    sendLog(mainWindow, 'warn', `Upload confirmation lost and the vehicle holds ${count} items, not ${st.items.length}`);
+    settleMissionUpload(mainWindow, false, t('main:ipc.missionUploadUnconfirmed'));
+    return true;
+  }
+  st.verify = { phase: 'items', next: 0, differs: [] };
+  st.retries = 0;
+  void requestMissionItemOn(st.target?.transport ?? currentTransport, st.target?.sysid ?? connectionState.systemId ?? 1, 0).catch(() => {});
+  armUploadRetry(mainWindow);
+  return true;
+}
+
+const f32 = (v: number): number => Math.fround(v);
+const sameF32 = (a: number, b: number): boolean => f32(a) === f32(b) || (Number.isNaN(a) && Number.isNaN(b));
+function sameMissionItem(sent: MissionItem, got: MissionItem, intCoords: boolean): boolean {
+  const coord = (a: number, b: number) => intCoords ? Math.round(a * 1e7) === Math.round(b * 1e7) : sameF32(a, b);
+  // ArduPilot keeps no frame for commands without a position (speed, camera, RTL).
+  const placed = sent.latitude !== 0 || sent.longitude !== 0;
+  return sent.command === got.command && (!placed || sent.frame === got.frame)
+    && sameF32(sent.param1, got.param1) && sameF32(sent.param2, got.param2)
+    && sameF32(sent.param3, got.param3) && sameF32(sent.param4, got.param4)
+    && coord(sent.latitude, got.latitude) && coord(sent.longitude, got.longitude)
+    && sameF32(sent.altitude, got.altitude);
+}
+
+/** One read-back item, compared with what was sent. Success only when every item matches exactly. */
+function handleMissionItemForVerify(mainWindow: BrowserWindow, msgid: number, payload: Uint8Array): boolean {
+  const st = missionUploadState;
+  const v = st?.verify;
+  if (!st || v?.phase !== 'items') return false;
+  if ((payload.length >= 38 ? payload[37]! : 0) !== MAV_MISSION_TYPE.MISSION) return false;
+  const isInt = msgid === MSG_MISSION_ITEM_INT;
+  let m: ReturnType<typeof deserializeMissionItemInt>;
+  try {
+    m = isInt ? deserializeMissionItemInt(payload) : deserializeMissionItem(payload);
+  } catch {
+    return true;
+  }
+  if (m.seq !== v.next) return true;
+  const got: MissionItem = {
+    seq: m.seq, frame: m.frame as MavFrame, command: m.command,
+    current: m.current === 1, autocontinue: m.autocontinue === 1,
+    param1: m.param1, param2: m.param2, param3: m.param3, param4: m.param4,
+    latitude: isInt ? m.x / 1e7 : m.x, longitude: isInt ? m.y / 1e7 : m.y, altitude: m.z,
+  };
+  // ArduPilot fills seq 0 (home) from its own position, so seq 0 is not compared.
+  if (v.next > 0 && !sameMissionItem(st.items[v.next]!, got, isInt)) v.differs.push(v.next);
+  v.next++;
+  st.retries = 0;
+  const tx = st.target?.transport ?? currentTransport;
+  const sysid = st.target?.sysid ?? connectionState.systemId ?? 1;
+  if (v.next < st.items.length) {
+    void requestMissionItemOn(tx, sysid, v.next).catch(() => {});
+    armUploadRetry(mainWindow);
+    return true;
+  }
+  void sendMissionAckOn(tx, sysid, MAV_MISSION_RESULT.ACCEPTED).catch(() => {});
+  if (v.differs.length === 0) {
+    sendLog(mainWindow, 'info', `Upload confirmation was lost; read back all ${st.items.length} items and they match`);
+    settleMissionUpload(mainWindow, true);
+  } else {
+    settleMissionUpload(mainWindow, false, t('main:ipc.missionUploadDiffers', { items: v.differs.join(', ') }));
+  }
+  return true;
+}
 
 /**
  * Terminal-state helper for an in-flight mission upload. Centralizes timer
@@ -2478,19 +3028,23 @@ function handleMissionRequestForUpload(mainWindow: BrowserWindow, packet: MAVLin
       seqAtOffset2 > 1000;
     const seq = msgid === MSG_MISSION_REQUEST_INT || looksLikeV2Order ? seqAtOffset0 : seqAtOffset2;
 
+    const v = missionUploadState.verify;
+    if (v && v.phase !== 'wait') return;
+    if (v) missionUploadState.verify = undefined;
     if (seq < missionUploadState.items.length) {
       sendMissionItem(mainWindow, missionUploadState.items[seq]!);
+      const advanced = !missionUploadState.started || seq !== missionUploadState.currentSeq;
+      missionUploadState.started = true;
       missionUploadState.currentSeq = seq;
-      const progress: MissionProgress = {
-        total: missionUploadState.items.length,
-        transferred: seq + 1,
-        operation: 'upload',
-      };
-      safeSend(mainWindow, IPC_CHANNELS.MISSION_PROGRESS, progress);
-      if (missionUploadState.timeout) clearTimeout(missionUploadState.timeout);
-      missionUploadState.timeout = setTimeout(() => {
-        settleMissionUpload(mainWindow, false, 'Upload timeout: FC stopped requesting items');
-      }, 5000);
+      if (advanced) {
+        missionUploadState.retries = 0;
+        safeSend(mainWindow, IPC_CHANNELS.MISSION_PROGRESS, {
+          total: missionUploadState.items.length,
+          transferred: seq + 1,
+          operation: 'upload',
+        } satisfies MissionProgress);
+      }
+      armUploadRetry(mainWindow);
     }
   } catch (err) {
     sendLog(mainWindow, 'error', 'Failed to parse MISSION_REQUEST', String(err));
@@ -2528,20 +3082,20 @@ function handleMissionCountForDownload(mainWindow: BrowserWindow, payload: Uint8
     // MISSION_COUNT byte order (some FCs use v2 size-sorted order even in v1):
     // v1: target_system(1), target_component(1), count(2) - count at offset 2
     // v2: count(2), target_system(1), target_component(1), [mission_type(1)] - count at offset 0
-    const countAtOffset0 = payload[0]! | (payload[1]! << 8);
-    const countAtOffset2 = payload[2]! | (payload[3]! << 8);
-    const looksLikeV2Order = (payload[2] === 0xFF && payload[3] === 0xBE) ||
-                             (payload[2] === 0xFF && payload[3] === 0x01) ||
-                             countAtOffset2 > 1000;
-    const count = (payload.length >= 5 || looksLikeV2Order) ? countAtOffset0 : countAtOffset2;
+    const count = parseMissionCount(payload);
+    // A late duplicate (we asked twice over a lossy link) must not rewind a download in progress.
+    if (missionDownloadState.expected > 0) return;
     missionDownloadState.expected = count;
+    missionDownloadState.retries = 0;
     sendLog(mainWindow, 'debug', `Mission has ${count} items (payload len: ${payload.length})`);
 
     if (count === 0) {
+      if (missionDownloadState.timeout) clearTimeout(missionDownloadState.timeout);
       safeSend(mainWindow, IPC_CHANNELS.MISSION_COMPLETE, []);
       missionDownloadState = null;
     } else {
       requestMissionItem(mainWindow, 0);
+      armDownloadRetry(mainWindow);
     }
   } catch (err) {
     sendLog(mainWindow, 'error', 'Failed to parse MISSION_COUNT', String(err));
@@ -2576,22 +3130,16 @@ function handleMissionItemForDownload(mainWindow: BrowserWindow, msgid: number, 
       };
     }
 
+    if (missionDownloadState.expected === 0 || item.seq >= missionDownloadState.expected) return;
+    if (missionDownloadState.received.has(item.seq)) return;
     missionDownloadState.received.set(item.seq, item);
+    missionDownloadState.retries = 0;
     safeSend(mainWindow, IPC_CHANNELS.MISSION_ITEM, item);
     safeSend(mainWindow, IPC_CHANNELS.MISSION_PROGRESS, {
       total: missionDownloadState.expected,
       transferred: missionDownloadState.received.size,
       operation: 'download',
     } satisfies MissionProgress);
-
-    if (missionDownloadState.timeout) clearTimeout(missionDownloadState.timeout);
-    missionDownloadState.timeout = setTimeout(() => {
-      if (missionDownloadState && missionDownloadState.received.size < missionDownloadState.expected) {
-        safeSend(mainWindow, IPC_CHANNELS.MISSION_ERROR,
-          `Timeout: received ${missionDownloadState.received.size}/${missionDownloadState.expected} mission items`);
-        missionDownloadState = null;
-      }
-    }, 5000);
 
     if (missionDownloadState.received.size >= missionDownloadState.expected) {
       sendMissionAck(mainWindow, MAV_MISSION_RESULT.ACCEPTED);
@@ -2601,165 +3149,430 @@ function handleMissionItemForDownload(mainWindow: BrowserWindow, msgid: number, 
       if (missionDownloadState.timeout) clearTimeout(missionDownloadState.timeout);
       missionDownloadState = null;
     } else {
-      requestMissionItem(mainWindow, item.seq + 1);
+      const next = firstMissingSeq(missionDownloadState);
+      if (next !== null) requestMissionItem(mainWindow, next);
+      armDownloadRetry(mainWindow);
     }
   } catch (err) {
     sendLog(mainWindow, 'error', 'Failed to parse mission item', String(err));
   }
 }
 
-// Helper: Send a single fence item to the FC (MISSION_ITEM_INT, mission_type=FENCE).
-async function sendFenceItem(mainWindow: BrowserWindow, item: FenceItem): Promise<void> {
+// Fence and rally points travel over the mission protocol with their own mission_type. Same retry
+// rules as the mission upload: re-ask on silence, never resend the last item, read back on a lost ACK.
+type AuxKind = 'fence' | 'rally';
+type AuxItem = FenceItem | RallyItem;
+
+const AUX = {
+  fence: {
+    type: MAV_MISSION_TYPE.FENCE, item: IPC_CHANNELS.FENCE_ITEM, progress: IPC_CHANNELS.FENCE_PROGRESS,
+    complete: IPC_CHANNELS.FENCE_COMPLETE, uploaded: IPC_CHANNELS.FENCE_UPLOAD_COMPLETE,
+    cleared: IPC_CHANNELS.FENCE_CLEAR_COMPLETE, error: IPC_CHANNELS.FENCE_ERROR, errorKey: 'main:ipc.fenceError',
+  },
+  rally: {
+    type: MAV_MISSION_TYPE.RALLY, item: IPC_CHANNELS.RALLY_ITEM, progress: IPC_CHANNELS.RALLY_PROGRESS,
+    complete: IPC_CHANNELS.RALLY_COMPLETE, uploaded: IPC_CHANNELS.RALLY_UPLOAD_COMPLETE,
+    cleared: IPC_CHANNELS.RALLY_CLEAR_COMPLETE, error: IPC_CHANNELS.RALLY_ERROR, errorKey: 'main:ipc.rallyError',
+  },
+} as const;
+
+function auxKindOf(missionType: number): AuxKind | null {
+  return missionType === MAV_MISSION_TYPE.FENCE ? 'fence' : missionType === MAV_MISSION_TYPE.RALLY ? 'rally' : null;
+}
+
+interface AuxDownload { expected: number; received: Map<number, AuxItem>; retries: number; timeout: NodeJS.Timeout | null; link: Transport | null }
+interface AuxUpload {
+  items: AuxItem[];
+  started: boolean;
+  currentSeq: number;
+  retries: number;
+  timeout: NodeJS.Timeout | null;
+  link: Transport | null;
+  verify?: { phase: 'wait' | 'count' | 'items'; next: number; differs: number[] };
+}
+/** A CLEAR_ALL waiting for its ACK; on silence the count is read back and must be 0. */
+interface ClearPending { retries: number; checking: boolean; timeout: NodeJS.Timeout | null; link: Transport | null }
+
+/** A retry timer must never act on a later connection: a resend or error there would be about a transfer that no longer exists. */
+function linkGone(st: { link: Transport | null }): boolean {
+  return !connectionState.isConnected || currentTransport !== st.link || !currentTransport?.isOpen;
+}
+
+const auxDownload: Record<AuxKind, AuxDownload | null> = { fence: null, rally: null };
+const auxUpload: Record<AuxKind, AuxUpload | null> = { fence: null, rally: null };
+const clearPending = new Map<number, ClearPending>();
+
+async function writePrimary(packet: Uint8Array): Promise<void> {
+  if (!currentTransport?.isOpen) return;
+  await currentTransport.write(packet);
+  connectionState.packetsSent++;
+}
+
+function v1Opts() {
+  return { sysid: gcsSysid, compid: 190, sequence: currentTransport ? nextTxSeq(currentTransport) : 0 };
+}
+
+async function sendRequestListFor(type: number): Promise<void> {
+  if (!currentTransport?.isOpen) return;
+  const sysid = connectionState.systemId ?? 1;
+  await writePrimary(detectedMavlinkVersion === 2
+    ? await sendMavlinkPacket(MISSION_REQUEST_LIST_ID, serializeMissionRequestList({ targetSystem: sysid, targetComponent: 1, missionType: type }), MISSION_REQUEST_LIST_CRC_EXTRA)
+    : serializeV1(MISSION_REQUEST_LIST_ID, new Uint8Array(type ? [sysid & 0xff, 1, type] : [sysid & 0xff, 1]), MISSION_REQUEST_LIST_CRC_EXTRA_V1, v1Opts()));
+}
+
+async function sendCountFor(type: number, count: number): Promise<void> {
+  if (!currentTransport?.isOpen) return;
+  const sysid = connectionState.systemId ?? 1;
+  await writePrimary(detectedMavlinkVersion === 2
+    ? await sendMavlinkPacket(MISSION_COUNT_ID, serializeMissionCount({ targetSystem: sysid, targetComponent: 1, count, missionType: type }), MISSION_COUNT_CRC_EXTRA)
+    : serializeV1(MISSION_COUNT_ID, new Uint8Array([count & 0xff, (count >> 8) & 0xff, sysid & 0xff, 1, type]), MISSION_COUNT_CRC_EXTRA_V1, v1Opts()));
+}
+
+async function sendClearFor(type: number): Promise<void> {
+  if (!currentTransport?.isOpen) return;
+  const sysid = connectionState.systemId ?? 1;
+  await writePrimary(detectedMavlinkVersion === 2
+    ? await sendMavlinkPacket(MISSION_CLEAR_ALL_ID, serializeMissionClearAll({ targetSystem: sysid, targetComponent: 1, missionType: type }), MISSION_CLEAR_ALL_CRC_EXTRA)
+    : serializeV1(MISSION_CLEAR_ALL_ID, new Uint8Array(type ? [sysid & 0xff, 1, type] : [sysid & 0xff, 1]), MISSION_CLEAR_ALL_CRC_EXTRA_V1, v1Opts()));
+}
+
+async function sendAuxItem(type: number, item: AuxItem): Promise<void> {
   if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) return;
   const targetSystem = connectionState.systemId ?? 1;
-  let packet: Uint8Array;
-
+  const common = {
+    targetSystem, targetComponent: 1, seq: item.seq, frame: item.frame, command: item.command, current: 0, autocontinue: 1,
+    param1: item.param1, param2: item.param2, param3: item.param3, param4: item.param4,
+  };
   if (detectedMavlinkVersion === 2) {
-    const payload = serializeMissionItemInt({
-      targetSystem,
-      targetComponent: 1,
-      seq: item.seq,
-      frame: item.frame,
-      command: item.command,
-      current: 0,
-      autocontinue: 1,
-      param1: item.param1,
-      param2: item.param2,
-      param3: item.param3,
-      param4: item.param4,
-      x: Math.round(item.latitude * 1e7),
-      y: Math.round(item.longitude * 1e7),
-      z: item.altitude,
-      missionType: MAV_MISSION_TYPE.FENCE,
-    });
-    packet = await sendMavlinkPacket(MISSION_ITEM_INT_ID, payload, MISSION_ITEM_INT_CRC_EXTRA);
+    const payload = serializeMissionItemInt({ ...common, x: Math.round(item.latitude * 1e7), y: Math.round(item.longitude * 1e7), z: item.altitude, missionType: type });
+    await writePrimary(await sendMavlinkPacket(MISSION_ITEM_INT_ID, payload, MISSION_ITEM_INT_CRC_EXTRA));
   } else {
-    // Fence transfer effectively requires MAVLink v2; send v1 ITEM as a best effort.
-    const fullPayload = serializeMissionItem({
-      targetSystem, targetComponent: 1, seq: item.seq, frame: item.frame, command: item.command,
-      current: 0, autocontinue: 1, param1: item.param1, param2: item.param2, param3: item.param3, param4: item.param4,
-      x: item.latitude, y: item.longitude, z: item.altitude, missionType: 0,
-    });
-    packet = serializeV1(MISSION_ITEM_ID, fullPayload.slice(0, 37), MISSION_ITEM_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190 });
+    const payload = serializeMissionItem({ ...common, x: item.latitude, y: item.longitude, z: item.altitude, missionType: 0 });
+    await writePrimary(serializeV1(MISSION_ITEM_ID, payload.slice(0, 37), MISSION_ITEM_CRC_EXTRA_V1, v1Opts()));
   }
-
-  currentTransport.write(packet).catch((err) => {
-    sendLog(mainWindow, 'error', `Failed to send fence item ${item.seq}`, String(err));
-  });
 }
 
-// Handle a MISSION_REQUEST(_INT) the FC sends while pulling our fence upload.
-function handleFenceRequestForUpload(mainWindow: BrowserWindow, packet: MAVLinkPacket): void {
+function parseAuxItem(msgid: number, payload: Uint8Array): { item: AuxItem; isInt: boolean } | null {
+  try {
+    const isInt = msgid === MSG_MISSION_ITEM_INT;
+    const m = isInt ? deserializeMissionItemInt(payload) : deserializeMissionItem(payload);
+    return {
+      isInt,
+      item: {
+        seq: m.seq, command: m.command, frame: m.frame, param1: m.param1, param2: m.param2, param3: m.param3, param4: m.param4,
+        latitude: isInt ? m.x / 1e7 : m.x, longitude: isInt ? m.y / 1e7 : m.y, altitude: m.z,
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+/** ArduPilot stores fence and rally points as whole 1e-7 degrees, whole metres and whole radii. */
+function sameAuxItem(kind: AuxKind, sent: AuxItem, got: AuxItem, isInt: boolean): boolean {
+  const ll = (a: number, b: number) => isInt ? Math.round(a * 1e7) === Math.round(b * 1e7) : sameF32(a, b);
+  if (sent.command !== got.command || !ll(sent.latitude, got.latitude) || !ll(sent.longitude, got.longitude)) return false;
+  return kind === 'fence' ? Math.round(sent.param1) === Math.round(got.param1) : Math.round(sent.altitude) === Math.round(got.altitude);
+}
+
+function stopTimer(st: { timeout: NodeJS.Timeout | null } | null | undefined): void {
+  if (st?.timeout) clearTimeout(st.timeout);
+}
+
+function startAuxDownload(mainWindow: BrowserWindow, kind: AuxKind): Promise<void> {
+  stopTimer(auxDownload[kind]);
+  auxDownload[kind] = { expected: 0, received: new Map(), retries: 0, timeout: null, link: currentTransport };
+  armAuxDownload(mainWindow, kind);
+  return sendRequestListFor(AUX[kind].type);
+}
+
+function armAuxDownload(mainWindow: BrowserWindow, kind: AuxKind): void {
+  const st = auxDownload[kind];
+  if (!st) return;
+  stopTimer(st);
+  st.timeout = setTimeout(() => {
+    if (auxDownload[kind] !== st) return;
+    if (linkGone(st)) {
+      auxDownload[kind] = null;
+      safeSend(mainWindow, AUX[kind].error, t('main:ipc.notConnected'));
+      return;
+    }
+    if (st.retries >= MISSION_MAX_RETRIES) {
+      auxDownload[kind] = null;
+      safeSend(mainWindow, AUX[kind].error, st.expected === 0
+        ? t('main:ipc.transferNoResponse')
+        : t('main:ipc.transferStalled', { got: st.received.size, total: st.expected }));
+      return;
+    }
+    st.retries++;
+    if (st.expected === 0) {
+      sendLog(mainWindow, 'debug', `No ${kind} count yet, asking again (${st.retries}/${MISSION_MAX_RETRIES})`);
+      void sendRequestListFor(AUX[kind].type).catch(() => {});
+    } else {
+      const seq = firstMissingSeq(st);
+      sendLog(mainWindow, 'debug', `${kind} item ${seq} lost, asking again (${st.retries}/${MISSION_MAX_RETRIES})`);
+      if (seq !== null) void requestMissionItem(mainWindow, seq, AUX[kind].type);
+    }
+    armAuxDownload(mainWindow, kind);
+  }, missionRetryMs());
+}
+
+function settleAuxUpload(mainWindow: BrowserWindow, kind: AuxKind, ok: boolean, error?: string): void {
+  const st = auxUpload[kind];
+  if (!st) return;
+  stopTimer(st);
+  auxUpload[kind] = null;
+  if (ok) {
+    sendLog(mainWindow, 'info', `Uploaded ${st.items.length} ${kind} items`);
+    safeSend(mainWindow, AUX[kind].uploaded, st.items.length);
+  } else {
+    safeSend(mainWindow, AUX[kind].error, error ?? t('main:ipc.uploadStalled'));
+  }
+}
+
+function startAuxUpload(mainWindow: BrowserWindow, kind: AuxKind, items: AuxItem[]): Promise<void> {
+  cancelClear(AUX[kind].type);
+  stopTimer(auxUpload[kind]);
+  auxUpload[kind] = { items, started: false, currentSeq: 0, retries: 0, timeout: null, link: currentTransport };
+  armAuxUpload(mainWindow, kind);
+  return sendCountFor(AUX[kind].type, items.length);
+}
+
+function armAuxUpload(mainWindow: BrowserWindow, kind: AuxKind, delayMs = missionRetryMs()): void {
+  const st = auxUpload[kind];
+  if (!st) return;
+  stopTimer(st);
+  st.timeout = setTimeout(() => {
+    if (auxUpload[kind] !== st) return;
+    if (linkGone(st)) {
+      settleAuxUpload(mainWindow, kind, false, t('main:ipc.notConnected'));
+      return;
+    }
+    const type = AUX[kind].type;
+    const last = st.started && st.currentSeq >= st.items.length - 1;
+    if (last && !st.verify) {
+      st.verify = { phase: 'wait', next: 0, differs: [] };
+      armAuxUpload(mainWindow, kind, Math.max(3000, missionRetryMs() * 2));
+      return;
+    }
+    if (st.verify?.phase === 'wait') {
+      st.verify.phase = 'count';
+      st.retries = 0;
+    }
+    if (st.retries >= MISSION_MAX_RETRIES) {
+      settleAuxUpload(mainWindow, kind, false, !st.started
+        ? t('main:ipc.uploadNotRequested')
+        : st.verify ? t('main:ipc.auxUploadUnconfirmed') : t('main:ipc.uploadStalled'));
+      return;
+    }
+    st.retries++;
+    if (!st.started) {
+      sendLog(mainWindow, 'debug', `No ${kind} item request yet, sending the count again (${st.retries}/${MISSION_MAX_RETRIES})`);
+      void sendCountFor(type, st.items.length).catch(() => {});
+    } else if (st.verify?.phase === 'count') {
+      sendLog(mainWindow, 'debug', `${kind} upload confirmation lost, reading it back (${st.retries}/${MISSION_MAX_RETRIES})`);
+      void sendRequestListFor(type).catch(() => {});
+    } else if (st.verify?.phase === 'items') {
+      void requestMissionItem(mainWindow, st.verify.next, type);
+    } else {
+      sendLog(mainWindow, 'debug', `${kind} item ${st.currentSeq} may be lost, sending it again (${st.retries}/${MISSION_MAX_RETRIES})`);
+      void sendAuxItem(type, st.items[st.currentSeq]!).catch(() => {});
+    }
+    armAuxUpload(mainWindow, kind);
+  }, delayMs);
+}
+
+function parseRequestSeq(packet: MAVLinkPacket): number {
   const { msgid, payload } = packet;
-  if (!fenceUploadState) return;
-  try {
-    const seqAtOffset0 = payload[0]! | (payload[1]! << 8);
-    const seqAtOffset2 = payload[2]! | (payload[3]! << 8);
-    const looksLikeV2Order =
-      (payload[2] === 0xff && payload[3] === 0xbe) ||
-      (payload[2] === 0xff && payload[3] === 0x01) ||
-      seqAtOffset2 > 1000;
-    const seq = msgid === MSG_MISSION_REQUEST_INT || looksLikeV2Order ? seqAtOffset0 : seqAtOffset2;
-
-    if (seq < fenceUploadState.items.length) {
-      void sendFenceItem(mainWindow, fenceUploadState.items[seq]!);
-      fenceUploadState.currentSeq = seq;
-      safeSend(mainWindow, IPC_CHANNELS.FENCE_PROGRESS, {
-        total: fenceUploadState.items.length,
-        transferred: seq + 1,
-        operation: 'upload',
-      });
-      if (fenceUploadState.timeout) clearTimeout(fenceUploadState.timeout);
-      fenceUploadState.timeout = setTimeout(() => {
-        safeSend(mainWindow, IPC_CHANNELS.FENCE_ERROR, 'Upload timeout: FC stopped requesting fence items');
-        fenceUploadState = null;
-      }, 5000);
-    }
-  } catch (err) {
-    sendLog(mainWindow, 'error', 'Failed to parse fence MISSION_REQUEST', String(err));
-  }
+  const seqAtOffset0 = payload[0]! | (payload[1]! << 8);
+  const seqAtOffset2 = payload[2]! | (payload[3]! << 8);
+  const looksLikeV2Order =
+    (payload[2] === 0xff && payload[3] === 0xbe) ||
+    (payload[2] === 0xff && payload[3] === 0x01) ||
+    seqAtOffset2 > 1000;
+  return msgid === MSG_MISSION_REQUEST_INT || looksLikeV2Order ? seqAtOffset0 : seqAtOffset2;
 }
 
-// Handle a fence MISSION_ITEM(_INT) arriving during a fence download.
-function handleFenceItemReceived(mainWindow: BrowserWindow, msgid: number, payload: Uint8Array): void {
-  if (!fenceDownloadState) return;
-  try {
-    let item: FenceItem;
-    if (msgid === MSG_MISSION_ITEM_INT) {
-      const msg = deserializeMissionItemInt(payload);
-      item = { seq: msg.seq, command: msg.command, frame: msg.frame, param1: msg.param1, param2: msg.param2, param3: msg.param3, param4: msg.param4, latitude: msg.x / 1e7, longitude: msg.y / 1e7, altitude: msg.z };
-    } else {
-      const msg = deserializeMissionItem(payload);
-      item = { seq: msg.seq, command: msg.command, frame: msg.frame, param1: msg.param1, param2: msg.param2, param3: msg.param3, param4: msg.param4, latitude: msg.x, longitude: msg.y, altitude: msg.z };
-    }
-
-    fenceDownloadState.received.set(item.seq, item);
-    safeSend(mainWindow, IPC_CHANNELS.FENCE_ITEM, item);
-    safeSend(mainWindow, IPC_CHANNELS.FENCE_PROGRESS, {
-      total: fenceDownloadState.expected,
-      transferred: fenceDownloadState.received.size,
-      operation: 'download',
-    });
-
-    if (fenceDownloadState.timeout) clearTimeout(fenceDownloadState.timeout);
-    fenceDownloadState.timeout = setTimeout(() => {
-      if (fenceDownloadState && fenceDownloadState.received.size < fenceDownloadState.expected) {
-        safeSend(mainWindow, IPC_CHANNELS.FENCE_ERROR, `Timeout: received ${fenceDownloadState.received.size}/${fenceDownloadState.expected} fence items`);
-        fenceDownloadState = null;
-      }
-    }, 5000);
-
-    if (fenceDownloadState.received.size >= fenceDownloadState.expected) {
-      void sendMissionAck(mainWindow, MAV_MISSION_RESULT.ACCEPTED, MAV_MISSION_TYPE.FENCE);
-      const items = Array.from(fenceDownloadState.received.values()).sort((a, b) => a.seq - b.seq);
-      safeSend(mainWindow, IPC_CHANNELS.FENCE_COMPLETE, items);
-      sendLog(mainWindow, 'info', `Downloaded ${items.length} fence items`);
-      if (fenceDownloadState.timeout) clearTimeout(fenceDownloadState.timeout);
-      fenceDownloadState = null;
-    } else {
-      void requestMissionItem(mainWindow, item.seq + 1, MAV_MISSION_TYPE.FENCE);
-    }
-  } catch (err) {
-    sendLog(mainWindow, 'error', 'Failed to parse fence item', String(err));
+function handleAuxRequest(mainWindow: BrowserWindow, kind: AuxKind, packet: MAVLinkPacket): void {
+  const st = auxUpload[kind];
+  if (!st) return;
+  const seq = parseRequestSeq(packet);
+  const v = st.verify;
+  if (v && v.phase !== 'wait') return;
+  if (v) st.verify = undefined;
+  if (seq >= st.items.length) return;
+  void sendAuxItem(AUX[kind].type, st.items[seq]!).catch((err) => sendLog(mainWindow, 'error', `Failed to send ${kind} item ${seq}`, String(err)));
+  const advanced = !st.started || seq !== st.currentSeq;
+  st.started = true;
+  st.currentSeq = seq;
+  if (advanced) {
+    st.retries = 0;
+    safeSend(mainWindow, AUX[kind].progress, { total: st.items.length, transferred: seq + 1, operation: 'upload' });
   }
+  armAuxUpload(mainWindow, kind);
 }
 
-// Track pending clear operation
-let missionClearPending = false;
+function handleAuxCount(mainWindow: BrowserWindow, kind: AuxKind, count: number): void {
+  const type = AUX[kind].type;
+  if (handleClearCount(mainWindow, type, count)) return;
+  const up = auxUpload[kind];
+  if (up?.verify?.phase === 'count') {
+    if (count !== up.items.length) {
+      sendLog(mainWindow, 'warn', `${kind} upload confirmation lost and the vehicle holds ${count} items, not ${up.items.length}`);
+      void sendMissionAck(mainWindow, MAV_MISSION_RESULT.ACCEPTED, type);
+      settleAuxUpload(mainWindow, kind, false, t('main:ipc.auxUploadUnconfirmed'));
+      return;
+    }
+    up.verify = { phase: 'items', next: 0, differs: [] };
+    up.retries = 0;
+    void requestMissionItem(mainWindow, 0, type);
+    armAuxUpload(mainWindow, kind);
+    return;
+  }
+  const st = auxDownload[kind];
+  if (!st || st.expected > 0) return;
+  st.expected = count;
+  st.retries = 0;
+  if (count === 0) {
+    stopTimer(st);
+    auxDownload[kind] = null;
+    safeSend(mainWindow, AUX[kind].complete, []);
+    return;
+  }
+  void requestMissionItem(mainWindow, 0, type);
+  armAuxDownload(mainWindow, kind);
+}
 
-// Fence download state
-let fenceDownloadState: {
-  expected: number;
-  received: Map<number, FenceItem>;
-  timeout: NodeJS.Timeout | null;
-} | null = null;
+function handleAuxItem(mainWindow: BrowserWindow, kind: AuxKind, msgid: number, payload: Uint8Array): void {
+  const parsed = parseAuxItem(msgid, payload);
+  if (!parsed) return;
+  const { item, isInt } = parsed;
+  const type = AUX[kind].type;
+  const up = auxUpload[kind];
+  const v = up?.verify;
+  if (up && v?.phase === 'items') {
+    if (item.seq !== v.next) return;
+    if (!sameAuxItem(kind, up.items[v.next]!, item, isInt)) v.differs.push(v.next);
+    v.next++;
+    up.retries = 0;
+    if (v.next < up.items.length) {
+      void requestMissionItem(mainWindow, v.next, type);
+      armAuxUpload(mainWindow, kind);
+      return;
+    }
+    void sendMissionAck(mainWindow, MAV_MISSION_RESULT.ACCEPTED, type);
+    if (v.differs.length === 0) {
+      sendLog(mainWindow, 'info', `${kind} upload confirmation was lost; read back all ${up.items.length} items and they match`);
+      settleAuxUpload(mainWindow, kind, true);
+    } else {
+      settleAuxUpload(mainWindow, kind, false, t('main:ipc.auxUploadDiffers', { items: v.differs.join(', ') }));
+    }
+    return;
+  }
+  const st = auxDownload[kind];
+  if (!st || st.expected === 0 || item.seq >= st.expected || st.received.has(item.seq)) return;
+  st.received.set(item.seq, item);
+  st.retries = 0;
+  safeSend(mainWindow, AUX[kind].item, item);
+  safeSend(mainWindow, AUX[kind].progress, { total: st.expected, transferred: st.received.size, operation: 'download' });
+  if (st.received.size >= st.expected) {
+    void sendMissionAck(mainWindow, MAV_MISSION_RESULT.ACCEPTED, type);
+    stopTimer(st);
+    auxDownload[kind] = null;
+    const items = Array.from(st.received.values()).sort((a, b) => a.seq - b.seq);
+    safeSend(mainWindow, AUX[kind].complete, items);
+    sendLog(mainWindow, 'info', `Downloaded ${items.length} ${kind} items`);
+    return;
+  }
+  const next = firstMissingSeq(st);
+  if (next !== null) void requestMissionItem(mainWindow, next, type);
+  armAuxDownload(mainWindow, kind);
+}
 
-// Fence upload state
-let fenceUploadState: {
-  items: FenceItem[];
-  currentSeq: number;
-  timeout: NodeJS.Timeout | null;
-} | null = null;
+function handleAuxAck(mainWindow: BrowserWindow, kind: AuxKind, ackType: number): void {
+  const type = AUX[kind].type;
+  const ok = ackType === MAV_MISSION_RESULT.ACCEPTED;
+  const reason = t(AUX[kind].errorKey, { reason: getMissionResultName(ackType) });
+  settleClear(mainWindow, type, ok, reason);
+  const up = auxUpload[kind];
+  if (up && !(up.verify && up.verify.phase !== 'wait')) settleAuxUpload(mainWindow, kind, ok, reason);
+}
 
-let fenceClearPending = false;
+function clearChannels(type: number): { done: string; error: string } {
+  const kind = auxKindOf(type);
+  return kind ? { done: AUX[kind].cleared, error: AUX[kind].error } : { done: IPC_CHANNELS.MISSION_CLEAR_COMPLETE, error: IPC_CHANNELS.MISSION_ERROR };
+}
 
-// Rally download state
-let rallyDownloadState: {
-  expected: number;
-  received: Map<number, RallyItem>;
-  timeout: NodeJS.Timeout | null;
-} | null = null;
+function cancelClear(type: number): void {
+  stopTimer(clearPending.get(type));
+  clearPending.delete(type);
+}
 
-// Rally upload state
-let rallyUploadState: {
-  items: RallyItem[];
-  currentSeq: number;
-  timeout: NodeJS.Timeout | null;
-} | null = null;
+function startClear(mainWindow: BrowserWindow, type: number): Promise<void> {
+  cancelClear(type);
+  clearPending.set(type, { retries: 0, checking: false, timeout: null, link: currentTransport });
+  armClear(mainWindow, type);
+  return sendClearFor(type);
+}
 
-let rallyClearPending = false;
+/** Silence after CLEAR_ALL: read the count back. 0 means it was cleared; anything else, clear again. */
+function armClear(mainWindow: BrowserWindow, type: number): void {
+  const st = clearPending.get(type);
+  if (!st) return;
+  stopTimer(st);
+  st.timeout = setTimeout(() => {
+    if (clearPending.get(type) !== st) return;
+    if (linkGone(st)) {
+      clearPending.delete(type);
+      safeSend(mainWindow, clearChannels(type).error, t('main:ipc.notConnected'));
+      return;
+    }
+    if (st.retries >= MISSION_MAX_RETRIES) {
+      clearPending.delete(type);
+      safeSend(mainWindow, clearChannels(type).error, t('main:ipc.clearUnconfirmed'));
+      return;
+    }
+    st.retries++;
+    st.checking = true;
+    sendLog(mainWindow, 'debug', `Clear confirmation lost (type ${type}), reading the count back (${st.retries}/${MISSION_MAX_RETRIES})`);
+    void sendRequestListFor(type).catch(() => {});
+    armClear(mainWindow, type);
+  }, missionRetryMs());
+}
+
+/** The count that answers a clear check. Returns true when it was ours. */
+function handleClearCount(mainWindow: BrowserWindow, type: number, count: number): boolean {
+  const st = clearPending.get(type);
+  if (!st?.checking) return false;
+  st.checking = false;
+  // ArduPilot keeps home at seq 0 of a cleared mission.
+  if (count === 0 || (type === MAV_MISSION_TYPE.MISSION && count === 1)) {
+    settleClear(mainWindow, type, true);
+    return true;
+  }
+  void sendMissionAck(mainWindow, MAV_MISSION_RESULT.ACCEPTED, type);
+  sendLog(mainWindow, 'debug', `Vehicle still holds ${count} items (type ${type}), clearing again`);
+  void sendClearFor(type).catch(() => {});
+  armClear(mainWindow, type);
+  return true;
+}
+
+/** Returns true when a clear was waiting. A failed clear reports the reason unless the caller already did. */
+function settleClear(mainWindow: BrowserWindow, type: number, ok: boolean, reason?: string): boolean {
+  if (!clearPending.has(type)) return false;
+  cancelClear(type);
+  const ch = clearChannels(type);
+  if (ok) {
+    sendLog(mainWindow, 'info', `Cleared mission type ${type} from flight controller`);
+    safeSend(mainWindow, ch.done);
+  } else if (reason) {
+    safeSend(mainWindow, ch.error, reason);
+  }
+  return true;
+}
 
 // Firmware flash state
+
 let firmwareAbortController: AbortController | null = null;
 
 // Autopilot type names (from MAV_AUTOPILOT enum)
@@ -2798,6 +3611,7 @@ function flushPacketBatch(_mainWindow: BrowserWindow): void {
 }
 
 function safeSend(mainWindow: BrowserWindow, channel: string, ...args: unknown[]): void {
+  emitToRemote(channel, args);
   for (const win of getAllWindows()) {
     try {
       if (!win.isDestroyed() && win.webContents && !win.webContents.isDestroyed()) {
@@ -2882,6 +3696,7 @@ const MSG_GLOBAL_POSITION_INT = 33;
 const MSG_RC_CHANNELS_RAW = 35;
 const MSG_RC_CHANNELS = 65;
 const MSG_RADIO_STATUS = 109;
+const MSG_CAMERA_FEEDBACK = 180;
 const MSG_NAV_CONTROLLER_OUTPUT = 62;
 const MSG_VFR_HUD = 74;
 const MSG_EXTENDED_SYS_STATE = 245;
@@ -3825,6 +4640,30 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       break;
     }
 
+    case MSG_CAMERA_FEEDBACK: {
+      // CAMERA_FEEDBACK (180), wire order: time_usec u64@0, lat i32@8, lng i32@12, alt_msl f@16,
+      // alt_rel f@20, roll f@24, pitch f@28, yaw f@32, foc_len f@36, img_idx u16@40,
+      // target_system u8@42, cam_idx u8@43, flags u8@44, completed_captures u16@45 (extension).
+      const p = padTo(payload, 47);
+      const feedback: CameraFeedbackIpc = {
+        vehicleKey: parseVehicleKey,
+        at: Date.now(),
+        lat: readInt32(p, 8) / 1e7,
+        lng: readInt32(p, 12) / 1e7,
+        altMsl: readFloat(p, 16),
+        altRel: readFloat(p, 20),
+        roll: readFloat(p, 24),
+        pitch: readFloat(p, 28),
+        yaw: readFloat(p, 32),
+        imgIdx: readUint16(p, 40),
+        camIdx: p[43]!,
+        flags: p[44]!,
+        completedCaptures: readUint16(p, 45),
+      };
+      safeSend(mainWindow, IPC_CHANNELS.CAMERA_FEEDBACK, feedback);
+      break;
+    }
+
     case MSG_RADIO_STATUS: {
       // RADIO_STATUS (109) from the telemetry modem (SiK/RFD900/ELRS gateway).
       // v2 wire order (size-sorted): rxerrors(u16)@0, fixed(u16)@2, rssi@4,
@@ -4141,26 +4980,21 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       break;
 
     case MSG_PARAM_VALUE:
+      if (currentTransport) tapFleetParam(currentTransport, packet);
       if (currentTransport && isFromFocusedVehicle(currentTransport, packet.sysid)) handleParamValuePacket(mainWindow, packet);
       break;
 
     // Mission messages - wrap in try-catch for payload size variations
     case MSG_MISSION_COUNT: {
-      // Fence download uses the same message with mission_type=FENCE (offset 4 in
-      // v2 size-sorted order: count(2), sys(1), comp(1), mission_type(1)).
-      if ((payload.length >= 5 ? payload[4]! : 0) === MAV_MISSION_TYPE.FENCE && fenceDownloadState) {
-        const count = payload[0]! | (payload[1]! << 8);
-        fenceDownloadState.expected = count;
-        if (count === 0) {
-          safeSend(mainWindow, IPC_CHANNELS.FENCE_COMPLETE, []);
-          if (fenceDownloadState.timeout) clearTimeout(fenceDownloadState.timeout);
-          fenceDownloadState = null;
-        } else {
-          void requestMissionItem(mainWindow, 0, MAV_MISSION_TYPE.FENCE);
-        }
+      // Fence and rally reuse this message with mission_type at offset 4 (v2: count(2), sys(1), comp(1), mission_type(1)).
+      const countKind = auxKindOf(payload.length >= 5 ? payload[4]! : 0);
+      if (countKind) {
+        handleAuxCount(mainWindow, countKind, parseMissionCount(payload));
         break;
       }
+      if (!missionDownloadState && handleClearCount(mainWindow, MAV_MISSION_TYPE.MISSION, parseMissionCount(payload))) break;
 
+      if (handleMissionCountForUpload(mainWindow, payload)) break;
       // FC responded with mission count during download (shared with the
       // background-link handler so per-vehicle fleet downloads work too).
       handleMissionCountForDownload(mainWindow, payload);
@@ -4169,13 +5003,14 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
 
     case MSG_MISSION_ITEM:
     case MSG_MISSION_ITEM_INT: {
-      // Fence items reuse this message with a trailing mission_type=FENCE byte
-      // (offset 37 once the v2 extension is present).
-      if ((payload.length >= 38 ? payload[37]! : 0) === MAV_MISSION_TYPE.FENCE && fenceDownloadState) {
-        handleFenceItemReceived(mainWindow, msgid, payload);
+      // Fence and rally items carry mission_type at offset 37 once the v2 extension is present.
+      const itemKind = auxKindOf(payload.length >= 38 ? payload[37]! : 0);
+      if (itemKind) {
+        handleAuxItem(mainWindow, itemKind, msgid, payload);
         break;
       }
 
+      if (handleMissionItemForVerify(mainWindow, msgid, payload)) break;
       // FC sent mission item during download (shared with the background-link
       // handler so per-vehicle fleet downloads work too).
       handleMissionItemForDownload(mainWindow, msgid, payload);
@@ -4185,8 +5020,10 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
     case MSG_MISSION_REQUEST:
     case MSG_MISSION_REQUEST_INT: {
       // mission_type at offset 4 (v2: seq(2), sys(1), comp(1), mission_type(1)).
-      if ((payload.length >= 5 ? payload[4]! : 0) === MAV_MISSION_TYPE.FENCE || (fenceUploadState && !missionUploadState)) {
-        handleFenceRequestForUpload(mainWindow, packet);
+      const reqKind = auxKindOf(payload.length >= 5 ? payload[4]! : 0)
+        ?? (missionUploadState ? null : auxUpload.fence ? 'fence' : auxUpload.rally ? 'rally' : null);
+      if (reqKind) {
+        handleAuxRequest(mainWindow, reqKind, packet);
       } else {
         handleMissionRequestForUpload(mainWindow, packet);
       }
@@ -4201,29 +5038,10 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
         // type is at byte offset 2
         const ackType = payload.length >= 3 ? payload[2]! : 0;
 
-        // Fence ACK: mission_type=FENCE at offset 3 (v2: sys, comp, type, mission_type).
-        if ((payload.length >= 4 ? payload[3]! : 0) === MAV_MISSION_TYPE.FENCE) {
-          if (ackType === MAV_MISSION_RESULT.ACCEPTED) {
-            if (fenceUploadState) {
-              const n = fenceUploadState.items.length;
-              if (fenceUploadState.timeout) clearTimeout(fenceUploadState.timeout);
-              fenceUploadState = null;
-              safeSend(mainWindow, IPC_CHANNELS.FENCE_UPLOAD_COMPLETE, n);
-              sendLog(mainWindow, 'info', `Uploaded ${n} fence items`);
-            }
-            if (fenceClearPending) {
-              fenceClearPending = false;
-              safeSend(mainWindow, IPC_CHANNELS.FENCE_CLEAR_COMPLETE);
-              sendLog(mainWindow, 'info', 'Fence cleared from flight controller');
-            }
-          } else {
-            if (fenceUploadState) {
-              if (fenceUploadState.timeout) clearTimeout(fenceUploadState.timeout);
-              fenceUploadState = null;
-            }
-            fenceClearPending = false;
-            safeSend(mainWindow, IPC_CHANNELS.FENCE_ERROR, `Fence error: ${getMissionResultName(ackType)}`);
-          }
+        // Fence and rally ACKs: mission_type at offset 3 (v2: sys, comp, type, mission_type).
+        const ackKind = auxKindOf(payload.length >= 4 ? payload[3]! : 0);
+        if (ackKind) {
+          handleAuxAck(mainWindow, ackKind, ackType);
           break;
         }
 
@@ -4231,12 +5049,7 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
           if (missionUploadState) {
             settleMissionUpload(mainWindow, true);
           }
-          if (missionClearPending) {
-            sendLog(mainWindow, 'info', 'Mission cleared from flight controller');
-            missionClearPending = false;
-            // Send clear completion event to renderer
-            safeSend(mainWindow, IPC_CHANNELS.MISSION_CLEAR_COMPLETE);
-          }
+          settleClear(mainWindow, MAV_MISSION_TYPE.MISSION, true);
         } else {
           // Error
           const errorMsg = getMissionResultName(ackType);
@@ -4255,7 +5068,7 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
             }
             missionDownloadState = null;
           }
-          missionClearPending = false;
+          cancelClear(MAV_MISSION_TYPE.MISSION);
         }
       } catch (err) {
         sendLog(mainWindow, 'error', 'Failed to parse MISSION_ACK', String(err));
@@ -4718,6 +5531,15 @@ function getMissionResultName(result: number): string {
   return names[result] || t('main:missionResult.unknown', { result });
 }
 
+function gisReadMessages() {
+  return {
+    noKmlInKmz: t('main:ipc.noKmlInKmz'),
+    noShpInZip: t('main:ipc.noShpInZip'),
+    noShapefileGeometry: t('main:ipc.noShapefileGeometry'),
+    tooLarge: t('main:ipc.fileTooLarge'),
+  };
+}
+
 export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   // GCS terrain uplink: answers the autopilot's TERRAIN_REQUEST from the DEM tiles (module DEMs included).
   installTerrainUplink({
@@ -4935,6 +5757,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.COMMS_LIST_VEHICLES, async (): Promise<VehicleInfoIpc[]> => {
     return connectionRegistry.listVehicles().map(toVehicleInfoIpc);
   });
+  setRemoteGetter('listVehicles', () => connectionRegistry.listVehicles().map(toVehicleInfoIpc));
 
   ipcMain.handle(IPC_CHANNELS.COMMS_SET_ACTIVE, async (_, payload: SetActiveSelectionPayload): Promise<void> => {
     // Best-effort: a stale selection (vehicle/transport already gone) must not throw
@@ -4973,6 +5796,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
   /** Close a background transport: notify of vehicle loss, then unregister. */
   const removeBackgroundTransport = async (transportId: TransportId): Promise<void> => {
+    leaveBond(transportId);
     const entry = connectionRegistry.getTransport(transportId);
     if (!entry) return;
     for (const vehicle of entry.vehicles.values()) {
@@ -4986,6 +5810,14 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     connectionRegistry.unregister(transportId);
     syncVehicleFocus(mainWindow);
   };
+
+  ipcMain.handle(IPC_CHANNELS.LINK_BOND_STATUS, () => (linkBond && linkBond.size > 1 ? linkBond.status() : null));
+  ipcMain.handle(IPC_CHANNELS.LINK_BOND_PIN, (_, id: string | null) => {
+    if (!linkBond) return;
+    const event = linkBond.pin(id);
+    if (event) announceBondEvents(mainWindow, [event]);
+    pushBondStatus(mainWindow);
+  });
 
   ipcMain.handle(IPC_CHANNELS.COMMS_ADD_TRANSPORT, async (_, options: ConnectOptions): Promise<string> => {
     // The registry is MAVLink-only; MSP is mutually exclusive (single, legacy).
@@ -5629,33 +6461,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
    * Create the MAVLink data handler with backpressure support.
    * Reusable for both initial connection and reconnection.
    */
-  const createMavlinkDataHandler = (): ((data: Uint8Array) => Promise<void>) => {
-    return async (data: Uint8Array) => {
-      if (!mavlinkParser) return;
-
-      // Second-screen tee: mirror the raw stream before any parsing so the
-      // phone sees exactly what the radio delivered.
-      mavlinkTee.forward(data);
-
-      // Link Doctor: keep a raw sample of what arrived while we waited for a
-      // heartbeat, so a failed connect can say what the port was speaking.
-      if (connectionState.isWaitingForHeartbeat && linkDoctorSampleBytes < 4096) {
-        linkDoctorSample.push(data);
-        linkDoctorSampleBytes += data.length;
-      }
-
-      // BSOD FIX: Queue data and process with backpressure
-      pendingMavlinkData.push(data);
-
-      // Skip if already processing - prevents overlapping async loops
-      if (processingMavlink) return;
-      processingMavlink = true;
-
-      try {
-        while (pendingMavlinkData.length > 0) {
-          const chunk = pendingMavlinkData.shift()!;
-
-          for await (const packet of mavlinkParser.parse(chunk)) {
+  // Everything the app does with one packet from the connected vehicle, whichever link brought it.
+  const processPrimaryPacket = async (packet: MAVLinkPacket): Promise<void> => {
             connectionState.packetsReceived++;
             noteVehicleTraffic();
             if (!(currentTransport instanceof TlogReplayTransport)) tlogRecorder.record(packet.buffer, packet.rxtime.getTime());
@@ -5808,7 +6615,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
               // These send their own heartbeats but don't represent the actual vehicle
               if (!isVehicleHeartbeat(vehicleType, autopilotType, packet.compid)) {
                 sendLog(mainWindow, 'debug', `Ignoring heartbeat from non-vehicle component: ${VEHICLE_NAMES[vehicleType] || vehicleType} (sysid=${packet.sysid}, compid=${packet.compid})`);
-                continue;
+                return;
               }
 
               if (connectionState.isConnected) {
@@ -5906,7 +6713,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                     });
                     // Use sendMavlinkPacket to apply signing when enabled
                     sendMavlinkPacket(HEARTBEAT_ID, hbPayload, HEARTBEAT_CRC_EXTRA)
-                      .then(pkt => currentTransport?.write(pkt))
+                      .then(pkt => (linkBond
+                        ? Promise.allSettled(linkBond.allTransports().map((tr) => tr.write(pkt))).then(() => undefined)
+                        : currentTransport?.write(pkt)))
                       .catch(() => {});
                   } catch {
                     // Non-critical
@@ -5980,6 +6789,45 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
             if (connectionState.packetsReceived % 50 === 0) {
               sendConnectionState(mainWindow);
             }
+  };
+  bondPacketSink = (packet) => {
+    // A packet the original connection missed: the phone relay never saw it either.
+    mavlinkTee.forward(packet.buffer);
+    phoneRelay.forward(packet.buffer);
+    void processPrimaryPacket(packet).catch((err) => console.error('[link-bond] packet error:', err));
+  };
+
+  const createMavlinkDataHandler = (): ((data: Uint8Array) => Promise<void>) => {
+    return async (data: Uint8Array) => {
+      if (linkClient.consume(data)) return;
+      if (!mavlinkParser) return;
+
+      // Second-screen tee: mirror the raw stream before any parsing so the
+      // phone sees exactly what the radio delivered.
+      mavlinkTee.forward(data);
+      phoneRelay.forward(data);
+
+      // Link Doctor: keep a raw sample of what arrived while we waited for a
+      // heartbeat, so a failed connect can say what the port was speaking.
+      if (connectionState.isWaitingForHeartbeat && linkDoctorSampleBytes < 4096) {
+        linkDoctorSample.push(data);
+        linkDoctorSampleBytes += data.length;
+      }
+
+      // BSOD FIX: Queue data and process with backpressure
+      pendingMavlinkData.push(data);
+
+      // Skip if already processing - prevents overlapping async loops
+      if (processingMavlink) return;
+      processingMavlink = true;
+
+      try {
+        while (pendingMavlinkData.length > 0) {
+          const chunk = pendingMavlinkData.shift()!;
+
+          for await (const packet of mavlinkParser.parse(chunk)) {
+            if (linkBond && !linkBond.accept(BOND_ORIGIN_ID, packet)) continue;
+            await processPrimaryPacket(packet);
           }
 
           // BSOD FIX: Yield to event loop between chunks to prevent starvation
@@ -6026,6 +6874,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     currentTransport!.on('error', transportErrorHandler);
 
     transportCloseHandler = () => {
+      // Another link of the vehicle is alive: it carries on, nothing to tear down.
+      if (!isReconnectPending() && bondSurvivesOriginLoss()) return;
       if (heartbeatTimeout) {
         clearTimeout(heartbeatTimeout);
         heartbeatTimeout = null;
@@ -6420,6 +7270,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
     // Setup close handler (reuse same logic as initial connection)
     transportCloseHandler = () => {
+      // Another link of the vehicle is alive: it carries on, nothing to tear down.
+      if (!isReconnectPending() && bondSurvivesOriginLoss()) return;
       if (heartbeatTimeout) {
         clearTimeout(heartbeatTimeout);
         heartbeatTimeout = null;
@@ -6582,7 +7434,15 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   // ==================== END AUTO-RECONNECT LOGIC ====================
 
   // Connect to a device
+  const udpVehicleWatch = isOsManaged() ? null : startUdpVehicleWatch({
+    port: 14550,
+    isBusy: () => !!currentTransport?.isOpen || connectionRegistry.hasAnyTransport(),
+  });
+  ipcMain.handle(IPC_CHANNELS.UDP_VEHICLE_SEEN, () => udpVehicleWatch?.current() ?? null);
+  app.once('before-quit', () => udpVehicleWatch?.stop());
+
   ipcMain.handle(IPC_CHANNELS.COMMS_CONNECT, async (_, options: ConnectOptions): Promise<boolean> => {
+    udpVehicleWatch?.pause();
     // On ArduDeck OS the system owns the vehicle link: the app may only attach
     // to it. Opening the radio, a serial port or UDP 14550 directly would fight
     // the link service for the same hardware and port.
@@ -6594,6 +7454,12 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     // newer generation at its next checkpoint and abandon itself, so we never
     // end up with two sockets racing to the same target.
     const myConnectGeneration = ++connectGeneration;
+
+    linkClient.attach(options.type === 'udp' ? options.linkStation : undefined, (bytes) => {
+      currentTransport?.write(bytes).catch(() => {
+        // Link down; the next keepalive retries.
+      });
+    }, stationName());
 
     // Cancel any pending auto-reconnect (user is manually connecting)
     if (pendingReconnect) {
@@ -6761,6 +7627,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
       // BSOD FIX: Store handler references for proper cleanup
       transportCloseHandler = () => {
+        // Another link of the vehicle is alive: it carries on, nothing to tear down.
+        if (!isReconnectPending() && bondSurvivesOriginLoss()) return;
         if (heartbeatTimeout) {
           clearTimeout(heartbeatTimeout);
           heartbeatTimeout = null;
@@ -7231,6 +8099,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (currentTransport?.isOpen && connectionState.connectionType === 'udp') {
       throw new Error(t('main:ipc.udpAlreadyActive'));
     }
+    udpVehicleWatch?.pause();
     const dgram = await import('node:dgram');
     return await new Promise<{ diagnosis: ReturnType<typeof classifyStream>; sender: string | null }>(
       (resolve, reject) => {
@@ -7371,6 +8240,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   });
 
   ipcMain.handle(IPC_CHANNELS.COMMS_DISCONNECT, async (): Promise<void> => {
+    linkClient.detach();
+    await closeBondedLinks();
     // User is intentionally disconnecting: stop the transport `close` handler from
     // mistaking this teardown for a drop and auto-reconnecting, and forget the saved link.
     suppressAutoReconnect = true;
@@ -7612,6 +8483,11 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.SETTINGS_GET, async (): Promise<SettingsStoreSchema> => {
     return settingsStore.store;
   });
+  setRemoteGetter('getDisplaySettings', () => ({
+    unitPreferences: settingsStore.get('unitPreferences') ?? null,
+    experienceLevel: settingsStore.get('experienceLevel') ?? null,
+    uiVisibility: settingsStore.get('uiVisibility') ?? null,
+  }));
 
   ipcMain.handle(IPC_CHANNELS.SETTINGS_SAVE, async (_, settings: SettingsStoreSchema): Promise<void> => {
     settingsStore.set(settings);
@@ -7633,6 +8509,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   // Current connection state — lets detached windows opened after connect (which
   // missed the one-shot CONNECTION_STATE broadcast) hydrate on mount.
   ipcMain.handle(IPC_CHANNELS.CONNECTION_GET_STATE, async (): Promise<ConnectionState> => connectionStateForRenderer());
+  setRemoteGetter('getConnectionState', connectionStateForRenderer);
 
   // Telemetry stream rate control (MAVLink only)
   /**
@@ -8265,6 +9142,67 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     } finally {
       paramRequestInFlight = false;
     }
+  });
+
+  // Fleet: read the same parameters from several vehicles, whichever is focused.
+  ipcMain.handle(IPC_CHANNELS.FLEET_PARAMS_READ, async (_, keys: string[], paramIds: string[]): Promise<FleetParamReadResult[]> => {
+    const total = keys.length * paramIds.length;
+    let done = 0;
+    const tick = () => safeSend(mainWindow, IPC_CHANNELS.FLEET_PARAMS_PROGRESS, { done: ++done, total });
+    return Promise.all(keys.map(async (key): Promise<FleetParamReadResult> => {
+      const target = vehicleTargetByKey(key);
+      if (!target) {
+        done += paramIds.length;
+        return { key, ok: false, error: 'notConnected', armed: false, firmware: 'custom', mavType: null, values: {} };
+      }
+      const values: Record<string, FleetParamValue | null> = {};
+      try {
+        for (const id of paramIds) {
+          values[id] = await readFleetParam(target, id);
+          tick();
+        }
+      } catch {
+        return { key, ok: false, error: 'notConnected', armed: false, firmware: target.firmware, mavType: target.vehicle?.mavType ?? null, values: {} };
+      }
+      const anyAnswer = Object.values(values).some((v) => v !== null);
+      return {
+        key,
+        ok: anyAnswer,
+        error: anyAnswer ? undefined : 'noReply',
+        armed: isVehicleArmed(target.transport, target.sysid),
+        firmware: target.firmware,
+        mavType: target.vehicle?.mavType ?? connectionState.mavType ?? null,
+        values,
+      };
+    }));
+  });
+
+  // Fleet: write per vehicle, each value confirmed by the vehicle's own echo. Armed vehicles are refused.
+  ipcMain.handle(IPC_CHANNELS.FLEET_PARAMS_WRITE, async (_, writes: FleetParamWrite[]): Promise<FleetParamWriteResult[]> => {
+    const byKey = new Map<string, FleetParamWrite[]>();
+    for (const w of writes) byKey.set(w.key, [...(byKey.get(w.key) ?? []), w]);
+    let done = 0;
+    const tick = () => safeSend(mainWindow, IPC_CHANNELS.FLEET_PARAMS_PROGRESS, { done: ++done, total: writes.length });
+    const perVehicle = await Promise.all([...byKey].map(async ([key, list]): Promise<FleetParamWriteResult[]> => {
+      const target = vehicleTargetByKey(key);
+      const out: FleetParamWriteResult[] = [];
+      for (const w of list) {
+        if (!target) out.push({ key, paramId: w.paramId, status: 'notConnected' });
+        else if (isVehicleArmed(target.transport, target.sysid)) out.push({ key, paramId: w.paramId, status: 'armed' });
+        else {
+          try {
+            out.push(await writeFleetParam(target, w));
+          } catch {
+            out.push({ key, paramId: w.paramId, status: 'failed' });
+          }
+        }
+        tick();
+      }
+      const written = out.filter((r) => r.status === 'written').length;
+      sendLog(mainWindow, 'info', `Fleet parameters: ${written}/${list.length} written on ${target ? `SYS ${target.sysid}` : key}`);
+      return out;
+    }));
+    return perVehicle.flat();
   });
 
   // Set a single parameter
@@ -10575,6 +11513,101 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     return result.canceled ? null : (result.filePaths[0] ?? null);
   });
 
+  // A document a cargo composed (a quote, a report) saved as PDF. The page is untrusted markup:
+  // it renders in a throwaway session with scripts off and every request but its own file refused.
+  ipcMain.handle(IPC_CHANNELS.DIALOG_SAVE_HTML_AS_PDF, async (event, req: { defaultName?: string; html?: string; landscape?: boolean; pageSize?: 'A4' | 'Letter' }): Promise<string | null> => {
+    if (!req || typeof req.html !== 'string' || req.html.length === 0 || req.html.length > 20_000_000) return null;
+    const parentWindow = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
+    const base = fileNameFromTitle(String(req.defaultName ?? '').replace(/\.pdf$/i, ''), 'document');
+    const picked = await dialog.showSaveDialog(parentWindow, {
+      defaultPath: `${base}.pdf`,
+      filters: [{ name: 'PDF', extensions: ['pdf'] }],
+    });
+    if (picked.canceled || !picked.filePath) return null;
+
+    const fsp = await import('fs/promises');
+    const os = await import('os');
+    const dir = await fsp.mkdtemp(join(os.tmpdir(), 'ardudeck-pdf-'));
+    const pagePath = join(dir, 'page.html');
+    const { session: electronSession } = await import('electron');
+    const { pathToFileURL } = await import('url');
+    const pageUrl = pathToFileURL(pagePath).toString();
+    const pdfSession = electronSession.fromPartition(`pdf-${Date.now()}`, { cache: false });
+    pdfSession.webRequest.onBeforeRequest((details, cb) => cb({ cancel: !(details.url === pageUrl || details.url.startsWith('data:')) }));
+    const win = new BrowserWindow({
+      show: false,
+      webPreferences: { javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false, session: pdfSession },
+    });
+    try {
+      await fsp.writeFile(pagePath, req.html, 'utf-8');
+      await win.loadFile(pagePath);
+      const pdf = await win.webContents.printToPDF({
+        pageSize: req.pageSize === 'Letter' ? 'Letter' : 'A4',
+        landscape: req.landscape === true,
+        printBackground: true,
+        preferCSSPageSize: true,
+      });
+      await fsp.writeFile(picked.filePath, pdf);
+      return picked.filePath;
+    } finally {
+      if (!win.isDestroyed()) win.destroy();
+      await fsp.rm(dir, { recursive: true, force: true }).catch(() => {});
+    }
+  });
+
+  ipcMain.handle(IPC_CHANNELS.GUIDES_IMPORT_FILE, async (event) => {
+    try {
+      const parentWindow = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
+      const result = await dialog.showOpenDialog(parentWindow, {
+        title: t('main:ipc.importGuidesTitle'),
+        filters: [
+          { name: t('main:fileFilters.guideFiles'), extensions: ['kml', 'kmz', 'geojson', 'json', 'gpx', 'csv', 'tsv', 'txt', 'shp', 'zip'] },
+          { name: t('main:fileFilters.kmlKmz'), extensions: ['kml', 'kmz'] },
+          { name: 'GeoJSON', extensions: ['geojson', 'json'] },
+          { name: 'GPX', extensions: ['gpx'] },
+          { name: 'CSV', extensions: ['csv', 'tsv', 'txt'] },
+          { name: 'Shapefile', extensions: ['shp', 'zip'] },
+          { name: t('main:fileFilters.allFiles'), extensions: ['*'] },
+        ],
+        properties: ['openFile'],
+      });
+      if (result.canceled || result.filePaths.length === 0) return { success: false, error: 'Cancelled' };
+      return await readGisFile(result.filePaths[0]!, gisReadMessages());
+    } catch (err) {
+      return { success: false, error: String(err) };
+    }
+  });
+
+  ipcMain.handle(IPC_CHANNELS.GUIDES_EXPORT_FILE, async (event, req: { defaultName?: unknown; format?: unknown; content?: unknown }) => {
+    const format = req?.format;
+    if (format !== 'kml' && format !== 'kmz' && format !== 'geojson' && format !== 'gpx' && format !== 'csv') return { success: false, error: 'Unknown format' };
+    if (typeof req.content !== 'string' || req.content.length > 64 * 1024 * 1024) return { success: false, error: 'Invalid content' };
+    const safeName = (typeof req.defaultName === 'string' ? req.defaultName : '').replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 120) || 'guides';
+    const parentWindow = BrowserWindow.fromWebContents(event.sender) ?? mainWindow;
+    const filterName: Record<string, string> = { kml: 'KML', kmz: 'KMZ', geojson: 'GeoJSON', gpx: 'GPX', csv: 'CSV' };
+    const picked = await dialog.showSaveDialog(parentWindow, {
+      title: t('main:ipc.exportGuidesTitle'),
+      defaultPath: `${safeName}.${format}`,
+      filters: [{ name: filterName[format]!, extensions: [format] }],
+    });
+    if (picked.canceled || !picked.filePath) return { success: false, error: 'Cancelled' };
+    try {
+      const fsp = await import('fs/promises');
+      if (format === 'kmz') {
+        const AdmZip = (await import('adm-zip')).default;
+        const zip = new AdmZip();
+        zip.addFile('doc.kml', Buffer.from(req.content, 'utf-8'));
+        await fsp.writeFile(picked.filePath, zip.toBuffer());
+      } else {
+        // A byte order mark lets spreadsheet apps read the CSV as UTF-8.
+        await fsp.writeFile(picked.filePath, format === 'csv' ? `\uFEFF${req.content}` : req.content, 'utf-8');
+      }
+      return { success: true, filePath: picked.filePath };
+    } catch (err) {
+      return { success: false, error: String(err) };
+    }
+  });
+
   ipcMain.handle(IPC_CHANNELS.MISSION_IMPORT_AREA, async (event): Promise<{ success: boolean; error?: string; format?: 'kml' | 'geojson'; content?: string; fileName?: string }> => {
     try {
       // Parent the dialog to the window that invoked it (the Area Editor is a
@@ -10595,53 +11628,10 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
         return { success: false, error: 'Cancelled' };
       }
 
-      const filePath = result.filePaths[0]!;
-      const path = await import('path');
-      const fs = await import('fs/promises');
-      const ext = path.extname(filePath).replace(/^\./, '').toLowerCase();
-      const fileName = path.basename(filePath);
-
-      if (ext === 'kmz') {
-        // KMZ is a zip; pull the first .kml entry (conventionally doc.kml).
-        const AdmZip = (await import('adm-zip')).default;
-        const zip = new AdmZip(filePath);
-        const kmlEntry = zip.getEntries().find((e) => e.entryName.toLowerCase().endsWith('.kml'));
-        if (!kmlEntry) return { success: false, error: 'No .kml found inside the KMZ archive' };
-        return { success: true, format: 'kml', content: kmlEntry.getData().toString('utf-8'), fileName };
-      }
-
-      if (ext === 'shp') {
-        // Shapefile geometry lives in the .shp; the sibling .prj (same basename)
-        // carries the CRS. Convert to GeoJSON in-process and reuse the GeoJSON path.
-        const { shapefileToGeoJson } = await import('./gis/shapefile-to-geojson.js');
-        const shpBuf = await fs.readFile(filePath);
-        const prjPath = filePath.replace(/\.shp$/i, '.prj');
-        let prj: string | undefined;
-        try { prj = await fs.readFile(prjPath, 'utf-8'); } catch { prj = undefined; }
-        const { geojson, featureCount } = shapefileToGeoJson(new Uint8Array(shpBuf), prj);
-        if (featureCount === 0) return { success: false, error: t('main:ipc.noShapefileGeometry') };
-        return { success: true, format: 'geojson', content: JSON.stringify(geojson), fileName };
-      }
-
-      if (ext === 'zip') {
-        // A zipped shapefile bundle: pull the .shp + matching .prj out of the archive.
-        const AdmZip = (await import('adm-zip')).default;
-        const { shapefileToGeoJson } = await import('./gis/shapefile-to-geojson.js');
-        const zip = new AdmZip(filePath);
-        const entries = zip.getEntries();
-        const shpEntry = entries.find((e) => e.entryName.toLowerCase().endsWith('.shp'));
-        if (!shpEntry) return { success: false, error: 'No .shp found inside the zip archive' };
-        const base = shpEntry.entryName.replace(/\.shp$/i, '').toLowerCase();
-        const prjEntry = entries.find((e) => e.entryName.toLowerCase() === `${base}.prj`);
-        const prj = prjEntry ? prjEntry.getData().toString('utf-8') : undefined;
-        const { geojson, featureCount } = shapefileToGeoJson(new Uint8Array(shpEntry.getData()), prj);
-        if (featureCount === 0) return { success: false, error: t('main:ipc.noShapefileGeometry') };
-        return { success: true, format: 'geojson', content: JSON.stringify(geojson), fileName };
-      }
-
-      const content = await fs.readFile(filePath, 'utf-8');
-      const format: 'kml' | 'geojson' = ext === 'kml' ? 'kml' : 'geojson';
-      return { success: true, format, content, fileName };
+      const read = await readGisFile(result.filePaths[0]!, gisReadMessages());
+      if (!read.success) return read;
+      if (read.format !== 'kml' && read.format !== 'geojson') return { success: false, error: t('main:ipc.notABoundaryFile') };
+      return { success: true, format: read.format, content: read.content, fileName: read.fileName };
     } catch (err) {
       return { success: false, error: String(err) };
     }
@@ -11006,7 +11996,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!isMissionPackage(pkg)) return { success: false, error: t('main:missionShare.invalidPackage') };
     const result = await dialog.showSaveDialog(mainWindow, {
       title: t('main:missionShare.saveTitle'),
-      defaultPath: `${pkg.name.replace(/[^a-zA-Z0-9._ -]/g, '_').trim() || 'mission'}.${MISSION_PACKAGE_EXT}`,
+      defaultPath: `${fileNameFromTitle(pkg.name, 'mission')}.${MISSION_PACKAGE_EXT}`,
       filters: [{ name: t('main:missionShare.fileFilter'), extensions: [MISSION_PACKAGE_EXT] }],
     });
     if (result.canceled || !result.filePath) return { success: false, error: 'Cancelled' };
@@ -11111,44 +12101,43 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       expected: 0,
       received: new Map(),
       timeout: null,
+      retries: 0,
       target: { transport: target.transport, sysid: target.sysid },
     };
 
     try {
-      // Send MISSION_REQUEST_LIST to start download
-      // v1: target_system(1), target_component(1) = 2 bytes
-      // v2: target_system(1), target_component(1), mission_type(1) = 3 bytes
-      let packet: Uint8Array;
-      const targetSystem = target.sysid;
+      const sendList = async (): Promise<void> => {
+        // Send MISSION_REQUEST_LIST to start download
+        // v1: target_system(1), target_component(1) = 2 bytes
+        // v2: target_system(1), target_component(1), mission_type(1) = 3 bytes
+        let packet: Uint8Array;
+        const targetSystem = target.sysid;
 
-      if (detectedMavlinkVersion === 2) {
-        const payload = serializeMissionRequestList({
-          targetSystem,
-          targetComponent: 1,
-          missionType: MAV_MISSION_TYPE.MISSION,
-        });
-        packet = await sendMavlinkPacket(MISSION_REQUEST_LIST_ID, payload, MISSION_REQUEST_LIST_CRC_EXTRA, { link: target.transport });
-      } else {
-        // MAVLink v1: manual payload (no mission_type)
-        // v1 path: manual payload without mission_type extension
-        const payload = new Uint8Array(2);
-        payload[0] = targetSystem & 0xff;
-        payload[1] = 1; // target_component
-        packet = serializeV1(MISSION_REQUEST_LIST_ID, payload, MISSION_REQUEST_LIST_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(target.transport) });
-      }
+        if (detectedMavlinkVersion === 2) {
+          const payload = serializeMissionRequestList({
+            targetSystem,
+            targetComponent: 1,
+            missionType: MAV_MISSION_TYPE.MISSION,
+          });
+          packet = await sendMavlinkPacket(MISSION_REQUEST_LIST_ID, payload, MISSION_REQUEST_LIST_CRC_EXTRA, { link: target.transport });
+        } else {
+          // MAVLink v1: manual payload (no mission_type)
+          // v1 path: manual payload without mission_type extension
+          const payload = new Uint8Array(2);
+          payload[0] = targetSystem & 0xff;
+          payload[1] = 1; // target_component
+          packet = serializeV1(MISSION_REQUEST_LIST_ID, payload, MISSION_REQUEST_LIST_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(target.transport) });
+        }
 
-      await target.transport.write(packet);
-      connectionState.packetsSent++;
+        await target.transport.write(packet);
+        connectionState.packetsSent++;
+      };
+      missionDownloadState.resendList = sendList;
+      await sendList();
 
       sendLog(mainWindow, 'info', `Requesting mission from flight controller (MAVLink v${detectedMavlinkVersion})...`);
 
-      // Set initial timeout
-      missionDownloadState.timeout = setTimeout(() => {
-        if (missionDownloadState && missionDownloadState.received.size === 0) {
-          safeSend(mainWindow, IPC_CHANNELS.MISSION_ERROR, 'Timeout: no response from flight controller');
-          missionDownloadState = null;
-        }
-      }, 10000);
+      armDownloadRetry(mainWindow);
 
       return { success: true };
     } catch (error) {
@@ -11169,63 +12158,47 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       return { success: false, error: t('main:ipc.noMissionItems') };
     }
 
-    // Initialize upload state
+    cancelClear(MAV_MISSION_TYPE.MISSION);
     missionUploadState = {
       items,
       currentSeq: 0,
       timeout: null,
+      retries: 0,
+      started: false,
     };
 
     try {
-      // Send MISSION_COUNT to start upload
-      // MAVLink v1 and v2 have different payload formats:
-      // v1: target_system(1), target_component(1), count(2) = 4 bytes (declaration order)
-      // v2: count(2), target_system(1), target_component(1), mission_type(1) = 5 bytes (size order)
-      let packet: Uint8Array;
-      const targetSystem = connectionState.systemId ?? 1;
+      const sendCount = async (): Promise<void> => {
+        const tx = currentTransport;
+        if (!tx?.isOpen) throw new Error(t('main:ipc.notConnected'));
+        const targetSystem = connectionState.systemId ?? 1;
+        let packet: Uint8Array;
+        if (detectedMavlinkVersion === 2) {
+          const payload = serializeMissionCount({
+            targetSystem,
+            targetComponent: 1,
+            count: items.length,
+            missionType: MAV_MISSION_TYPE.MISSION,
+          });
+          packet = await sendMavlinkPacket(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA);
+        } else {
+          // ArduPilot reads the v2 (size-sorted) order even in v1 frames: count(2), target_system, target_component.
+          const payload = new Uint8Array(4);
+          payload[0] = items.length & 0xff;
+          payload[1] = (items.length >> 8) & 0xff;
+          payload[2] = targetSystem & 0xff;
+          payload[3] = 1;
+          packet = serializeV1(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(tx) });
+        }
+        await tx.write(packet);
+        connectionState.packetsSent++;
+      };
+      missionUploadState.resendCount = sendCount;
+      await sendCount();
 
-      // DIAGNOSTIC: Log upload attempt details
-      console.log(`[MISSION UPLOAD] MAVLink v${detectedMavlinkVersion}, targetSystem=${targetSystem}, count=${items.length}`);
-      console.log(`[MISSION UPLOAD] MISSION_COUNT_CRC_EXTRA=${MISSION_COUNT_CRC_EXTRA} (should be 221)`);
-
-      if (detectedMavlinkVersion === 2) {
-        const payload = serializeMissionCount({
-          targetSystem,
-          targetComponent: 1,
-          count: items.length,
-          missionType: MAV_MISSION_TYPE.MISSION,
-        });
-        console.log(`[MISSION UPLOAD] v2 payload: ${Array.from(payload).map(b => b.toString(16).padStart(2, '0')).join(' ')}`);
-        packet = await sendMavlinkPacket(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA);
-      } else {
-        // MAVLink v1 packet but use v2 byte order (size-sorted) for payload!
-        // ArduPilot uses v2 byte order internally regardless of packet format.
-        // v2 order: count(2), target_system(1), target_component(1) - no mission_type for v1
-        const payload = new Uint8Array(4);
-        payload[0] = items.length & 0xff;         // count low byte
-        payload[1] = (items.length >> 8) & 0xff;  // count high byte
-        payload[2] = targetSystem & 0xff;         // target_system
-        payload[3] = 1;                           // target_component
-        console.log(`[MISSION UPLOAD] v1 payload: ${Array.from(payload).map(b => b.toString(16).padStart(2, '0')).join(' ')}`);
-        packet = serializeV1(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(currentTransport) });
-      }
-
-      console.log(`[MISSION UPLOAD] Full packet (${packet.length} bytes): ${Array.from(packet).map(b => b.toString(16).padStart(2, '0')).join(' ')}`);
-      await currentTransport.write(packet);
-      console.log(`[MISSION UPLOAD] Packet written to transport OK`);
-      connectionState.packetsSent++;
-
-      // Log raw bytes for debugging
-      const hexBytes = Array.from(packet).map(b => b.toString(16).padStart(2, '0')).join(' ');
-      sendLog(mainWindow, 'debug', `Sent MISSION_COUNT: ${hexBytes}`);
       sendLog(mainWindow, 'info', `Uploading ${items.length} mission items (MAVLink v${detectedMavlinkVersion})...`);
 
-      // Set timeout waiting for FC to request first item
-      missionUploadState.timeout = setTimeout(() => {
-        if (missionUploadState && missionUploadState.currentSeq === 0) {
-          settleMissionUpload(mainWindow, false, 'Timeout: FC did not request mission items');
-        }
-      }, 10000);
+      armUploadRetry(mainWindow);
 
       return { success: true };
     } catch (error) {
@@ -11257,43 +12230,44 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     };
     progress('uploading', 0);
 
+    cancelClear(MAV_MISSION_TYPE.MISSION);
     const result = await new Promise<{ success: boolean; error?: string }>((resolve) => {
       missionUploadState = {
         items,
         currentSeq: 0,
         timeout: null,
+        retries: 0,
+        started: false,
         target: { transport: target.transport, sysid: target.sysid },
         onComplete: (ok, error) => resolve({ success: ok, error }),
       };
+      const sendCount = async (): Promise<void> => {
+        let packet: Uint8Array;
+        if (detectedMavlinkVersion === 2) {
+          const payload = serializeMissionCount({
+            targetSystem: target.sysid,
+            targetComponent: 1,
+            count: total,
+            missionType: MAV_MISSION_TYPE.MISSION,
+          });
+          packet = await sendMavlinkPacket(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA, { link: target.transport });
+        } else {
+          const payload = new Uint8Array(4);
+          payload[0] = total & 0xff;
+          payload[1] = (total >> 8) & 0xff;
+          payload[2] = target.sysid & 0xff;
+          payload[3] = 1;
+          packet = serializeV1(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(target.transport) });
+        }
+        await target.transport.write(packet);
+        connectionState.packetsSent++;
+      };
+      missionUploadState.resendCount = sendCount;
 
       void (async () => {
         try {
-          let packet: Uint8Array;
-          if (detectedMavlinkVersion === 2) {
-            const payload = serializeMissionCount({
-              targetSystem: target.sysid,
-              targetComponent: 1,
-              count: total,
-              missionType: MAV_MISSION_TYPE.MISSION,
-            });
-            packet = await sendMavlinkPacket(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA, { link: target.transport });
-          } else {
-            const payload = new Uint8Array(4);
-            payload[0] = total & 0xff;
-            payload[1] = (total >> 8) & 0xff;
-            payload[2] = target.sysid & 0xff;
-            payload[3] = 1;
-            packet = serializeV1(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(target.transport) });
-          }
-          await target.transport.write(packet);
-          connectionState.packetsSent++;
-          if (missionUploadState) {
-            missionUploadState.timeout = setTimeout(() => {
-              if (missionUploadState && missionUploadState.currentSeq === 0) {
-                settleMissionUpload(mainWindow, false, 'Timeout: FC did not request mission items');
-              }
-            }, 10000);
-          }
+          await sendCount();
+          armUploadRetry(mainWindow);
         } catch (error) {
           const message = error instanceof Error ? error.message : t('common:unknownError');
           settleMissionUpload(mainWindow, false, message);
@@ -11310,39 +12284,12 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) {
       return { success: false, error: t('main:ipc.notConnected') };
     }
-
     try {
-      // v1: target_system(1), target_component(1) = 2 bytes
-      // v2: target_system(1), target_component(1), mission_type(1) = 3 bytes
-      let packet: Uint8Array;
-      const targetSystem = connectionState.systemId ?? 1;
-
-      if (detectedMavlinkVersion === 2) {
-        const payload = serializeMissionClearAll({
-          targetSystem,
-          targetComponent: 1,
-          missionType: MAV_MISSION_TYPE.MISSION,
-        });
-        packet = await sendMavlinkPacket(MISSION_CLEAR_ALL_ID, payload, MISSION_CLEAR_ALL_CRC_EXTRA);
-      } else {
-        // MAVLink v1: manual payload (no mission_type)
-        // v1 path: manual payload without mission_type extension
-        const payload = new Uint8Array(2);
-        payload[0] = targetSystem & 0xff;
-        payload[1] = 1; // target_component
-        packet = serializeV1(MISSION_CLEAR_ALL_ID, payload, MISSION_CLEAR_ALL_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190 });
-      }
-
-      // Set pending flag before sending
-      missionClearPending = true;
-
-      await currentTransport.write(packet);
-      connectionState.packetsSent++;
-
       sendLog(mainWindow, 'info', `Clearing mission from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      await startClear(mainWindow, MAV_MISSION_TYPE.MISSION);
       return { success: true };
     } catch (error) {
-      missionClearPending = false;
+      cancelClear(MAV_MISSION_TYPE.MISSION);
       const message = error instanceof Error ? error.message : t('common:unknownError');
       sendLog(mainWindow, 'error', 'Failed to clear mission', message);
       return { success: false, error: message };
@@ -11397,7 +12344,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   });
 
   // Save mission to file
-  ipcMain.handle(IPC_CHANNELS.MISSION_SAVE_FILE, async (_, items: MissionItem[], format?: 'waypoints' | 'plan' | 'kmz'): Promise<{ success: boolean; filePath?: string; error?: string }> => {
+  ipcMain.handle(IPC_CHANNELS.MISSION_SAVE_FILE, async (_, items: MissionItem[], format?: 'waypoints' | 'plan' | 'kmz', baseName?: string): Promise<{ success: boolean; filePath?: string; error?: string }> => {
     try {
       // When the caller picked a format explicitly (Export dropdown), default
       // the filename + filter to it so the saved file is unambiguous; otherwise
@@ -11410,7 +12357,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       const first = format && format in allFilters ? format : 'waypoints';
       const result = await dialog.showSaveDialog(mainWindow, {
         title: t('main:ipc.saveMissionTitle'),
-        defaultPath: `mission.${first === 'waypoints' ? 'waypoints' : first === 'plan' ? 'plan' : 'kmz'}`,
+        defaultPath: `${fileNameFromTitle(typeof baseName === 'string' ? baseName : '', 'mission')}.${first === 'waypoints' ? 'waypoints' : first === 'plan' ? 'plan' : 'kmz'}`,
         filters: [
           allFilters[first],
           ...(['waypoints', 'plan', 'kmz'] as const).filter((f) => f !== first).map((f) => allFilters[f]),
@@ -11462,7 +12409,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   });
 
   // Load mission from file
-  ipcMain.handle(IPC_CHANNELS.MISSION_LOAD_FILE, async (): Promise<{ success: boolean; items?: MissionItem[]; pkg?: MissionPackage; error?: string }> => {
+  ipcMain.handle(IPC_CHANNELS.MISSION_LOAD_FILE, async (): Promise<{ success: boolean; items?: MissionItem[]; filePath?: string; pkg?: MissionPackage; error?: string }> => {
     try {
       const result = await dialog.showOpenDialog(mainWindow, {
         title: t('main:ipc.loadMissionTitle'),
@@ -11515,7 +12462,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       }
 
       sendLog(mainWindow, 'info', `Loaded mission (${items.length} items) from ${filePath}`);
-      return { success: true, items };
+      return { success: true, items, filePath };
     } catch (error) {
       const message = error instanceof Error ? error.message : t('common:unknownError');
       sendLog(mainWindow, 'error', 'Failed to load mission', message);
@@ -11527,155 +12474,55 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   // Geofencing handlers (mission_type = FENCE)
   // ============================================================================
 
-  // Download fence from flight controller
   ipcMain.handle(IPC_CHANNELS.FENCE_DOWNLOAD, async (): Promise<{ success: boolean; error?: string }> => {
     if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) {
       return { success: false, error: t('main:ipc.notConnected') };
     }
-
-    fenceDownloadState = {
-      expected: 0,
-      received: new Map(),
-      timeout: null,
-    };
-
     try {
-      let packet: Uint8Array;
-      const targetSystem = connectionState.systemId ?? 1;
-
-      if (detectedMavlinkVersion === 2) {
-        const payload = serializeMissionRequestList({
-          targetSystem,
-          targetComponent: 1,
-          missionType: MAV_MISSION_TYPE.FENCE,
-        });
-        packet = await sendMavlinkPacket(MISSION_REQUEST_LIST_ID, payload, MISSION_REQUEST_LIST_CRC_EXTRA);
-      } else {
-        // MAVLink v1 doesn't support fence mission type in the standard way
-        // Most FCs require v2 for fence operations
-        const payload = new Uint8Array(3);
-        payload[0] = targetSystem & 0xff;
-        payload[1] = 1;
-        payload[2] = MAV_MISSION_TYPE.FENCE;
-        packet = serializeV1(MISSION_REQUEST_LIST_ID, payload, MISSION_REQUEST_LIST_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(currentTransport) });
-      }
-
-      await currentTransport.write(packet);
-      connectionState.packetsSent++;
-
-      sendLog(mainWindow, 'info', `Requesting fence from flight controller (MAVLink v${detectedMavlinkVersion})...`);
-
-      fenceDownloadState.timeout = setTimeout(() => {
-        if (fenceDownloadState && fenceDownloadState.received.size === 0) {
-          safeSend(mainWindow, IPC_CHANNELS.FENCE_ERROR, 'Timeout: no response from flight controller');
-          fenceDownloadState = null;
-        }
-      }, 10000);
-
+      sendLog(mainWindow, 'info', `Requesting fence items from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      await startAuxDownload(mainWindow, 'fence');
       return { success: true };
     } catch (error) {
+      stopTimer(auxDownload.fence);
+      auxDownload.fence = null;
       const message = error instanceof Error ? error.message : t('common:unknownError');
-      sendLog(mainWindow, 'error', 'Failed to request fence', message);
-      fenceDownloadState = null;
+      sendLog(mainWindow, 'error', 'Failed to request fence items', message);
       return { success: false, error: message };
     }
   });
 
-  // Upload fence to flight controller
-  ipcMain.handle(IPC_CHANNELS.FENCE_UPLOAD, async (_, items: FenceItem[]): Promise<{ success: boolean; error?: string }> => {
+  ipcMain.handle(IPC_CHANNELS.FENCE_UPLOAD, async (_, items: AuxItem[]): Promise<{ success: boolean; error?: string }> => {
     if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) {
       return { success: false, error: t('main:ipc.notConnected') };
     }
-
     if (items.length === 0) {
       return { success: false, error: t('main:ipc.noFenceItems') };
     }
-
-    fenceUploadState = {
-      items,
-      currentSeq: 0,
-      timeout: null,
-    };
-
     try {
-      let packet: Uint8Array;
-      const targetSystem = connectionState.systemId ?? 1;
-
-      if (detectedMavlinkVersion === 2) {
-        const payload = serializeMissionCount({
-          targetSystem,
-          targetComponent: 1,
-          count: items.length,
-          missionType: MAV_MISSION_TYPE.FENCE,
-        });
-        packet = await sendMavlinkPacket(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA);
-      } else {
-        const payload = new Uint8Array(5);
-        payload[0] = items.length & 0xff;
-        payload[1] = (items.length >> 8) & 0xff;
-        payload[2] = targetSystem & 0xff;
-        payload[3] = 1;
-        payload[4] = MAV_MISSION_TYPE.FENCE;
-        packet = serializeV1(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(currentTransport) });
-      }
-
-      await currentTransport.write(packet);
-      connectionState.packetsSent++;
-
       sendLog(mainWindow, 'info', `Uploading ${items.length} fence items (MAVLink v${detectedMavlinkVersion})...`);
-
-      fenceUploadState.timeout = setTimeout(() => {
-        if (fenceUploadState && fenceUploadState.currentSeq === 0) {
-          safeSend(mainWindow, IPC_CHANNELS.FENCE_ERROR, 'Timeout: FC did not request fence items');
-          fenceUploadState = null;
-        }
-      }, 10000);
-
+      await startAuxUpload(mainWindow, 'fence', items);
       return { success: true };
     } catch (error) {
+      stopTimer(auxUpload.fence);
+      auxUpload.fence = null;
       const message = error instanceof Error ? error.message : t('common:unknownError');
-      sendLog(mainWindow, 'error', 'Failed to upload fence', message);
-      fenceUploadState = null;
+      sendLog(mainWindow, 'error', 'Failed to upload fence items', message);
       return { success: false, error: message };
     }
   });
 
-  // Clear fence from flight controller
   ipcMain.handle(IPC_CHANNELS.FENCE_CLEAR, async (): Promise<{ success: boolean; error?: string }> => {
     if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) {
       return { success: false, error: t('main:ipc.notConnected') };
     }
-
     try {
-      let packet: Uint8Array;
-      const targetSystem = connectionState.systemId ?? 1;
-
-      if (detectedMavlinkVersion === 2) {
-        const payload = serializeMissionClearAll({
-          targetSystem,
-          targetComponent: 1,
-          missionType: MAV_MISSION_TYPE.FENCE,
-        });
-        packet = await sendMavlinkPacket(MISSION_CLEAR_ALL_ID, payload, MISSION_CLEAR_ALL_CRC_EXTRA);
-      } else {
-        const payload = new Uint8Array(3);
-        payload[0] = targetSystem & 0xff;
-        payload[1] = 1;
-        payload[2] = MAV_MISSION_TYPE.FENCE;
-        packet = serializeV1(MISSION_CLEAR_ALL_ID, payload, MISSION_CLEAR_ALL_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190 });
-      }
-
-      fenceClearPending = true;
-
-      await currentTransport.write(packet);
-      connectionState.packetsSent++;
-
-      sendLog(mainWindow, 'info', `Clearing fence from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      sendLog(mainWindow, 'info', `Clearing fence items from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      await startClear(mainWindow, AUX.fence.type);
       return { success: true };
     } catch (error) {
-      fenceClearPending = false;
+      cancelClear(AUX.fence.type);
       const message = error instanceof Error ? error.message : t('common:unknownError');
-      sendLog(mainWindow, 'error', 'Failed to clear fence', message);
+      sendLog(mainWindow, 'error', 'Failed to clear fence items', message);
       return { success: false, error: message };
     }
   });
@@ -11743,153 +12590,55 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   // Rally Points handlers (mission_type = RALLY)
   // ============================================================================
 
-  // Download rally points from flight controller
   ipcMain.handle(IPC_CHANNELS.RALLY_DOWNLOAD, async (): Promise<{ success: boolean; error?: string }> => {
     if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) {
       return { success: false, error: t('main:ipc.notConnected') };
     }
-
-    rallyDownloadState = {
-      expected: 0,
-      received: new Map(),
-      timeout: null,
-    };
-
     try {
-      let packet: Uint8Array;
-      const targetSystem = connectionState.systemId ?? 1;
-
-      if (detectedMavlinkVersion === 2) {
-        const payload = serializeMissionRequestList({
-          targetSystem,
-          targetComponent: 1,
-          missionType: MAV_MISSION_TYPE.RALLY,
-        });
-        packet = await sendMavlinkPacket(MISSION_REQUEST_LIST_ID, payload, MISSION_REQUEST_LIST_CRC_EXTRA);
-      } else {
-        const payload = new Uint8Array(3);
-        payload[0] = targetSystem & 0xff;
-        payload[1] = 1;
-        payload[2] = MAV_MISSION_TYPE.RALLY;
-        packet = serializeV1(MISSION_REQUEST_LIST_ID, payload, MISSION_REQUEST_LIST_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(currentTransport) });
-      }
-
-      await currentTransport.write(packet);
-      connectionState.packetsSent++;
-
-      sendLog(mainWindow, 'info', `Requesting rally points from flight controller (MAVLink v${detectedMavlinkVersion})...`);
-
-      rallyDownloadState.timeout = setTimeout(() => {
-        if (rallyDownloadState && rallyDownloadState.received.size === 0) {
-          safeSend(mainWindow, IPC_CHANNELS.RALLY_ERROR, 'Timeout: no response from flight controller');
-          rallyDownloadState = null;
-        }
-      }, 10000);
-
+      sendLog(mainWindow, 'info', `Requesting rally items from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      await startAuxDownload(mainWindow, 'rally');
       return { success: true };
     } catch (error) {
+      stopTimer(auxDownload.rally);
+      auxDownload.rally = null;
       const message = error instanceof Error ? error.message : t('common:unknownError');
-      sendLog(mainWindow, 'error', 'Failed to request rally points', message);
-      rallyDownloadState = null;
+      sendLog(mainWindow, 'error', 'Failed to request rally items', message);
       return { success: false, error: message };
     }
   });
 
-  // Upload rally points to flight controller
-  ipcMain.handle(IPC_CHANNELS.RALLY_UPLOAD, async (_, items: RallyItem[]): Promise<{ success: boolean; error?: string }> => {
+  ipcMain.handle(IPC_CHANNELS.RALLY_UPLOAD, async (_, items: AuxItem[]): Promise<{ success: boolean; error?: string }> => {
     if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) {
       return { success: false, error: t('main:ipc.notConnected') };
     }
-
     if (items.length === 0) {
       return { success: false, error: t('main:ipc.noRallyPoints') };
     }
-
-    rallyUploadState = {
-      items,
-      currentSeq: 0,
-      timeout: null,
-    };
-
     try {
-      let packet: Uint8Array;
-      const targetSystem = connectionState.systemId ?? 1;
-
-      if (detectedMavlinkVersion === 2) {
-        const payload = serializeMissionCount({
-          targetSystem,
-          targetComponent: 1,
-          count: items.length,
-          missionType: MAV_MISSION_TYPE.RALLY,
-        });
-        packet = await sendMavlinkPacket(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA);
-      } else {
-        const payload = new Uint8Array(5);
-        payload[0] = items.length & 0xff;
-        payload[1] = (items.length >> 8) & 0xff;
-        payload[2] = targetSystem & 0xff;
-        payload[3] = 1;
-        payload[4] = MAV_MISSION_TYPE.RALLY;
-        packet = serializeV1(MISSION_COUNT_ID, payload, MISSION_COUNT_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(currentTransport) });
-      }
-
-      await currentTransport.write(packet);
-      connectionState.packetsSent++;
-
-      sendLog(mainWindow, 'info', `Uploading ${items.length} rally points (MAVLink v${detectedMavlinkVersion})...`);
-
-      rallyUploadState.timeout = setTimeout(() => {
-        if (rallyUploadState && rallyUploadState.currentSeq === 0) {
-          safeSend(mainWindow, IPC_CHANNELS.RALLY_ERROR, 'Timeout: FC did not request rally points');
-          rallyUploadState = null;
-        }
-      }, 10000);
-
+      sendLog(mainWindow, 'info', `Uploading ${items.length} rally items (MAVLink v${detectedMavlinkVersion})...`);
+      await startAuxUpload(mainWindow, 'rally', items);
       return { success: true };
     } catch (error) {
+      stopTimer(auxUpload.rally);
+      auxUpload.rally = null;
       const message = error instanceof Error ? error.message : t('common:unknownError');
-      sendLog(mainWindow, 'error', 'Failed to upload rally points', message);
-      rallyUploadState = null;
+      sendLog(mainWindow, 'error', 'Failed to upload rally items', message);
       return { success: false, error: message };
     }
   });
 
-  // Clear rally points from flight controller
   ipcMain.handle(IPC_CHANNELS.RALLY_CLEAR, async (): Promise<{ success: boolean; error?: string }> => {
     if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) {
       return { success: false, error: t('main:ipc.notConnected') };
     }
-
     try {
-      let packet: Uint8Array;
-      const targetSystem = connectionState.systemId ?? 1;
-
-      if (detectedMavlinkVersion === 2) {
-        const payload = serializeMissionClearAll({
-          targetSystem,
-          targetComponent: 1,
-          missionType: MAV_MISSION_TYPE.RALLY,
-        });
-        packet = await sendMavlinkPacket(MISSION_CLEAR_ALL_ID, payload, MISSION_CLEAR_ALL_CRC_EXTRA);
-      } else {
-        const payload = new Uint8Array(3);
-        payload[0] = targetSystem & 0xff;
-        payload[1] = 1;
-        payload[2] = MAV_MISSION_TYPE.RALLY;
-        packet = serializeV1(MISSION_CLEAR_ALL_ID, payload, MISSION_CLEAR_ALL_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190 });
-      }
-
-      rallyClearPending = true;
-
-      await currentTransport.write(packet);
-      connectionState.packetsSent++;
-
-      sendLog(mainWindow, 'info', `Clearing rally points from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      sendLog(mainWindow, 'info', `Clearing rally items from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      await startClear(mainWindow, AUX.rally.type);
       return { success: true };
     } catch (error) {
-      rallyClearPending = false;
+      cancelClear(AUX.rally.type);
       const message = error instanceof Error ? error.message : t('common:unknownError');
-      sendLog(mainWindow, 'error', 'Failed to clear rally points', message);
+      sendLog(mainWindow, 'error', 'Failed to clear rally items', message);
       return { success: false, error: message };
     }
   });
@@ -14028,11 +14777,13 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
   // MAVLink forwarding tee (mobile second-screen / secondary GCS). The
   // injector reads currentTransport at call time so it survives reconnects.
-  mavlinkTee.setInjector((bytes) => {
+  const injectIntoLink = (bytes: Uint8Array): void => {
     currentTransport?.write(bytes).catch(() => {
       // Link down mid-forward; the phone will retry with its own heartbeat.
     });
-  });
+  };
+  mavlinkTee.setInjector(injectIntoLink);
+  phoneRelay.setInjector(injectIntoLink);
   ipcMain.handle(IPC_CHANNELS.MAVLINK_FORWARD_START, async (_e, opts: { listenPort?: number; endpoints?: { host: string; port: number }[] }) => {
     const status = await mavlinkTee.start(opts ?? {});
     sendLog(mainWindow, 'info', 'MAVLink forward started', `listen :${status.listenPort}, ${status.endpoints.length} endpoint(s)`);
@@ -14043,6 +14794,89 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     sendLog(mainWindow, 'info', 'MAVLink forward stopped');
   });
   ipcMain.handle(IPC_CHANNELS.MAVLINK_FORWARD_STATUS, () => mavlinkTee.status());
+
+  // ArduDeck app pairing: its own relay, token-gated, read-only by default, announced by the link beacon.
+  const phonePairStatus = (): PhonePairStatus => {
+    const s = phoneRelay.status();
+    const running = s.running && s.pairToken !== null;
+    return {
+      running,
+      port: PHONE_PAIR_PORT,
+      token: running ? (s.pairToken ?? '') : '',
+      addresses: running ? lanAddresses() : [],
+      hostname: stationName(),
+      allowCommands: s.allowCommands,
+      devices: running ? s.learned : [],
+      pending: running ? s.pending.map(({ host, port, name, requestedAt }) => ({ host, port, name, requestedAt })) : [],
+      announcing: running && linkBeacon.announcing,
+    };
+  };
+  const pushPhonePairStatus = (): void => {
+    if (!mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_CHANNELS.PHONE_PAIR_STATUS_CHANGED, phonePairStatus());
+  };
+  phoneRelay.onChange(pushPhonePairStatus);
+  linkBeacon.onStationsChange(() => {
+    if (!mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_CHANNELS.LINK_NEARBY_CHANGED, linkBeacon.list());
+  });
+  const beaconVehicle = (): LinkBeaconVehicle | null =>
+    connectionState.isConnected && connectionState.protocol !== 'msp' && connectionState.systemId !== undefined
+      ? { sysid: connectionState.systemId, type: connectionState.vehicleType ?? '', autopilot: connectionState.autopilot ?? '' }
+      : null;
+  ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_START, async () => {
+    await phoneRelay.start({ listenPort: PHONE_PAIR_PORT, pairToken: randomBytes(12).toString('hex'), allowCommands: false });
+    linkBeacon.startAnnouncing(() => ({ name: stationName(), port: PHONE_PAIR_PORT, vehicle: beaconVehicle() }));
+    sendLog(mainWindow, 'info', 'Phone pairing started', `listen :${PHONE_PAIR_PORT}`);
+    pushPhonePairStatus();
+    return phonePairStatus();
+  });
+  ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_STOP, async () => {
+    linkBeacon.stopAnnouncing();
+    await phoneRelay.stop();
+    sendLog(mainWindow, 'info', 'Phone pairing stopped');
+    pushPhonePairStatus();
+    return phonePairStatus();
+  });
+  ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_STATUS, () => phonePairStatus());
+  ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_SET_COMMANDS, (_e, allow: boolean) => {
+    phoneRelay.setAllowCommands(allow === true);
+    sendLog(mainWindow, 'info', allow ? 'Paired phones may send commands' : 'Paired phones are read-only');
+    pushPhonePairStatus();
+    return phonePairStatus();
+  });
+  ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_KICK, (_e, host: string, port: number) => {
+    phoneRelay.kick(host, port);
+    return phonePairStatus();
+  });
+  ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_APPROVE, (_e, host: string, port: number) => {
+    phoneRelay.approve(host, port);
+    sendLog(mainWindow, 'info', 'Device allowed to join', `${host}:${port}`);
+    return phonePairStatus();
+  });
+  ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_DENY, (_e, host: string, port: number) => {
+    phoneRelay.deny(host, port);
+    return phonePairStatus();
+  });
+  ipcMain.handle(IPC_CHANNELS.LINK_NEARBY_WATCH, () => {
+    linkBeacon.listen();
+    return linkBeacon.list();
+  });
+  ipcMain.handle(IPC_CHANNELS.LINK_NEARBY_UNWATCH, () => {
+    linkBeacon.unlisten();
+  });
+  linkClient.onChange((s) => {
+    if (!mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_CHANNELS.LINK_CLIENT_CHANGED, s);
+  });
+  ipcMain.handle(IPC_CHANNELS.LINK_JOIN, async (_e, target: LinkStationTarget) => {
+    try {
+      const { localPort } = await linkClient.join(target, stationName());
+      sendLog(mainWindow, 'info', 'Joined station', `${target.name} ${target.host}:${target.port}`);
+      return { ok: true as const, localPort };
+    } catch (err) {
+      return { ok: false as const, reason: err instanceof Error ? err.message : String(err) };
+    }
+  });
+  ipcMain.handle(IPC_CHANNELS.LINK_JOIN_CANCEL, () => linkClient.cancelJoin());
+  ipcMain.handle(IPC_CHANNELS.LINK_CLIENT_STATUS, () => linkClient.getStatus());
 
   // Map overlays (RainViewer radar, OpenAIP airspace/airports)
   setupOverlayHandlers();
@@ -14255,7 +15089,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     const result = await dialog.showOpenDialog(mainWindow, {
       title: t('main:ipc.openFlightLogTitle'),
       filters: [
-        { name: t('main:fileFilters.flightLogs'), extensions: ['bin', 'log', 'ulg'] },
+        { name: t('main:fileFilters.flightLogs'), extensions: ['bin', 'log', 'ulg', 'txt', 'bbl', 'bfl'] },
         { name: t('main:fileFilters.allFiles'), extensions: ['*'] },
       ],
       properties: ['openFile'],
@@ -15183,6 +16017,13 @@ export async function cleanupOnShutdown(): Promise<void> {
     cleanupNtrip();
   } catch (err) {
     console.warn('[Shutdown] Error stopping NTRIP client:', err);
+  }
+
+  try {
+    // Stop Remote Deck HTTP/WebSocket server so phones drop cleanly on quit.
+    await withDeadline('stopping remote deck server', 1000, remoteDeckServer.stop());
+  } catch (err) {
+    console.warn('[Shutdown] Error stopping remote deck server:', err);
   }
 
   try {

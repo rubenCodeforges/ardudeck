@@ -12,6 +12,7 @@ import { ProjectsBrowser } from './ProjectsBrowser';
 import type { MissionSortField, MissionSummary } from '../../../shared/mission-library-types';
 import { CloudUpload, Download, Upload } from 'lucide-react';
 import { useSurveyAreaStore } from '../../stores/survey-area-store';
+import { loadPlanGuides } from '../../stores/guide-store';
 import { BackupTargetDialog } from './BackupTargetDialog';
 import type { MissionItem } from '../../../shared/mission-types';
 import { formatDistanceFromMeters } from '../../../shared/user-units.js';
@@ -81,6 +82,14 @@ export function MissionLibraryView() {
     // through library load instead of being collapsed back into a single
     // Manual group.
     missionStore.setMissionItemsFromFile(mission.items, mission.groups);
+    loadPlanGuides(mission.guides);
+    missionStore.setProjectRef({
+      id: mission.id,
+      name: mission.name,
+      description: mission.description ?? '',
+      ...(mission.site ? { site: mission.site } : {}),
+      tags: mission.tags ?? [],
+    });
 
     // Navigate to mission editor
     setView('mission');
@@ -174,7 +183,11 @@ export function MissionLibraryView() {
           </button>
 
           <button {...ui('button', { variant: 'secondary' })}
-            onClick={() => void store.importMissionFile()}
+            onClick={async () => {
+              // Opening a mission file opens the plan, under the name it was saved as.
+              const opened = await store.importMissionFile();
+              if (opened) await handleLoadToEditor(opened.id);
+            }}
             data-tip={t('mission-library:missionLibraryView.openMissionFileTip')}
             className="px-3 py-1.5 text-xs font-medium bg-surface-raised hover:brightness-125 text-content rounded-lg transition-colors flex items-center gap-1.5"
           >

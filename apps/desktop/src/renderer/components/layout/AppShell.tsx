@@ -15,6 +15,9 @@ import { ArmDisarmButton } from './ArmDisarmButton';
 import { ScriptHealthBadge } from '../script-installer/ScriptHealthBadge';
 import { QuickLaunchMenu } from './QuickLaunchMenu';
 import { VoiceLevelMenu } from './VoiceLevelMenu';
+import { LinkPairIndicator } from './LinkPairIndicator';
+import { LinkFollowerBadge } from './LinkFollowerBadge';
+import { LinkBondIndicator } from './LinkBondIndicator';
 import { betaLabel } from '../../utils/version-label';
 import iconImage from '../../assets/icon.png';
 import { isPrimaryLinkUp } from '../../lib/primary-link';
@@ -78,6 +81,9 @@ export function AppShell({ children }: AppShellProps) {
         <TitleBarItems />
 
         <div className="ml-auto flex items-center gap-4 pr-6 shrink-0">
+          <LinkPairIndicator />
+          <LinkFollowerBadge />
+          <LinkBondIndicator />
           <VoiceLevelMenu />
 
           {/* Version badge */}

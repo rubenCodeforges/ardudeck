@@ -178,3 +178,30 @@ export interface CompanionState {
   containers: ContainerInfo[];
   extensions: ExtensionInfo[];
 }
+
+/** ArduDeck Mesh node view, from /boot/firmware/mesh.txt and babeld. */
+export interface MeshNeighbour {
+  /** babeld's link-local address for this neighbour. */
+  address: string;
+  rxcost: number;
+  txcost: number;
+  cost: number;
+  /** Node number, when a direct route names it. */
+  node: number | null;
+}
+
+export interface MeshRoute {
+  node: number;
+  metric: number;
+  via: string;
+  direct: boolean;
+}
+
+export interface MeshInfo {
+  node: number;
+  role: 'air' | 'ground';
+  ground: number;
+  meshId: string;
+  neighbours: MeshNeighbour[];
+  routes: MeshRoute[];
+}

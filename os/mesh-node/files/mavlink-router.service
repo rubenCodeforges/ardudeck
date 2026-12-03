@@ -1,0 +1,12 @@
+[Unit]
+Description=MAVLink Router
+Requires=ardudeck-mesh.service
+After=ardudeck-mesh.service wg-quick@wg0.service
+
+[Service]
+ExecStart=/usr/bin/mavlink-routerd
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

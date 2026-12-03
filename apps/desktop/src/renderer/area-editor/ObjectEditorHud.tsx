@@ -137,8 +137,7 @@ export function ObjectEditorHud(): JSX.Element {
   return (
     <div className="h-full flex flex-col overflow-hidden">
       <div className="flex-shrink-0 px-4 py-3 border-b border-subtle">
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold text-content">{t('area-editor:hud.title')}</p>
+        <div className="flex items-center justify-end gap-2">
           <div className="flex items-center gap-1.5">
             <VaultSyncBadge />
             <span

@@ -320,6 +320,11 @@ export interface SurveyResult {
    * when, which matters once the strips are not flown in their drawn order.
    */
   legStarts?: number[];
+  /**
+   * Index of each line's last waypoint, aligned 1:1 with `legStarts`. The camera
+   * runs from a line's start to its end; without it a line is its start and the next waypoint.
+   */
+  legEnds?: number[];
   /** Grid with tie lines: the subset of `legStarts` that begin a tie line. */
   tieLineStarts?: number[];
   /**

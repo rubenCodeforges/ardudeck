@@ -33,6 +33,9 @@ interface MapLayersControlProps {
   /** Optional terrain/height heatmap toggle (screens that support it). */
   showTerrain?: boolean;
   onToggleTerrain?: () => void;
+  /** Optional markers and planning guides toggle (telemetry map). */
+  showGuides?: boolean;
+  onToggleGuides?: () => void;
   /** Extra rows at the bottom of the dropdown (e.g. offline download). */
   extra?: ReactNode;
   /** False on a map that does not draw the data overlays (the 3D view). */
@@ -42,7 +45,7 @@ interface MapLayersControlProps {
 const MENU_WIDTH = 208;
 
 export function MapLayersControl({
-  baseLayers, activeLayer, onSelectLayer, showTerrain, onToggleTerrain, extra, showOverlays = true,
+  baseLayers, activeLayer, onSelectLayer, showTerrain, onToggleTerrain, showGuides, onToggleGuides, extra, showOverlays = true,
 }: MapLayersControlProps): JSX.Element {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -53,7 +56,7 @@ export function MapLayersControl({
   const dipulAvailable = useOverlayStore((s) => s.dipulAvailable);
   const moduleBasemaps = useModuleBasemaps();
 
-  const overlayCount = (showOverlays ? activeOverlays.size : 0) + (showTerrain ? 1 : 0);
+  const overlayCount = (showOverlays ? activeOverlays.size : 0) + (showTerrain ? 1 : 0) + (onToggleGuides && showGuides ? 1 : 0);
 
   useLayoutEffect(() => {
     if (!open) { setPos(null); return; }
@@ -135,6 +138,15 @@ export function MapLayersControl({
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 17h18" />
                       </svg>
                       {t('map:mapLayers.height')}
+                    </button>
+                  )}
+                  {onToggleGuides && (
+                    <button type="button" onClick={onToggleGuides} className={row(!!showGuides)} data-tip={t('map:mapLayers.guidesTip')}>
+                      <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-6-5.3-6-10a6 6 0 1112 0c0 4.7-6 10-6 10z" />
+                        <circle cx="12" cy="11" r="2" />
+                      </svg>
+                      {t('map:mapLayers.guides')}
                     </button>
                   )}
                 </div>

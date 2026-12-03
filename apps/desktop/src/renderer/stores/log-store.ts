@@ -19,7 +19,7 @@ export interface LogListEntry {
 /** Serialized DataFlashLog from the worker (Maps serialized to plain objects) */
 export interface ParsedLog {
   /** Which parser produced this log: 'dataflash' (ArduPilot .bin) or 'ulog' (PX4 .ulg). */
-  format: 'dataflash' | 'ulog';
+  format: 'dataflash' | 'ulog' | 'blackbox';
   formats: Record<number, { id: number; name: string; length: number; format: string; fields: string[]; unitChars?: string[]; multChars?: string[] }>;
   /** Column storage: one typed array per field. See utils/log-columns. */
   messages: Record<string, LogColumns>;
