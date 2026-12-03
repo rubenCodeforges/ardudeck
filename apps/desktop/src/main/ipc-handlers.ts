@@ -2299,7 +2299,12 @@ function decodeFleetTelemetry(packet: MAVLinkPacket): Record<string, unknown> | 
         current: readInt16(payload, 16) / 100,
         remaining: payload[30] === 255 ? -1 : payload[30]!,
       };
-      return { battery };
+      const sensorHealth = {
+        present: readUint32(payload, 0),
+        enabled: readUint32(payload, 4),
+        health: readUint32(payload, 8),
+      };
+      return { battery, sensorHealth };
     }
     case MSG_VFR_HUD: {
       payload = padTo(payload, 20);

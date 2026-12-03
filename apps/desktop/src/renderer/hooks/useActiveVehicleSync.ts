@@ -11,6 +11,7 @@
 import { useEffect } from 'react';
 import { useActiveVehicleStore } from '../stores/active-vehicle-store';
 import { useFleetTelemetryStore } from '../stores/fleet-telemetry-store';
+import { useTelemetryStore } from '../stores/telemetry-store';
 import { useOrchestrationStore } from '../stores/orchestration-store';
 import { useMessagesStore } from '../stores/messages-store';
 import { applyActiveSelectionFromBroadcast } from './useFleet';
@@ -35,8 +36,12 @@ export function useActiveVehicleSync(): void {
     });
 
     const offLost = api.onVehicleLost?.((vehicleKey) => {
+      const wasActive = useActiveVehicleStore.getState().activeVehicleKey === vehicleKey;
       recordLost(vehicleKey);
       useFleetTelemetryStore.getState().removeVehicle(vehicleKey);
+      // Clear only live sensorHealth here (not full telemetry reset) so auto-reconnect
+      // keeps flight/position state intact while stale health never leaks to the next vehicle.
+      if (wasActive) useTelemetryStore.setState({ sensorHealth: null });
     });
 
     // Engine intent feedback -> Messages panel. The engine answers every intent

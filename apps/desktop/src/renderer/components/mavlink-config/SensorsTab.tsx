@@ -23,37 +23,89 @@ import {
   AlertTriangle,
   CheckCircle,
   XCircle,
+  MinusCircle,
+  HelpCircle,
 } from 'lucide-react';
 import { useTelemetryStore } from '../../stores/telemetry-store';
+import { useConnectionStore } from '../../stores/connection-store';
+import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
+import type { SensorHealth } from '../../../shared/telemetry-types';
 import { GpsOffsetSection } from './sensors/GpsOffsetSection';
+import {
+  SENSOR_INDICATOR_BITS,
+  didSensorSourceChange,
+  resolveSensorHealthStatus,
+  sameSensorSourceContext,
+  sensorSourceFromState,
+  type SensorHealthStatus,
+  type SensorSourceContext,
+} from './sensors/sensor-health';
+
+const SENSOR_STATUS_STYLE: Record<
+  SensorHealthStatus,
+  { card: string; icon: React.ElementType; labelKey: string }
+> = {
+  'no-data': {
+    card: 'bg-surface-raised/60 border-subtle border-dashed text-content-secondary',
+    icon: HelpCircle,
+    labelKey: 'mavlink-config:sensorsTab.statusNoData',
+  },
+  'not-present': {
+    card: 'bg-surface border-subtle text-content-tertiary',
+    icon: MinusCircle,
+    labelKey: 'mavlink-config:sensorsTab.statusNotPresent',
+  },
+  disabled: {
+    card: 'bg-amber-500/15 border-amber-500/30 text-amber-400',
+    icon: AlertTriangle,
+    labelKey: 'mavlink-config:sensorsTab.statusDisabled',
+  },
+  unhealthy: {
+    card: 'bg-red-500/20 border-red-500/30 text-red-400',
+    icon: XCircle,
+    labelKey: 'mavlink-config:sensorsTab.statusUnhealthy',
+  },
+  healthy: {
+    card: 'bg-emerald-500/20 border-emerald-500/30 text-emerald-400',
+    icon: CheckCircle,
+    labelKey: 'mavlink-config:sensorsTab.statusHealthy',
+  },
+};
 
 // Sensor status indicator
 function SensorStatus({
   name,
-  healthy,
-  enabled,
+  status,
   icon: Icon,
 }: {
   name: string;
-  healthy: boolean;
-  enabled: boolean;
+  status: SensorHealthStatus;
   icon: React.ElementType;
 }) {
-  const status = !enabled ? 'disabled' : healthy ? 'healthy' : 'unhealthy';
-  const colors = {
-    healthy: 'bg-emerald-500/20 border-emerald-500/30 text-emerald-400',
-    unhealthy: 'bg-red-500/20 border-red-500/30 text-red-400',
-    disabled: 'bg-surface border-subtle text-content-secondary',
-  };
-  const StatusIcon = status === 'healthy' ? CheckCircle : status === 'unhealthy' ? XCircle : AlertTriangle;
+  const { t } = useTranslation();
+  const { card, icon: StatusIcon, labelKey } = SENSOR_STATUS_STYLE[status];
+  const statusLabel = t(labelKey);
+  const accessibleLabel = t('mavlink-config:sensorsTab.sensorStatusAria', {
+    name,
+    status: statusLabel,
+  });
 
   return (
-    <div className={`flex items-center justify-between p-3 rounded-lg border ${colors[status]}`}>
-      <div className="flex items-center gap-2">
-        <Icon className="w-4 h-4" />
-        <span className="text-sm font-medium">{name}</span>
+    <div
+      role="status"
+      aria-label={accessibleLabel}
+      title={accessibleLabel}
+      data-sensor-status={status}
+      className={`flex flex-col gap-1.5 p-3 rounded-lg border ${card}`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="text-sm font-medium truncate">{name}</span>
+        </div>
+        <StatusIcon className="w-4 h-4 shrink-0" aria-hidden="true" />
       </div>
-      <StatusIcon className="w-4 h-4" />
+      <span className="text-xs opacity-85 truncate">{statusLabel}</span>
     </div>
   );
 }
@@ -95,39 +147,80 @@ const SensorsTab: React.FC = () => {
   const gps = useTelemetryStore((s) => s.gps);
   const battery = useTelemetryStore((s) => s.battery);
   const vfrHud = useTelemetryStore((s) => s.vfrHud);
-  const sysStatus = null as { onboardControlSensorsHealth: number; onboardControlSensorsEnabled: number } | null;
+  const rawSensorHealth = useTelemetryStore((s) => s.sensorHealth);
+  const lastAttitude = useTelemetryStore((s) => s.lastAttitude);
+  const lastGps = useTelemetryStore((s) => s.lastGps);
+  const lastBattery = useTelemetryStore((s) => s.lastBattery);
+  const connectionState = useConnectionStore((s) => s.connectionState);
+  const activeVehicleKey = useActiveVehicleStore((s) => s.activeVehicleKey);
   const heartbeat = null as { autopilot?: string } | null;
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   const lastUpdateRef = useRef(0);
 
+  const sourceContext = sensorSourceFromState(connectionState, activeVehicleKey);
+  const [healthGuard, setHealthGuard] = useState<{
+    source: SensorSourceContext;
+    lastHealth: SensorHealth | null;
+    staleHealth: SensorHealth | null;
+  }>(() => ({
+    source: sourceContext,
+    lastHealth: rawSensorHealth,
+    staleHealth: null,
+  }));
+
+  let staleHealth = healthGuard.staleHealth;
+  if (didSensorSourceChange(healthGuard.source, sourceContext)) {
+    staleHealth =
+      rawSensorHealth !== null && rawSensorHealth === healthGuard.lastHealth
+        ? rawSensorHealth
+        : null;
+    setHealthGuard({
+      source: sourceContext,
+      lastHealth: rawSensorHealth,
+      staleHealth,
+    });
+  } else if (
+    !sameSensorSourceContext(healthGuard.source, sourceContext) ||
+    healthGuard.lastHealth !== rawSensorHealth
+  ) {
+    staleHealth = rawSensorHealth === healthGuard.staleHealth ? healthGuard.staleHealth : null;
+    setHealthGuard({
+      source: sourceContext,
+      lastHealth: rawSensorHealth,
+      staleHealth,
+    });
+  }
+
+  const sensorHealth =
+    connectionState.isReconnecting ||
+    (rawSensorHealth !== null && rawSensorHealth === staleHealth)
+      ? null
+      : rawSensorHealth;
+  const hasTelemetry =
+    lastAttitude > 0 || lastGps > 0 || lastBattery > 0 || sensorHealth !== null;
+
   // Track last update time - throttled to once per second to avoid cascading re-renders
   useEffect(() => {
-    if (attitude || gps || battery) {
-      const now = Date.now();
-      if (now - lastUpdateRef.current > 1000) {
-        lastUpdateRef.current = now;
-        setLastUpdate(new Date());
-      }
+    if (!hasTelemetry) {
+      lastUpdateRef.current = 0;
+      setLastUpdate(null);
+      return;
     }
-  }, [attitude, gps, battery]);
+    const now = Date.now();
+    if (now - lastUpdateRef.current > 1000) {
+      lastUpdateRef.current = now;
+      setLastUpdate(new Date());
+    }
+  }, [hasTelemetry, attitude, gps, battery, sensorHealth]);
 
-  // Parse system status for sensor health
-  const sensorHealth = {
-    gyro: sysStatus ? (sysStatus.onboardControlSensorsHealth & 1) !== 0 : true,
-    accel: sysStatus ? (sysStatus.onboardControlSensorsHealth & 2) !== 0 : true,
-    mag: sysStatus ? (sysStatus.onboardControlSensorsHealth & 4) !== 0 : true,
-    baro: sysStatus ? (sysStatus.onboardControlSensorsHealth & 8) !== 0 : true,
-    gps: sysStatus ? (sysStatus.onboardControlSensorsHealth & 32) !== 0 : gps !== null,
-    battery: sysStatus ? (sysStatus.onboardControlSensorsHealth & 128) !== 0 : battery !== null,
-  };
-
-  const sensorEnabled = {
-    gyro: sysStatus ? (sysStatus.onboardControlSensorsEnabled & 1) !== 0 : true,
-    accel: sysStatus ? (sysStatus.onboardControlSensorsEnabled & 2) !== 0 : true,
-    mag: sysStatus ? (sysStatus.onboardControlSensorsEnabled & 4) !== 0 : true,
-    baro: sysStatus ? (sysStatus.onboardControlSensorsEnabled & 8) !== 0 : true,
-    gps: sysStatus ? (sysStatus.onboardControlSensorsEnabled & 32) !== 0 : true,
-    battery: sysStatus ? (sysStatus.onboardControlSensorsEnabled & 128) !== 0 : true,
+  // Resolve each sensor's diagnostic state from SYS_STATUS present/enabled/health bitmasks
+  const sensorStatuses = {
+    gyro: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.gyro),
+    accel: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.accel),
+    mag: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.mag),
+    baro: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.baro),
+    gps: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.gps),
+    battery: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.battery),
   };
 
   // GPS fix type names
@@ -368,20 +461,20 @@ const SensorsTab: React.FC = () => {
       {/* Sensor Health */}
       <div className="bg-surface rounded-xl border border-subtle p-4 space-y-4">
         <h3 className="text-sm font-medium text-content">{t('mavlink-config:sensorsTab.sensorHealth')}</h3>
-        <div className="grid grid-cols-6 gap-3">
-          <SensorStatus name={t('mavlink-config:sensorsTab.gyro')} healthy={sensorHealth.gyro} enabled={sensorEnabled.gyro} icon={Activity} />
-          <SensorStatus name={t('mavlink-config:sensorsTab.accel')} healthy={sensorHealth.accel} enabled={sensorEnabled.accel} icon={Navigation} />
-          <SensorStatus name={t('common:compass')} healthy={sensorHealth.mag} enabled={sensorEnabled.mag} icon={Compass} />
-          <SensorStatus name={t('mavlink-config:sensorsTab.baro')} healthy={sensorHealth.baro} enabled={sensorEnabled.baro} icon={Thermometer} />
-          <SensorStatus name="GPS" healthy={sensorHealth.gps} enabled={sensorEnabled.gps} icon={Satellite} />
-          <SensorStatus name={t('common:battery')} healthy={sensorHealth.battery} enabled={sensorEnabled.battery} icon={Battery} />
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <SensorStatus name={t('mavlink-config:sensorsTab.gyro')} status={sensorStatuses.gyro} icon={Activity} />
+          <SensorStatus name={t('mavlink-config:sensorsTab.accel')} status={sensorStatuses.accel} icon={Navigation} />
+          <SensorStatus name={t('common:compass')} status={sensorStatuses.mag} icon={Compass} />
+          <SensorStatus name={t('mavlink-config:sensorsTab.baro')} status={sensorStatuses.baro} icon={Thermometer} />
+          <SensorStatus name="GPS" status={sensorStatuses.gps} icon={Satellite} />
+          <SensorStatus name={t('common:battery')} status={sensorStatuses.battery} icon={Battery} />
         </div>
       </div>
 
       <GpsOffsetSection />
 
       {/* No data warning */}
-      {!attitude && !gps && !battery && (
+      {!hasTelemetry && (
         <div className="bg-amber-500/10 border-amber-500/30 rounded-xl p-4 flex items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-amber-400" />
           <p className="text-sm text-amber-400">

@@ -1746,6 +1746,12 @@
     "rtkFixed": "RTK fixe",
     "rtkFloat": "RTK flottant",
     "sensorHealth": "État des capteurs",
+    "sensorStatusAria": "{{name}} : {{status}}",
+    "statusDisabled": "Désactivé",
+    "statusHealthy": "Sain",
+    "statusNoData": "Aucune donnée",
+    "statusNotPresent": "Absent",
+    "statusUnhealthy": "Défaillant",
     "waiting": "En attente de la télémétrie..."
   },
   "serialPortsTab": {

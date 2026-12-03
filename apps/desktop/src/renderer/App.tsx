@@ -779,6 +779,8 @@ function App() {
   }, [connectionState.isConnected, connectionState.protocol, currentView]);
 
   const lastVehicleIdentityRef = useRef<string | null>(null);
+  const wasReconnectingRef = useRef(false);
+  const telemetryEpochRef = useRef(0);
   // A reloaded renderer would otherwise show disconnected until main next pushes a state change
   useEffect(() => {
     void window.electronAPI?.getConnectionState?.().then((state) => {
@@ -790,12 +792,19 @@ function App() {
   useEffect(() => {
     const unsubscribe = window.electronAPI?.onConnectionState((state) => {
       setConnectionState(state);
-      const resetVehicleStores = (): void => {
+      const resetVehicleStores = (reseedActiveVehicle: boolean): void => {
+        telemetryEpochRef.current += 1;
         reset();
-        // Fleet switches land here too: without the reseed the map has no fix and snaps to home.
-        const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
-        const snapshot = activeKey ? useFleetTelemetryStore.getState().byVehicle[activeKey] : undefined;
-        if (snapshot) useTelemetryStore.getState().updateBatch(snapshot);
+        if (reseedActiveVehicle) {
+          // Fleet switches (both primary -> fleet and fleet -> primary) land here too:
+          // without the reseed the map has no fix and snaps to home.
+          const targetKey = state.focus?.vehicleKey ?? useActiveVehicleStore.getState().activeVehicleKey;
+          const known = useActiveVehicleStore.getState().knownVehicles;
+          const snapshot = targetKey && targetKey in known
+            ? useFleetTelemetryStore.getState().byVehicle[targetKey]
+            : undefined;
+          if (snapshot) useTelemetryStore.getState().updateBatch(snapshot);
+        }
         resetParameters();
         // Keep mission, fence, and rally data on disconnect - user may be planning offline
         resetLegacyConfig();
@@ -806,16 +815,28 @@ function App() {
         clearMessages();
       };
       const { platformChangeInProgress } = useConnectionStore.getState();
+      const wasReconnecting = wasReconnectingRef.current;
+      const isReconnecting = Boolean(state.isReconnecting);
+      wasReconnectingRef.current = isReconnecting;
+
       // Wipes are for endings (manual disconnect) or replacements (a different
       // vehicle), never for auto-reconnect gaps on the same aircraft.
       if (shouldResetStoresOnDisconnect(state, platformChangeInProgress)) {
-        resetVehicleStores();
+        firstSeenVehicleKeyRef.current = null;
+        resetVehicleStores(false);
         lastVehicleIdentityRef.current = null;
         return;
       }
+      // Even across auto-reconnect gaps or planned reboots (where isConnected may stay
+      // true and parameters/mission are kept), clear live sensorHealth so a rebooted or
+      // swapped controller never inherits the previous controller's healthy flags.
+      if (!state.isConnected || isReconnecting || wasReconnecting) {
+        telemetryEpochRef.current += 1;
+        useTelemetryStore.setState({ sensorHealth: null });
+      }
       const identity = vehicleIdentityOf(state);
       if (isNewVehicleIdentity(lastVehicleIdentityRef.current, identity)) {
-        resetVehicleStores();
+        resetVehicleStores(state.isConnected);
       }
       if (identity !== null) lastVehicleIdentityRef.current = identity;
     });
@@ -830,8 +851,10 @@ function App() {
   // instrument. The governor thins it when the machine cannot keep up, and is
   // a straight pass-through when it can.
   const flushShared = useMemo(
-    () => createCoalescer<Parameters<typeof updateBatch>[0]>((b) => {
-      // A batch held across a vehicle switch belongs to the previous vehicle; applying it would flash that vehicle.
+    () => createCoalescer<{ batch: Parameters<typeof updateBatch>[0]; epoch: number }>(({ batch: b, epoch }) => {
+      // A batch queued before a disconnect, reboot, or vehicle switch belongs to the previous
+      // session/vehicle; applying it after reset() would resurrect stale telemetry/sensorHealth.
+      if (epoch !== telemetryEpochRef.current) return;
       const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
       if (!shouldMirrorToSharedStore(b.__vehicleKey ?? '__primary__', activeKey, firstSeenVehicleKeyRef.current)) return;
       updateBatch(b);
@@ -861,7 +884,7 @@ function App() {
       }
       const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
       if (shouldMirrorToSharedStore(vehicleKey, activeKey, firstSeenVehicleKeyRef.current)) {
-        flushShared(batch);
+        flushShared({ batch, epoch: telemetryEpochRef.current });
       }
     });
     return () => { unsubscribe?.(); };
