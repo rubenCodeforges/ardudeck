@@ -85,7 +85,13 @@ function GuideRow({ guide }: { guide: MapGuide }): JSX.Element {
           onClick={(e) => {
             if (paletteOpen) { setPaletteAt(null); return; }
             const r = e.currentTarget.getBoundingClientRect();
-            setPaletteAt({ left: r.left, top: r.bottom + 4 });
+            const w = 4 * 20 + 3 * 4 + 14;
+            const h = Math.ceil(GUIDE_PALETTE.length / 4) * 24 + 14;
+            const below = r.bottom + 4 + h <= window.innerHeight - 8;
+            setPaletteAt({
+              left: Math.max(8, Math.min(r.left, window.innerWidth - w - 8)),
+              top: below ? r.bottom + 4 : Math.max(8, r.top - 4 - h),
+            });
           }}
           className={`w-8 h-8 rounded-lg grid place-items-center transition-opacity ${guide.visible ? '' : 'opacity-40 grayscale'}`}
           style={{ backgroundColor: `${guide.color}22` }}
