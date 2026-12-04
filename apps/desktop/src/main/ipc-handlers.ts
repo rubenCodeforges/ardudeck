@@ -169,7 +169,7 @@ import { formatPx4Event, px4EventSeverity, setPx4EventMetadata } from './px4-eve
 import { COMP_METADATA_TYPE, fetchPx4ComponentMetadata } from './px4-component-info/index.js';
 import { px4CellVoltageAtThreshold } from '../shared/px4-battery.js';
 import { saveCalibrationRecord, listCalibrationRecords, verifyCalibrationRecords, type CalibrationRecord } from './calibration/calibration-records.js';
-import type { AttitudeData, PositionData, GpsData, BatteryData, VfrHudData, FlightState, RcChannelsData, NavControllerData, GuidedTargetData } from '../shared/telemetry-types.js';
+import type { AttitudeData, PositionData, GpsData, BatteryData, VfrHudData, FlightState, RcChannelsData, NavControllerData, GuidedTargetData, SensorHealth } from '../shared/telemetry-types.js';
 import { COPTER_MODES, PLANE_MODES, ROVER_MODES, SUB_MODES, getPx4ModeName } from '../shared/telemetry-types.js';
 import type { MissionItem, MissionProgress, MavFrame } from '../shared/mission-types.js';
 import { buildDjiWpml, parseDjiWpml } from '../shared/dji-wpml.js';
@@ -2243,6 +2243,14 @@ function padTo(payload: Uint8Array, len: number): Uint8Array {
   return out;
 }
 
+function readSensorHealth(payload: Uint8Array): SensorHealth {
+  return {
+    present: readUint32(payload, 0),
+    enabled: readUint32(payload, 4),
+    health: readUint32(payload, 8),
+  };
+}
+
 function decodeFleetTelemetry(packet: MAVLinkPacket): Record<string, unknown> | null {
   const { msgid, payload: rawPayload } = packet;
   let payload = rawPayload;
@@ -2299,12 +2307,7 @@ function decodeFleetTelemetry(packet: MAVLinkPacket): Record<string, unknown> | 
         current: readInt16(payload, 16) / 100,
         remaining: payload[30] === 255 ? -1 : payload[30]!,
       };
-      const sensorHealth = {
-        present: readUint32(payload, 0),
-        enabled: readUint32(payload, 4),
-        health: readUint32(payload, 8),
-      };
-      return { battery, sensorHealth };
+      return { battery, sensorHealth: readSensorHealth(payload) };
     }
     case MSG_VFR_HUD: {
       payload = padTo(payload, 20);
@@ -4242,18 +4245,14 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       const remaining = payload[30] === 255 ? -1 : payload[30]!; // -1 if unknown
 
       const battery: BatteryData = { voltage, current, remaining };
-      const sensorHealth = {
-        present: readUint32(payload, 0),
-        enabled: readUint32(payload, 4),
-        health: readUint32(payload, 8),
-      };
+      const sensorHealth = readSensorHealth(payload);
       queueMavlinkTelemetry(mainWindow, { battery, sensorHealth });
 
       // Cache full SYS_STATUS for bug report diagnostics
       cachedSysStatus = {
-        sensors_present: readUint32(payload, 0),
-        sensors_enabled: readUint32(payload, 4),
-        sensors_health: readUint32(payload, 8),
+        sensors_present: sensorHealth.present,
+        sensors_enabled: sensorHealth.enabled,
+        sensors_health: sensorHealth.health,
         load: readUint16(payload, 12),
         voltage_battery: readUint16(payload, 14),
         current_battery: readInt16(payload, 16),

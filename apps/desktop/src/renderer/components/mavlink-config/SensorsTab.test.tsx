@@ -11,6 +11,7 @@ import { useFleetTelemetryStore } from '../../stores/fleet-telemetry-store';
 import { useParameterStore } from '../../stores/parameter-store';
 import { selectActiveVehicle, deselectActiveVehicle } from '../../hooks/useFleet';
 import { useActiveVehicleSync } from '../../hooks/useActiveVehicleSync';
+import { subscribeSensorHealthSources } from '../../lib/sensor-health-session';
 import SensorsTab from './SensorsTab';
 
 const ALL_SIX_MASK =
@@ -43,7 +44,12 @@ function cardByName(container: HTMLElement, name: string) {
 
 describe('SensorsTab sensor health diagnostics', () => {
   let root: Root;
+  let stopTracking: () => void;
   let container: HTMLDivElement;
+
+  function renderTab() {
+    act(() => root.render(<StrictMode><SensorsTab /></StrictMode>));
+  }
 
   beforeEach(async () => {
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -67,22 +73,18 @@ describe('SensorsTab sensor health diagnostics', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
+    stopTracking = subscribeSensorHealthSources(() => null);
   });
 
   afterEach(async () => {
     act(() => root.unmount());
+    stopTracking();
     container.remove();
     await i18n.changeLanguage('en');
   });
 
   it('shows no-data for all six sensors when SYS_STATUS is null, even if other telemetry arrived', () => {
-    act(() => {
-      root.render(
-        <StrictMode>
-          <SensorsTab />
-        </StrictMode>,
-      );
-    });
+    renderTab();
 
     const initialCards = readSensorCards(container);
     expect(initialCards).toHaveLength(6);
@@ -112,18 +114,25 @@ describe('SensorsTab sensor health diagnostics', () => {
     useTelemetryStore.getState().updateBatch({
       sensorHealth: { present: ALL_SIX_MASK, enabled: ALL_SIX_MASK, health: ALL_SIX_MASK },
     });
-    act(() => root.render(<SensorsTab />));
+    renderTab();
     expect(readSensorCards(container).map((card) => card.status)).toEqual(Array(6).fill('no-data'));
   });
 
+  it('continues to display a secondary controller’s fault during a primary reconnect', () => {
+    const secondary = {
+      ...useConnectionStore.getState().connectionState,
+      focus: { vehicleKey: 't2:1.1', viaFleet: true, primaryLink: false },
+    };
+    useActiveVehicleStore.getState().setActive('t2', 't2:1.1');
+    useConnectionStore.getState().setConnectionState(secondary);
+    useTelemetryStore.getState().updateBatch({ sensorHealth: { present: 1, enabled: 1, health: 0 } });
+    renderTab();
+    act(() => useConnectionStore.getState().setConnectionState({ ...secondary, isReconnecting: true }));
+    expect(cardByName(container, 'Gyro').status).toBe('unhealthy');
+  });
+
   it('marks gyro, accel, compass, and baro unhealthy and GPS/battery not-present when present=15, enabled=15, health=0', () => {
-    act(() => {
-      root.render(
-        <StrictMode>
-          <SensorsTab />
-        </StrictMode>,
-      );
-    });
+    renderTab();
 
     act(() => {
       useTelemetryStore.getState().updateBatch({
@@ -148,13 +157,7 @@ describe('SensorsTab sensor health diagnostics', () => {
   });
 
   it('uses MAV_SYS_STATUS_SENSOR_BATTERY (0x2000000) instead of bit 128 and renders all five states', () => {
-    act(() => {
-      root.render(
-        <StrictMode>
-          <SensorsTab />
-        </StrictMode>,
-      );
-    });
+    renderTab();
 
     // Legacy wrong bit (128 = VISION_POSITION) must NOT mark Battery present or healthy.
     act(() => {
@@ -215,13 +218,7 @@ describe('SensorsTab sensor health diagnostics', () => {
   it('renders localized accessible labels in Ukrainian for all five states', async () => {
     await i18n.changeLanguage('uk');
 
-    act(() => {
-      root.render(
-        <StrictMode>
-          <SensorsTab />
-        </StrictMode>,
-      );
-    });
+    renderTab();
 
     expect(cardByName(container, 'Гіроскоп').ariaLabel).toBe('Гіроскоп: Немає даних');
 
@@ -260,13 +257,7 @@ describe('SensorsTab sensor health diagnostics', () => {
       sensorHealth: { present: ALL_SIX_MASK, enabled: ALL_SIX_MASK, health: ALL_SIX_MASK },
     });
 
-    act(() => {
-      root.render(
-        <StrictMode>
-          <SensorsTab />
-        </StrictMode>,
-      );
-    });
+    renderTab();
 
     expect(readSensorCards(container).every((c) => c.status === 'healthy')).toBe(true);
 

@@ -217,7 +217,7 @@ export const useTelemetryStore = create<TelemetryStore>((set, get) => ({
       updates.lastServoOutput = now;
     }
     if (batch.sensorHealth) {
-      updates.sensorHealth = { ...batch.sensorHealth };
+      updates.sensorHealth = batch.sensorHealth;
     }
     if (batch.navController) {
       updates.navController = batch.navController;

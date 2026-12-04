@@ -124,7 +124,7 @@ export function selectActiveVehicle(vehicleKey: string, transportId: string): vo
   setActive(transportId, vehicleKey);
   window.electronAPI?.setActiveVehicle?.({ transportId, vehicleKey });
 
-  const snapshot = useFleetTelemetryStore.getState().byVehicle[vehicleKey];
+  const snapshot = useFleetTelemetryStore.getState().getSelectionSnapshot(vehicleKey);
   const telemetry = useTelemetryStore.getState();
   telemetry.reset();
   if (snapshot) telemetry.updateBatch(snapshot);
@@ -144,7 +144,7 @@ export function applyActiveSelectionFromBroadcast(transportId: string | null, ve
   const telemetry = useTelemetryStore.getState();
   telemetry.reset();
   if (vehicleKey) {
-    const snapshot = useFleetTelemetryStore.getState().byVehicle[vehicleKey];
+    const snapshot = useFleetTelemetryStore.getState().getSelectionSnapshot(vehicleKey);
     if (snapshot) telemetry.updateBatch(snapshot);
   }
 }

@@ -29,17 +29,10 @@ import {
 import { useTelemetryStore } from '../../stores/telemetry-store';
 import { useConnectionStore } from '../../stores/connection-store';
 import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
-import type { SensorHealth } from '../../../shared/telemetry-types';
+import { SENSOR_BITS } from '../../../shared/telemetry-types';
+import { isSensorLinkReconnecting } from '../../lib/sensor-health-session';
 import { GpsOffsetSection } from './sensors/GpsOffsetSection';
-import {
-  SENSOR_INDICATOR_BITS,
-  didSensorSourceChange,
-  resolveSensorHealthStatus,
-  sameSensorSourceContext,
-  sensorSourceFromState,
-  type SensorHealthStatus,
-  type SensorSourceContext,
-} from './sensors/sensor-health';
+import { resolveSensorHealthStatus, type SensorHealthStatus } from './sensors/sensor-health';
 
 const SENSOR_STATUS_STYLE: Record<
   SensorHealthStatus,
@@ -151,52 +144,14 @@ const SensorsTab: React.FC = () => {
   const lastAttitude = useTelemetryStore((s) => s.lastAttitude);
   const lastGps = useTelemetryStore((s) => s.lastGps);
   const lastBattery = useTelemetryStore((s) => s.lastBattery);
-  const connectionState = useConnectionStore((s) => s.connectionState);
+  const isConnected = useConnectionStore((s) => s.connectionState.isConnected);
+  const isReconnecting = useConnectionStore((s) => isSensorLinkReconnecting(s.connectionState));
   const activeVehicleKey = useActiveVehicleStore((s) => s.activeVehicleKey);
   const heartbeat = null as { autopilot?: string } | null;
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   const lastUpdateRef = useRef(0);
 
-  const sourceContext = sensorSourceFromState(connectionState, activeVehicleKey);
-  const [healthGuard, setHealthGuard] = useState<{
-    source: SensorSourceContext;
-    lastHealth: SensorHealth | null;
-    staleHealth: SensorHealth | null;
-  }>(() => ({
-    source: sourceContext,
-    lastHealth: rawSensorHealth,
-    staleHealth: null,
-  }));
-
-  let staleHealth = healthGuard.staleHealth;
-  if (didSensorSourceChange(healthGuard.source, sourceContext)) {
-    staleHealth =
-      rawSensorHealth !== null && rawSensorHealth === healthGuard.lastHealth
-        ? rawSensorHealth
-        : null;
-    setHealthGuard({
-      source: sourceContext,
-      lastHealth: rawSensorHealth,
-      staleHealth,
-    });
-  } else if (
-    !sameSensorSourceContext(healthGuard.source, sourceContext) ||
-    healthGuard.lastHealth !== rawSensorHealth
-  ) {
-    staleHealth = rawSensorHealth === healthGuard.staleHealth ? healthGuard.staleHealth : null;
-    setHealthGuard({
-      source: sourceContext,
-      lastHealth: rawSensorHealth,
-      staleHealth,
-    });
-  }
-
-  const sensorHealth =
-    connectionState.isReconnecting ||
-    (!connectionState.isConnected && activeVehicleKey === null) ||
-    (rawSensorHealth !== null && rawSensorHealth === staleHealth)
-      ? null
-      : rawSensorHealth;
+  const sensorHealth = !isReconnecting && (isConnected || activeVehicleKey !== null) ? rawSensorHealth : null;
   const hasTelemetry =
     lastAttitude > 0 || lastGps > 0 || lastBattery > 0 || sensorHealth !== null;
 
@@ -213,16 +168,6 @@ const SensorsTab: React.FC = () => {
       setLastUpdate(new Date());
     }
   }, [hasTelemetry, attitude, gps, battery, sensorHealth]);
-
-  // Resolve each sensor's diagnostic state from SYS_STATUS present/enabled/health bitmasks
-  const sensorStatuses = {
-    gyro: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.gyro),
-    accel: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.accel),
-    mag: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.mag),
-    baro: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.baro),
-    gps: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.gps),
-    battery: resolveSensorHealthStatus(sensorHealth, SENSOR_INDICATOR_BITS.battery),
-  };
 
   // GPS fix type names
   const gpsFixTypes: Record<number, string> = {
@@ -463,12 +408,12 @@ const SensorsTab: React.FC = () => {
       <div className="bg-surface rounded-xl border border-subtle p-4 space-y-4">
         <h3 className="text-sm font-medium text-content">{t('mavlink-config:sensorsTab.sensorHealth')}</h3>
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-          <SensorStatus name={t('mavlink-config:sensorsTab.gyro')} status={sensorStatuses.gyro} icon={Activity} />
-          <SensorStatus name={t('mavlink-config:sensorsTab.accel')} status={sensorStatuses.accel} icon={Navigation} />
-          <SensorStatus name={t('common:compass')} status={sensorStatuses.mag} icon={Compass} />
-          <SensorStatus name={t('mavlink-config:sensorsTab.baro')} status={sensorStatuses.baro} icon={Thermometer} />
-          <SensorStatus name="GPS" status={sensorStatuses.gps} icon={Satellite} />
-          <SensorStatus name={t('common:battery')} status={sensorStatuses.battery} icon={Battery} />
+          <SensorStatus name={t('mavlink-config:sensorsTab.gyro')} status={resolveSensorHealthStatus(sensorHealth, SENSOR_BITS.GYRO)} icon={Activity} />
+          <SensorStatus name={t('mavlink-config:sensorsTab.accel')} status={resolveSensorHealthStatus(sensorHealth, SENSOR_BITS.ACCEL)} icon={Navigation} />
+          <SensorStatus name={t('common:compass')} status={resolveSensorHealthStatus(sensorHealth, SENSOR_BITS.MAG)} icon={Compass} />
+          <SensorStatus name={t('mavlink-config:sensorsTab.baro')} status={resolveSensorHealthStatus(sensorHealth, SENSOR_BITS.BARO)} icon={Thermometer} />
+          <SensorStatus name="GPS" status={resolveSensorHealthStatus(sensorHealth, SENSOR_BITS.GPS)} icon={Satellite} />
+          <SensorStatus name={t('common:battery')} status={resolveSensorHealthStatus(sensorHealth, SENSOR_BITS.BATTERY)} icon={Battery} />
         </div>
       </div>
 

@@ -1,31 +1,10 @@
 import { describe, it, expect } from 'vitest';
 import { SENSOR_BITS } from '../../../../shared/telemetry-types';
-import {
-  SENSOR_INDICATOR_BITS,
-  didSensorSourceChange,
-  resolveSensorHealthStatus,
-  sensorSourceFromState,
-  type SensorSourceContext,
-} from './sensor-health';
-
-function makeSource(overrides: Partial<SensorSourceContext> = {}): SensorSourceContext {
-  return {
-    isConnected: true,
-    isReconnecting: false,
-    activeVehicleKey: null,
-    focusedVehicleKey: null,
-    focusedViaFleet: false,
-    boardUid: null,
-    systemId: 1,
-    vehicleType: 'Rover',
-    fcVariant: 'ArduPilot',
-    ...overrides,
-  };
-}
+import { resolveSensorHealthStatus } from './sensor-health';
 
 describe('resolveSensorHealthStatus', () => {
   it('returns no-data when SYS_STATUS is null', () => {
-    for (const bit of Object.values(SENSOR_INDICATOR_BITS)) {
+    for (const bit of Object.values(SENSOR_BITS)) {
       expect(resolveSensorHealthStatus(null, bit)).toBe('no-data');
     }
   });
@@ -43,60 +22,10 @@ describe('resolveSensorHealthStatus', () => {
   });
 
   it('maps battery to MAV_SYS_STATUS_SENSOR_BATTERY (0x2000000), not 0x80', () => {
-    expect(SENSOR_INDICATOR_BITS.battery).toBe(0x2000000);
-    expect(resolveSensorHealthStatus({ present: 0x80, enabled: 0x80, health: 0x80 }, SENSOR_INDICATOR_BITS.battery))
+    expect(SENSOR_BITS.BATTERY).toBe(0x2000000);
+    expect(resolveSensorHealthStatus({ present: 0x80, enabled: 0x80, health: 0x80 }, SENSOR_BITS.BATTERY))
       .toBe('not-present');
-    expect(resolveSensorHealthStatus({ present: 0x2000000, enabled: 0x2000000, health: 0x2000000 }, SENSOR_INDICATOR_BITS.battery))
+    expect(resolveSensorHealthStatus({ present: 0x2000000, enabled: 0x2000000, health: 0x2000000 }, SENSOR_BITS.BATTERY))
       .toBe('healthy');
-  });
-});
-
-describe('didSensorSourceChange', () => {
-  it('flags disconnect even when activeVehicleKey has not cleared yet', () => {
-    const prev = makeSource({ isConnected: true, activeVehicleKey: 't1:1.1' });
-    const next = makeSource({ isConnected: false, activeVehicleKey: 't1:1.1' });
-    expect(didSensorSourceChange(prev, next)).toBe(true);
-  });
-
-  it('flags connect transitions so pre-connect stale snapshots cannot carry over', () => {
-    const prev = makeSource({ isConnected: false });
-    const next = makeSource({ isConnected: true });
-    expect(didSensorSourceChange(prev, next)).toBe(true);
-  });
-
-  it('flags planned reboot reconnect transitions even when isConnected stays true', () => {
-    const connected = makeSource({ isConnected: true, isReconnecting: false });
-    const rebooting = makeSource({ isConnected: true, isReconnecting: true });
-    expect(didSensorSourceChange(connected, rebooting)).toBe(true);
-    expect(didSensorSourceChange(rebooting, connected)).toBe(true);
-  });
-
-  it('distinguishes primary:1 -> t1:1.1 key upgrade from switching to a fleet vehicle with sysid=1', () => {
-    const primary = sensorSourceFromState(
-      { isConnected: true, systemId: 1, focus: { vehicleKey: 'primary:1', viaFleet: false, primaryLink: true } },
-      null,
-    );
-    const samePrimaryScoped = sensorSourceFromState(
-      { isConnected: true, systemId: 1, focus: { vehicleKey: 't1:1.1', viaFleet: false, primaryLink: true } },
-      null,
-    );
-    const otherFleetSameSysid = sensorSourceFromState(
-      { isConnected: true, systemId: 1, focus: { vehicleKey: 't2:1.1', viaFleet: true, primaryLink: true } },
-      null,
-    );
-
-    expect(didSensorSourceChange(primary, samePrimaryScoped)).toBe(false);
-    expect(didSensorSourceChange(primary, otherFleetSameSysid)).toBe(true);
-  });
-
-  it('ignores progressive boardUid arrival on the same link, but flags boardUid swaps or loss', () => {
-    const beforeUid = makeSource({ boardUid: null, systemId: 1 });
-    const withUidA = makeSource({ boardUid: 'rover-a', systemId: 1 });
-    const withUidB = makeSource({ boardUid: 'rover-b', systemId: 1 });
-    const swappedWithoutUid = makeSource({ boardUid: null, systemId: 2 });
-
-    expect(didSensorSourceChange(beforeUid, withUidA)).toBe(false);
-    expect(didSensorSourceChange(withUidA, withUidB)).toBe(true);
-    expect(didSensorSourceChange(withUidA, swappedWithoutUid)).toBe(true);
   });
 });
