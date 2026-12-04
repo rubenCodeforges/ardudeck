@@ -33,6 +33,8 @@ interface FleetTelemetryStore {
   byVehicle: Record<string, VehicleTelemetry>;
   /** Merge a batch into a vehicle's accumulated telemetry (coalesced, see above). */
   applyBatch: (vehicleKey: string, batch: TelemetryBatch) => void;
+  /** Invalidate SYS_STATUS across a controller restart without dropping other readings. */
+  clearSensorHealth: (vehicleKey: string) => void;
   /** Drop a vehicle's telemetry (on vehicle lost / disconnect). */
   removeVehicle: (vehicleKey: string) => void;
   clear: () => void;
@@ -67,6 +69,17 @@ export const useFleetTelemetryStore = create<FleetTelemetryStore>((set, get) => 
         flush();
       } else if (flushTimer === null) {
         flushTimer = setTimeout(flush, FLUSH_MS - elapsed);
+      }
+    },
+
+    clearSensorHealth: (vehicleKey) => {
+      const buffered = pending[vehicleKey];
+      if (buffered) delete buffered.sensorHealth;
+      const { byVehicle } = get();
+      const snapshot = byVehicle[vehicleKey];
+      if (snapshot?.sensorHealth) {
+        const { sensorHealth: _expired, ...rest } = snapshot;
+        set({ byVehicle: { ...byVehicle, [vehicleKey]: rest } });
       }
     },
 

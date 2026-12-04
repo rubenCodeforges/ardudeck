@@ -20,11 +20,6 @@ import { useFleetTelemetryStore } from '../stores/fleet-telemetry-store';
 import { useOrchestrationStore } from '../stores/orchestration-store';
 import { applyActiveSelectionFromBroadcast } from '../hooks/useFleet';
 import { startInspector } from '../stores/inspector-store';
-import {
-  shouldResetStoresOnDisconnect,
-  vehicleIdentityOf,
-  isNewVehicleIdentity,
-} from '../utils/connection-reset';
 
 export function useDetachedSubscriptions(): void {
   const setConnectionState = useConnectionStore((s) => s.setConnectionState);
@@ -67,10 +62,8 @@ export function useDetachedSubscriptions(): void {
     );
     cleanups.push(
       api.onVehicleLost?.((vehicleKey) => {
-        const wasActive = useActiveVehicleStore.getState().activeVehicleKey === vehicleKey;
         useActiveVehicleStore.getState().recordLost(vehicleKey);
         useFleetTelemetryStore.getState().removeVehicle(vehicleKey);
-        if (wasActive) useTelemetryStore.setState({ sensorHealth: null });
       }) ?? (() => {}),
     );
     cleanups.push(
@@ -86,34 +79,9 @@ export function useDetachedSubscriptions(): void {
       }) ?? (() => {}),
     );
 
-    let lastVehicleIdentity: string | null = null;
-    let wasReconnecting = false;
     cleanups.push(
       api.onConnectionState((state) => {
         setConnectionState(state);
-        const { platformChangeInProgress } = useConnectionStore.getState();
-        const isReconnecting = Boolean(state.isReconnecting);
-        const leftReconnect = wasReconnecting && !isReconnecting;
-        wasReconnecting = isReconnecting;
-        if (shouldResetStoresOnDisconnect(state, platformChangeInProgress)) {
-          useTelemetryStore.getState().reset();
-          lastVehicleIdentity = null;
-          return;
-        }
-        if (!state.isConnected || isReconnecting || leftReconnect) {
-          useTelemetryStore.setState({ sensorHealth: null });
-        }
-        const identity = vehicleIdentityOf(state);
-        if (isNewVehicleIdentity(lastVehicleIdentity, identity)) {
-          useTelemetryStore.getState().reset();
-          const targetKey = state.focus?.vehicleKey ?? useActiveVehicleStore.getState().activeVehicleKey;
-          const known = useActiveVehicleStore.getState().knownVehicles;
-          const snapshot = targetKey && targetKey in known
-            ? useFleetTelemetryStore.getState().byVehicle[targetKey]
-            : undefined;
-          if (snapshot) useTelemetryStore.getState().updateBatch(snapshot);
-        }
-        if (identity !== null) lastVehicleIdentity = identity;
       }),
     );
     cleanups.push(

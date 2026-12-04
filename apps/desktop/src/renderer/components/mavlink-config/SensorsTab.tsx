@@ -193,6 +193,7 @@ const SensorsTab: React.FC = () => {
 
   const sensorHealth =
     connectionState.isReconnecting ||
+    (!connectionState.isConnected && activeVehicleKey === null) ||
     (rawSensorHealth !== null && rawSensorHealth === staleHealth)
       ? null
       : rawSensorHealth;

@@ -54,7 +54,8 @@ describe('SensorsTab sensor health diagnostics', () => {
     useParameterStore.getState().reset();
     useConnectionStore.setState({
       connectionState: {
-        isConnected: false,
+        isConnected: true,
+        protocol: 'mavlink',
         packetsReceived: 0,
         packetsSent: 0,
       },
@@ -104,6 +105,15 @@ describe('SensorsTab sensor health diagnostics', () => {
       expect(card.status).toBe('no-data');
       expect(card.className).not.toContain('emerald');
     }
+  });
+
+  it('opens offline with no data even if the flat telemetry store still holds a healthy reading', () => {
+    useConnectionStore.setState((s) => ({ connectionState: { ...s.connectionState, isConnected: false } }));
+    useTelemetryStore.getState().updateBatch({
+      sensorHealth: { present: ALL_SIX_MASK, enabled: ALL_SIX_MASK, health: ALL_SIX_MASK },
+    });
+    act(() => root.render(<SensorsTab />));
+    expect(readSensorCards(container).map((card) => card.status)).toEqual(Array(6).fill('no-data'));
   });
 
   it('marks gyro, accel, compass, and baro unhealthy and GPS/battery not-present when present=15, enabled=15, health=0', () => {
