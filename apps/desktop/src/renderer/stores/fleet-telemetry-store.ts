@@ -31,8 +31,12 @@ export type VehicleTelemetry = Omit<TelemetryBatch, '__vehicleKey'> & {
 
 interface FleetTelemetryStore {
   byVehicle: Record<string, VehicleTelemetry>;
+  /** The published snapshot with the newest SYS_STATUS, even during the redraw interval. */
+  getSelectionSnapshot: (vehicleKey: string) => TelemetryBatch | undefined;
   /** Merge a batch into a vehicle's accumulated telemetry (coalesced, see above). */
   applyBatch: (vehicleKey: string, batch: TelemetryBatch) => void;
+  /** Invalidate SYS_STATUS across a controller restart without dropping other readings. */
+  clearSensorHealth: (vehicleKey: string) => void;
   /** Drop a vehicle's telemetry (on vehicle lost / disconnect). */
   removeVehicle: (vehicleKey: string) => void;
   clear: () => void;
@@ -56,6 +60,11 @@ export const useFleetTelemetryStore = create<FleetTelemetryStore>((set, get) => 
 
   return {
     byVehicle: {},
+    getSelectionSnapshot: (vehicleKey) => {
+      const snapshot = get().byVehicle[vehicleKey];
+      const health = pending[vehicleKey]?.sensorHealth;
+      return health && health !== snapshot?.sensorHealth ? { ...snapshot, sensorHealth: health } : snapshot;
+    },
 
     applyBatch: (vehicleKey, batch) => {
       const { __vehicleKey: _ignored, ...fields } = batch;
@@ -67,6 +76,17 @@ export const useFleetTelemetryStore = create<FleetTelemetryStore>((set, get) => 
         flush();
       } else if (flushTimer === null) {
         flushTimer = setTimeout(flush, FLUSH_MS - elapsed);
+      }
+    },
+
+    clearSensorHealth: (vehicleKey) => {
+      const buffered = pending[vehicleKey];
+      if (buffered) delete buffered.sensorHealth;
+      const { byVehicle } = get();
+      const snapshot = byVehicle[vehicleKey];
+      if (snapshot?.sensorHealth) {
+        const { sensorHealth: _expired, ...rest } = snapshot;
+        set({ byVehicle: { ...byVehicle, [vehicleKey]: rest } });
       }
     },
 

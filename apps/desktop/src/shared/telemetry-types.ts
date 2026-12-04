@@ -176,6 +176,7 @@ export const SENSOR_BITS = {
   MAG: 0x04,
   BARO: 0x08,
   GPS: 0x20,
+  BATTERY: 0x2000000,
 } as const;
 
 export interface TelemetryState {

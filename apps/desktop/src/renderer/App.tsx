@@ -59,6 +59,7 @@ import { openReplayChooser, ReplayChooser } from './components/telemetry/ReplayB
 import { useFleetTelemetryStore } from './stores/fleet-telemetry-store';
 import { createCoalescer, startRenderGovernor } from './perf/render-governor';
 import { shouldMirrorToSharedStore } from './lib/telemetry-routing';
+import { mirrorSensorBatch, subscribeSensorHealthSources } from './lib/sensor-health-session';
 import { useCalibrationStore } from './stores/calibration-store';
 import { useTelemetryStore } from './stores/telemetry-store';
 import { useNavigationStore, isViewId, type ViewId } from './stores/navigation-store';
@@ -778,7 +779,9 @@ function App() {
     };
   }, [connectionState.isConnected, connectionState.protocol, currentView]);
 
+  const firstSeenVehicleKeyRef = useRef<string | null>(null);
   const lastVehicleIdentityRef = useRef<string | null>(null);
+  useEffect(() => subscribeSensorHealthSources(() => firstSeenVehicleKeyRef.current), []);
   // A reloaded renderer would otherwise show disconnected until main next pushes a state change
   useEffect(() => {
     void window.electronAPI?.getConnectionState?.().then((state) => {
@@ -791,11 +794,15 @@ function App() {
     const unsubscribe = window.electronAPI?.onConnectionState((state) => {
       setConnectionState(state);
       const resetVehicleStores = (): void => {
+        // The connection subscription has already selected or invalidated this reading.
+        const sensorHealth = useTelemetryStore.getState().sensorHealth;
         reset();
         // Fleet switches land here too: without the reseed the map has no fix and snaps to home.
         const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
         const snapshot = activeKey ? useFleetTelemetryStore.getState().byVehicle[activeKey] : undefined;
-        if (snapshot) useTelemetryStore.getState().updateBatch(snapshot);
+        if (snapshot || sensorHealth) {
+          useTelemetryStore.getState().updateBatch({ ...snapshot, sensorHealth: sensorHealth ?? undefined });
+        }
         resetParameters();
         // Keep mission, fence, and rally data on disconnect - user may be planning offline
         resetLegacyConfig();
@@ -821,9 +828,6 @@ function App() {
     });
     return () => { unsubscribe?.(); };
   }, [setConnectionState, reset, resetParameters, resetMission, resetFence, resetRally, resetLegacyConfig, resetCli, stopOverride, resetFlightControl, resetCalibration, clearMessages]);
-
-  // Batched telemetry handler (preferred - single IPC message, single store update)
-  const firstSeenVehicleKeyRef = useRef<string | null>(null);
 
   // Repainting the shared store is the expensive half of a telemetry batch:
   // the fleet store is a map write, but this one wakes the map, HUD and every
@@ -861,7 +865,7 @@ function App() {
       }
       const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
       if (shouldMirrorToSharedStore(vehicleKey, activeKey, firstSeenVehicleKeyRef.current)) {
-        flushShared(batch);
+        mirrorSensorBatch(batch, flushShared);
       }
     });
     return () => { unsubscribe?.(); };
