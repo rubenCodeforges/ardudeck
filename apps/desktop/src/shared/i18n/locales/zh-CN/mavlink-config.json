@@ -1746,6 +1746,12 @@
     "rtkFixed": "RTK 固定解",
     "rtkFloat": "RTK 浮点解",
     "sensorHealth": "传感器健康状态",
+    "sensorStatusAria": "{{name}}：{{status}}",
+    "statusDisabled": "已停用",
+    "statusHealthy": "正常",
+    "statusNoData": "无数据",
+    "statusNotPresent": "不存在",
+    "statusUnhealthy": "异常",
     "waiting": "正在等待遥测..."
   },
   "serialPortsTab": {
