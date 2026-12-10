@@ -224,5 +224,11 @@ export function buildLiveTelemetry(
     imuTemp: 0,
     gForce: 0,
     rssiDbm: 0,
+    // LQ isn't in RC_CHANNELS; render ArduPilot's "--" rather than a made-up value.
+    linkQuality: -1,
+    // Nav state isn't in the snapshot yet; show an empty waypoint, not demo data.
+    wpNumber: 0,
+    wpDistance: 0,
+    wpRelBearing: 0,
   };
 }

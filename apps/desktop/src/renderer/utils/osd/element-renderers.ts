@@ -52,6 +52,12 @@ export interface DemoTelemetry {
   windVertical: number;
   homeDirection: number;
   rssiDbm: number;
+  /** Receiver link quality 0-100 %, or -1 when the link doesn't report it. */
+  linkQuality: number;
+  /** Next waypoint: sequence number, distance (m), bearing relative to nose (deg). */
+  wpNumber: number;
+  wpDistance: number;
+  wpRelBearing: number;
   maxSpeed: number;
   mslAltitude: number;
   onTime: number;
@@ -94,6 +100,10 @@ export const DEFAULT_DEMO_VALUES: DemoTelemetry = {
   windVertical: 1.2,
   homeDirection: 45,
   rssiDbm: -62,
+  linkQuality: 100,
+  wpNumber: 1,
+  wpDistance: 250,
+  wpRelBearing: 30,
   maxSpeed: 22,
   mslAltitude: 450,
   onTime: 750,
@@ -242,6 +252,9 @@ export function renderElement(
     case 'rssi_dbm':
       renderRssiDbm(buffer, x, y, values.rssiDbm);
       break;
+    case 'link_quality':
+      renderLinkQuality(buffer, x, y, values.linkQuality);
+      break;
     case 'throttle':
       renderThrottle(buffer, x, y, values.throttle);
       break;
@@ -267,6 +280,9 @@ export function renderElement(
       break;
 
     // Mission
+    case 'waypoint':
+      renderWaypoint(buffer, x, y, values);
+      break;
     case 'vtx_channel':
       renderVtxChannel(buffer, x, y);
       break;
@@ -636,6 +652,11 @@ function renderRssiDbm(buffer: OsdScreenBuffer, x: number, y: number, dbm: numbe
   buffer.drawString(x + 1, y, str);
 }
 
+function renderLinkQuality(buffer: OsdScreenBuffer, x: number, y: number, lq: number): void {
+  buffer.setChar(x, y, SYM.LQ);
+  buffer.drawString(x + 1, y, lq < 0 ? ' --' : Math.round(lq).toString().padStart(3, ' '));
+}
+
 function renderThrottle(buffer: OsdScreenBuffer, x: number, y: number, throttle: number): void {
   buffer.setChar(x, y, SYM.THR);
   const thrStr = Math.round(throttle).toString().padStart(3, ' ');
@@ -679,6 +700,19 @@ function renderEscRpm(buffer: OsdScreenBuffer, x: number, y: number, rpm: number
   buffer.drawString(x + 1, y, str.padStart(6, ' '));
 }
 
+
+/** 8-way arrow glyph (iNav font: SYM.DIRECTION + 0..7, clockwise from up). */
+export function arrowGlyph(relBearingDeg: number): number {
+  const deg = ((relBearingDeg % 360) + 360) % 360;
+  return SYM.DIRECTION + (Math.round(deg / 45) % 8);
+}
+
+function renderWaypoint(buffer: OsdScreenBuffer, x: number, y: number, v: DemoTelemetry): void {
+  buffer.drawString(x, y, `W${Math.round(v.wpNumber).toString().padStart(2, ' ')}`);
+  buffer.setChar(x + 3, y, arrowGlyph(v.wpRelBearing));
+  buffer.drawString(x + 4, y, Math.round(v.wpDistance).toString().padStart(4, ' '));
+  buffer.setChar(x + 8, y, SYM.M);
+}
 
 function renderVtxChannel(buffer: OsdScreenBuffer, x: number, y: number): void {
   buffer.setChar(x, y, SYM.VTX_POWER);
