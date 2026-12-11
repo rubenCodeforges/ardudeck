@@ -1,0 +1,390 @@
+{
+  "flightBriefing": {
+    "batteries": "배터리",
+    "ceiling": "최고 고도 {{altitude}} AGL",
+    "distance": "거리",
+    "flightTime": "비행 시간",
+    "flightTimeDetail": "순항 속도 기준 추정치",
+    "gusts": "돌풍 {{speed}}",
+    "maxAltitude": "최대 고도",
+    "maxFromHome": "홈에서 최대 거리",
+    "reserve": "예비 전력",
+    "reserveDetail": "마지막 배터리 기준",
+    "setProfile": "비행 가능 시간 계산을 위해 기체 프로필을 설정하세요",
+    "unknown": "알 수 없음",
+    "usableEach": "개당 약 {{duration}} 사용 가능",
+    "wind": "바람",
+    "flightTimeWindDetail": "예보된 지상풍 맞바람 기준 (무풍 시 {{duration}}); 고고도에서는 바람이 더 강할 수 있어요",
+    "windBlocked": "맞바람 구간",
+    "windBlockedDetail": "이 구간들에서 예보된 풍속이 순항 속도 이상이라 기체가 경로를 유지할 수 없어요",
+    "flightTimeLayerWindDetail": "{{altitude}} 고도 바람 레이어 기준 ({{duration}} 무풍 시)"
+  },
+  "joystickSafety": {
+    "assign": "먼저 {{names}}을(를) 할당하세요",
+    "offTarget": "{{name}} (CH{{ch}}) 현재 {{pwm}}, 필요 값 {{want}}",
+    "channel": "CH{{n}}",
+    "role": {
+      "roll": "Roll",
+      "pitch": "Pitch",
+      "throttle": "Throttle",
+      "yaw": "Yaw"
+    },
+    "want": {
+      "centre": "약 {{pwm}} (중앙)",
+      "idle": "{{pwm}} 이하 (유휴)",
+      "zeroThrust": "약 {{pwm}} (추력 0)",
+      "radio": "약 {{pwm}} (조종기 값)",
+      "low": "{{pwm}} 이하 (낮음)",
+      "high": "{{pwm}} 이상 (높음)"
+    }
+  },
+  "osdCategories": {
+    "altitude": {
+      "description": "고도, MSL, 승강계",
+      "name": "고도 및 승강계"
+    },
+    "attitude": {
+      "description": "십자선, 수평선, Pitch, Roll, 방위",
+      "name": "자세"
+    },
+    "battery": {
+      "description": "전압, 전류, 용량, 효율",
+      "name": "배터리 및 전력"
+    },
+    "general": {
+      "description": "비행 모드, 경고, 기체 정보",
+      "name": "일반"
+    },
+    "gps": {
+      "description": "위성 수, HDOP, 좌표",
+      "name": "GPS"
+    },
+    "mission": {
+      "description": "VTX, 바람 표시기",
+      "name": "미션"
+    },
+    "radio": {
+      "description": "RSSI, Throttle 위치",
+      "name": "조종기 및 제어"
+    },
+    "sensors": {
+      "description": "온도, 중력가속도(G), ESC 데이터",
+      "name": "센서"
+    },
+    "speed": {
+      "description": "대지속도, 대기속도, 거리",
+      "name": "속도 및 거리"
+    },
+    "timers": {
+      "description": "비행 시간, 가동 시간, 남은 시간",
+      "name": "타이머"
+    }
+  },
+  "osdElements": {
+    "airspeed": {
+      "description": "피토관으로 측정한 지시 대기속도",
+      "name": "대기속도"
+    },
+    "altitude": {
+      "description": "지표면 / 홈 기준 고도",
+      "name": "고도 (AGL)"
+    },
+    "armed_status": {
+      "description": "ARMED 또는 DISARMED 상태 표시",
+      "name": "Arm 상태"
+    },
+    "artificial_horizon": {
+      "description": "자세 수평선 표시기",
+      "name": "인공 수평선"
+    },
+    "baro_temp": {
+      "description": "Barometer 센서 온도",
+      "name": "Barometer 온도"
+    },
+    "battery_cell_voltage": {
+      "description": "셀당 평균 전압",
+      "name": "셀 전압"
+    },
+    "battery_percent": {
+      "description": "배터리 잔여 충전량 백분율",
+      "name": "배터리 잔량 (%)"
+    },
+    "battery_voltage": {
+      "description": "전체 배터리 팩 전압",
+      "name": "배터리 전압"
+    },
+    "coordinates": {
+      "description": "두 줄로 표시되는 위도 및 경도",
+      "name": "좌표"
+    },
+    "craft_name": {
+      "description": "사용자가 설정한 기체 이름",
+      "name": "기체 이름"
+    },
+    "crosshairs": {
+      "description": "화면 중앙 기체 표시기",
+      "name": "십자선"
+    },
+    "current_draw": {
+      "description": "순간 소모 전류 (암페어)",
+      "name": "소모 전류"
+    },
+    "distance": {
+      "description": "홈 지점으로부터의 거리",
+      "name": "홈 거리"
+    },
+    "efficiency": {
+      "description": "km당 mAh 효율 표시기",
+      "name": "효율"
+    },
+    "esc_rpm": {
+      "description": "ESC Telemetry 기반 모터 RPM",
+      "name": "ESC RPM"
+    },
+    "esc_temp": {
+      "description": "전자 변속기(ESC) 온도",
+      "name": "ESC 온도"
+    },
+    "flight_time": {
+      "description": "Arming 이후 경과 시간",
+      "name": "비행 시간"
+    },
+    "flymode": {
+      "description": "현재 비행 모드 이름 (ANGLE, HORIZON 등)",
+      "name": "비행 모드"
+    },
+    "g_force": {
+      "description": "현재 중력가속도(G) 하중",
+      "name": "중력가속도 (G)"
+    },
+    "gps_hdop": {
+      "description": "수평 정밀도 저하율",
+      "name": "GPS HDOP"
+    },
+    "gps_sats": {
+      "description": "수신 중인 GPS 위성 수",
+      "name": "GPS 위성 수"
+    },
+    "heading": {
+      "description": "도(°) 단위 Compass 방위",
+      "name": "방위"
+    },
+    "heading_graph": {
+      "description": "그래픽 Compass 방위 테이프",
+      "name": "방위 그래프"
+    },
+    "home_direction": {
+      "description": "홈 방향을 가리키는 화살표",
+      "name": "홈 방향"
+    },
+    "horizon_sidebars": {
+      "description": "인공 수평선 측면 마커",
+      "name": "수평선 사이드바"
+    },
+    "imu_temp": {
+      "description": "IMU/Gyro 센서 온도",
+      "name": "IMU 온도"
+    },
+    "latitude": {
+      "description": "현재 위도 좌표",
+      "name": "위도"
+    },
+    "longitude": {
+      "description": "현재 경도 좌표",
+      "name": "경도"
+    },
+    "mah_drawn": {
+      "description": "총 소모된 mAh",
+      "name": "소모량 (mAh)"
+    },
+    "max_speed": {
+      "description": "비행 중 달성한 최고 속도",
+      "name": "최고 속도"
+    },
+    "messages": {
+      "description": "FC 상태 메시지 및 알림",
+      "name": "메시지"
+    },
+    "msl_altitude": {
+      "description": "평균 해수면 기준 고도",
+      "name": "MSL 고도"
+    },
+    "on_time": {
+      "description": "전원 인가 후 경과 시간",
+      "name": "가동 시간"
+    },
+    "pitch": {
+      "description": "도(°) 단위 항공기 Pitch 각도",
+      "name": "Pitch 각도"
+    },
+    "power_watts": {
+      "description": "순간 소비 전력",
+      "name": "소비 전력 (W)"
+    },
+    "remaining_flight_time": {
+      "description": "예상 남은 비행 시간",
+      "name": "남은 시간"
+    },
+    "roll": {
+      "description": "도(°) 단위 항공기 Roll/뱅크 각도",
+      "name": "Roll 각도"
+    },
+    "rssi": {
+      "description": "수신 신호 강도 표시 (%)",
+      "name": "RSSI"
+    },
+    "rssi_dbm": {
+      "description": "dBm 단위 신호 강도 (ELRS, Crossfire)",
+      "name": "RSSI (dBm)"
+    },
+    "rtc_time": {
+      "description": "실시간 시계 (현재 시각)",
+      "name": "RTC 시각"
+    },
+    "speed": {
+      "description": "대지속도",
+      "name": "대지속도"
+    },
+    "throttle": {
+      "description": "현재 Throttle 위치 백분율",
+      "name": "Throttle"
+    },
+    "throttle_gauge": {
+      "description": "시각적 Throttle 막대 게이지",
+      "name": "Throttle 게이지"
+    },
+    "vario": {
+      "description": "수직 속도 표시기 (상승/하강)",
+      "name": "승강계"
+    },
+    "vtx_channel": {
+      "description": "영상 송신기(VTX) 밴드/채널/출력",
+      "name": "VTX 채널"
+    },
+    "warnings": {
+      "description": "시스템 경고 (배터리 부족, GPS 끊김 등)",
+      "name": "경고"
+    },
+    "wind_horizontal": {
+      "description": "수평 풍속 및 풍향",
+      "name": "바람 (수평)"
+    },
+    "wind_vertical": {
+      "description": "수직 바람 성분",
+      "name": "바람 (수직)"
+    }
+  },
+  "radioPreflight": {
+    "firmwareFail": "ArduPilot {{major}}.{{minor}} 버전은 MAVLink를 통한 Stick 제어에 너무 오래되었어요 - FC를 4.6 이상으로 업데이트하세요. Telemetry는 계속 작동해요.",
+    "firmwarePass": "ArduPilot {{major}}.{{minor}} 버전은 MAVLink 조종기를 통한 Stick 제어를 지원해요.",
+    "firmwareUnknown": "아직 Firmware 버전을 확인할 수 없어요.",
+    "firmwareVersion": "Firmware가 조종기를 통한 RC 제어 지원",
+    "rcOverMavlink": "조종기 링크를 통한 Stick 제어",
+    "rcOverMavlinkFail": "기체가 조종기 링크로 들어오는 RC 신호를 무시하도록 설정되어 있어 Stick이 작동하지 않아요 (조종기 Failsafe). 수정 시 기존 수신기 프로토콜은 그대로 유지돼요.",
+    "rcOverMavlinkPass": "기체가 MAVLink 조종기를 통해 전달되는 RC 신호를 수락해요.",
+    "rssiSource": "링크 신호 강도 표시",
+    "rssiSourceFail": "신호 강도를 조종기 링크에서 가져오지 않아 RSSI가 비어 있거나 잘못 표시돼요.",
+    "rssiSourcePass": "기체가 링크 자체에서 조종기 신호 강도를 보고해요.",
+    "waitingParams": "Parameter 로드가 완료되기를 기다리는 중이에요."
+  },
+  "rcSourceArbiter": {
+    "joystickOwns": "조이스틱 제어가 RC 링크를 점유 중",
+    "slidersOwn": "가상 RC 슬라이더가 RC 링크를 점유 중",
+    "trainerOwnsSticks": "트레이너 세션 활성 중 - 트레이너가 Stick을 제어하고 있어요"
+  },
+  "receiverConstants": {
+    "hint": {
+      "CRSF": "저지연 디지털 링크. TBS Crossfire 및 ExpressLRS 수신기에서 사용해요.",
+      "FPORT": "FrSky F.Port는 단일 선에 SBUS + Telemetry를 결합해요.",
+      "GHST": "ImmersionRC Ghost 초저지연 프로토콜.",
+      "IBUS": "FlySky 디지털 프로토콜. 빈 UART RX 패드에 연결하세요.",
+      "MSP": "GCS/SITL 제어 전용. 실제 물리적 수신기에는 사용하지 마세요.",
+      "SBUS": "반전 시리얼 프로토콜. FrSky 및 RadioLink 수신기에 흔히 사용돼요. 일부 보드는 하드웨어 인버터가 필요해요.",
+      "SBUS_SHORT": "반전 시리얼 프로토콜. FrSky 및 RadioLink 수신기에 흔히 사용돼요.",
+      "SPEK2048": "Spektrum 위성 수신기. 먼저 송신기에 바인딩한 후 UART에 연결하세요.",
+      "SPEK2048_SHORT": "Spektrum 위성 수신기. 먼저 송신기에 바인딩하세요.",
+      "SRXL2": "Spektrum SRXL2 양방향 시리얼 프로토콜."
+    },
+    "receiverType": {
+      "NONE": "없음",
+      "SERIAL": "시리얼"
+    }
+  },
+  "rssiState": {
+    "noLink": "Telemetry 링크 없음",
+    "off": "기체에서 RSSI 보고가 꺼져 있어요 (RSSI_TYPE = 0)",
+    "unconfigured": "수신기가 연결되었지만 신호 강도를 보고하지 않아요. RSSI_TYPE을 수신기에 맞게 설정해야 해요 (CRSF/ELRS의 경우 3)."
+  },
+  "rubyOsd": {
+    "category": {
+      "Flight": "비행",
+      "GPS": "GPS",
+      "Grid": "그리드",
+      "Instruments": "계기",
+      "Link": "링크",
+      "Navigation": "항법",
+      "Power": "전력",
+      "System": "시스템",
+      "Video": "영상"
+    },
+    "element": {
+      "ahi_heading": "AHI 방위",
+      "air_speed": "대기속도",
+      "alt_graph": "고도 그래프",
+      "altitude": "고도",
+      "battery": "배터리",
+      "battery_cells": "배터리 셀",
+      "cpu_info": "CPU 정보",
+      "distance": "거리",
+      "efficiency": "효율",
+      "fc_temperature": "FC 온도",
+      "flight_mode": "비행 모드",
+      "flight_mode_change": "비행 모드 변경",
+      "gps_info": "GPS 정보",
+      "gps_position": "GPS 위치",
+      "grid_crosshair": "십자선",
+      "grid_diagonal": "대각선 그리드",
+      "grid_squares": "사각 그리드",
+      "grid_thirds": "삼분할선",
+      "ground_speed": "대지속도",
+      "heading": "방위",
+      "home": "홈",
+      "horizon": "수평선",
+      "instruments": "계기",
+      "link_quality_bars": "링크 품질 막대",
+      "link_quality_numbers": "링크 품질 수치",
+      "pitch": "Pitch",
+      "radio_interfaces": "조종기 인터페이스",
+      "radio_links": "조종기 링크",
+      "rc_rssi": "RC RSSI",
+      "signal_bars": "신호 막대",
+      "speed_alt": "속도 및 고도",
+      "speed_to_sides": "측면 속도 표시",
+      "throttle": "Throttle",
+      "time": "시간",
+      "time_lower": "시간 (하단)",
+      "total_distance": "총 거리",
+      "tx_power": "TX 출력",
+      "vehicle_radio_links": "기체 조종기 링크",
+      "vertical_speed": "수직 속도",
+      "video_bitrate_history": "영상 비트레이트 기록",
+      "video_mbps": "영상 Mbps",
+      "video_mode": "영상 모드",
+      "wind": "바람"
+    }
+  },
+  "stickAssign": {
+    "air": {
+      "pitch": "Pitch",
+      "roll": "Roll",
+      "throttle": "Throttle",
+      "yaw": "Yaw"
+    },
+    "ground": {
+      "pitch": "Pitch (미사용)",
+      "roll": "조향",
+      "throttle": "Throttle",
+      "yaw": "Yaw (미사용)"
+    }
+  }
+}

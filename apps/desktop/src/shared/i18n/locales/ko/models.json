@@ -1,0 +1,88 @@
+{
+  "layersEntry": {
+    "label": "3D 모델",
+    "tip": "모든 3D 뷰에 사용자 지정 3D 모델(glTF, KMZ, 3D Tiles, CityJSON, LAS/LAZ 포인트 클라우드)을 추가합니다"
+  },
+  "dialog": {
+    "title": "3D 모델",
+    "subtitle": "모든 3D 뷰에 표시되는 사용자 모델",
+    "import": "가져오기",
+    "importing": "가져오는 중...",
+    "importTip": "glTF/GLB, KMZ, 3D Tiles tileset.json, CityJSON 또는 LAS, LAZ, PLY 포인트 클라우드 파일을 선택하세요",
+    "failedTitle_one": "{{count}}개 파일을 가져오지 못했습니다",
+    "failedTitle_other": "{{count}}개 파일을 가져오지 못했습니다",
+    "dismiss": "닫기",
+    "needsPlacementHint_one": "{{count}}개 모델의 데이터에 위치 정보가 없습니다. 드롭한 위치(또는 지도 중심)에 배치되었습니다. 펼쳐서 위치를 설정하세요.",
+    "needsPlacementHint_other": "{{count}}개 모델의 데이터에 위치 정보가 없습니다. 드롭한 위치(또는 지도 중심)에 배치되었습니다. 펼쳐서 위치를 설정하세요.",
+    "emptyTitle": "아직 3D 모델이 없습니다",
+    "emptyHint": "파일을 가져오거나, 지도 위로 드래그하거나, 감시 폴더를 추가하세요.",
+    "warningsTitle_one": "확인할 가져오기 항목 {{count}}개",
+    "warningsTitle_other": "확인할 가져오기 항목 {{count}}개"
+  },
+  "row": {
+    "collapse": "접기",
+    "editPlacement": "위치 편집",
+    "placedByData": "데이터 위치로 배치됨",
+    "placedByHand": "수동으로 배치됨",
+    "fromFolder": "폴더에서 불러옴",
+    "needsPosition": "위치 설정 필요",
+    "hide": "3D 뷰에서 숨기기",
+    "show": "3D 뷰에서 표시",
+    "remove": "모델 제거",
+    "confirmRemove": "제거",
+    "removeWatchedTip": "이 모델은 감시 중인 폴더에서 불러왔습니다. 대신 폴더를 제거하거나 테이블을 편집하세요.",
+    "points_one": "{{formatted}}개 포인트",
+    "points_other": "{{formatted}}개 포인트",
+    "pointsThinned": "{{total}}개 중 {{shown}}개 포인트",
+    "pointsThinnedTip": "모든 3D 뷰를 부드럽게 유지하기 위해 대용량 포인트 클라우드는 균일하게 간소화됩니다"
+  },
+  "editor": {
+    "lat": "위도",
+    "lng": "경도",
+    "alt": "고도 (m)",
+    "altMode": "고도 기준",
+    "altModes": {
+      "amsl": "해발 고도",
+      "agl": "지표 고도",
+      "clamp": "지면 밀착"
+    },
+    "yaw": "Yaw (°)",
+    "pitch": "Pitch (°)",
+    "roll": "Roll (°)",
+    "scale": "배율",
+    "readOnlyNote": "이 모델은 감시 중인 폴더에서 불러왔습니다. 테이블(models.json, CSV 또는 GeoJSON)이 위치를 제어하므로 이동하려면 테이블을 편집하세요.",
+    "placeAtCentre": "지도 중심에 배치",
+    "placeAtCentreTip": "마지막으로 사용한 지도의 중심으로 모델을 이동합니다",
+    "adjustOnMap": "지도에서 조정",
+    "adjustOnMapTip": "2D 지도에서 모델 원점을 드래그하고 방위 핸들을 회전하세요"
+  },
+  "watch": {
+    "title": "감시 폴더",
+    "add": "폴더 추가",
+    "remove": "감시 중지",
+    "explain": "모델과 함께 models.json, CSV 또는 GeoJSON 테이블을 폴더에 넣으면 테이블에 따라 각 모델이 배치됩니다. 폴더나 테이블을 수정하면 실시간으로 다시 불러옵니다.",
+    "none": "감시 중인 폴더가 없습니다."
+  },
+  "toast": {
+    "imported_one": "모델 {{count}}개를 가져왔습니다",
+    "imported_other": "모델 {{count}}개를 가져왔습니다",
+    "failed_one": "{{count}}개 실패",
+    "failed_other": "{{count}}개 실패",
+    "needsPlacement_one": "{{count}}개에 위치 설정이 필요합니다",
+    "needsPlacement_other": "{{count}}개에 위치 설정이 필요합니다",
+    "details": "세부 정보",
+    "warnings_one": "경고 {{count}}개",
+    "warnings_other": "경고 {{count}}개"
+  },
+  "adjust": {
+    "hint": "{{name}} 조정 중: 점을 드래그해 이동하고 핸들을 돌려 회전하세요",
+    "edit": "값 편집",
+    "done": "완료"
+  },
+  "drop": {
+    "overlay": "드롭하여 3D 모델 추가"
+  },
+  "format": {
+    "pointCloud": "포인트 클라우드"
+  }
+}

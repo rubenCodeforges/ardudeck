@@ -1,0 +1,363 @@
+{
+  "appStore": {
+    "installFailed": "설치 실패",
+    "uninstallFailed": "제거 실패"
+  },
+  "ardupilotSitlStore": {
+    "browseFailed": "탐색 실패",
+    "downloadBinaryFailed": "{{track}} 바이너리 다운로드 실패",
+    "downloadFailed": "다운로드 실패",
+    "flightGearFailed": "FlightGear 실행 실패",
+    "model": {
+      "balancebot": "밸런스 봇",
+      "coax": "동축 콥터",
+      "hexa": "헥사콥터",
+      "plane": "고정익기 (기본)",
+      "quad": "쿼드 (기본)",
+      "quadPlus": "쿼드 플러스 (+)",
+      "rover": "로버 (기본)",
+      "sailboat": "세일보트",
+      "single": "싱글 콥터",
+      "skid": "스키드 스티어링",
+      "spoilers": "스포일러 장착 고정익기",
+      "vectored": "벡터드 (기본)",
+      "vectored6dof": "벡터드 6DOF",
+      "vtail": "V-테일 고정익기",
+      "glider": "글라이더"
+    },
+    "startFailed": "SITL 시작 실패"
+  },
+  "calibrationStore": {
+    "confirmPositionFailed": "위치 확인 실패",
+    "finalizing": "FC에서 Calibration을 마무리하는 중...",
+    "instructions": {
+      "compass": "기체를 모든 방향으로 회전시키세요",
+      "default": "화면에 표시된 안내를 따르세요",
+      "gyro": "기체를 완전히 정지 상태로 유지하세요",
+      "level": "기체를 수평면에 놓으세요",
+      "opflow": "무늬가 있는 표면 위에서 기체를 흔들리지 않게 유지하세요"
+    },
+    "loadFileFailed": "파일 불러오기 실패",
+    "loadSensorConfigFailed": "센서 설정 불러오기 실패",
+    "noTrackedParams": "FC에서 추적된 Parameter를 읽을 수 없어요",
+    "noTypeSelected": "선택된 Calibration 유형이 없어요",
+    "readParamsFailed": "Calibration Parameter 읽기 실패",
+    "saveDataFailed": "Calibration 데이터 저장 실패",
+    "savePersistentFailed": "영구 저장소에 저장 실패",
+    "saving": "Calibration 저장 중...",
+    "sensorMissing": "{{name}}에는 {{sensor}} 센서가 필요하지만 사용할 수 없어요",
+    "silentFailure": "FC가 성공을 보고했지만 Calibration Parameter가 변경되지 않았어요. Calibration이 조용히 실패했으니 다시 시도해 주세요.",
+    "startFailed": "Calibration 시작 실패",
+    "unsupportedProtocol": "{{name}}은(는) {{protocol}} 프로토콜에서 지원되지 않아요",
+    "verificationFailed": "검증 실패",
+    "waitingForFc": "FC 응답 대기 중..."
+  },
+  "cliStore": {
+    "rebooting": "보드 재부팅 중...",
+    "reconnecting": "보드에 다시 연결 중...",
+    "saveFailed": "설정 저장 실패",
+    "savedReconnected": "설정이 저장되었어요! 보드가 다시 연결되었어요.",
+    "savedReconnecting": "설정이 저장되었어요! 다시 연결 중...",
+    "savingConfig": "EEPROM에 설정 저장 중..."
+  },
+  "fenceStore": {
+    "clearFailed": "Geofence 지우기 실패",
+    "cleared": "FC에서 Geofence를 지웠어요",
+    "downloadFailed": "Geofence 다운로드 실패",
+    "downloaded": "FC에서 Geofence 항목 {{count}}개를 다운로드했어요",
+    "nothingToUpload": "업로드할 Geofence 항목이 없어요",
+    "uploadFailed": "Geofence 업로드 실패",
+    "uploaded": "FC에 Geofence 항목 {{count}}개를 업로드했어요"
+  },
+  "firmwareStore": {
+    "alreadyAirplane": "보드가 이미 고정익기로 설정되어 있어요",
+    "bootloaderFailed": "부트로더 진입 실패",
+    "cannotIdentify": "{{port}}에서 보드를 식별할 수 없어요. 보드를 수동으로 선택해 주세요.",
+    "checkingPlatform": "플랫폼 설정 확인 중...",
+    "configurationFailed": "설정 실패",
+    "configuredAirplane": "보드가 고정익기로 설정되었어요! 준비되면 다시 연결해 주세요.",
+    "configuringAirplane": "보드를 고정익기로 설정 중...",
+    "connectRetry": "연결 실패, {{seconds}}초 후 재시도...",
+    "connectingAttempt": "보드에 연결 중 (시도 {{attempt}}/{{max}})...",
+    "detectionFailed": "감지 실패",
+    "downloadFailed": "다운로드 실패",
+    "downloadingFirmware": "Firmware 다운로드 중...",
+    "fetchBoardsFailed": "보드 목록 가져오기 실패",
+    "fetchBoardsNoMessage": "보드 목록 가져오기 실패 (오류 메시지 없음)",
+    "fetchVersionsFailed": "버전 목록 가져오기 실패",
+    "fetchVersionsNoMessage": "버전 목록 가져오기 실패 (오류 메시지 없음)",
+    "noBoard": "연결된 보드가 없어요. 먼저 연결을 클릭하세요.",
+    "noBootloader": "{{port}}에서 STM32 부트로더를 찾을 수 없어요. 보드가 부트로더 모드인지 확인하세요.",
+    "noFile": "선택된 Firmware 파일이 없어요",
+    "noPortForReconnect": "재연결할 포트를 찾을 수 없어요",
+    "noUsbDevice": "감지된 USB 장치가 없어요. FC가 연결되어 있는지 확인하세요.",
+    "noVersion": "선택된 Firmware 버전이 없어요",
+    "probeFailed": "프로브 실패",
+    "readMixerFailed": "iNav 믹서 설정 읽기 실패",
+    "reconnectAfterFlashFailed": "Flash 후 연결할 수 없어요. USB-시리얼 칩을 물리적으로 뺐다가 다시 꽂아야 할 수 있어요. 보드를 연결 해제했다가 다시 연결한 후 Servo 마법사를 사용해 고정익기로 설정하세요.",
+    "savingEeprom": "EEPROM에 저장 중...",
+    "setPlatformFailed": "플랫폼 유형을 고정익기로 설정 실패",
+    "startingFlash": "Flash 시작 중...",
+    "vehicleTypeMismatch": "기체 유형 불일치: {{selected}}을(를) 선택했지만 선택한 버전은 {{version}}이에요. 기체와 버전을 다시 선택한 후 시도해 주세요.",
+    "waitingReboot": "보드 재부팅 대기 중 (6초)..."
+  },
+  "fleetRepoStore": {
+    "boundarySaved": "{{site}}에 경계가 저장되었어요",
+    "boundaryUnchanged": "마지막 스냅샷 이후 경계가 변경되지 않았어요",
+    "cannotIdentify": "기체를 식별할 수 없어요. 보관함의 \"작업 중\"에서 하나를 선택해 주세요.",
+    "deleteFailed": "기체를 삭제할 수 없어요",
+    "deleted": "기체가 삭제되었어요. 스냅샷은 기록에 남아 있어요.",
+    "firmwareMismatch": "해당 스냅샷은 {{snapshotFirmware}}에서 찍혔지만 이 기체는 {{liveFirmware}}을(를) 실행 중이에요. Parameter 이름은 비행 스택 간에 호환되지 않아요.",
+    "linkFailed": "연결 실패",
+    "linked": "기체가 연결되었어요. 스냅샷은 해당 기체 단위로 계속 저장돼요.",
+    "missionSaved": "{{site}}에 미션이 저장되었어요",
+    "missionUnchanged": "마지막 스냅샷 이후 미션이 변경되지 않았어요",
+    "newVehicleSaved": "새 기체 \"{{name}}\" 저장됨 (Parameter {{count}}개)",
+    "noChanges": "마지막 스냅샷 이후 변경 사항이 없어요",
+    "noMission": "스냅샷을 찍을 미션이 불러와지지 않았어요.",
+    "noParams": "스냅샷을 찍을 Parameter가 불러와지지 않았어요.",
+    "noSurveyPolygon": "지도에 스냅샷을 찍을 Survey 다각형이 없어요.",
+    "readSnapshotFailed": "보관함에서 스냅샷을 읽을 수 없어요.",
+    "renameFailed": "이름 변경 실패",
+    "restoredPartial": "{{applied}}개 복원됨, {{failed}}개 실패",
+    "restored_one": "Parameter {{count}}개 복원됨",
+    "restored_other": "Parameter {{count}}개 복원됨",
+    "snapshotFailed": "스냅샷 실패",
+    "snapshotSaved": "스냅샷 저장됨 (Parameter {{count}}개)",
+    "syncFailed": "동기화 실패",
+    "synced": "GitHub와 동기화되었어요",
+    "vaultUnavailable": "보관함을 사용할 수 없어요",
+    "wrongOwner": "해당 스냅샷은 연결된 기체가 아니라 {{owner}}의 것이에요. 이 기체의 기록에서 스냅샷을 열거나, 이 기체가 맞다면 \"작업 중\"을 {{owner}}(으)로 설정하세요."
+  },
+  "flightControlStore": {
+    "trainerActive": "트레이너 세션 활성 중 - 트레이너가 Stick을 제어하고 있어요"
+  },
+  "groupShapeStore": {
+    "description": {
+      "edgesOnly": "그룹의 양 끝만 둥글게 돌출되고, 가운데 게이지는 평평하게 유지돼요",
+      "roundedAll": "모든 원형 게이지가 각자의 원형으로 돌출돼요",
+      "square": "돌출 없는 평면 카드 - 기본 스타일"
+    },
+    "label": {
+      "edgesOnly": "둥글게 (양 끝만)",
+      "roundedAll": "둥글게 (모든 게이지)",
+      "square": "사각형"
+    }
+  },
+  "guideStore": {
+    "emptyFile": "빈 파일",
+    "importUnavailable": "가져오기를 사용할 수 없어요",
+    "noShapes": "파일에서 다각형이나 선을 찾을 수 없어요",
+    "noValidPoints": "추가할 유효한 지점이 없어요."
+  },
+  "legacyConfigStore": {
+    "loadFailed": "설정 불러오기 실패",
+    "rebooting": "보드 재부팅 중...",
+    "reconnecting": "보드에 다시 연결 중...",
+    "saveFailed": "설정 저장 실패",
+    "savedReconnect": "설정이 저장되었어요! 보드가 재부팅되었으니 다시 연결해 주세요.",
+    "savingConfig": "EEPROM에 설정 저장 중..."
+  },
+  "missionLibraryStore": {
+    "readFailed": "백업에서 해당 미션을 읽을 수 없어요",
+    "writeFailed": "백업에 쓸 수 없어요"
+  },
+  "missionStore": {
+    "clearFailed": "미션 지우기 실패",
+    "clearWaypointsFailed": "Waypoint 지우기 실패",
+    "cleared": "FC에서 미션을 지웠어요",
+    "clearedFromFc": "FC에서 미션을 지웠어요",
+    "downloadFailed": "미션 다운로드 실패",
+    "downloadedFromFcInto": "FC에서 Waypoint {{count}}개를 \"{{group}}\"(으)로 다운로드했어요",
+    "downloadedInto": "FC에서 Waypoint {{count}}개를 \"{{group}}\"(으)로 다운로드했어요",
+    "groupEmptySave": "이 그룹에 저장할 Waypoint가 없어요",
+    "groupEmptyUpload": "이 그룹에 업로드할 Waypoint가 없어요",
+    "mspNotSupported": "Waypoint 다운로드 실패 - MSP가 지원되지 않아요",
+    "noWaypointsOnFc": "FC에 Waypoint가 없어요",
+    "noWaypointsToUpload": "업로드할 Waypoint가 없어요 (모든 그룹이 선택 해제되었나요?)",
+    "recovered": "이전 세션에서 Waypoint {{count}}개를 복구했어요",
+    "savedToFile": "Waypoint {{count}}개를 파일에 저장했어요",
+    "uploadFailed": "미션 업로드 실패",
+    "uploadToVehicleFailed": "기체에 미션 업로드 실패",
+    "uploadWaypointsFailed": "Waypoint 업로드 실패",
+    "uploadedToFc": "FC에 Waypoint {{count}}개를 업로드했어요",
+    "uploadedToFlightController": "FC에 Waypoint {{count}}개를 업로드했어요",
+    "uploadedToVehicle": "기체에 Waypoint {{count}}개를 업로드했어요",
+    "vehicleMissionLabel": "기체 미션 @ {{stamp}}",
+    "fromVehicleGroup": "기체에서 가져옴 @ {{stamp}}",
+    "downloadedGroup": "다운로드됨 @ {{stamp}}",
+    "hazardBlocked": "업로드 차단됨: 경로가 위험 구역을 통과해요. 경로를 변경하거나 관리자 PIN으로 재정의하세요."
+  },
+  "modesWizardStore": {
+    "clearSlotFailed": "모드 슬롯 {{i}} 지우기 실패",
+    "eepromSaveFailed": "모드는 전송되었지만 EEPROM 저장에 실패했어요",
+    "loadFailed": "모드 불러오기 실패",
+    "loadFromFcFailed": "FC에서 모드 불러오기 실패",
+    "saveFailed": "모드 저장 실패",
+    "setModeFailed": "모드 {{i}} 설정 실패"
+  },
+  "moduleStore": {
+    "activationFailed": "활성화 실패",
+    "installFailed": "설치 실패",
+    "toggleFailed": "전환 실패",
+    "updateFailed": "업데이트 실패",
+    "updateFailedFor": "{{slug}} 업데이트 실패"
+  },
+  "orchestratorEngineStore": {
+    "addSourceFailed": "소스 추가 실패",
+    "startFailed": "멀티 기체 시작 실패"
+  },
+  "osdStore": {
+    "ardupilotFont": "ArduPilot은 업로드가 아니라 OSD_FONT Parameter를 통해 폰트를 선택해요",
+    "connectFcFirst": "먼저 FC에 연결해 주세요",
+    "connectFirst": "먼저 ArduPilot 또는 Betaflight/iNav FC에 연결해 주세요",
+    "connectForFont": "아날로그 폰트를 업로드하려면 Betaflight/iNAV 보드를 연결하세요",
+    "downloadingParams": "Parameter 다운로드 중...",
+    "fontUploadFailed": "폰트 업로드 실패: {{msg}}",
+    "fontUploaded": "폰트 업로드 완료 ({{count}}자), 적용하려면 FC를 재부팅하세요",
+    "loadFontFailed": "폰트 불러오기 실패",
+    "loadedFromFc": "FC에서 요소 {{count}}개를 불러왔어요",
+    "loadedFromScreen": "화면 {{screen}}에서 요소 {{resolved}}개를 불러왔어요",
+    "noConfig": "FC에서 반환된 OSD 설정이 없어요",
+    "noFont": "불러온 폰트가 없어요",
+    "noOsdParams": "이 보드에 OSD Parameter가 없어요 (OSD_TYPE을 설정했나요?)",
+    "readFailed": "읽기 실패: {{msg}}",
+    "reading": "FC에서 읽는 중...",
+    "unknownError": "알 수 없는 오류",
+    "unknownFont": "알 수 없는 기본 폰트: {{name}}",
+    "uploadFailed": "업로드 실패: {{msg}}",
+    "uploadedPartial": "{{confirmed}}/{{total}}개 업로드됨; {{failed}}개 확인되지 않음",
+    "uploadedSaved": "요소 {{count}}개를 업로드하고 FC에 저장했어요",
+    "uploadedToScreen": "화면 {{screen}}에 Parameter {{count}}개를 업로드했어요",
+    "uploadingFont": "FC NVM에 폰트 업로드 중...",
+    "uploadingLayout": "OSD 레이아웃 업로드 중...",
+    "uploadingParams": "Parameter {{count}}개 업로드 중..."
+  },
+  "parameterStore": {
+    "requestFailed": "Parameter 요청 실패",
+    "setFailed": "Parameter 설정 실패"
+  },
+  "pseudoTxStore": {
+    "enableFirst": "먼저 USB 송신기를 켜세요",
+    "linkLost": "기체 링크 끊김 - 조이스틱 제어 해제됨",
+    "needsMavlink": "연결된 MAVLink 기체가 필요해요",
+    "noBridge": "이 창에 SITL RC 브리지가 없어요 - 프레임이 어디로도 가지 않아요",
+    "overrideRejected": "링크에서 오버라이드를 거부했어요"
+  },
+  "px4SitlStore": {
+    "disconnecting": "중지된 SITL에서 연결 해제 중.",
+    "downloadFailed": "다운로드 실패",
+    "startFailed": "SITL 시작 실패"
+  },
+  "quickSetupStore": {
+    "applyFailed": "적용 실패",
+    "applyPresetFailed": "프리셋 적용 실패",
+    "changePlatformFailed": "플랫폼 유형 변경 실패",
+    "connectionLost": "설정 중 연결이 끊어졌어요. 다시 연결한 후 시도해 주세요.",
+    "noPreset": "선택된 프리셋이 없어요",
+    "notConnected": "FC에 연결되어 있지 않아요. 먼저 연결해 주세요.",
+    "platformChangeUnknown": "플랫폼 변경 중 알 수 없는 오류",
+    "reconnectFailed": "플랫폼 변경 후 재연결에 실패했어요. 수동으로 다시 연결한 후 시도해 주세요.",
+    "saveEepromFailed": "EEPROM에 저장 실패",
+    "setPidsFailed": "PID 설정 실패",
+    "setRatesFailed": "Rates 설정 실패",
+    "task": {
+      "checkPlatform": "플랫폼 확인 중",
+      "clearModes": "기존 모드 지우는 중",
+      "clearServoMixer": "Servo 믹서 지우는 중",
+      "exitCli": "CLI 모드 종료 중",
+      "failsafe": "Failsafe 설정 중",
+      "modes": "비행 모드 설정 중",
+      "motorMixer": "모터 믹서 설정 중",
+      "pids": "PID 설정 중",
+      "rates": "Rates 설정 중",
+      "saveEeprom": "EEPROM에 저장 중",
+      "saveReboot": "저장 및 재부팅 중",
+      "sendCli": "CLI 명령 전송 중",
+      "servoMixer": "Servo 믹서 설정 중"
+    }
+  },
+  "rallyStore": {
+    "clearFailed": "Rally Point 지우기 실패",
+    "cleared": "FC에서 Rally Point를 지웠어요",
+    "downloadFailed": "Rally Point 다운로드 실패",
+    "downloaded": "FC에서 Rally Point {{count}}개를 다운로드했어요",
+    "nothingToUpload": "업로드할 Rally Point가 없어요",
+    "uploadFailed": "Rally Point 업로드 실패",
+    "uploaded": "FC에 Rally Point {{count}}개를 업로드했어요"
+  },
+  "servoWizardStore": {
+    "changePlatformFailed": "플랫폼을 {{platform}}(으)로 변경할 수 없어요. iNav 2.0.0의 경우 iNav Configurator를 사용해 믹서 유형을 변경한 후 다시 연결해야 할 수 있어요.",
+    "checkSupportFailed": "Servo 지원 확인 실패. 다시 시도해 주세요.",
+    "firmwareTooOld": "이 Firmware에서는 Servo 설정이 지원되지 않아요. iNav 2.0.0은 너무 오래된 버전일 수 있으니 최신 버전으로 업데이트해 보세요.",
+    "multirotorNoServos": "멀티로터 모드에서는 이 보드에서 Servo 출력을 사용할 수 없어요. 이는 하드웨어 제한으로, 모든 FC 보드가 쿼드/헥사 설정 시 Servo 신호를 출력할 수 있는 것은 아니에요.",
+    "noServos": "감지된 Servo 출력이 없어요. 보드가 Servo를 지원하는지 확인하세요.",
+    "noServosGimbal": "이 보드에서 Gimbal 제어용으로 사용할 수 있는 Servo 출력이 없어요.",
+    "platformChangeError": "플랫폼 변경 오류: {{error}}. iNav Configurator를 사용해 믹서 유형을 변경해 보세요.",
+    "saveEepromFailed": "EEPROM에 저장 실패",
+    "setServoFailed": "Servo {{index}} 설정 실패",
+    "step": {
+      "aircraft": "항공기",
+      "aircraftDesc": "항공기 유형 선택",
+      "assign": "할당",
+      "assignDesc": "조종면에 Servo 매핑",
+      "endpoints": "Calibration",
+      "endpointsDesc": "Servo 한계값 조정",
+      "review": "저장",
+      "reviewDesc": "검토 및 저장",
+      "test": "테스트",
+      "testDesc": "Servo 움직임 확인"
+    },
+    "timeout": "시간 초과"
+  },
+  "signingStore": {
+    "enableFailed": "서명 활성화 실패",
+    "sendFailed": "FC로 전송 실패",
+    "setKeyFailed": "키 설정 실패"
+  },
+  "sitlStore": {
+    "bridgeStopped": "프로토콜 브리지가 중지되었어요.",
+    "cannotDeleteStandard": "표준 프로필은 삭제할 수 없어요",
+    "flightGearFailed": "FlightGear 실행 실패",
+    "nameExists": "이미 존재하는 프로필 이름이에요",
+    "noProfile": "선택된 프로필이 없어요",
+    "profileDescription": {
+      "Airplane": "비행기 믹서로 고정익기 테스트를 위해 사전 설정됨.",
+      "Default": "공장 기본값으로 새로 설치된 iNav. 일반 테스트용으로 사용하세요.",
+      "Quadcopter": "X 믹서로 쿼드 테스트를 위해 사전 설정됨."
+    },
+    "startFailed": "SITL 시작 실패",
+    "startingBridge": "프로토콜 브리지 시작 중...",
+    "startingInav": "iNav SITL 시작 중...",
+    "stoppingBridge": "프로토콜 브리지 중지 중...",
+    "waitingFlightGear": "FlightGear 초기화 대기 중 (15-30초)...",
+    "waitingXPlane": "X-Plane 초기화 대기 중 (10초)...",
+    "xplaneFailed": "X-Plane 실행 실패"
+  },
+  "surveyAreaStore": {
+    "readFailed": "보관함에서 해당 구역을 읽을 수 없어요",
+    "writeFailed": "보관함에 쓸 수 없어요"
+  },
+  "surveyStore": {
+    "emptyFile": "빈 파일",
+    "generateFailed": "가져온 구역에서 Survey를 생성할 수 없어요",
+    "generating": "Waypoint 생성 중...",
+    "generatorFailed": "생성기 실패: {{message}}",
+    "importUnavailable": "가져오기를 사용할 수 없어요",
+    "importing": "Survey 가져오는 중 - Waypoint 생성 중...",
+    "loading": "Survey 불러오는 중...",
+    "noShapes": "파일에서 다각형 경계나 선을 찾을 수 없어요",
+    "recomputing": "Waypoint {{count}}개 다시 계산 중...",
+    "reloadingArea": "저장된 구역 다시 불러오는 중..."
+  },
+  "swarmSitlStore": {
+    "startFailed": "스웜 시작 실패"
+  },
+  "weatherStore": {
+    "unavailable": "날씨 데이터를 사용할 수 없어요. 인터넷 연결을 확인하고 다시 시도하세요."
+  },
+  "windStore": {
+    "fetchFailed": "바람 데이터 가져오기 실패",
+    "unavailable": "바람 데이터를 사용할 수 없어요"
+  }
+}

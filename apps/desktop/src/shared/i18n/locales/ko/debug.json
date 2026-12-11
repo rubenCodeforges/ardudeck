@@ -1,0 +1,22 @@
+{
+  "debugConsole": {
+    "console": "콘솔",
+    "dockBottom": "하단에 도킹",
+    "dockLeft": "왼쪽에 도킹",
+    "dockRight": "오른쪽에 도킹",
+    "entries_one": "{{count}}개 항목",
+    "entries_other": "{{count}}개 항목",
+    "filter": {
+      "all": "전체",
+      "error": "오류",
+      "info": "정보",
+      "packet": "패킷"
+    },
+    "fix": "수정 ›",
+    "jumpToLatest": "↓ 최신 항목으로 이동(일시정지됨)",
+    "msgs_one": "메시지 {{count}}개",
+    "msgs_other": "메시지 {{count}}개",
+    "noLogEntries": "로그 항목이 없습니다",
+    "noMessages": "자동 조종 장치에서 받은 메시지가 없습니다"
+  }
+}

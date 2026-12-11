@@ -1,0 +1,203 @@
+{
+  "apply": {
+    "applied": "설정이 적용되었어요!",
+    "applying": "설정 적용 중...",
+    "applyingDesc": "FC에 {{name}} 프리셋을 적용하는 중...",
+    "errorDesc": "설정을 적용하는 중 오류가 발생했어요. 다시 시도하거나 뒤로 돌아갈 수 있어요.",
+    "failed": "설정 적용 실패",
+    "noPreset": "선택된 프리셋이 없어요.",
+    "platformMismatch": "플랫폼 불일치",
+    "platformMismatchDesc": "선택한 프리셋에는 \"{{required}}\" 플랫폼이 필요하지만, 현재 보드는 \"{{current}}\"(으)로 설정되어 있어요.",
+    "savedHint": "설정이 EEPROM에 저장되었어요. 전용 탭에서 개별 설정을 미세 조정하거나 지금 설정을 테스트할 수 있어요.",
+    "starting": "시작 중...",
+    "stepReconnect": "다시 연결한 뒤 프리셋 적용을 계속할게요",
+    "successDesc": "{{name}} 프리셋이 FC에 성공적으로 적용되었어요.",
+    "tasks": "설정 작업",
+    "verifyDirections": "Servo 방향을 테스트하세요 - Stick을 움직일 때 조종면이 올바른 방향으로 움직여야 해요",
+    "verifyMotor": "모터 출력이 연결되어 있고 올바른 방향으로 회전하는지 확인하세요",
+    "verifySafe": "비행 전 항상 안전한 환경에서 테스트하세요",
+    "verifyServoMixer": "<b>Servo Mixer</b> 탭을 열어 Servo가 올바른 FC 출력에 연결되어 있는지 확인하세요",
+    "verifyServos": "Servo 설정 확인"
+  },
+  "configReview": {
+    "applyConfiguration": "설정 적용",
+    "delaySeconds": "지연: {{value}}초",
+    "intro": "다음 설정이 FC에 적용돼요. 진행하기 전에 아래 설정을 검토하세요.",
+    "landingTimeout": "착륙 제한 시간: {{value}}초",
+    "modeItem": "{{channel}}의 {{mode}} ({{start}}-{{end}})",
+    "motorMixerMotors": "모터 믹서: 모터 {{n}}개",
+    "motorMixerQuadX": "모터 믹서: Quad X (모터 {{n}}개)",
+    "noPreset": "선택된 프리셋이 없어요. 뒤로 돌아가 프리셋을 선택하세요.",
+    "overwriteHint": "현재 설정을 보존하려면 먼저 백업해 두세요. 변경 사항은 즉시 EEPROM에 저장돼요.",
+    "overwriteWarning": "현재 설정을 덮어쓰게 돼요",
+    "pitchPid": "Pitch: P={{p}} I={{i}} D={{d}}",
+    "platformAirplane": "플랫폼: 고정익기",
+    "platformMultirotor": "플랫폼: 멀티로터",
+    "procedure": "절차: {{value}}",
+    "rollPid": "Roll: P={{p}} I={{i}} D={{d}}",
+    "servoMixerRules": "Servo 믹서: 규칙 {{n}}개",
+    "title": "검토: {{name}}",
+    "viaCli": "CLI 명령 사용",
+    "viaMsp": "MSP 프로토콜 사용",
+    "yawPid": "Yaw: P={{p}} I={{i}}"
+  },
+  "errorDetails": "오류 세부 정보",
+  "platformChange": {
+    "boardRebooting": "보드가 재부팅 중이에요. 자동으로 다시 연결을 시도하는 중...",
+    "changePlatform": "플랫폼 변경",
+    "changingTitle": "플랫폼 변경 중...",
+    "errorGeneric": "플랫폼을 변경하는 중 오류가 발생했어요.",
+    "failed": "플랫폼 변경 실패",
+    "pleaseWaitChanging": "플랫폼 유형을 변경하는 동안 잠시 기다려 주세요...",
+    "rebootingTitle": "FC 재부팅 중...",
+    "reconnecting": "다시 연결 중...",
+    "required": "필수",
+    "savingEeprom": "EEPROM에 저장 중...",
+    "savingTitle": "설정 저장 중...",
+    "settingType": "플랫폼 유형 설정 중...",
+    "stepReboot": "보드가 자동으로 재부팅돼요",
+    "stepSaved": "설정이 EEPROM에 저장돼요",
+    "stepTypeChanged": "FC의 플랫폼 유형이 변경돼요",
+    "waitingReboot": "FC가 재부팅되기를 기다리는 중...",
+    "waitingReconnection": "재연결 대기 중...",
+    "whatHappens": "플랫폼을 변경하면 어떻게 되나요?"
+  },
+  "pleaseWait": "잠시 기다려 주세요...",
+  "presetSelection": {
+    "bfFixedWingExperimental": "Betaflight의 고정익기 지원은 실험적이며 내비게이션 기능이 없어요.",
+    "bfGpsRescueHint": "Betaflight는 iNav의 내비게이션 모드 대신 <b>GPS Rescue</b>를 사용해요. 프리셋을 적용한 후 비상 복귀 기능을 위해 <b>GPS Rescue 탭</b>에서 GPS Rescue를 설정하세요.",
+    "bfNavNote": "<b>참고:</b> 내비게이션 프리셋(GPS 위치 유지, Waypoint, RTH)은 iNav에서만 사용할 수 있어요. GPS Rescue는 GPS Rescue 탭에서 별도로 설정하세요.",
+    "changeVehicleType": "기체 유형 변경",
+    "chooseDifferent": "다른 프리셋 선택",
+    "cliConfig": "CLI 설정 (레거시)",
+    "currentPlatform": "현재: {{name}}",
+    "fixedWingDesc": "고정익기, 플라잉 윙, 글라이더 및 기타 고정익 항공기",
+    "flashInav": "iNav Firmware Flash",
+    "gpsReturnHome": "GPS 홈으로 복귀",
+    "inavRecommendation": "고정익기, 플라잉 윙, 글라이더에는 완전한 내비게이션, 자동 이륙, Waypoint, 홈으로 복귀를 지원하는 <b>iNav Firmware</b>를 권장해요.",
+    "inavRecommended": "iNav 권장",
+    "modesCount": "모드 {{n}}개",
+    "mspConfig": "MSP 설정",
+    "multirotorDesc": "쿼드콥터, 헥사콥터 및 기타 멀티모터 항공기",
+    "oneClick": "원클릭 설정",
+    "oneClickPresetHint": "이 프리셋들은 검증된 전체 구성을 적용해요. 나중에 전용 탭에서 개별 설정을 언제든 미세 조정할 수 있어요.",
+    "oneClickVehicleHint": "각 프리셋은 PID, Rates, 비행 모드, Failsafe 설정을 포함한 검증된 전체 구성을 적용해요. 나중에 언제든 미세 조정할 수 있어요.",
+    "pids": "PID",
+    "platformChangeBadge": "플랫폼 변경",
+    "platformChangeDesc": "\"{{name}}\"에는 {{required}} 플랫폼이 필요하지만, 현재 보드는 {{current}}(으)로 설정되어 있어요.",
+    "platformChangeRequired": "플랫폼 변경 필요",
+    "presetsAvailable": "프리셋 {{n}}개 사용 가능",
+    "selectPresetHint": "프리셋을 선택해 PID, Rates, 비행 모드, Failsafe 설정을 <b>한 번에 모두</b> 구성하세요.",
+    "selectVehicle": "사용 가능한 프리셋을 보려면 기체 유형을 선택하세요",
+    "stepReconnect": "다시 연결한 뒤 설정 마법사를 계속 진행할게요",
+    "title": "빠른 설정",
+    "vehiclePresets": "{{vehicle}} 프리셋"
+  },
+  "presets": {
+    "beginner": {
+      "description": "입문을 위한 안전하고 안정적인 설정",
+      "name": "초보자",
+      "tip": "자동 수평 기능으로 제어하기 쉬워요. 낮은 Rates로 과도한 조작을 방지해 첫 비행에 딱 좋아요!"
+    },
+    "cinematic": {
+      "description": "촬영을 위한 초고속 안정감",
+      "name": "시네마틱",
+      "tip": "낮은 Rates + 높은 Expo로 아주 부드럽게 움직여요. 안정적인 촬영을 위한 GPS 위치 유지와 안전한 RTH가 포함돼요."
+    },
+    "flyingWing": {
+      "description": "엘레본 믹싱이 적용된 델타익 및 플라잉 윙",
+      "name": "플라잉 윙",
+      "tip": "엘레본 믹싱이 설정되어 있어요(CH3/CH4 좌우 Servo). 자동 이륙, RTH, Waypoint 내비게이션이 준비되어 있어요."
+    },
+    "freestyle": {
+      "description": "트릭과 부드러운 비행의 균형",
+      "name": "프리스타일",
+      "tip": "3단 스위치로 ANGLE/HORIZON/ACRO를 전환해요. AIRMODE로 Throttle 0에서도 플립 제어를 유지해요!"
+    },
+    "fwGlider": {
+      "description": "효율적인 활공 및 상승기류 비행",
+      "name": "글라이더",
+      "tip": "활공 효율에 최적화되었어요. 정밀한 조작을 위한 낮은 Rates와 상승기류용 활공 모드가 적용된 플라잉 윙 Servo 설정이에요."
+    },
+    "fwLongRange": {
+      "description": "FPV 미션을 위한 장거리 비행",
+      "name": "장거리 FPV",
+      "tip": "효율에 최적화된 플라잉 윙 설정이에요. Waypoint, 순항, RTH를 포함한 완전한 내비게이션 구성이 적용돼요."
+    },
+    "fwSport": {
+      "description": "숙련자를 위한 민첩한 일반 고정익기",
+      "name": "스포츠 플레인",
+      "tip": "곡예 비행을 위한 높은 Rates예요. 에일러론/엘리베이터/러더 구성이며 안정화 모드와 ACRO 모드를 전환할 수 있어요."
+    },
+    "fwTrainer": {
+      "description": "초보자를 위한 일반 고정익기",
+      "name": "연습기",
+      "tip": "기본 에일러론/엘리베이터/러더 구성이에요. 자동 수평이 날개를 안정적으로 유지해 고정익기 입문에 좋아요."
+    },
+    "longRange": {
+      "description": "GPS 안전 기능이 포함된 장거리 비행",
+      "name": "장거리",
+      "tip": "효율을 위한 보수적인 PID예요. 안전을 위한 GPS 순항 및 RTH와 쉬운 자세 복구를 위한 ANGLE 모드가 포함돼요."
+    },
+    "racing": {
+      "description": "스피드를 위한 빠른 응답성",
+      "name": "레이싱",
+      "tip": "최대 제어력을 위한 순수 ACRO 모드예요. 빠른 보정을 위한 높은 Rates와 추락 지점 찾기용 비퍼가 포함돼요!"
+    }
+  },
+  "summary": {
+    "action": "동작: {{value}}",
+    "aircraftType": "항공기 유형",
+    "delay": "지연: {{value}}초",
+    "elevonMixing": "플라잉 윙 엘레본 믹싱 (Servo 2개)",
+    "expo": "Expo: {{value}}%",
+    "maxRotation": "최대 회전 {{rollRate}}%",
+    "modeOnChannel": "{{channel}}의 {{mode}}",
+    "modesConfigured": "모드 {{n}}개 설정됨",
+    "pidResponse": "{{name}} 응답",
+    "pidTuning": "PID Tuning",
+    "pitchPid": "Pitch P: {{p}}, I: {{i}}, D: {{d}}",
+    "quadXLayout": "Quad X 모터 배치",
+    "rcRate": "RC Rate: {{value}}",
+    "rollPid": "Roll P: {{p}}, I: {{i}}, D: {{d}}",
+    "rollPitchRate": "Roll/Pitch Rate: {{value}}",
+    "singleMotor": "단일 모터",
+    "traditionalSetup": "일반 구성: 에일러론/엘리베이터/러더",
+    "yawPid": "Yaw P: {{p}}, I: {{i}}",
+    "yawRate": "Yaw Rate: {{value}}"
+  },
+  "transmitter": {
+    "allPrimaryResponding": "모든 기본 채널(Roll, Pitch, Throttle, Yaw)이 반응하고 있어요",
+    "applyRetry": "적용 후 다시 시도",
+    "applyingPreset": "<b>{{name}}</b> 프리셋 적용 중",
+    "channelsDetected": "{{n}}/4개 채널 감지됨",
+    "connected": "조종기 연결됨!",
+    "continue": "계속",
+    "fixReceiver": "수신기 설정 수정",
+    "loadingConfig": "FC에서 설정 불러오는 중...",
+    "noSignal": "RC 신호가 감지되지 않았어요",
+    "noSignalHint": "수신기가 올바르게 설정되지 않았을 수 있어요. 전원이 켜져 있고 조종기와 바인딩되어 있으며 올바른 프로토콜이 설정되어 있는지 확인하세요.",
+    "noneSelected": "선택 안 됨",
+    "notLoaded": "불러오지 않음",
+    "receiverConfiguration": "수신기 설정",
+    "receiverType": "수신기 유형",
+    "saveFailed": "수신기 설정을 저장하지 못했어요",
+    "selectUartHint": "수신기가 연결된 UART를 선택하세요. Serial RX는 하나의 포트에만 지정할 수 있어요.",
+    "serialRxPort": "Serial RX 포트",
+    "serialRxProtocol": "Serial RX 프로토콜",
+    "skip": "조종기 확인 건너뛰기 (권장하지 않음)",
+    "turnOnHint": "조종기 전원을 켜고 모든 Stick을 움직여 신호가 수신되는지 확인하세요.",
+    "wiggleEach": "남은 채널을 감지하려면 각 Stick을 움직이세요",
+    "wiggleSticks": "Stick을 움직여 보세요",
+    "workingHint": "조종기가 정상 작동하고 있어요. 설정 검토로 진행할 수 있어요."
+  },
+  "wizard": {
+    "pressAgainToDiscard": "설정을 취소하려면 다시 누르세요",
+    "stepApply": "적용",
+    "stepCheck": "확인",
+    "stepReview": "검토",
+    "stepSelect": "선택",
+    "subtitle": "한 번에 모든 항목 설정",
+    "title": "빠른 설정 마법사"
+  }
+}

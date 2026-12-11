@@ -1,0 +1,10 @@
+{
+  "useFleet": {
+    "fleetCount": "함대 ({{count}})"
+  },
+  "useModeRequest": {
+    "noResponse": "응답 없음",
+    "notSent": "전송되지 않음",
+    "rejected": "거부됨"
+  }
+}

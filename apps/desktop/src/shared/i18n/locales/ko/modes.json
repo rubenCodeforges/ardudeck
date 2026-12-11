@@ -1,0 +1,270 @@
+{
+  "auxChannelPicker": {
+    "current": "현재"
+  },
+  "auxChannels": {
+    "aux1": "보통 2단 스위치",
+    "aux10": "추가 채널",
+    "aux11": "추가 채널",
+    "aux12": "추가 채널",
+    "aux2": "주로 3단 스위치",
+    "aux3": "추가 스위치",
+    "aux4": "추가 스위치",
+    "aux5": "추가 채널 (노브/슬라이더)",
+    "aux6": "추가 채널 (노브/슬라이더)",
+    "aux7": "추가 채널",
+    "aux8": "추가 채널",
+    "aux9": "추가 채널"
+  },
+  "modeCard": {
+    "channel": "채널:",
+    "configure": "설정",
+    "configureTitle": "{{name}} 설정 구성",
+    "editMode": "모드 편집",
+    "essential": "필수",
+    "range": "범위:",
+    "removeMode": "모드 제거",
+    "unknownMode": "알 수 없는 모드"
+  },
+  "modeConfigStep": {
+    "correctPosition": "스위치가 올바른 위치에 있어요. 비행 중 이 모드가 활성화돼요.",
+    "essentialMode": "필수 모드",
+    "isActive": "{{name}} 활성화됨!",
+    "moveSwitch": "{{channel}}을(를) {{position}} 위치로 움직여 {{name}}이(가) 활성화되는지 확인하세요.",
+    "nextMode": "다음 모드",
+    "noMode": "설정할 모드가 없어요",
+    "reviewConfiguration": "설정 검토",
+    "switch": "스위치",
+    "testIt": "테스트해 보세요! 스위치를 전환해 활성화되는지 확인하세요:",
+    "tryNow": "지금 테스트해 보세요!",
+    "whenActivate": "언제 활성화되어야 하나요? (PWM 범위)",
+    "whichSwitch": "어떤 스위치로 이 모드를 활성화할까요?"
+  },
+  "modeFallback": "모드 {{id}}",
+  "modePresets": {
+    "airmode": {
+      "beginner": "고급 - Throttle이 0일 때도 완전한 Stick 제어력을 유지해요. 프리스타일 트릭과 플립에 필수적이며, 보통 항상 켜 둬요.",
+      "description": "Throttle 0에서도 완전 제어"
+    },
+    "angle": {
+      "beginner": "초보자 모드 - Stick을 놓으면 기체가 자동으로 수평을 잡아요. 최대 기울기 각도가 제한되어 비행 입문에 딱 좋아요!",
+      "description": "자동 수평"
+    },
+    "arm": {
+      "beginner": "안전 스위치 - 기체를 Arm/Disarm해요. 반드시 전용 스위치에 할당하세요! Armed 상태에서는 프로펠러가 언제든 회전할 수 있어요.",
+      "description": "모터 활성화"
+    },
+    "beeper": {
+      "beginner": "비행기 찾기 - 추락 후 기체를 쉽게 찾을 수 있도록 큰 비프음을 울려요. 키 큰 풀밭에 착륙했을 때 매우 유용해요!",
+      "description": "기체 찾기"
+    },
+    "blackbox": {
+      "beginner": "로그 기록 - 분석을 위해 비행 데이터를 SD 카드에 기록해요. PID Tuning이나 추락 원인 분석에 유용해요.",
+      "description": "비행 로그 기록"
+    },
+    "failsafe": {
+      "beginner": "비상 - Failsafe 동작(보통 착륙 또는 Disarm)을 실행해요. 일반적으로 신호가 끊기면 자동으로 활성화돼요.",
+      "description": "비상 착륙"
+    },
+    "flaperon": {
+      "beginner": "더 느린 착륙 접근을 위해 플래퍼론을 활성화해요. 에일러론이 아래로 내려가 플랩 역할을 해요.",
+      "description": "플랩 모드"
+    },
+    "gcsNav": {
+      "beginner": "GCS에서 내비게이션 명령(여기로 비행 등)을 보낼 수 있도록 허용해요.",
+      "description": "지상 제어"
+    },
+    "gimbalLevelTilt": {
+      "beginner": "기체 자세와 무관하게 Gimbal 틸트 축의 수평을 유지해요. 카메라 안정화에 유용해요.",
+      "description": "Gimbal 틸트 수평 유지"
+    },
+    "headingHold": {
+      "beginner": "현재 자기 방위를 유지해요. 직선 비행에 유용해요.",
+      "description": "방위 유지"
+    },
+    "homeReset": {
+      "beginner": "현재 위치를 새 홈 위치로 설정해요. 비행 세션 중 위치를 옮겼을 때 사용하세요.",
+      "description": "홈 위치 초기화"
+    },
+    "horizon": {
+      "beginner": "중급자 모드 - ANGLE처럼 Stick 중앙 부근에서는 수평을 잡지만, Stick을 끝까지 밀면 플립과 롤이 가능해요. ANGLE과 ACRO의 중간 단계예요.",
+      "description": "자동 수평 + ACRO"
+    },
+    "manual": {
+      "beginner": "안정화 없이 Servo/모터를 직접 제어해요. 숙련된 조종자 전용이에요!",
+      "description": "직접 제어"
+    },
+    "navAlthold": {
+      "beginner": "Barometer/GPS를 사용해 현재 고도를 유지해요. Throttle로 상승/하강 속도를 제어해요.",
+      "description": "고도 유지"
+    },
+    "navCourseHold": {
+      "beginner": "고도 제어를 허용하면서 현재 방위를 유지해요. 직선 비행에 좋아요.",
+      "description": "경로 유지"
+    },
+    "navCruise": {
+      "beginner": "고정익기 순항 모드 - 방위와 고도를 유지해요. 장거리 비행에 적합해요.",
+      "description": "크루즈 컨트롤"
+    },
+    "navLaunch": {
+      "beginner": "고정익기용 자동 이륙 시퀀스예요. 기체를 던지면 안전 고도까지 자동으로 상승해요.",
+      "description": "자동 이륙"
+    },
+    "navPoshold": {
+      "beginner": "GPS 위치 유지 - 기체가 제자리에 머물러요. 항공 촬영이나 잠시 멈춰야 할 때 좋아요.",
+      "description": "위치 유지"
+    },
+    "navRth": {
+      "beginner": "홈으로 복귀(Return To Home) - 기체가 안전 고도까지 상승해 이륙 지점으로 돌아와요. 필수 안전 기능이에요!",
+      "description": "홈으로 복귀"
+    },
+    "navWp": {
+      "beginner": "업로드된 Waypoint 미션을 실행해요. 기체가 각 Waypoint로 자동 비행해요.",
+      "description": "Waypoint 미션"
+    },
+    "prearm": {
+      "beginner": "안전 스위치 - Arming 전에 반드시 켜야 해요. 실수로 Arm되는 것을 방지해요.",
+      "description": "Pre-arm 체크"
+    },
+    "turnAssist": {
+      "beginner": "부드러운 선회를 위해 러더와 에일러론을 자동으로 연동해요. 고정익기 입문자에게 좋아요.",
+      "description": "협조 선회"
+    },
+    "turtle": {
+      "beginner": "모터 회전을 이용해 뒤집혀 추락한 기체를 다시 바로 세워요. 멀티로터 전용이에요.",
+      "description": "뒤집기"
+    },
+    "wpPlanner": {
+      "beginner": "비행 중 Stick 명령으로 Waypoint 계획을 활성화해요.",
+      "description": "미션 플래너"
+    }
+  },
+  "modesAdvancedEditor": {
+    "addFirstMode": "첫 번째 모드 추가",
+    "addMode": "모드 추가",
+    "auxChannel": "AUX 채널",
+    "essential": "필수",
+    "loadingModes": "모드 불러오는 중...",
+    "noModesConfigured": "설정된 모드 없음",
+    "noModesFound": "모드를 찾을 수 없음",
+    "noModesHint": "스위치 위치에 따른 기체 동작을 제어하려면 모드를 추가하세요.",
+    "noMoreModes": "사용 가능한 모드가 더 이상 없어요",
+    "pwmRange": "PWM 범위",
+    "searchModes": "모드 검색...",
+    "useMainSave": "변경 사항을 저장하려면 메인 저장 버튼을 사용하세요"
+  },
+  "modesWizard": {
+    "pressAgain": "설정을 취소하려면 다시 누르세요",
+    "stepCheck": "확인",
+    "stepConfigure": "구성",
+    "stepSave": "저장",
+    "stepStyle": "스타일",
+    "subtitle": "비행 모드를 설정하세요",
+    "title": "모드 설정 마법사"
+  },
+  "presets": {
+    "beginner": {
+      "description": "안전하고 간단함 - 입문에 적합",
+      "name": "초보자",
+      "tip": "기체가 항상 수평을 유지해요. 호버링과 기본 조작을 익히기에 딱 좋아요!"
+    },
+    "cinematic": {
+      "description": "촬영을 위한 초고속 안정감",
+      "name": "시네마틱",
+      "tip": "신호가 끊기면 NAV RTH가 기체를 홈으로 복귀시켜요(GPS 필요!). 장거리 촬영에 적합해요."
+    },
+    "fixedWing": {
+      "description": "내비게이션 기능이 있는 고정익기용",
+      "name": "고정익기",
+      "tip": "이륙 보조, RTH, Waypoint 내비게이션이 포함된 고정익기용 완전 설정이에요."
+    },
+    "freestyle": {
+      "description": "트릭과 부드러운 비행의 균형",
+      "name": "프리스타일",
+      "tip": "AUX2의 3단 스위치로 ANGLE/HORIZON/ACRO를 전환해요. 스위치 하나로 비행 스타일을 바꿔 보세요!"
+    },
+    "racing": {
+      "description": "스피드를 위한 빠른 응답성",
+      "name": "레이싱",
+      "tip": "최대 제어력을 위한 순수 ACRO 모드예요. AUX3의 비퍼로 추락 후 기체를 쉽게 찾을 수 있어요!"
+    }
+  },
+  "rangeSlider": {
+    "activeRange": "활성 범위",
+    "always": "항상",
+    "clickToSet": "클릭하여 범위 설정",
+    "dragHandles": "핸들 드래그",
+    "end": "끝:",
+    "high": "높음",
+    "hintAlways": "항상 켜짐",
+    "hintHigh": "스위치 위",
+    "hintLow": "스위치 아래",
+    "hintMid": "스위치 중간",
+    "low": "낮음",
+    "mid": "중간",
+    "start": "시작:",
+    "switchPosition": "스위치 위치",
+    "yourTransmitter": "조종기"
+  },
+  "rcChannelBar": {
+    "active": "활성",
+    "inactive": "비활성",
+    "rc": "RC:"
+  },
+  "reviewStep": {
+    "armMissing": "ARM 모드가 설정되지 않았어요!",
+    "armMissingHint": "ARM 모드가 없으면 기체를 Arm할 수 없어요. 뒤로 돌아가 스위치에 ARM을 추가하세요.",
+    "beforeFly": "비행 전 확인 사항:",
+    "configuredModes": "설정된 모드:",
+    "configured_one": "모드 {{count}}개를 설정했어요.",
+    "configured_other": "모드 {{count}}개를 설정했어요.",
+    "presetTitle": "{{name}} 프리셋",
+    "ready": "준비됨",
+    "saveToFc": "FC에 저장",
+    "saved": "설정이 저장되었어요!",
+    "savedHint": "모드 설정이 FC에 기록되었어요.",
+    "tipArm": "프로펠러를 제거한 안전한 공간에서 항상 ARM을 테스트하세요",
+    "tipAux": "AUX 스위치 위치를 다시 한 번 확인하세요",
+    "tipFailsafe": "Failsafe가 올바르게 설정되어 있는지 확인하세요",
+    "title": "설정 검토",
+    "usingPreset_one": "모드 {{count}}개가 포함된 {{name}} 프리셋 사용 중.",
+    "usingPreset_other": "모드 {{count}}개가 포함된 {{name}} 프리셋 사용 중."
+  },
+  "transmitterCheckStep": {
+    "armSwitch": "ARM 스위치를 전환하세요 (보통 AUX1)",
+    "channelsDetected": "채널 {{count}}개 감지됨!",
+    "confirm": "위의 시각화 화면에서 Stick과 스위치가 반응하는 것을 확인했어요",
+    "connectedHint": "조종기가 연결되었어요. 스위치를 움직여 AUX 채널을 감지하세요.",
+    "continue": "모드 설정으로 계속",
+    "leftStick": "왼쪽 Stick을 상하좌우로 움직이세요",
+    "noChannels": "감지된 채널이 없나요?",
+    "otherSwitches": "사용할 다른 스위치도 모두 움직여 보세요",
+    "quickCheck": "빠른 확인:",
+    "rightStick": "오른쪽 Stick을 상하좌우로 움직이세요",
+    "subtitle": "Stick을 움직이고 스위치를 전환해 신호가 수신되는지 확인하세요. 움직임이 감지되면 각 채널이 초록색으로 켜져요.",
+    "tipBound": "조종기 전원이 켜져 있고 수신기와 바인딩되어 있는지 확인하세요",
+    "tipProtocol": "설정에 올바른 수신기 프로토콜이 지정되어 있는지 확인하세요",
+    "tipReceiver": "수신기가 FC에 제대로 연결되어 있는지 확인하세요",
+    "tipReconnect": "FC 케이블을 뽑았다가 다시 연결해 보세요",
+    "title": "조종기 확인",
+    "waiting": "채널 움직임 대기 중...",
+    "waitingHint": "연결을 확인하려면 모든 Stick을 끝까지 움직여 보세요."
+  },
+  "transmitterVisualizer": {
+    "additionalSwitch": "추가 스위치",
+    "aux1": "스위치 (보통 ARM)",
+    "aux2": "스위치 또는 3단",
+    "leftHorizontal": "왼쪽 Stick 가로",
+    "leftVertical": "왼쪽 Stick 세로",
+    "rightHorizontal": "오른쪽 Stick 가로",
+    "rightVertical": "오른쪽 Stick 세로"
+  },
+  "welcomeStep": {
+    "manualSetup": "수동 설정",
+    "manualSetupHint": "모드를 하나씩 직접 설정 (고급)",
+    "newToFpv": "FPV가 처음이신가요?",
+    "newToFpvHint": "<b>초보자</b> 프리셋으로 시작해 보세요. 기체의 수평을 자동으로 유지해 주는 ANGLE 모드가 켜져 있어 입문에 딱 좋아요!",
+    "subtitle": "비행 스타일에 맞는 필수 모드를 빠르게 설정하려면 프리셋을 선택하고, 세밀하게 제어하려면 수동으로 설정하세요.",
+    "title": "비행 스타일 선택"
+  }
+}

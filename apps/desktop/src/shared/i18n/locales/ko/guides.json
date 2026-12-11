@@ -1,0 +1,68 @@
+{
+  "guideHost": {
+    "dontShowAgain": "가이드를 자동으로 다시 표시하지 않음",
+    "gotIt": "확인",
+    "stepOf": "{{step}} / {{total}}"
+  },
+  "guidesAndTours": {
+    "allMarkedUnseen": "모두 미확인으로 표시됨",
+    "guides": "가이드",
+    "offerWalkthroughs": "화면을 처음 열 때 안내를 표시",
+    "resetAll": "모두 초기화",
+    "title": "가이드 및 둘러보기",
+    "tours": "둘러보기"
+  },
+  "layoutsDemo": {
+    "workspace": "작업 공간 · {{name}}"
+  },
+  "registry": {
+    "grouping": {
+      "blurb": "지도 계기 하나를 다른 계기 위로 드래그하여 공용 카드로 도킹하세요. 항목을 다시 밖으로 드래그해 분리하거나 그룹 전체 크기를 한 번에 조절할 수 있습니다.",
+      "title": "계기 그룹화"
+    },
+    "mapSplit": {
+      "blurb": "지도의 분할 버튼으로 패널을 비전과 나란히 나눕니다. 구분선을 드래그해 크기를 조절하세요. 조종사 레이아웃은 합성 비전과 함께 이 상태로 시작합니다.",
+      "title": "지도와 비전 나란히 보기"
+    },
+    "workspaceLayouts": {
+      "blurb": "작업 공간 버튼으로 Pilot, FPV, Mission 간에 전환할 수 있으며, 각각 고유한 패널, 조종석 계기 및 분할 구성을 가집니다. 나만의 레이아웃을 저장하고 파일로 공유할 수도 있습니다.",
+      "title": "작업 공간 레이아웃"
+    },
+    "sitl": {
+      "title": "비행 전 시뮬레이션",
+      "blurb": "왼쪽 레일에서 SITL을 열고 기체를 선택해 단일 시뮬레이터를 실행하거나, 군집 모드로 전환해 함대를 실행하세요. ArduDeck이 처음 실행 시 Firmware를 다운로드하고 자동으로 연결합니다."
+    },
+    "crsf": {
+      "title": "ExpressLRS 백팩의 Telemetry",
+      "blurb": "ELRS Telemetry 모드를 WiFi로 설정하고 백팩 네트워크에 연결한 뒤 포트 14550에서 CRSF로 연결하세요. 항공기 설정을 바꾸지 않아도 모든 CRSF 수신기 뒤에서 동작합니다. 양방향 링크가 필요하면 대신 MAVLink 모드를 사용하세요."
+    },
+    "cargo": {
+      "title": "Cargo로 기능 추가",
+      "blurb": "Cargo 베이에는 추가할 수 있는 Cargo 목록이 표시되며, 각각 설치, 업데이트 또는 제거할 수 있습니다. 설치된 Cargo는 자체 화면과 카드를 앱에 추가합니다."
+    },
+    "adjust": {
+      "title": "비행 중 조정",
+      "blurb": "Telemetry 화면에서 비행 화면을 벗어나지 않고 목표 속도, 고도 및 Loiter 반경을 변경할 수 있습니다. Loiter 반경 변경은 쓰기 전에 검토 화면으로 표시됩니다."
+    },
+    "language": {
+      "title": "원하는 언어로 ArduDeck 사용",
+      "blurb": "설정, 구성, 언어: English, Deutsch, Español, Français, Türkçe, 简体中文, 繁體中文, Українська(베타). 시스템 설정은 컴퓨터 언어를 따릅니다."
+    }
+  },
+  "splitDemo": {
+    "split": "분할",
+    "synthetic": "합성"
+  },
+  "releaseDemos": {
+    "launch": "실행",
+    "connected": "연결됨",
+    "install": "설치",
+    "installed": "설치됨",
+    "speed": "속도",
+    "altitude": "고도",
+    "radius": "Loiter 반경",
+    "review": "검토",
+    "language": "언어",
+    "system": "시스템"
+  }
+}

@@ -1,0 +1,209 @@
+{
+  "legacyConfigView": {
+    "badge": "레거시 CLI",
+    "configError": "구성 오류",
+    "howItWorks": "<b>작동 방식:</b> 변경 사항은 CLI 명령으로 즉시 전송돼요. CLI 터미널에서 전송되는 명령을 확인하세요. 완료되면 \"EEPROM에 저장\"을 클릭해 변경 사항을 유지하세요 (보드가 재부팅돼요).",
+    "loading": "CLI에서 구성 불러오는 중...",
+    "notConnected": "구성하려면 레거시 보드에 연결하세요",
+    "reboot": {
+      "done": "저장 완료",
+      "error": "저장 실패",
+      "rebooting": "보드 재부팅 중",
+      "reconnecting": "다시 연결 중",
+      "saving": "구성 저장 중"
+    },
+    "runningDump": "dump 명령 실행 중",
+    "saveAndReboot": "저장 및 재부팅",
+    "saveConfirmBody": "모든 변경 사항을 FC에 저장하고 <b>보드를 재부팅</b>해요. 재부팅이 완료된 후 다시 연결해야 해요.",
+    "saveConfirmTitle": "EEPROM에 저장할까요?",
+    "saveToEeprom": "EEPROM에 저장",
+    "subtitle": "CLI 명령을 통한 구성 (F3 보드)",
+    "tabs": {
+      "mixer": "믹서",
+      "modes": "모드",
+      "pid": "PID",
+      "rates": "Rates",
+      "servo": "Servo"
+    },
+    "unsavedChanges": "저장되지 않은 변경 사항"
+  },
+  "legacyMixerTab": {
+    "addMotor": "모터 추가 ({{count}}/{{max}})",
+    "addServoRule": "Servo 규칙 추가 ({{count}}/{{max}})",
+    "description": "모터와 Servo가 FC 출력에 어떻게 반응할지 정의해요. 값 범위는 -1.0에서 1.0까지예요. 변경 사항은 즉시 전송돼요.",
+    "inputSource": "입력 소스",
+    "mixStrength": "믹스 강도:",
+    "motorMixerTab": "모터 믹서 ({{count}})",
+    "motorN": "모터 {{index}}",
+    "noMotorRules": "모터 믹서 규칙을 찾을 수 없어요.",
+    "noMotorRulesHint": "고정익 항공기에서는 정상적인 상태예요.",
+    "noServoRules": "Servo 믹서 규칙을 찾을 수 없어요.",
+    "noServoRulesHint": "FC 출력으로 Servo를 제어하려면 규칙을 추가하세요.",
+    "outputChannel": "출력 채널",
+    "pitch": "Pitch",
+    "rateLabel": "비율:",
+    "ratePercent": "비율 (%)",
+    "removeMotor": "모터 믹서 제거",
+    "removeServoRule": "Servo 믹서 규칙 제거",
+    "roll": "Roll",
+    "ruleN": "규칙 #{{index}}",
+    "servoMixerTab": "Servo 믹서 ({{count}})",
+    "servoN": "Servo {{index}}",
+    "sourceN": "소스 {{index}}",
+    "sources": {
+      "rcAux1": "RC AUX 1",
+      "rcAux2": "RC AUX 2",
+      "rcAux3": "RC AUX 3",
+      "rcAux4": "RC AUX 4",
+      "rcPitch": "RC Pitch",
+      "rcRoll": "RC Roll",
+      "rcThrottle": "RC Throttle",
+      "rcYaw": "RC Yaw",
+      "stabPitch": "안정화 Pitch",
+      "stabRoll": "안정화 Roll",
+      "stabThrottle": "안정화 Throttle",
+      "stabYaw": "안정화 Yaw"
+    },
+    "speed": "속도",
+    "targetServo": "대상 Servo",
+    "throttle": "Throttle",
+    "title": "믹서 구성",
+    "yaw": "Yaw"
+  },
+  "legacyModesTab": {
+    "activationRange": "활성화 범위",
+    "activeModes": "활성 모드 ({{count}})",
+    "clickToEnable": "#{{index}} - 클릭하여 활성화",
+    "description": "각 비행 모드를 활성화할 AUX 스위치 위치를 설정해요. 범위 핸들을 드래그하거나 값을 직접 입력하세요. 비활성화하려면 둘 다 900으로 설정하세요.",
+    "disableMode": "모드 비활성화",
+    "disabledModes": "비활성 ({{count}})",
+    "mode": "모드",
+    "modeDescriptions": {
+      "m0": "모터 활성화",
+      "m1": "자동 수평 모드",
+      "m10": "홈으로 복귀",
+      "m11": "GPS 위치 유지",
+      "m12": "직접 패스스루",
+      "m13": "내 쿼드 찾기",
+      "m19": "OSD 전환",
+      "m2": "하이브리드 자동 수평 + Acro",
+      "m20": "Telemetry 활성화",
+      "m26": "비행 데이터 로그 기록",
+      "m27": "비상 Failsafe",
+      "m28": "Waypoint 미션",
+      "m3": "고도 유지",
+      "m35": "플래페론 제어",
+      "m36": "협조 선회",
+      "m38": "Servo 자동 트림",
+      "m39": "카메라 제어 1",
+      "m40": "카메라 제어 2",
+      "m41": "카메라 제어 3",
+      "m45": "크루즈 컨트롤",
+      "m46": "멀티로터 브레이킹",
+      "m5": "Compass 방위 유지",
+      "m6": "헤드리스 모드",
+      "m7": "헤드프리 기준 방향 조정"
+    },
+    "modeN": "모드 {{id}}",
+    "noRules": "AUX 모드 규칙을 찾을 수 없어요.",
+    "switchChannel": "스위치 채널",
+    "title": "비행 모드 구성",
+    "unknownMode": "알 수 없는 모드"
+  },
+  "legacyPidTab": {
+    "axis": {
+      "pitch": "Pitch",
+      "roll": "Roll",
+      "yaw": "Yaw"
+    },
+    "dHint": "오버슈트 감쇠",
+    "dLabel": "D - 미분",
+    "ffHint": "Stick 움직임 예측",
+    "ffLabel": "FF - 피드 포워드",
+    "iHint": "시간 경과에 따른 드리프트 보정",
+    "iLabel": "I - 적분",
+    "infoFixedWing": "<b>레거시 CLI 모드 (고정익):</b> 변경 사항은 CLI 명령으로 즉시 전송돼요. 완료되면 \"EEPROM에 저장\"을 클릭해 변경 사항을 유지하세요.",
+    "infoMultirotor": "<b>레거시 CLI 모드 (멀티로터):</b> 변경 사항은 CLI 명령으로 즉시 전송돼요. 완료되면 \"EEPROM에 저장\"을 클릭해 변경 사항을 유지하세요.",
+    "levelDHint": "진동 감소",
+    "levelDLabel": "D - 감쇠",
+    "levelIHint": "시간이 지나도 수평 유지",
+    "levelPHint": "자동 수평 복원 강도",
+    "levelPLabel": "P - 강도",
+    "levelTitle": "수평 (Angle 모드)",
+    "noData": "불러온 PID 데이터가 없어요. 먼저 dump 명령을 실행하세요.",
+    "pHint": "Stick 입력에 대한 반응성",
+    "pLabel": "P - 비례",
+    "presets": {
+      "beginner": {
+        "description": "부드럽고 관대함 - 입문 연습에 적합해요",
+        "name": "초보자"
+      },
+      "cinematic": {
+        "description": "영상 촬영을 위한 초부드러운 세팅",
+        "name": "시네마틱"
+      },
+      "freestyle": {
+        "description": "트릭을 위한 민첩하고 부드러운 세팅",
+        "name": "프리스타일"
+      },
+      "racing": {
+        "description": "고속 비행을 위한 빠르고 정밀한 세팅",
+        "name": "레이싱"
+      }
+    },
+    "profileNamePlaceholder": "프로필 이름...",
+    "quickPresets": "빠른 프리셋",
+    "saveAsProfile": "+ 현재 설정을 프로필로 저장",
+    "saveDialogTitle": "현재 PID를 프로필로 저장",
+    "yourProfiles": "내 프로필"
+  },
+  "legacyRatesTab": {
+    "expoHint": "중앙 Stick 감도",
+    "globalSettings": "전역 설정",
+    "info": "<b>레거시 CLI 모드:</b> 변경 사항은 CLI 명령으로 즉시 전송돼요. 완료되면 \"EEPROM에 저장\"을 클릭해 변경 사항을 유지하세요.",
+    "maxRate": "최대: <v>{{rate}}°/s</v>",
+    "noData": "불러온 Rates 데이터가 없어요. 먼저 dump 명령을 실행하세요.",
+    "presets": {
+      "beginner": {
+        "description": "느리고 예측 가능함 - 입문 연습에 적합해요"
+      },
+      "cinematic": {
+        "description": "촬영을 위한 초부드러운 세팅"
+      },
+      "freestyle": {
+        "description": "트릭과 플로우의 균형"
+      },
+      "racing": {
+        "description": "고속 비행을 위한 빠르고 민첩한 세팅"
+      }
+    },
+    "rateHint": "최대 회전 속도",
+    "rcRate": "RC Rate",
+    "rcRateHint": "전체 Stick 감도 배율",
+    "responseCurve": "응답 곡선",
+    "saveDialogTitle": "현재 Rates를 프로필로 저장",
+    "stick": "Stick",
+    "throttleExpo": "Throttle Expo",
+    "throttleExpoHint": "Throttle 곡선",
+    "throttleMid": "Throttle Mid",
+    "throttleMidHint": "호버링 지점",
+    "tpaBreakpoint": "TPA 시작점",
+    "tpaBreakpointHint": "TPA가 시작되는 Throttle 수준",
+    "tpaDescription": "고속 비행 중 진동을 방지하기 위해 높은 Throttle에서 PID 강도를 줄여줘요.",
+    "tpaRate": "TPA 비율",
+    "tpaRateHint": "최대 Throttle에서 PID를 줄이는 비율",
+    "tpaTitle": "Throttle PID 감쇠 (TPA)"
+  },
+  "legacyServoTab": {
+    "description": "각 Servo의 최소/최대/중립 위치와 속도를 구성해요. 레거시 F3 보드 범위: 750-2250μs. 변경 사항은 즉시 전송돼요.",
+    "fullRange": "전체 범위",
+    "maximum": "최대값",
+    "minimum": "최소값",
+    "noConfigs": "Servo 구성을 찾을 수 없어요.",
+    "noConfigsHint": "구성을 불러오려면 dump 명령을 실행하세요.",
+    "resetDefault": "기본값으로 초기화",
+    "safeRange": "안전 범위",
+    "title": "Servo 엔드포인트 구성",
+    "travel": "이동 범위: {{range}}μs"
+  }
+}

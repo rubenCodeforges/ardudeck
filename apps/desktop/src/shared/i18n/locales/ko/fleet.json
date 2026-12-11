@@ -1,0 +1,110 @@
+{
+  "draggableFleetActions": {
+    "title": "Fleet 작업"
+  },
+  "fleetContextMenu": {
+    "addToFleet": "Fleet에 추가",
+    "alt": "고도",
+    "chipTip": "{{label}} (m)",
+    "commandVehicle": "이 기체에 명령",
+    "createLeader": "리더 생성",
+    "currentShape": "{{label}} (현재)",
+    "disband": "Fleet 해산",
+    "disbandTip": "이 Fleet을 해산합니다 - 윙맨들은 수동 제어로 돌아갑니다",
+    "formUp_one": "자유 드론 {{count}}대 편대 구성",
+    "formUp_other": "자유 드론 {{count}}대 편대 구성",
+    "formationShape": "편대 대형",
+    "gap": "간격",
+    "join": "{{label}}에 합류",
+    "leadsFleet": "Fleet 리더",
+    "leave": "Fleet 이탈",
+    "leaveTip": "Fleet에서 {{label}} 제외 - 나머지는 편대를 유지합니다",
+    "reformShape": "재편성: {{label}}",
+    "startMission": "임무 시작",
+    "takeOffFleet": "Fleet 이륙"
+  },
+  "fleetCoordination": {
+    "alt": "고도",
+    "altitudeTip": "이륙 고도 (m)",
+    "collapseFleet": "Fleet 접기",
+    "engineError": "엔진 오류",
+    "engineReportTip": "조정 엔진의 최신 보고서 (그룹 이륙 / 임무 시작)",
+    "expandFleet": "Fleet 펼치기",
+    "fleet": "Fleet",
+    "leaderModeTip": "{{label}} 모드",
+    "reformTip": "{{label}}의 Fleet 재편성: {{shape}}",
+    "startMission": "임무 시작",
+    "startMissionTip": "{{label}}은(는) 업로드된 임무를 AUTO로 비행하고, 윙맨들은 편대를 유지하며 따라갑니다",
+    "startMissions": "임무 시작 ({{count}})",
+    "startMissionsTip": "각 기체에 할당된 WP 그룹을 업로드하고 {{count}}개 임무를 모두 AUTO로 시작합니다",
+    "takeOff": "이륙",
+    "takeOffAll": "모두 이륙",
+    "takeOffAllTip": "연결된 모든 기체가 함께 Arm하고 {{alt}} m까지 상승합니다",
+    "takeOffFleetTip": "{{label}}의 Fleet만 Arm하고 {{alt}} m까지 상승합니다"
+  },
+  "fleetDisclosure": {
+    "collapseAll": "모두 접기",
+    "collapseEveryTip": "모든 Fleet 접기",
+    "expandAll": "모두 펼치기",
+    "expandEveryTip": "모든 Fleet 펼치기",
+    "fleets": "Fleet 목록"
+  },
+  "fleetGroupActions": {
+    "arm": "Arm",
+    "confirmArm_one": "기체 {{count}}대를 Arm할까요?",
+    "confirmArm_other": "기체 {{count}}대를 Arm할까요?",
+    "confirmDisarm_one": "기체 {{count}}대를 Disarm할까요?",
+    "confirmDisarm_other": "기체 {{count}}대를 Disarm할까요?",
+    "confirmRtl_one": "기체 {{count}}대를 홈으로 복귀(RTL)시킬까요?",
+    "confirmRtl_other": "기체 {{count}}대를 홈으로 복귀(RTL)시킬까요?",
+    "confirmStart_one": "기체 {{count}}대의 임무를 시작할까요?",
+    "confirmStart_other": "기체 {{count}}대의 임무를 시작할까요?",
+    "selected": "{{count}}대 선택됨",
+    "start": "시작"
+  },
+  "fleetStrip": {
+    "collapseFleet": "Fleet 접기",
+    "deselectTip": "{{label}} - 클릭하여 선택 해제",
+    "dragHere": "기체를 여기로 드래그하세요",
+    "dropToRemove": "Fleet에서 제거하려면 여기에 놓으세요",
+    "expandFleet": "Fleet 펼치기",
+    "fleet": "Fleet",
+    "identityTip": "{{airframe}} - {{state}} (클릭하여 식별 색상 설정)",
+    "lead": "리더",
+    "orders": "명령",
+    "selectTip": "그룹 명령을 위해 선택",
+    "setColour": "색상 {{color}} 설정",
+    "unassigned": "미할당",
+    "vehicleTip": "{{label}} - {{mode}}",
+    "vehicleTipArmed": "{{label}} - {{mode}} - ARMED"
+  },
+  "formationGlyphs": {
+    "box": "박스 (격자)",
+    "column": "종대 (일렬)",
+    "diamond": "다이아몬드",
+    "echelonLeft": "좌측 사선대",
+    "echelonRight": "우측 사선대",
+    "line": "횡대 (병렬)",
+    "survey": "Survey 편대 (넓은 간격)",
+    "vee": "V자 편대 (델타)"
+  },
+  "heartbeatDot": {
+    "none": "아직 Heartbeat 없음",
+    "receiving": "Heartbeat 수신 중",
+    "stale": "{{seconds}}초 동안 Heartbeat 없음"
+  },
+  "missionPathsToggle": {
+    "all": "모든 기체 경로",
+    "allTip": "모든 기체의 비행 경로 그리기 (선택된 기체는 실선, 나머지는 흐리게)",
+    "selected": "선택된 기체만",
+    "selectedTip": "선택된 기체의 비행 경로만 그리기",
+    "title": "임무 경로"
+  },
+  "mesh": {
+    "hops_one": "{{count}} 홉",
+    "hops_other": "{{count}} 홉",
+    "noRoute": "메시 없음",
+    "unreachableTip": "지상 노드에서 이 기체까지의 메시 경로가 없습니다",
+    "pathTip": "메시: 지상 노드까지 {{hops}} 홉, 최저 링크 비용 {{cost}}"
+  }
+}

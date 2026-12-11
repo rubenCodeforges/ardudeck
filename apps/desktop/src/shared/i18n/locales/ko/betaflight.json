@@ -1,0 +1,19 @@
+{
+  "dashboard": {
+    "accCalStarted": "Accelerometer Calibration이 시작되었습니다. 보드를 움직이지 마세요!",
+    "armedBadge": "ARMED",
+    "calibrateAcc": "ACC Calibration",
+    "connectedOn": "{{board}}의 {{variant}} {{version}}",
+    "cpuLoad": "CPU 부하",
+    "cycleTime": "사이클 시간",
+    "disarmedBadge": "DISARMED",
+    "fix": "Fix",
+    "lastUpdate": "마지막 업데이트: {{time}}",
+    "rebootConfirm": "FC를 재부팅할까요?",
+    "refreshPorts": "포트 새로고침",
+    "startTelemetry": "Telemetry 시작",
+    "stopTelemetry": "Telemetry 중지",
+    "subtitle": "Betaflight, iNav 또는 Cleanflight 보드에 연결",
+    "used": "사용됨"
+  }
+}
