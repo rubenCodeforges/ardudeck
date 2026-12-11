@@ -1,0 +1,16 @@
+{
+  "detachedRoot": {
+    "closeTitle": "이 창을 닫고 ArduDeck으로 돌아가기",
+    "dockBack": "다시 도킹",
+    "keepOnTop": "이 창을 ArduDeck 위에 항상 표시",
+    "missing": "(없음)",
+    "notRegistered": "componentId <code>{{id}}</code>가 등록되지 않았습니다.",
+    "pinned": "맨 위에 고정됨, 클릭하여 고정 해제",
+    "toggleOnTop": "항상 위 전환",
+    "unknownComponent": "알 수 없는 구성 요소"
+  },
+  "surface": {
+    "linkServiceOff": "ArduDeck OS 링크 서비스가 실행되고 있지 않습니다",
+    "searching": "기체를 찾는 중…"
+  }
+}

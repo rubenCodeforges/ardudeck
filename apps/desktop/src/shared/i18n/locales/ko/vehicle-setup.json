@@ -1,0 +1,919 @@
+{
+  "steps": {
+    "size": {
+      "name": "내 기체",
+      "title": "크기가 얼마나 되나요?",
+      "why": "두 가지 숫자만 입력하면 대부분의 설정이 자동으로 채워져요."
+    },
+    "frame": {
+      "name": "모터 배치",
+      "title": "모터가 어떻게 배치되어 있나요?",
+      "why": "이 부분이 잘못되면 새 멀티로터가 첫 이륙에서 뒤집히는 가장 흔한 원인이 돼요."
+    },
+    "frameHeli": {
+      "name": "헬리콥터",
+      "title": "내 헬리콥터",
+      "why": "헬기 Firmware는 이미 헬리콥터임을 알고 있어요. 여기서는 모든 기체에 공통된 항목을 설정하고, 로터 설정은 Heli 설정에서 진행해요."
+    },
+    "orient": {
+      "name": "보드 방향",
+      "title": "보드가 어느 방향으로 장착되어 있나요?",
+      "why": "보드가 앞쪽 방향을 알 수 있도록 해요."
+    },
+    "radio": {
+      "name": "수신기",
+      "title": "수신기 연결",
+      "why": "시리얼 포트에 연결된 수신기는 자동으로 찾지 못해요. ArduDeck에 어디에 꽂혀 있는지 알려주세요."
+    },
+    "compass": {
+      "name": "Compass",
+      "title": "어떤 Compass를 사용할까요?",
+      "why": "GPS 마스트 위에 있는 Compass는 모터 전류에서 떨어져 있어 보통 더 정확해요."
+    },
+    "modes": {
+      "name": "비행 모드",
+      "title": "모드 스위치가 무엇을 하나요?",
+      "why": "3단 스위치에 3가지 모드를 할당해요. 위치별로 하나씩 선택하세요."
+    },
+    "motors": {
+      "name": "모터",
+      "title": "모터 확인",
+      "why": "모터를 하나씩 돌려보며 보이는 대로 답하세요."
+    },
+    "battery": {
+      "name": "배터리 및 Failsafe",
+      "title": "배터리와 이상 상황 시 대처 방법",
+      "why": "적절한 전압에서 경고를 띄우고, 배터리 부족 및 신호 끊김 시 대처 계획을 세워요."
+    },
+    "ready": {
+      "name": "Arm 준비",
+      "title": "Arm할 준비가 되었나요?",
+      "why": "FC가 아직 가로막고 있다고 보고하는 항목을 확인해요."
+    },
+    "psize": {
+      "name": "내 고정익기",
+      "title": "날개 측정",
+      "why": "자와 주방 저울만 있으면 충분해요. ArduDeck이 실속 속도를 계산하고, 거기서 대기속도 한계가 정해져요."
+    },
+    "power": {
+      "name": "동력",
+      "title": "무엇으로 추진하나요?",
+      "why": "Throttle 출력과 모터 확인 필요 여부를 결정해요."
+    },
+    "extras": {
+      "name": "추가 장치",
+      "title": "고정익기에 다른 장치가 있나요?",
+      "why": "플랩, 에어브레이크, 조향 바퀴, 접이식 랜딩기어: 각각 출력이 하나씩 필요해요."
+    },
+    "launch": {
+      "name": "이륙",
+      "title": "어떻게 이륙하나요?",
+      "why": "모터가 언제 시동될 수 있는지 결정해요."
+    },
+    "soar": {
+      "name": "열상승 (Soaring)",
+      "title": "상승 기류를 이용할까요?",
+      "why": "ArduPilot이 상승 기류 속에서 선회해 더 오래 체공할 수 있어요."
+    },
+    "airframe": {
+      "name": "기체 형상",
+      "title": "어떤 종류의 고정익기인가요?",
+      "why": "어떤 출력이 어떤 조종면을 구동하는지 결정해요."
+    },
+    "wingTail": {
+      "name": "날개와 꼬리날개",
+      "title": "날개와 꼬리날개 모양이 어떤가요?",
+      "why": "VTOL의 고정익기 부분으로, 어떤 출력이 어떤 조종면을 구동하는지 결정해요."
+    },
+    "wingTailsitter": {
+      "title": "고정익 비행 시 어떻게 조향하나요?",
+      "why": "테일시터는 날개로 비행하며, 무엇이 공기를 가르는지가 중요해요."
+    },
+    "outputs": {
+      "name": "출력",
+      "title": "각 출력에 무엇이 연결되어 있나요?",
+      "why": "이 기체 형상에서 ArduPilot이 기대하는 출력에 Servo와 ESC를 연결해요."
+    },
+    "surfaces": {
+      "name": "조종면",
+      "title": "조종면이 올바른 방향으로 움직이나요?",
+      "why": "보드가 자세를 안정화하는 FBWA에서 확인해요. 반대 방향으로 움직이는 조종면은 이륙 시 추락을 유발해요."
+    },
+    "thrcheck": {
+      "name": "모터",
+      "title": "모터 확인",
+      "why": "프로펠러를 분리하세요. Throttle을 조금 올리면 회전하고, 0에서는 멈춰야 해요."
+    },
+    "airspeed": {
+      "name": "대기속도 센서",
+      "title": "대기속도 센서가 있나요?",
+      "why": "선택 사항이에요. 없으면 ArduPilot이 GPS와 Throttle로 대기속도를 추정해요."
+    },
+    "vtype": {
+      "name": "VTOL 유형",
+      "title": "어떻게 호버링하나요?",
+      "why": "Firmware는 고정익기이지만, 이 설정이 양력 모터 작동 방식을 알려줘요."
+    },
+    "vframe": {
+      "name": "양력 모터 배치",
+      "title": "양력 모터가 어떻게 배치되어 있나요?",
+      "why": "콥터와 동일한 3, 4, 6, 8모터 배치예요. 출력 번호만 달라요."
+    },
+    "assist": {
+      "name": "VTOL 보조",
+      "title": "고정익 비행 중 양력 모터가 보조할까요?",
+      "why": "Q_ASSIST_SPEED 설정이에요. 잘못된 값은 흔한 Pre-arm 실패 원인이에요."
+    },
+    "drive": {
+      "name": "조향",
+      "title": "어떻게 조향하나요?",
+      "why": "출력 1과 출력 3의 역할을 결정해요."
+    },
+    "drivetest": {
+      "name": "모터 및 조향 테스트",
+      "title": "바퀴 확인",
+      "why": "바퀴를 지면에서 띄운 상태로 보이는 대로 답하세요."
+    },
+    "drivetestBoat": {
+      "title": "모터 및 방향타 확인",
+      "why": "받침대 위나 얕은 물에서 보이는 대로 답하세요."
+    },
+    "motordrv": {
+      "name": "모터 드라이버",
+      "title": "무엇이 모터를 구동하나요?",
+      "why": "ESC 또는 브러시드 모터 드라이버예요. 출력 유형과 데드존을 결정해요."
+    },
+    "windvane": {
+      "name": "풍향계",
+      "title": "바람을 어떻게 감지하나요?",
+      "why": "세일보트가 스스로 항해하려면 풍향 정보가 필요해요."
+    },
+    "water": {
+      "name": "수심 센서",
+      "title": "민물인가요, 바닷물인가요?",
+      "why": "수심은 수압으로 계산되며, 이는 물의 밀도에 따라 달라져요."
+    },
+    "leak": {
+      "name": "누수 센서",
+      "title": "누수 센서가 어디에 있나요?",
+      "why": "전자 장치가 침수되기 전에 수면으로 부상하도록 해요."
+    },
+    "subframe": {
+      "name": "추진기 배치",
+      "title": "어떤 프레임인가요?",
+      "why": "추진기 믹싱 방식을 선택해요."
+    },
+    "thrusters": {
+      "name": "추진기 방향",
+      "title": "추진기가 올바른 방향으로 미나요?",
+      "why": "프로펠러와 배선에 따라 결정되며, ArduSub이 물속에서 이를 감지하고 수정할 수 있어요."
+    },
+    "joystick": {
+      "name": "조종",
+      "title": "어떻게 조종할 건가요?",
+      "why": "잠수정은 보통 조종기가 아니라 테더를 통해 게임패드로 조종해요."
+    }
+  },
+  "reason": {
+    "acroYaw": "Acro 모드 Yaw 레이트 ({{prop}} in 프로펠러용 Yaw 가속도 제한 기준)",
+    "accel": "{{prop}} in 프로펠러용 Roll 및 Pitch 가속도 제한",
+    "accelYaw": "{{prop}} in 프로펠러용 Yaw 가속도 제한",
+    "rateFilter": "레이트 제어기 필터, Gyro 필터의 절반 ({{hz}} Hz)",
+    "rateFilterOff": "Mission Planner 설정과 같이 필터 끔",
+    "yawErrorFilter": "Yaw 오차 필터 2 Hz",
+    "thrMixMan": "수동 모드에서의 Throttle 믹스",
+    "accelFilter": "Accelerometer 필터 10 Hz",
+    "gyroFilter": "{{prop}} in 프로펠러용 Gyro 필터 {{hz}} Hz",
+    "thrustExpo": "{{prop}} in 프로펠러용 추력 곡선",
+    "hover": "초기 호버 Throttle; 비행 중 학습됨",
+    "motVoltMax": "모터 스케일링용 만충 배터리 전압 ({{cells}}셀)",
+    "motVoltMin": "모터 스케일링용 방전 배터리 전압 ({{cells}}셀)",
+    "battLow": "{{volts}} V에서 배터리 부족 경고 ({{cells}}셀)",
+    "battCritical": "{{volts}} V에서 배터리 위험 ({{cells}}셀)",
+    "battArm": "{{volts}} V 미만에서 Arm 불가 ({{cells}}셀)",
+    "battCapacity": "배터리 용량 {{capacity}} mAh",
+    "stall": "실속 속도 {{speed}} m/s",
+    "airspeedMin": "최소 대기속도 {{speed}} m/s (실속의 25% 상회)",
+    "airspeedCruise": "순항 대기속도 {{speed}} m/s (실속의 1.5배)",
+    "airspeedMax": "최대 대기속도 {{speed}} m/s (순항의 약 2배)"
+  },
+  "outputs": {
+    "role": {
+      "aileronsY": "에일러론 (Y-케이블)",
+      "aileronLeft": "에일러론, 왼쪽 날개",
+      "aileronRight": "에일러론, 오른쪽 날개",
+      "elevator": "엘리베이터",
+      "rudder": "러더",
+      "vtailLeft": "V-테일 왼쪽",
+      "vtailRight": "V-테일 오른쪽",
+      "elevonLeft": "엘레본 왼쪽",
+      "elevonRight": "엘레본 오른쪽",
+      "throttle": "Throttle",
+      "throttleEngine": "Throttle (엔진)",
+      "motor": "모터",
+      "motorLeft": "왼쪽 모터",
+      "motorRight": "오른쪽 모터",
+      "ignition": "점화 (Ignition)",
+      "starter": "시동기 (Starter)",
+      "flaperonLeft": "플래페론 왼쪽",
+      "flaperonRight": "플래페론 오른쪽",
+      "flaps": "플랩",
+      "airbrake": "에어브레이크",
+      "spoilerLeft": "스포일러 왼쪽",
+      "spoilerRight": "스포일러 오른쪽",
+      "groundSteering": "앞바퀴 / 꼬리바퀴",
+      "landingGear": "랜딩기어",
+      "liftMotor": "양력 모터 {{n}}",
+      "triYawServo": "후방 모터 Yaw 틸트 Servo",
+      "steering": "조향",
+      "throttleLeft": "왼쪽 Throttle",
+      "throttleRight": "오른쪽 Throttle",
+      "omniMotor": "모터 {{n}}"
+    },
+    "test": {
+      "aileron": "Stick 오른쪽: 오른쪽 에일러론 상승, 왼쪽 하강",
+      "aileronLeft": "Stick 오른쪽: 왼쪽 에일러론 하강",
+      "aileronRight": "Stick 오른쪽: 오른쪽 에일러론 상승",
+      "elevator": "Stick 당김: 엘리베이터 상승",
+      "rudder": "Yaw 오른쪽: 러더 오른쪽 이동",
+      "vtailPitch": "Stick 당김: 양쪽 조종면 상승",
+      "vtailYaw": "Yaw 오른쪽: 양쪽 모두 오른쪽으로 이동",
+      "elevonRoll": "Stick 오른쪽: 왼쪽 엘레본 하강",
+      "elevonPitch": "Stick 당김: 양쪽 모두 상승",
+      "flaperonLeft": "Stick 오른쪽: 왼쪽 하강; 플랩 스위치: 양쪽 모두 하강",
+      "flaperonRight": "Stick 오른쪽: 오른쪽 상승",
+      "flaps": "플랩 스위치 아래: 플랩 하강",
+      "airbrake": "에어브레이크 스위치: 브레이크 전개",
+      "spoilerLeft": "Stick 오른쪽: 왼쪽 스포일러 작동",
+      "spoilerRight": "Stick 오른쪽: 오른쪽 스포일러 작동",
+      "groundSteering": "Yaw 오른쪽: 바퀴 오른쪽 조향",
+      "landingGear": "기어 스위치: 랜딩기어 작동"
+    }
+  },
+  "vehicle": {
+    "copter": "콥터",
+    "heli": "헬리콥터",
+    "plane": "고정익기",
+    "vtol": "VTOL",
+    "rover": "로버",
+    "boat": "보트",
+    "sub": "잠수정"
+  },
+  "choice": {
+    "airframe": {
+      "normal": {
+        "label": "일반 고정익기",
+        "hint": "에일러론, 엘리베이터, 러더"
+      },
+      "three": {
+        "label": "3채널",
+        "hint": "에일러론 없음: 러더로 조향"
+      },
+      "wing": {
+        "label": "전익기 또는 델타익",
+        "hint": "엘레본 2개, 꼬리날개 없음"
+      },
+      "vtail": {
+        "label": "V-테일",
+        "hint": "에일러론과 V자형 꼬리날개"
+      },
+      "invv": {
+        "label": "역 V-테일",
+        "hint": "A-테일, 주로 트윈 붐 기체에 사용"
+      }
+    },
+    "airframeTail": {
+      "wing": {
+        "label": "엘레본이 있는 전익기",
+        "hint": "일반적인 테일시터: 고정익 비행 시 엘레본이 Pitch와 Roll 담당"
+      },
+      "none": {
+        "label": "조종면 없음",
+        "hint": "모터만으로 조향"
+      }
+    },
+    "power": {
+      "electric": {
+        "label": "전기 모터 1개",
+        "hint": "가장 일반적"
+      },
+      "twin": {
+        "label": "모터 2개",
+        "hint": "날개당 1개, 추력 차이로 조향도 보조"
+      },
+      "ic": {
+        "label": "가솔린 / 내연 엔진",
+        "hint": "점화, 시동기, 킬 스위치"
+      },
+      "glider": {
+        "label": "모터 없음",
+        "hint": "순수 글라이더"
+      }
+    },
+    "extras": {
+      "flaps": {
+        "label": "플랩",
+        "hint": "별도 플랩 Servo"
+      },
+      "flaperon": {
+        "label": "플래페론",
+        "hint": "플랩 역할도 겸하는 에일러론"
+      },
+      "airbrake": {
+        "label": "에어브레이크",
+        "hint": "에어브레이크 출력 1개"
+      },
+      "spoiler": {
+        "label": "스포일러 / 크로우",
+        "hint": "글라이더형 분할 스포일러"
+      },
+      "steer": {
+        "label": "조향 바퀴",
+        "hint": "앞바퀴 또는 꼬리바퀴"
+      },
+      "gear": {
+        "label": "접이식 랜딩기어",
+        "hint": "랜딩기어"
+      }
+    },
+    "launch": {
+      "hand": {
+        "label": "손 투척 이륙",
+        "hint": "던진 후 모터가 시동됨"
+      },
+      "bungee": {
+        "label": "번지 발사",
+        "hint": "프로펠러가 줄을 피할 수 있도록 긴 지연 시간 적용"
+      },
+      "cat": {
+        "label": "캐터펄트"
+      },
+      "runway": {
+        "label": "활주로, 앞바퀴식",
+        "hint": "지면에서 이륙"
+      },
+      "tdrag": {
+        "label": "활주로, 꼬리바퀴식",
+        "hint": "초반에 꼬리를 눌러 유지"
+      },
+      "belly": {
+        "label": "손 투척 이륙, 동체 착륙",
+        "hint": "바퀴가 전혀 없음"
+      }
+    },
+    "soar": {
+      "yes": {
+        "label": "예, 열상승 비행 사용",
+        "hint": "SOAR_ENABLE = 1 설정 후 재시작"
+      },
+      "no": {
+        "label": "지금은 안 함",
+        "hint": "일반 활공만 사용"
+      }
+    },
+    "airspeed": {
+      "none": {
+        "label": "센서 없음",
+        "hint": "GPS와 Throttle로 대기속도 추정"
+      },
+      "i2c": {
+        "label": "디지털, I2C 연결",
+        "hint": "예: MS4525"
+      },
+      "can": {
+        "label": "DroneCAN",
+        "hint": "CAN 포트 연결"
+      }
+    },
+    "vtype": {
+      "quad": {
+        "label": "QuadPlane",
+        "hint": "별도 양력 모터 사용, 가장 일반적"
+      },
+      "tilt": {
+        "label": "틸트로터",
+        "hint": "고정익 비행 시 모터가 앞으로 기울어짐"
+      },
+      "tail": {
+        "label": "테일시터",
+        "hint": "꼬리로 서서 이륙"
+      }
+    },
+    "assist": {
+      "off": {
+        "label": "아직 사용 안 함",
+        "hint": "Q_ASSIST_SPEED = -1, 첫 비행용"
+      },
+      "on": {
+        "label": "예, 특정 속도 미만에서 보조",
+        "hint": "실속 속도의 25% 상회"
+      }
+    },
+    "driveRover": {
+      "steer": {
+        "label": "조향 Servo + 모터",
+        "hint": "RC카 방식: 앞바퀴가 회전"
+      },
+      "skid": {
+        "label": "스키드 스티어링",
+        "hint": "탱크처럼 좌우 양쪽 구동"
+      },
+      "omni": {
+        "label": "옴니 또는 메카넘",
+        "hint": "옆으로도 주행 가능한 3륜 또는 4륜"
+      },
+      "balance": {
+        "label": "밸런스 봇",
+        "hint": "스스로 균형을 잡는 2륜"
+      }
+    },
+    "driveBoat": {
+      "rudder": {
+        "label": "방향타 + 모터",
+        "hint": "방향타 Servo로 조향"
+      },
+      "diff": {
+        "label": "모터 2개",
+        "hint": "좌우 속도 차이로 조향"
+      },
+      "vector": {
+        "label": "선외기 / 벡터드",
+        "hint": "모터 자체가 회전"
+      },
+      "sail": {
+        "label": "세일보트",
+        "hint": "세일 윈치, 윙 세일 또는 회전 마스트"
+      }
+    },
+    "motordrv": {
+      "esc": {
+        "label": "전진/후진 지원 ESC",
+        "hint": "ESC를 전진 및 후진으로 설정, 중립 1500"
+      },
+      "relay": {
+        "label": "브러시드, 방향 핀 포함",
+        "hint": "L298N 등: PWM과 릴레이 핀 사용"
+      },
+      "bipolar": {
+        "label": "브러시드, 바이폴라 드라이버",
+        "hint": "50% = 정지, 미만 = 후진, 초과 = 전진"
+      }
+    },
+    "windvane": {
+      "nmea": {
+        "label": "NMEA 풍향풍속계",
+        "hint": "풍속과 풍향을 하나로 측정"
+      },
+      "analog": {
+        "label": "아날로그 풍향계",
+        "hint": "아날로그 핀에 연결"
+      },
+      "none": {
+        "label": "아직 풍향계 없음",
+        "hint": "없으면 자율 항해 불가"
+      }
+    },
+    "subframe": {
+      "1": {
+        "label": "BlueROV2",
+        "hint": "벡터드, 추진기 6개"
+      },
+      "2": {
+        "label": "BlueROV2 Heavy",
+        "hint": "벡터드 6DOF, 추진기 8개"
+      },
+      "3": {
+        "label": "Vectored 6DOF 90°",
+        "hint": "추진기 8개"
+      },
+      "0": {
+        "label": "BlueROV1",
+        "hint": "추진기 6개"
+      },
+      "4": {
+        "label": "SimpleROV-3",
+        "hint": "추진기 3개"
+      },
+      "5": {
+        "label": "SimpleROV-4",
+        "hint": "추진기 4개"
+      },
+      "6": {
+        "label": "SimpleROV-5",
+        "hint": "추진기 5개"
+      },
+      "7": {
+        "label": "사용자 지정",
+        "hint": "직접 구성한 추진기 배치"
+      }
+    },
+    "thrusters": {
+      "auto": {
+        "label": "자동 감지",
+        "hint": "ArduSub 모터 감지, 물속에서 약 1분 소요"
+      },
+      "manual": {
+        "label": "하나씩 확인",
+        "hint": "각 추진기를 돌려보고 반대 방향으로 미는 것은 반전"
+      }
+    },
+    "water": {
+      "fresh": {
+        "label": "민물",
+        "hint": "호수, 강, 수영장"
+      },
+      "salt": {
+        "label": "바닷물",
+        "hint": "바다"
+      }
+    },
+    "leak": {
+      "nav": {
+        "label": "Navigator 내장",
+        "hint": "LEAK1_PIN = 27"
+      },
+      "aux": {
+        "label": "AUX 핀 연결",
+        "hint": "AUX1..6 = 핀 50..55"
+      },
+      "none": {
+        "label": "누수 센서 없음",
+        "hint": "권장하지 않음"
+      }
+    },
+    "joystick": {
+      "pad": {
+        "label": "테더를 통한 게임패드",
+        "hint": "일반적인 방식: 모드, Arm, 조명용 버튼 사용"
+      },
+      "rc": {
+        "label": "RC 조종기",
+        "hint": "안테나용 테더 부표 필요"
+      }
+    },
+    "omniType": {
+      "1": "Omni3",
+      "2": "OmniX",
+      "3": "OmniPlus",
+      "4": "Omni3 Mecanum"
+    }
+  },
+  "note": {
+    "airframe": {
+      "three": "RUDDER_ONLY = 1을 기록해요. Roll Stick이 러더로 조향하며, 이 경우 자동 지상 조향은 꺼져요.",
+      "invv": "V-테일과 동일한 출력을 사용하지만 보통 방향이 반대여서 조종면 확인 단계에서 잡아낼 수 있어요."
+    },
+    "airframeTail": {
+      "none": "Q_TAILSIT_ENABLE = 2: 호버링과 고정익 비행 모두에서 모터가 모든 조향을 담당해요."
+    },
+    "power": {
+      "twin": "두 모터는 차동 추력(RUDD_DT_GAIN)으로 Yaw도 보조해요.",
+      "icWarn": "엔진을 시동하려면 먼저 조종기에 킬 스위치가 필요해요. ArduDeck이 ICE_ENABLE = 1을 기록하며, 재시작 후 엔진 설정이 나타나요.",
+      "gliderWarn": "모터 없음: 모터 확인을 건너뛰고 열상승 비행(Thermal soaring)이 제공돼요. ArduPilot에 전용 순수 글라이더 페이지가 없으므로 이 경로는 미검증으로 간주하세요."
+    },
+    "extras": {
+      "all": "이 고정익기에 장착된 모든 항목을 선택하거나 아무것도 선택하지 마세요. 각 항목에 고유 출력이 할당되며 조종면 확인 단계에 표시돼요."
+    },
+    "launch": {
+      "hand": "손 투척 이륙 시 기수가 40° 이상 들리거나 날개가 30° 이상 기울어져 있으면 모터가 시동되지 않아요. 지연 시간이 없는 푸셔 프로펠러는 손에서 바로 돌 수 있으므로 지연 시간으로 이를 방지해요.",
+      "bungee": "손 투척 이륙 시 기수가 40° 이상 들리거나 날개가 30° 이상 기울어져 있으면 모터가 시동되지 않아요. 지연 시간이 없는 푸셔 프로펠러는 손에서 바로 돌 수 있으므로 지연 시간으로 이를 방지해요.",
+      "belly": "손 투척 이륙 시 기수가 40° 이상 들리거나 날개가 30° 이상 기울어져 있으면 모터가 시동되지 않아요. 지연 시간이 없는 푸셔 프로펠러는 손에서 바로 돌 수 있으므로 지연 시간으로 이를 방지해요."
+    },
+    "soar": {
+      "yes": "열상승 비행에는 대기속도 센서가 필요해요. TECS_SPDWEIGHT = 2가 함께 기록되며, 고도 한계(SOAR_ALT_MIN, SOAR_ALT_CUTOFF, SOAR_ALT_MAX)는 재시작 후 나타나요."
+    },
+    "airspeed": {
+      "i2c": "MS4525 기준으로 기록돼요. DLVR 등 다른 센서는 해당 ARSPD_TYPE 설정이 필요해요. 지상에서 피토관을 가린 상태로 영점 오프셋 Calibration을 진행하세요.",
+      "can": "지상에서 피토관을 가린 상태로 영점 오프셋 Calibration을 진행하세요."
+    },
+    "vtype": {
+      "quad": "Q_ENABLE = 1 적용을 위해 재시작이 필요해요. Q_ Parameter들은 재시작 후에 생성돼요.",
+      "tilt": "Q_ENABLE = 1 적용을 위해 재시작이 필요해요. Q_ Parameter들은 재시작 후에 생성되며, Q_TILT_ENABLE은 재시작 후 기록돼요.",
+      "tail": "Q_ENABLE = 1 적용을 위해 재시작이 필요해요. Q_ Parameter들은 재시작 후에 생성되며, 테일시터 설정은 재시작 후 기록돼요."
+    },
+    "assist": {
+      "offWarn": "Plane 4.2부터는 0으로 설정해도 꺼지지 않고 천이 비행 중에만 보조하는 뜻이 되어 Pre-arm 체크에 실패해요. 끄려면 -1을 사용해야 해요.",
+      "onWarn": "Plane 4.2부터는 0으로 설정해도 꺼지지 않고 천이 비행 중에만 보조하는 뜻이 되어 Pre-arm 체크에 실패해요. 끄려면 -1을 사용해야 해요."
+    },
+    "driveRover": {
+      "balance": "밸런스 봇은 휠 인코더도 필요해요. 첫 주행에서 순항 속도와 Throttle을 학습하세요."
+    },
+    "driveBoat": {
+      "vector": "Parameter에서 MOT_VEC_ANGLEMAX를 최대 조향 시 모터 편향각으로 설정하세요.",
+      "sail": "SAIL_ENABLE = 1 적용을 위해 재시작이 필요해요. 그다음 빈 출력에 세일을 할당하세요: 기능 89(메인 세일), 128(윙 세일) 또는 137(마스트 회전). 다음 단계는 풍향계예요."
+    },
+    "motordrv": {
+      "esc": "Servo는 브러시드 모터 출력과 같은 출력 그룹을 공유하면 안 돼요. 모터 유형을 변경한 후 재시작하세요. 첫 주행 시 Throttle을 천천히 올리고 바퀴가 움직이기 시작하는 지점을 MOT_THR_MIN으로 저장하세요.",
+      "relay": "Servo는 브러시드 모터 출력과 같은 출력 그룹을 공유하면 안 돼요. 모터 유형을 변경한 후 재시작하세요. 첫 주행 시 Throttle을 천천히 올리고 바퀴가 움직이기 시작하는 지점을 MOT_THR_MIN으로 저장하세요.",
+      "bipolar": "Servo는 브러시드 모터 출력과 같은 출력 그룹을 공유하면 안 돼요. 모터 유형을 변경한 후 재시작하세요. 첫 주행 시 Throttle을 천천히 올리고 바퀴가 움직이기 시작하는 지점을 MOT_THR_MIN으로 저장하세요."
+    },
+    "windvane": {
+      "nmea": "세일에 가리지 않게 높은 곳에 장착하세요. 값이 읽히기 시작하면 방향 Calibration을 진행하세요.",
+      "analog": "세일에 가리지 않게 높은 곳에 장착하세요. 값이 읽히기 시작하면 방향 Calibration을 진행하세요.",
+      "noneWarn": "풍향계가 없으면 세일보트는 스스로 항해할 수 없어요."
+    },
+    "subframe": {
+      "4": "축이 빠진 프레임은 해당 축의 안정을 위해 무게와 부력에 의존해요.",
+      "5": "축이 빠진 프레임은 해당 축의 안정을 위해 무게와 부력에 의존해요.",
+      "6": "축이 빠진 프레임은 해당 축의 안정을 위해 무게와 부력에 의존해요.",
+      "7Warn": "사용자 지정 배치에는 해당 배치를 아는 Firmware가 필요해요. 추진기 믹스는 Parameter가 아니라 컴파일 시 포함돼요. 해당 빌드를 Flash했다면 추진기 확인부터 계속 진행하세요."
+    },
+    "leak": {
+      "nav": "젖은 손가락으로 프로브를 터치하세요. 누수 알람이 울려야 해요.",
+      "aux": "젖은 손가락으로 프로브를 터치하세요. 누수 알람이 울려야 해요.",
+      "noneWarn": "누수 센서가 없으면 물이 찼을 때 잠수정이 스스로 부상할 수 없어요."
+    },
+    "joystick": {
+      "pad": "게임패드 버튼은 ArduSub 기본값을 사용해요: 1 Manual, 2 Depth Hold, 3 Stabilize, 4 Disarm, 6 Arm. 콕핏이나 조이스틱 설정에서 변경할 수 있어요.",
+      "rcWarn": "RC 신호는 물속을 통과하지 못해요. 수신기에 테더 부표가 필요해요."
+    },
+    "check": {
+      "surfaces": "프로펠러를 분리한 상태로 FBWA 모드에 두세요. 플러그를 바꾸거나 송신기에서 반전하지 말고, 여기서 반전(Reversed)을 전환하세요.",
+      "surfacesMixed": "혼합 조종면: 한 축만 잘못되었다면 좌우 기능이 바뀐 것이므로 출력에서 서로 바꾸세요. 두 축 모두 잘못되었다면 반전(Reversed)을 전환하세요.",
+      "thrcheck": "프로펠러를 분리하세요. 일반 PWM ESC는 먼저 일회성 Throttle 범위 Calibration이 필요할 수 있어요.",
+      "thrcheckIc": "자동 재시동 시도 사이에 절대 프로펠러 근처로 손을 대지 마세요.",
+      "drivetest": "바퀴를 지면에서 띄우고 Throttle 20%로 테스트하세요. 반대 방향이면 플러그를 바꾸지 말고 출력에서 해당 출력의 반전(Reversed)을 전환하세요. 모터 테스트에서 명령이 거부되었다고 나오면 수신기 단계가 아직 완료되지 않은 거예요.",
+      "drivetestBoat": "받침대 위나 얕은 물에서 프로펠러에 손이 닿지 않게 주의하세요. 반대 방향이면 해당 출력의 반전(Reversed)을 전환하세요.",
+      "thrusters": "자동 감지는 잠수정을 Roll, Pitch 또는 Yaw시키는 추진기만 수정해요. 공기 중에서 추진기를 30초 이상 돌리지 마세요. MOT_n_DIRECTION을 설정해요.",
+      "water": "매 잠수 전에 수면에서 수심을 영점 조정하세요: Calibration, Barometer."
+    }
+  },
+  "wizard": {
+    "title": "새 기체 설정",
+    "stepOf": "{{total}}단계 중 {{n}}단계",
+    "back": "이전",
+    "next": "다음",
+    "finish": "완료",
+    "reviewNote": "기록하기 전에 변경 사항을 검토할 수 있도록 표시해요",
+    "reviewing": "검토를 기다리는 중...",
+    "restarting": "FC 재시작 중...",
+    "reason": "새 기체 설정: {{step}}",
+    "cancelled": "아무것도 기록되지 않았어요: 검토가 취소되었어요.",
+    "writeFailed": "일부 Parameter를 쓸 수 없었어요.",
+    "restartNeeded": "FC가 재시작된 후에만 적용돼요.",
+    "restartFor": "이 설정들은 재시작 후 나타나요: {{params}}",
+    "restartNow": "지금 재시작",
+    "later": "나중에",
+    "restartFailed": "FC가 재시작을 수락하지 않았어요.",
+    "notBack": "재시작 후 FC가 다시 응답하지 않았어요.",
+    "stillMissing": "재시작 후에도 누락됨: {{params}}. 이 Firmware에는 해당 Parameter가 없을 수 있어요.",
+    "noVehicle": "시작하려면 ArduPilot 기체를 연결하고 Parameter를 불러오세요.",
+    "blocker": "FC 보고 내용: {{text}}",
+    "state": {
+      "found": "감지됨",
+      "needsPilot": "확인 필요"
+    },
+    "writes": "기록",
+    "afterRestart": "재시작 후",
+    "source": "{{source}} 기반 값",
+    "size": {
+      "preset": "{{prop}} in, {{mm}} mm",
+      "frame": "모터 간 거리, 대각선",
+      "frameNote": "대부분의 프레임에 인쇄된 크기",
+      "prop": "프로펠러",
+      "propNote": "프로펠러의 첫 번째 숫자 (10x4.5는 10)",
+      "cells": "배터리",
+      "cellsNote": "배터리 전압에서 읽은 값, 다르면 수정하세요",
+      "overlap": "{{prop}} in 프로펠러는 {{mm}} mm 프레임에 너무 커서 서로 부딪힐 수 있어요.",
+      "toScale": "비율 기준: 모터 간 대각선 {{mm}} mm, {{prop}} in 프로펠러.",
+      "fills": "자동으로 채워지는 항목",
+      "skip": "건너뛰기, 기본값 유지"
+    },
+    "heli": {
+      "firmware": {
+        "title": "헬기 Firmware",
+        "text": "헬리콥터는 별도의 헬기 Firmware를 사용하며 FRAME_CLASS가 미리 설정되어 있어요."
+      },
+      "wizard": {
+        "title": "이 마법사",
+        "text": "보드 방향, 수신기, Compass, 모드 및 배터리: 모든 기체에 공통된 단계예요."
+      },
+      "heliSetup": {
+        "title": "로터 설정",
+        "text": "스와시플레이트, 컬렉티브, 로터 속도(RSC) 및 테일 유형은 Heli 설정에서 그대로 진행해요."
+      },
+      "interlock": {
+        "title": "모터 인터록",
+        "text": "Arm하려면 모터 인터록 스위치가 필요해요 (기본값 RC8_OPTION 32)."
+      }
+    },
+    "tailsitter": {
+      "dual": {
+        "label": "모터 2개",
+        "hint": "날개 양쪽에 1개씩, 속도 차이로 조향"
+      },
+      "single": {
+        "label": "모터 1개",
+        "hint": "기수에 위치, 엘레본으로 조향"
+      },
+      "copter": {
+        "label": "콥터형",
+        "hint": "모터 3개 이상, 꼬리로 선 쿼드 형태"
+      }
+    },
+    "frameClass": {
+      "quad": "쿼드",
+      "hexa": "헥사",
+      "octa": "옥타",
+      "x8": "X8 (동축 쿼드)",
+      "y6": "Y6 (동축 트라이)",
+      "dodeca": "동축 헥사",
+      "tri": "트라이",
+      "deca": "데카",
+      "single": "싱글 콥터",
+      "coax": "동축 콥터",
+      "bi": "바이콥터"
+    },
+    "noPicture": "이 프레임에 대한 모터 그림이 없어요.",
+    "frameNote": {
+      "single": "출력 1~4는 플랩(앞, 오른쪽, 뒤, 왼쪽)을, 출력 5는 모터를 구동해요. 모터 순서 테스트는 없으며, 프로펠러를 분리하고 Stabilize에서 Arm한 뒤 플랩을 확인하세요.",
+      "coax": "출력 1~4는 플랩을, 5와 6은 상단(CCW) 및 하단(CW) 모터를 구동해요. 모터 순서 테스트는 없으며, 프로펠러를 분리하고 Stabilize에서 Arm한 뒤 플랩을 확인하세요.",
+      "bi": "모터는 기능 73 / 74, 틸트 Servo는 75 / 76에 있어요. ArduPilot은 기본 출력을 문서화하지 않으므로 출력에서 확인하세요.",
+      "tri": "후방 모터는 출력 7의 Yaw Servo 위에 있어요. 꼬리가 돌지 않도록 SERVO7_TRIM을 설정하고, MOT_YAW_SV_ANGLE로 틸트를 제한해요.",
+      "stacked": "동축 쌍은 서로 위아래로 겹쳐 있어요. 모터 테스트는 아래쪽 모터보다 위쪽 모터를 먼저 돌리니 어느 쪽이 도는지 확인하세요."
+    },
+    "tiltMask": "어느 모터가 틸트되나요?",
+    "tiltMaskOpt": {
+      "3": "앞쪽 두 개",
+      "15": "네 개 모두"
+    },
+    "tiltMaskOther": "Parameter에서 틸트되는 모터에 맞게 Q_TILT_MASK를 설정하세요.",
+    "vframeNote": "이후의 모터 테스트는 콥터와 동일하게 이 그림을 사용해요. 고정익기 조종면은 출력 1~4를 유지해요.",
+    "vframeNoteTail": "모터 1개 또는 2개용 그림은 없어요. 왼쪽 및 오른쪽 모터는 여기서 확인해요.",
+    "output": "출력 {{n}}",
+    "autoByFirmware": "Q_ENABLE로 자동 설정됨",
+    "noSuchOutput": "이 보드에 없음",
+    "already": "이미 설정됨",
+    "willChange": "현재 {{from}}",
+    "aileron": {
+      "y": {
+        "label": "출력 1개, Y-케이블",
+        "hint": "가장 일반적인 방식"
+      },
+      "two": {
+        "label": "출력 2개",
+        "hint": "Servo당 1개: 각각 트림과 반전 설정 가능"
+      }
+    },
+    "outputsNote": "ArduPilot 기본값이 먼저 배치되고 추가 장치는 다음 빈 출력에 배치돼요. 배선이 다른 경우에만 변경하세요. 조종면 확인 단계에서 오류를 잡을 수 있어요.",
+    "outputsNoteVtol": "양력 모터는 4 + 모터 번호를 사용하며 Q_ENABLE에 의해 설정돼요. 추가 장치는 해당 출력을 건너뛰어요.",
+    "check": {
+      "button": "확인",
+      "stab": {
+        "title": "안정화 확인",
+        "text": "고정익기를 오른쪽으로 기울이면 에일러론이 반대로 저항해요"
+      },
+      "motorL": {
+        "title": "왼쪽 모터",
+        "text": "Throttle을 조금 올리면 왼쪽 모터가 회전해요"
+      },
+      "motorR": {
+        "title": "오른쪽 모터",
+        "text": "오른쪽 모터가 회전해요"
+      },
+      "kill": {
+        "title": "킬 스위치",
+        "text": "스위치를 전환하면 점화가 차단돼요"
+      },
+      "start": {
+        "title": "시동",
+        "text": "시동기가 작동한 후 엔진이 공회전해요"
+      },
+      "spin": {
+        "title": "회전",
+        "text": "Throttle을 조금 올리면 모터가 회전해요"
+      },
+      "stop": {
+        "title": "정지",
+        "text": "Throttle이 0일 때 멈춰요"
+      },
+      "balance": {
+        "title": "균형",
+        "text": "바퀴를 띄우고 Manual 모드에서 손으로 앞으로 기울이면 바퀴가 앞으로 구동해요"
+      },
+      "motorA": {
+        "title": "모터 테스트 A",
+        "text": "앞으로 주행해요"
+      },
+      "motorB": {
+        "title": "모터 테스트 B",
+        "text": "오른쪽으로 조향해요"
+      },
+      "motorC": {
+        "title": "모터 테스트 C",
+        "text": "왼쪽이 앞으로 구동해요"
+      },
+      "motorD": {
+        "title": "모터 테스트 D",
+        "text": "오른쪽이 앞으로 구동해요"
+      },
+      "omni": {
+        "title": "각 모터",
+        "text": "배치도에 표시된 바퀴가 앞으로 회전해요"
+      },
+      "sail": {
+        "title": "세일",
+        "text": "Throttle Stick을 내리면 세일을 당겨요"
+      },
+      "rudder": {
+        "title": "방향타",
+        "text": "Stick을 오른쪽으로 움직이면 보트가 오른쪽으로 선회해요"
+      },
+      "inWater": {
+        "title": "입수 상태",
+        "text": "중성 또는 약한 양성 부력, 잔잔한 물"
+      },
+      "room": {
+        "title": "이동 공간",
+        "text": "테더 여유 확보, 주변에 장애물 없음"
+      },
+      "zeroDepth": {
+        "title": "수심 영점",
+        "text": "잠수 전 수면에서 설정"
+      }
+    },
+    "reversed": "반전됨",
+    "normal": "정상",
+    "yes": "예",
+    "psize": {
+      "span": "날개 길이 (Wingspan)",
+      "spanNote": "양 끝단 사이의 거리",
+      "root": "중앙 시위 길이",
+      "rootNote": "앞전에서 뒷전까지의 거리",
+      "tip": "끝단 시위 길이",
+      "tipNote": "뾰족한 델타익은 0",
+      "mass": "비행 준비 중량",
+      "massNote": "배터리 포함, 주방 저울로 측정",
+      "stall": "실속 속도",
+      "own": "사용자 지정 값. 추정치는 {{estimate}} m/s예요.",
+      "from": "{{area}} dm² 날개 면적과 {{mass}} g 중량 기준.",
+      "useEstimate": "추정치 사용",
+      "knowIt": "비행으로 알고 계신가요?",
+      "fills": "자동으로 채워지는 항목",
+      "note": "Plane 4.5에서 이름이 변경되었어요. 구형 Firmware는 대신 ARSPD_FBW_MIN, TRIM_ARSPD_CM, ARSPD_FBW_MAX를 사용해요. ArduDeck은 보드가 가진 이름에 맞춰 기록해요."
+    },
+    "battery": {
+      "chemistry": "배터리 종류",
+      "chem": {
+        "lipo": "LiPo",
+        "lipohv": "LiPo HV",
+        "liion": "Li-ion"
+      },
+      "cells": "셀 수",
+      "capacity": "용량",
+      "monitor": {
+        "4": {
+          "label": "파워 모듈",
+          "hint": "전압 및 전류"
+        },
+        "3": {
+          "label": "전압만 측정",
+          "hint": "전류 센서 없음"
+        },
+        "8": {
+          "label": "스마트 배터리",
+          "hint": "DroneCAN"
+        },
+        "9": {
+          "label": "ESC에서 측정",
+          "hint": "ESC Telemetry"
+        }
+      },
+      "mark": {
+        "critical": "위험",
+        "low": "부족",
+        "arm": "Arm",
+        "full": "만충"
+      },
+      "note": "Mission Planner 초기 Parameter 기준 전압이에요. 배터리 탭에서 멀티미터를 이용해 전압 및 전류 측정값을 Calibration하세요."
+    },
+    "failsafe": {
+      "low": "배터리 부족",
+      "crit": "배터리 위험",
+      "radio": "조종기 신호 끊김",
+      "tether": "테더 / GCS 연결 끊김",
+      "leak": "누수 감지됨"
+    },
+    "ready": {
+      "none": "방해되는 항목이 없어요. 이제 Arm할 수 있어요.",
+      "noneSub": "프로펠러를 장착하고 뒤로 물러난 뒤 Arm하세요.",
+      "count_one": "해결할 항목 {{count}}개 남음",
+      "count_other": "해결할 항목 {{count}}개 남음",
+      "sub": "순서와 상관없이 해결하세요. FC가 확인하는 즉시 이 목록이 업데이트돼요.",
+      "fix": "{{step}}에서 해결"
+    },
+    "rx": {
+      "live": "수신기 연결됨: {{count}}채널",
+      "waiting": "아직 수신기 신호가 없어요. 조종기를 켜세요."
+    },
+    "omniType": "바퀴 배치",
+    "leakPin": "누수 핀",
+    "subModes": "잠수정은 스위치가 아니라 게임패드 버튼으로 모드를 변경해요. ArduSub 기본값: 1 Manual, 2 Depth Hold, 3 Stabilize. 콕핏이나 조이스틱 설정에서 변경할 수 있어요.",
+    "alreadySet": "보드에 이미 설정됨",
+    "tag": {
+      "recommended": "권장",
+      "unverified": "미검증",
+      "caution": "주의"
+    }
+  }
+}

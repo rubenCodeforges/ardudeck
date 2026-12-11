@@ -1,0 +1,66 @@
+{
+  "appShell": {
+    "about": "ArduDeck 정보",
+    "clickToDisconnect": "클릭하여 연결 해제",
+    "disconnected": "연결 해제됨",
+    "fleetCount": "플릿 ({{count}})",
+    "fleetTitle": "다중 기체 링크로 연결된 플릿이에요. 클릭하여 Telemetry를 여세요.",
+    "noneSelected": " · 선택 안 됨",
+    "staleDisconnect": "{{seconds}}초 동안 데이터 없음. 클릭하여 연결 해제",
+    "staleShort": "데이터 없음 {{seconds}}초",
+    "voiceMuted": "음성 알림 음소거됨. 클릭하여 음소거 해제",
+    "voiceOn": "음성 알림 켜짐. 클릭하여 음소거",
+    "waiting": "대기 중...",
+    "osBadge": "OS",
+    "osBadgeTitle": "{{osName}}에서 실행 중이에요. 기체 링크와 Parameter 캐시는 시스템에서 제공해요."
+  },
+  "armDisarm": {
+    "arm": "ARM",
+    "armNotConfigured": "FC에 ARM 모드가 설정되지 않았어요. 모드 탭에서 ARM용 AUX 채널을 설정하세요.",
+    "armTitle": "Arm",
+    "armingBlocked": "Arming 차단됨",
+    "disarm": "DISARM",
+    "disarmTitle": "Disarm",
+    "forceArm": "FORCE ARM",
+    "forceArmHint": "Pre-arm 안전 체크 건너뛰기",
+    "forceArmLabel": "Force ARM",
+    "forceArmTitle": "Force Arm (체크 건너뜀)",
+    "mspUnknown": "알 수 없음",
+    "preArmFailed": "Pre-arm 체크 실패",
+    "title": "{{action}} - 우클릭하여 옵션 보기"
+  },
+  "quickLaunch": {
+    "areaEditorDesc": "미션 구역 그리기: 다중 구역, 구멍, KML",
+    "button": "빠른 실행",
+    "buttonTitle": "빠른 실행: 도구를 별도 창으로 열기",
+    "inspectorDesc": "실시간 메시지와 그래프 보기",
+    "simWorldDesc": "지속적인 3D 월드에서 SITL 비행: Obstacle, 펜스, 미션",
+    "telemetryDashboard": "Telemetry 대시보드",
+    "telemetryDashboardDesc": "별도 화면에서 실시간 Telemetry 보기",
+    "locusDesc": "ArduDeck Locus 열기: PPK, 사진측량 및 LiDAR"
+  },
+  "updateBanner": {
+    "available": "<b>ArduDeck {{version}}</b>을 사용할 수 있어요{{name}}",
+    "downloading": "<b>ArduDeck {{version}}</b> 다운로드 중",
+    "newVersion": "새 버전",
+    "ready": "<b>ArduDeck {{version}}</b> 설치 준비 완료",
+    "restartToUpdate": "재시작하여 업데이트",
+    "viewRelease": "릴리스 보기"
+  },
+  "bridgeMoved": {
+    "text": "Patrick Stewart 경을 기리는 테마 Bridge가 이제 격납고의 화물로 이동했어요.",
+    "open": "격납고에서 열기"
+  },
+  "voiceLevel": {
+    "title": "음성 안내",
+    "all": "모두",
+    "allDesc": "모든 안내: 비행 모드, Waypoint, 이륙 및 착륙, 알림",
+    "allTip": "음성: 모든 안내",
+    "important": "중요 항목만",
+    "importantDesc": "알림, Failsafe, 경고 및 Arm / Disarm",
+    "importantTip": "음성: 중요 항목만",
+    "off": "끄기",
+    "offDesc": "음성 안내 없음",
+    "offTip": "음성: 끄기"
+  }
+}

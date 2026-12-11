@@ -1,0 +1,246 @@
+{
+  "vehicleTemplates": {
+    "apply": {
+      "armed": "기체가 Armed 상태예요. 적용하기 전에 Disarm하세요",
+      "expectedFc": "실제 FC가 필요하지만 현재 연결은 SITL이에요",
+      "expectedSitl": "SITL이 필요하지만 현재 연결은 실제 FC예요",
+      "noParams": "Parameter를 아직 불러오지 않았어요. 먼저 가져오세요",
+      "noTemplate": "프로필에 맞는 템플릿이 없어요",
+      "notConnected": "연결된 기체가 없어요",
+      "nothingToApply": "기체가 이미 프로필과 일치해 변경할 항목이 없어요",
+      "restoreNote": "스냅샷 {{date}}에서 복원",
+      "snapshotReason": "{{name}} 적용"
+    },
+    "helpers": {
+      "airspeedCruise": "실속 × 1.5 = {{speed}} m/s (효율적인 순항)",
+      "airspeedMax": "순항의 2배 = {{speed}} m/s (TECS 고도 제어를 위해 최소값보다 50% 이상 높게)",
+      "airspeedMin": "실속 × 1.25 = {{speed}} m/s (ArduPilot 권장 기준인 실속보다 20% 이상 높게)",
+      "armingCheck": "모든 Pre-arm 체크 활성화",
+      "battMonitor": "아날로그 전압 + 전류 모니터링",
+      "capacity": "프로필 용량 ({{capacity}} mAh)",
+      "critVolt": "{{cells}}S × {{volts}}V ({{chem}} 위험 임계값)",
+      "elevonGain": "표준 엘레본 믹싱 게인",
+      "elevonLeft": "왼쪽 엘레본 출력 (델타익)",
+      "elevonRight": "오른쪽 엘레본 출력 (델타익)",
+      "lowVolt": "{{cells}}S × {{volts}}V ({{chem}} 저전압 임계값)",
+      "simCapacity": "시뮬레이션 용량 ({{capacity}} mAh)",
+      "simDrag": "프로필의 항력 계수",
+      "simEngine": "T/W {{ratio}}에서 스케일링됨 (엔진 출력 배율)",
+      "simServo": "{{speed}}°/s 기반 Servo 응답 시간",
+      "simVoltage": "시뮬레이션 완충 전압 ({{cells}}S × 4.20V)",
+      "trimAirspeed": "순항 {{speed}} m/s의 cm/s 단위 값 (4.5 이전 Firmware에서 사용하는 이름)",
+      "vtailGain": "표준 V-테일 믹싱 게인",
+      "vtailLeft": "왼쪽 V-테일 (Pitch+Yaw 믹스)",
+      "vtailRight": "오른쪽 V-테일 (Pitch+Yaw 믹스)",
+      "airspeedStall": "실속 × 1.05 = {{speed}} m/s (실속 방지 및 착륙을 위해 실제 실속보다 약간 높게)"
+    },
+    "reason": {
+      "aileron": "에일러론",
+      "all4MotorsTiltWithWing": "4개 모터 모두 날개와 함께 틸트",
+      "belowThisVTOLMotorsAssistFixed": "이 속도 미만에서 VTOL 모터가 고정익 비행을 보조",
+      "bicopter2MotorTiltrotor": "바이콥터 (2모터 틸트로터)",
+      "boat": "보트",
+      "boatRoverFrameClass": "보트 (로버 프레임 클래스)",
+      "bodyFrameControlInput": "기체 프레임 제어 입력",
+      "bodyFrameStickInput": "기체 프레임 Stick 입력",
+      "continuousTilt": "연속 틸트",
+      "cruiseSpeed60OfMax": "순항 속도 = 최대 속도의 60%",
+      "differential": "차동 추력",
+      "elevator": "엘리베이터",
+      "elevonLeft": "왼쪽 엘레본",
+      "elevonLeftDeltaWing": "왼쪽 엘레본 (델타익)",
+      "elevonMixGain": "엘레본 믹스 게인",
+      "elevonRight": "오른쪽 엘레본",
+      "elevonRightDeltaWing": "오른쪽 엘레본 (델타익)",
+      "enableTailsitterMode": "테일시터 모드 활성화",
+      "enableTiltServos": "틸트 Servo 활성화",
+      "enableVTOL": "VTOL 활성화",
+      "enableVTOLQuadplane": "VTOL 활성화 (QuadPlane)",
+      "enableVTOLQuadplaneHex": "VTOL 활성화 (QuadPlane 헥사)",
+      "fixedWingAssistThreshold": "고정익 보조 임계값",
+      "forwardThrottle": "전진 Throttle",
+      "groundSteering": "지상 조향",
+      "hArrangement": "H형 배치",
+      "hexacopter": "헥사콥터",
+      "hexacopterLiftFrame": "헥사콥터 양력 프레임",
+      "motor1": "모터 1",
+      "motor1ForwardRightVec": "모터 1 (전방-우측 벡터)",
+      "motor1HoverForward": "모터 1 (호버링 + 전진)",
+      "motor1Left": "모터 1 왼쪽",
+      "motor1Lift": "모터 1 (양력)",
+      "motor1Tilt": "모터 1 틸트",
+      "motor2": "모터 2",
+      "motor2ForwardLeftVec": "모터 2 (전방-좌측 벡터)",
+      "motor2HoverForward": "모터 2 (호버링 + 전진)",
+      "motor2Lift": "모터 2 (양력)",
+      "motor2Right": "모터 2 오른쪽",
+      "motor2Tilt": "모터 2 틸트",
+      "motor3": "모터 3",
+      "motor3Lift": "모터 3 (양력)",
+      "motor3RearRightVec": "모터 3 (후방-우측 벡터)",
+      "motor4": "모터 4",
+      "motor4Lift": "모터 4 (양력)",
+      "motor4RearLeftVec": "모터 4 (후방-좌측 벡터)",
+      "motor5Lift": "모터 5 (양력)",
+      "motor5VerticalRight": "모터 5 (수직 우측)",
+      "motor6Lift": "모터 6 (양력)",
+      "motor6VerticalLeft": "모터 6 (수직 좌측)",
+      "motors12ActiveInHover": "호버링 시 모터 1+2 활성화",
+      "motors12Tilt": "모터 1+2 틸트",
+      "notATailsitter": "테일시터 아님",
+      "notATiltrotor": "틸트로터 아님",
+      "octaquadCoaxialX8": "옥타쿼드 (동축 X8)",
+      "octaquadY6": "옥타쿼드 / Y6",
+      "octocopter": "옥토콥터",
+      "omniRoverFrame": "옴니 로버 프레임",
+      "plusArrangement": "+형 배치",
+      "quadcopter": "쿼드콥터",
+      "quadcopterLiftFrame": "쿼드콥터 양력 프레임",
+      "r4WheelOmniX": "4륜 옴니 (X)",
+      "roverFrame": "로버 프레임",
+      "rudder": "러더",
+      "rudderGroundSteering": "러더 (지상 조향)",
+      "singleCoaxCopterLiftFrame": "싱글/동축 콥터 양력 프레임",
+      "singleCoaxFor2MotorTailsitter": "2모터 테일시터용 싱글/동축",
+      "tailsitterMode": "테일시터 모드",
+      "throttle": "Throttle",
+      "throttleFrontLeft": "Throttle 전방-좌측",
+      "throttleFrontRight": "Throttle 전방-우측",
+      "throttleL": "Throttle L",
+      "throttleLeft": "Throttle 좌측",
+      "throttleLeftHull": "Throttle 좌측 선체",
+      "throttleRTwinMotor": "Throttle R (트윈 모터)",
+      "throttleRearLeft": "Throttle 후방-좌측",
+      "throttleRearRight": "Throttle 후방-우측",
+      "throttleRight": "Throttle 우측",
+      "throttleRightHull": "Throttle 우측 선체",
+      "tiltServoSharedWingTilt": "틸트 Servo (공유 날개 틸트)",
+      "tiltwingWholeWingTilts": "틸트윙 (날개 전체 틸트)",
+      "transitionDuration5S": "전환 시간 (5초)",
+      "tricopter": "트라이콥터",
+      "undefinedAckermannUsesSteering": "미정의 (애커먼은 조향 사용)",
+      "useVTOLForRTLLanding": "RTL 착륙에 VTOL 사용",
+      "vectored6Frame": "벡터드-6 프레임",
+      "vectoredThrustHoverGain": "벡터드 추력 호버링 게인",
+      "vectoredThrustYawGain": "벡터드 추력 Yaw 게인",
+      "vectoredYawNoRudder": "벡터드 Yaw (러더 없음)",
+      "vectoredYawTailsitter": "벡터드 Yaw 테일시터",
+      "vtolAssistBelowThisSpeed": "이 속도 미만에서 VTOL 보조",
+      "waypointSpeed": "Waypoint 속도",
+      "waypointSpeedFromMaxSpeed": "maxSpeed 기준 Waypoint 속도",
+      "xArrangement": "X형 배치",
+      "y6bCoaxial": "Y6B (동축)",
+      "yArrangement": "Y형 배치"
+    },
+    "template": {
+      "boat-catamaran": {
+        "description": "쌍동선, 트윈 프로펠러, 안정적인 플랫폼",
+        "name": "카타마란"
+      },
+      "boat-single-prop": {
+        "description": "러더 + 모터 1개",
+        "name": "싱글 프로펠러 보트"
+      },
+      "boat-twin-prop": {
+        "description": "모터 2개, 차동 추력 조향 (러더 없음)",
+        "name": "트윈 프로펠러 보트"
+      },
+      "copter-coaxial": {
+        "description": "동축 4쌍의 모터 8개, 산업용 주력 기체",
+        "name": "동축 쿼드 (X8)"
+      },
+      "copter-hex-plus": {
+        "description": "+자 배치 모터 6개, 클래식 중량물 기체",
+        "name": "헥사콥터 (+)"
+      },
+      "copter-hex-x": {
+        "description": "모터 6개: 이중화 안전성, 중량물 운반",
+        "name": "헥사콥터 (X)"
+      },
+      "copter-octo-plus": {
+        "description": "+자 배치 모터 8개, 대칭형 중량물 기체",
+        "name": "옥토콥터 (+)"
+      },
+      "copter-octo-x": {
+        "description": "모터 8개: 최대 이중화, 대형 시네마 촬영용",
+        "name": "옥토콥터 (X)"
+      },
+      "copter-quad-h": {
+        "description": "H자 패턴 모터 4개, 카메라 플랫폼에 적합한 고강성",
+        "name": "쿼드콥터 (H)"
+      },
+      "copter-quad-plus": {
+        "description": "+자 패턴 모터 4개, 1번 모터 전방",
+        "name": "쿼드콥터 (+)"
+      },
+      "copter-quad-x": {
+        "description": "X자 패턴 모터 4개, 가장 대표적인 멀티로터",
+        "name": "쿼드콥터 (X)"
+      },
+      "copter-tri": {
+        "description": "모터 3개 + Yaw Servo, 효율적이고 독특한 기체",
+        "name": "트라이콥터"
+      },
+      "copter-y6": {
+        "description": "암 3개, 각 동축 모터 2개, 콤팩트한 이중화",
+        "name": "Y6 (동축 트라이)"
+      },
+      "plane-flying-wing": {
+        "description": "꼬리날개 없음, 뒷전 엘레본",
+        "name": "전익기 / 델타"
+      },
+      "plane-standard": {
+        "description": "분리된 엘리베이터, 러더, 에일러론이 있는 전통적 동체",
+        "name": "표준 고정익기"
+      },
+      "plane-twin-boom": {
+        "description": "트윈 테일 붐, 푸셔 프로펠러 및 카메라 장착에 적합",
+        "name": "트윈 붐 고정익기"
+      },
+      "plane-v-tail": {
+        "description": "2개의 복합 Pitch/Yaw 조종면, 더 깔끔한 항력 특성",
+        "name": "V-테일 고정익기"
+      },
+      "rover-ackermann": {
+        "description": "자동차 방식: 단일 Throttle, 조향 Servo",
+        "name": "애커먼 로버"
+      },
+      "rover-omni": {
+        "description": "전방향 휠, 측면 평행 이동 가능",
+        "name": "옴니 로버"
+      },
+      "rover-skid": {
+        "description": "차동 구동: 탱크 방식, 조향 Servo 없음",
+        "name": "스키드 스티어 로버"
+      },
+      "sub-vectored-6": {
+        "description": "BlueROV2 스타일: 벡터드 4개 + 수직 추력기 2개",
+        "name": "벡터드 6추력기"
+      },
+      "vtol-quadplane-hex": {
+        "description": "수직 양력 모터 6개가 장착된 고정익, 중량물 VTOL",
+        "name": "헥사플레인 (6 양력 모터)"
+      },
+      "vtol-quadplane-quad": {
+        "description": "수직 양력 모터 4개가 장착된 고정익",
+        "name": "클래식 QuadPlane (4 양력 모터)"
+      },
+      "vtol-tailsitter-conventional": {
+        "description": "꼬리로 세워 이착륙하고 기울여 전진 비행, 호버 제어용 엘레본",
+        "name": "테일시터 (일반형)"
+      },
+      "vtol-tailsitter-delta-duo": {
+        "description": "2모터 델타익 테일시터, 콤팩트하고 효율적",
+        "name": "테일시터 델타 듀오"
+      },
+      "vtol-tiltrotor-dual": {
+        "description": "호버에서 순항으로 2개 모터 틸트, 오스프리 방식",
+        "name": "틸트로터 (듀얼)"
+      },
+      "vtol-tiltwing": {
+        "description": "호버에서 순항으로 날개 전체가 회전",
+        "name": "틸트윙"
+      }
+    }
+  }
+}

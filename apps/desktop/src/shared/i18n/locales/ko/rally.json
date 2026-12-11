@@ -1,0 +1,21 @@
+{
+  "rallyListPanel": {
+    "alt": "고도: {{value}}",
+    "breakAlt": "이탈 고도",
+    "breakAltHint": "선회를 종료하고 착륙을 시작할 고도",
+    "detailsTitle": "Rally Point R{{n}}",
+    "downloading": "다운로드 중...",
+    "empty": "Rally Point 없음",
+    "emptyHint": "지도에서 \"Rally 추가\"를 클릭하여 생성하세요",
+    "flags": "플래그",
+    "landHeading": "착륙 방위 (°)",
+    "landHeadingHint": "0 = 모든 방향",
+    "landImmediately": "즉시 착륙 (선회 없음)",
+    "landIntoWind": "맞바람 방향으로 착륙",
+    "pointCount_one": "{{count}}개 지점",
+    "pointCount_other": "{{count}}개 지점",
+    "subtitle": "비상 착륙 위치",
+    "title": "Rally Point",
+    "uploading": "업로드 중..."
+  }
+}

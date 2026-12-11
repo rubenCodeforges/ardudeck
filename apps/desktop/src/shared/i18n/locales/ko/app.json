@@ -1,0 +1,80 @@
+{
+  "altFrameReset": "기본 고도 기준이 홈으로 초기화되었습니다(기체가 지형 기준 고도를 거부했습니다).",
+  "cliExit": {
+    "body": "CLI 탭을 나가면 exit 명령이 전송되어 FC가 재부팅됩니다(2~4초).",
+    "leave": "나가기 및 재부팅",
+    "reconnect": "보드가 재시작된 후 앱이 자동으로 다시 연결됩니다.",
+    "stay": "CLI에 머무르기",
+    "title": "CLI 터미널을 나갈까요?"
+  },
+  "legacyStream": {
+    "allow": "스트림을 요청하고 이 기체에 저장",
+    "body": "{{label}}에서 최신 메시지별 요청에 응답이 없었습니다. 구형 요청은 보통 동작하지만, 이 항공기에서는 ArduPilot이<b> 해당 전송률을 SR*_ Parameter에 저장</b>하므로 이번 비행 이후에도 다른 모든 지상국에서 유지됩니다.",
+    "conservative": "허용하면 선택한 Telemetry 속도가 아닌 보수적인 속도(자세 10 Hz)가 요청되어 느린 무선 링크에서도 사용할 수 있습니다.",
+    "decline": "기체 설정 유지",
+    "declineHint": "거부하면 기체에 이미 설정된 전송률을 그대로 유지합니다. Parameter 탭에서 SR*_ Parameter를 직접 높일 수 있습니다.",
+    "fleetLink": "함대 링크이므로 연결할 때마다 발생합니다.",
+    "notWithoutAsking": "ArduDeck은 묻지 않고 기체 설정을 변경하지 않습니다.",
+    "title": "{{label}}에서 Telemetry 수신 없음"
+  },
+  "mismatch": {
+    "body": "기체 프로필은 <profile>{{profile}}</profile>(으)로 설정되어 있지만 연결된 FC는 <fc>{{fc}}</fc>입니다.",
+    "dontAskAgain": "다시 묻지 않음",
+    "hint": "성능 추정치와 설정이 실제 기체와 정확히 일치하지 않을 수 있습니다.",
+    "ignoreOnce": "이번만 무시",
+    "title": "기체 유형 불일치",
+    "updateProfile": "프로필을 {{type}}(으)로 업데이트"
+  },
+  "pseudoTx": {
+    "assignHint": "<b>할당</b>을 누른 뒤 해당 채널에 원하는 Stick을 움직이거나 스위치를 전환하세요. 할당되지 않은 채널은 1500을 유지합니다.",
+    "detailConnected": "{{device}} - RC 프레임 {{frames}}개 전송됨",
+    "detailOff": "꺼짐 - 아래 슬라이더가 RC를 제어합니다",
+    "detailWaiting": "조종기 대기 중 - EdgeTX를 USB Joystick 모드로 설정하세요",
+    "framesToVehicle": "기체로 {{fps}} frames/s 전송",
+    "gamepadWarning": " - 조종기가 아닌 게임패드로 보입니다",
+    "monitorCounts": "축 {{axes}}개 - 버튼 {{buttons}}개",
+    "monitorMapping": " - 매핑 \"{{mode}}\"",
+    "monitorRawHid": " - Raw HID",
+    "moveIt": "움직이세요",
+    "overrideTip": "연결된 기체에 RC_CHANNELS_OVERRIDE를 전송합니다. 조이스틱이 항공기를 실제로 제어합니다.",
+    "reversedRestore": "채널이 반전됨 - 클릭하여 복원",
+    "source": {
+      "axis": "축 {{index}}",
+      "button": "버튼 {{index}}",
+      "buttons": "버튼 {{low}}/{{high}}",
+      "unassigned": "미할당"
+    },
+    "standardLayoutWarning": "브라우저가 이 장치에 표준 게임패드 레이아웃을 적용해 4개 축만 유지하고 나머지를 버렸으므로 스위치가 전달되지 않습니다. 조종기를 USB Joystick 모드로 둔 상태에서 다시 연결하거나, 게임 컨트롤러로 인식되지 않는 USB 디스크립터를 가진 모델을 사용하세요.",
+    "title": "USB 송신기로 비행",
+    "trainerActive": "트레이너 세션 활성 - 트레이너가 Stick을 제어합니다",
+    "unavailable": "사용 불가",
+    "vehicleOff": "꺼짐 - 항공기로 아무것도 전송하지 않음"
+  },
+  "sidebar": {
+    "collapse": "사이드바 접기",
+    "expand": "사이드바 펼치기"
+  },
+  "vehicleType": {
+    "boat": "보트",
+    "copter": "멀티콥터",
+    "plane": "고정익기",
+    "rover": "로버",
+    "sub": "잠수정",
+    "vtol": "VTOL"
+  },
+  "welcome": {
+    "drawMissionAreas": "실시간 지도에서 임무 영역 그리기",
+    "firmwareFlashDesc": "USB 또는 DFU로 Firmware Flash",
+    "flightLogAnalysis": "비행 로그 분석",
+    "flightLogAnalysisDesc": "AI 기반 비행 로그 검토",
+    "flightReplay": "비행 다시보기",
+    "flightReplayDesc": "기록된 비행 재생(.tlog 또는 .bin)",
+    "intro": "왼쪽 패널에서 FC에 연결하거나 아래 도구 중 하나로 바로 이동하세요.",
+    "missionLibraryDesc": "저장된 계획 찾아보기 및 관리",
+    "radioHudDesc": "EdgeTX 조종기의 ArduDeck Telemetry 화면",
+    "simWorldDesc": "영구적인 3D 월드에서 SITL 비행",
+    "sitlDesc": "하드웨어 없이 Firmware 테스트",
+    "title": "ArduDeck에 오신 것을 환영합니다",
+    "waypointsSurveysGeofences": "Waypoint, Survey 및 Geofence"
+  }
+}

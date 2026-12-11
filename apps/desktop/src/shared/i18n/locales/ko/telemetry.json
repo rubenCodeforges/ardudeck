@@ -1,0 +1,116 @@
+{
+  "layoutDetails": {
+    "description": "설명",
+    "editTitle": "레이아웃 편집",
+    "name": "이름",
+    "nameTaken": "이미 사용 중인 이름입니다.",
+    "optional": "(선택 사항)",
+    "replace": "바꾸기",
+    "replaceContents": "현재 화면으로 내용 바꾸기",
+    "replaceContentsHint": "현재 상태의 패널, 조종석 계기, 지도 분할 및 비전 모드를 사용합니다.",
+    "replacesExisting": "\"{{name}}\" 레이아웃이 이미 존재합니다. 저장하면 덮어씁니다.",
+    "saveTitle": "레이아웃 저장"
+  },
+  "layouts": {
+    "fpvDescription": "지도와 비전을 나란히 배치합니다.",
+    "fpvLabel": "FPV",
+    "importInvalidJson": "유효한 JSON 파일이 아닙니다.",
+    "importNoPanels": "해당 파일의 레이아웃에 패널 배치가 없습니다.",
+    "importNotLayout": "ArduDeck 작업 공간 레이아웃 파일이 아닙니다.",
+    "importedName": "가져온 레이아웃",
+    "missionDescription": "지도, Waypoints, 고도 프로필.",
+    "missionLabel": "임무",
+    "pilotDescription": "합성 비전 분할이 있는 지도.",
+    "pilotLabel": "조종사"
+  },
+  "panelHeader": {
+    "hideInstrument": "지도 계기 숨기기",
+    "popOut": "별도 창으로 분리",
+    "popOutTitle": "새 창에서 {{title}} 열기",
+    "showInstrument": "지도에 계기로 표시"
+  },
+  "quickStats": {
+    "alt": "ALT",
+    "armed": "Armed",
+    "bat": "BAT",
+    "disarmed": "Disarmed",
+    "hdg": "HDG",
+    "noLink": "링크 없음",
+    "notConnected": "연결되지 않음",
+    "sat": "SAT",
+    "spd": "SPD",
+    "thr": "THR"
+  },
+  "savedLayout": {
+    "confirmDelete": "삭제할까요?",
+    "copyToClipboard": "클립보드에 복사",
+    "deleteTip": "삭제",
+    "renameTip": "이름 또는 설명 변경",
+    "saveAsFile": "파일로 저장…",
+    "share": "공유…",
+    "shareTip": "공유"
+  },
+  "sensorHealth": {
+    "unhealthyTitle": "비정상: {{sensors}} - 자세한 내용은 메시지 패널을 확인하세요"
+  },
+  "share": {
+    "copied": "복사됨",
+    "failed": "공유할 수 없습니다",
+    "saved": "저장됨"
+  },
+  "speed": {
+    "eco": "절전",
+    "ecoTip": "느린 업데이트: 약하거나 장거리인 Telemetry 링크에 적합",
+    "fc": "FC",
+    "fcTip": "자동 변경 안 함: ArduDeck이 다른 데이터 전송률을 요청하지 않습니다. 기체는 FC에 저장된 전송률로 계속 전송합니다. 직접 전송률을 Tuning한 경우 선택하세요.",
+    "max": "최대",
+    "maxTip": "가장 빠른 업데이트, USB나 WiFi 같은 고속 링크용",
+    "normal": "보통",
+    "normalTip": "균형 잡힌 업데이트 속도, 대부분의 링크에 적합"
+  },
+  "workspace": {
+    "buttonTip": "작업 공간: 패널 레이아웃, 보기 및 패널",
+    "title": "작업 공간"
+  },
+  "workspaceDialog": {
+    "addPanel": "패널 추가",
+    "builtIn": "기본 제공",
+    "clipboardReadFailed": "클립보드를 읽을 수 없습니다.",
+    "fromFile": "파일에서…",
+    "import": "가져오기",
+    "importTip": "다른 사람이 공유한 레이아웃 가져오기",
+    "map2d": "2D 지도",
+    "map3d": "3D 지형",
+    "mapView": "지도 보기",
+    "offlineHint": "연결 없이 비행할 때 사용할 타일을 캐시하려면 지도에 상자를 그리세요.",
+    "offlineMaps": "오프라인 지도",
+    "panelLayout": "패널 레이아웃",
+    "pasteFromClipboard": "클립보드에서 붙여넣기",
+    "resetToPreset": "프리셋으로 초기화",
+    "saveCurrentAs": "현재 레이아웃 저장…",
+    "saveOfflineArea": "오프라인 사용을 위해 영역 저장",
+    "saved": "저장됨",
+    "selectingArea": "선택 중… 지도에 상자를 그리세요",
+    "telemetryRate": "Telemetry 전송률",
+    "telemetryRateHint": "기체가 Telemetry를 스트리밍하는 빈도입니다. FC는 FC 자체의 전송률을 그대로 유지합니다.",
+    "cargoPanelMissing": "이 패널은 현재 로드되지 않은 Cargo에서 제공됩니다."
+  },
+  "replay": {
+    "badge": "다시보기",
+    "badgeTip": "기록된 비행을 재생 중입니다. 어떤 기체로도 아무것도 전송되지 않습니다.",
+    "pause": "일시정지",
+    "play": "재생",
+    "restart": "처음부터 재생",
+    "seek": "비행 중 위치",
+    "speedTip": "재생 속도",
+    "speed": "{{speed}}x",
+    "stop": "재생 중지",
+    "chooseTitle": "비행 다시보기",
+    "chooseIntro": "어떤 녹화 파일을 재생할까요?",
+    "chooseBusy": "먼저 기체 연결을 해제하세요.",
+    "chooseTlog": "Telemetry 로그 (.tlog)",
+    "chooseTlogDesc": "ArduDeck이 무선 링크를 통해 수신한 데이터입니다. 자동으로 기록되며, Telemetry 전송률만큼 부드럽습니다.",
+    "chooseBin": "온보드 로그 (.bin)",
+    "chooseBinDesc": "FC의 SD 카드에 저장된 자체 기록입니다. 보통 훨씬 부드러우며, 먼저 기체에서 다운로드해야 합니다."
+  }
+}

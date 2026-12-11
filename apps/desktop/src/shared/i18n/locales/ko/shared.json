@@ -1,0 +1,767 @@
+{
+  "boardUartLabels": {
+    "sbusUart1Inverter": "UART1의 SBUS 패드에 내장 인버터가 있습니다",
+    "sbusUart2": "UART2의 SBUS 패드",
+    "sbusUart2Inverter": "UART2의 SBUS 패드에 내장 인버터가 있습니다"
+  },
+  "calibrationOrientation": {
+    "leftSide": "기체를 왼쪽 면으로 눕히세요",
+    "level": "기체를 바르게 수평으로 놓으세요",
+    "noseDown": "기체의 기수를 아래로 세우세요",
+    "noseUp": "기체의 기수를 위로 세우세요",
+    "pitchDown": "Pitch {{deg}}° 아래로",
+    "pitchUp": "Pitch {{deg}}° 위로",
+    "rightSide": "기체를 오른쪽 면으로 눕히세요",
+    "rollLeft": "Roll {{deg}}° 왼쪽으로",
+    "rollRight": "Roll {{deg}}° 오른쪽으로",
+    "upsideDown": "기체를 뒤집어서 놓으세요"
+  },
+  "calibrationQuality": {
+    "accelDriftingAdvice": "Arming 허용 범위 내이지만 드리프트가 있습니다. 평평한 면에서 각 자세를 안정적으로 유지하며 다시 Calibration하세요.",
+    "accelFactoryDefaults": "공장 출고 기본값: 이 Accelerometer는 한 번도 Calibration되지 않았습니다.",
+    "accelFactoryDefaultsAdvice": "비행 전에 6점 Accelerometer Calibration을 실행하세요.",
+    "accelGood": "양호.",
+    "accelGoodOffsets": "양호: 오프셋 {{offsets}} m/s/s.",
+    "accelNotRead": "기체에서 Calibration 값을 읽지 못했습니다.",
+    "accelOffsetsHigh": "수락되었으나 높음: 오프셋 {{offsets}} m/s/s.",
+    "accelOffsetsPastLimit": "오프셋 {{offsets}} m/s/s, {{limit}} Arming 제한을 초과했습니다.",
+    "accelOffsetsPastLimitAdvice": "기체가 Arm을 거부합니다. 완전히 수평인 바닥에서 다시 Calibration하세요.",
+    "accelScaleHigh": "수락되었으나 높음: 스케일 오차 {{percent}}%.",
+    "accelScalePastLimit": "스케일 오차 {{percent}}%, Arming 제한을 초과했습니다.",
+    "accelScalePastLimitAdvice": "기체가 Arm을 거부합니다. 각 자세를 흔들리지 않게 유지하며 다시 Calibration하세요.",
+    "fitnessGood": "양호: {{value}}.",
+    "fitnessRejected": "거부됨: {{value}}, {{limit}} 제한을 초과했습니다.",
+    "fitnessRejectedAdvice": "금속, 배터리, 배선에서 멀리 떨어진 곳으로 이동한 뒤 다시 Calibration하세요.",
+    "fitnessValue": "적합도 {{value}} mGauss",
+    "fitnessWeak": "수락되었으나 약함: {{value}}.",
+    "fitnessWeakAdvice": "FC가 수락했지만 방위 드리프트가 발생할 가능성이 높습니다. 금속과 전원 배선에서 떨어져 모든 축으로 회전시키며 {{good}} 미만의 적합도가 나오도록 다시 Calibration하세요.",
+    "noFitness": "FC에서 적합도 값이 보고되지 않았습니다.",
+    "notPersisted_one": "Calibration 값 {{count}}개가 재부팅 후 유지되지 않았습니다.",
+    "notPersisted_other": "Calibration 값 {{count}}개가 재부팅 후 유지되지 않았습니다.",
+    "nothingToVerify": "확인할 항목이 없습니다.",
+    "persisted": "재부팅 후 기체에서 Calibration이 확인되었습니다.",
+    "readBackConfirmed": "FC에서 Calibration을 다시 읽어 확인했습니다.",
+    "readBackFailed": "기체에서 Calibration을 다시 읽어올 수 없습니다.",
+    "noCompassFitness": "Compass 적합도가 보고되지 않았습니다.",
+    "recorded": "기록됨."
+  },
+  "calibrationTypes": {
+    "accel6point": {
+      "description": "최고 정확도를 위한 전체 6자세 Calibration.",
+      "name": "Accelerometer (6점)"
+    },
+    "accelLevel": {
+      "description": "빠른 1자세 수평 Calibration. 기체를 평평한 바닥에 놓으세요.",
+      "name": "Accelerometer (수평)"
+    },
+    "accelQuick": {
+      "description": "기체를 수평으로 가만히 둔 1자세 Calibration. 기체를 뒤집지 않고도 ArduPilot이 Arm에 필요한 오프셋을 기록합니다.",
+      "name": "Accelerometer (빠른 보정)"
+    },
+    "compass": {
+      "description": "기체를 모든 방향으로 회전시켜 Compass를 Calibration하세요.",
+      "name": "Compass / 지자기 센서"
+    },
+    "gyro": {
+      "description": "빠른 Gyro Calibration. 기체를 완전히 가만히 두세요.",
+      "name": "Gyro"
+    },
+    "opflow": {
+      "description": "옵티컬 플로우 센서 Calibration. iNav 전용.",
+      "name": "옵티컬 플로우"
+    },
+    "position": {
+      "inverted": "뒤집힘 (상단 아래)",
+      "leftSide": "왼쪽 면 아래",
+      "level": "수평 (상단 위)",
+      "noseDown": "기수 아래",
+      "noseUp": "기수 위",
+      "rightSide": "오른쪽 면 아래"
+    }
+  },
+  "cameraTypes": {
+    "srtHint": "ffmpeg, OBS, VLC (H264 전용)",
+    "webrtcHint": "모든 브라우저에서 열기, 최저 지연 시간"
+  },
+  "devLoadGuard": {
+    "alreadyInstalled": "{{slug}}이(가) 이미 설치되어 있습니다. 먼저 제거하세요.",
+    "noSlug": "매니페스트에 slug가 없습니다",
+    "reserved": "{{slug}}은(는) 내장 기능을 제어하므로 개발 모드로 로드할 수 없습니다"
+  },
+  "dronebridgeTypes": {
+    "esp32Mode": {
+      "accessPoint": "액세스 포인트 (AP)",
+      "longRange": "장거리 (Long Range)",
+      "station": "스테이션 (클라이언트)"
+    }
+  },
+  "firmwareTypes": {
+    "customFile": "사용자 지정 파일"
+  },
+  "fleetLogMaintenance": {
+    "batteryDetail": "최소 팩 전압이 이전 비행 대비 약 {{drop}} V 하락했습니다. 배터리가 노후화되었을 수 있습니다.",
+    "batteryTitle": "배터리 전압 강하 증가",
+    "labelCompass": "Compass",
+    "labelPower": "전원",
+    "labelVibration": "진동",
+    "recurringDetail": "최근 {{total}}회 비행 중 {{bad}}회에서 {{label}} 문제가 감지되었습니다. 다음 임무 전에 점검하세요.",
+    "recurringTitle": "반복되는 {{label}} 문제",
+    "vibrationDetail": "최근 최대 진동 평균이 {{recent}} m/s2로 이전 {{prior}} 대비 상승했습니다. 모터/프로펠러 밸런스와 방진을 점검하세요.",
+    "vibrationTitle": "진동 상승 추세"
+  },
+  "flightModeMeta": {
+    "commit": "확정",
+    "gps": "GPS",
+    "group": {
+      "assisted": "보조 비행",
+      "auto": "자율 / 내비게이션",
+      "manual": "수동 / Acro",
+      "return": "복귀 및 착륙",
+      "tuning": "Tuning"
+    },
+    "inFlight": "비행 중",
+    "mustBeArmed": "기체가 Armed 상태여야 합니다",
+    "needsGps": "GPS / 위치 수신 필요",
+    "noGps": "GPS 불필요"
+  },
+  "gisAreaImport": {
+    "invalidKml": "잘못된 KML: XML을 파싱할 수 없습니다",
+    "invalidKmlDetail": "잘못된 KML: XML을 파싱할 수 없습니다 ({{detail}})"
+  },
+  "mapLayers": {
+    "bingHybrid": "Bing 하이브리드",
+    "bingSat": "Bing 위성",
+    "dark": "다크",
+    "dem": "DEM",
+    "googleHybrid": "하이브리드",
+    "googleSat": "Google 위성",
+    "openaip": "OpenAIP",
+    "osm": "일반 지도",
+    "radar": "레이더",
+    "satellite": "위성",
+    "terrain": "지형"
+  },
+  "mavlinkChannels": {
+    "rateGroup": {
+      "attitude": "수평선 부드러움",
+      "extra3": "추가 센서",
+      "position": "지도 / 위치",
+      "raw": "원시 IMU (Tuning 전용)",
+      "rc": "RC 입력",
+      "status": "배터리 및 상태",
+      "vfr": "속도, 고도, Throttle"
+    }
+  },
+  "missionTypes": {
+    "command": {
+      "CONDITION_CHANGE_ALT": {
+        "description": "지정 고도까지 상승/하강 후 계속",
+        "name": "고도 조건"
+      },
+      "CONDITION_DELAY": {
+        "description": "다음 명령 전 지정된 초 동안 대기",
+        "name": "지연 조건"
+      },
+      "CONDITION_DISTANCE": {
+        "description": "다음 Waypoint 거리 내 도달 시까지 대기",
+        "name": "거리 조건"
+      },
+      "CONDITION_YAW": {
+        "description": "다음 명령 전 목표 방위 도달",
+        "name": "Yaw 조건"
+      },
+      "DO_AUTOTUNE_ENABLE": {
+        "description": "Autotune 활성화/비활성화",
+        "name": "Autotune"
+      },
+      "DO_AUX_FUNCTION": {
+        "description": "보조 기능 스위치 트리거",
+        "name": "보조 기능"
+      },
+      "DO_CHANGE_ALTITUDE": {
+        "description": "지정 속도로 고도 변경",
+        "name": "고도 변경"
+      },
+      "DO_CHANGE_SPEED": {
+        "description": "목표 속도 변경",
+        "name": "속도 변경"
+      },
+      "DO_CONTROL_VIDEO": {
+        "description": "온보드 비디오 시스템 제어",
+        "name": "비디오 제어"
+      },
+      "DO_DIGICAM_CONFIGURE": {
+        "description": "디지털 카메라 설정 구성",
+        "name": "디지털카메라 설정"
+      },
+      "DO_DIGICAM_CONTROL": {
+        "description": "카메라 셔터 트리거",
+        "name": "디지털카메라 제어"
+      },
+      "DO_ENGINE_CONTROL": {
+        "description": "엔진 시동/정지",
+        "name": "엔진 제어"
+      },
+      "DO_FENCE_ENABLE": {
+        "description": "Geofence 활성화/비활성화",
+        "name": "Fence 활성화"
+      },
+      "DO_FLIGHTTERMINATION": {
+        "description": "즉시 비행 종료",
+        "name": "비행 종료"
+      },
+      "DO_GIMBAL_MANAGER_PITCHYAW": {
+        "description": "Gimbal Pitch 및 Yaw 각도 설정",
+        "name": "Gimbal Pitch/Yaw"
+      },
+      "DO_GO_AROUND": {
+        "description": "착륙 중단 및 복행",
+        "name": "복행 (Go Around)"
+      },
+      "DO_GRIPPER": {
+        "description": "그리퍼 열기/닫기",
+        "name": "그리퍼"
+      },
+      "DO_GUIDED_LIMITS": {
+        "description": "Guided 모드 제한 설정",
+        "name": "Guided 제한"
+      },
+      "DO_INVERTED_FLIGHT": {
+        "description": "배면 비행 활성화/비활성화",
+        "name": "배면 비행"
+      },
+      "DO_JUMP": {
+        "description": "Waypoint N으로 이동하여 X회 반복",
+        "name": "점프"
+      },
+      "DO_JUMP_TAG": {
+        "description": "태그된 임무 항목으로 이동",
+        "name": "태그 점프"
+      },
+      "DO_LAND_START": {
+        "description": "착륙 절차 시작 마커",
+        "name": "착륙 시작"
+      },
+      "DO_MOTOR_TEST": {
+        "description": "개별 모터 테스트",
+        "name": "모터 테스트"
+      },
+      "DO_MOUNT_CONFIGURE": {
+        "description": "Gimbal 마운트 모드 설정",
+        "name": "마운트 설정"
+      },
+      "DO_MOUNT_CONTROL": {
+        "description": "Gimbal 각도 제어",
+        "name": "마운트 제어"
+      },
+      "DO_PARACHUTE": {
+        "description": "낙하산 전개 또는 자동 전개 활성화",
+        "name": "낙하산"
+      },
+      "DO_PAUSE_CONTINUE": {
+        "description": "현재 임무 일시 중지 또는 재개",
+        "name": "일시 중지/재개"
+      },
+      "DO_RALLY_LAND": {
+        "description": "Rally Point로 비행 후 착륙",
+        "name": "Rally 착륙"
+      },
+      "DO_REPEAT_RELAY": {
+        "description": "릴레이 켜기/끄기 N회 반복",
+        "name": "릴레이 반복"
+      },
+      "DO_REPEAT_SERVO": {
+        "description": "PWM 값 사이에서 Servo 왕복",
+        "name": "Servo 반복"
+      },
+      "DO_REPOSITION": {
+        "description": "기체를 지정 위치로 이동",
+        "name": "위치 이동"
+      },
+      "DO_SEND_SCRIPT_MESSAGE": {
+        "description": "온보드 Lua 스크립트로 메시지 전송",
+        "name": "스크립트 메시지"
+      },
+      "DO_SET_ACTUATOR": {
+        "description": "액추에이터 출력 설정 (PX4)",
+        "name": "액추에이터 설정"
+      },
+      "DO_SET_CAM_TRIGG_DIST": {
+        "description": "거리 간격으로 카메라 트리거",
+        "name": "카메라 거리 트리거"
+      },
+      "DO_SET_CAM_TRIGG_INTERVAL": {
+        "description": "시간 간격으로 카메라 트리거",
+        "name": "카메라 시간 간격"
+      },
+      "DO_SET_HOME": {
+        "description": "새 홈 위치 설정",
+        "name": "홈 설정"
+      },
+      "DO_SET_MISSION_CURRENT": {
+        "description": "횟수 카운트 없이 임무 항목으로 이동",
+        "name": "임무 항목 설정"
+      },
+      "DO_SET_MODE": {
+        "description": "비행 모드 설정",
+        "name": "모드 설정"
+      },
+      "DO_SET_PARAMETER": {
+        "description": "FC Parameter 설정",
+        "name": "Parameter 설정"
+      },
+      "DO_SET_RELAY": {
+        "description": "릴레이 켜기/끄기 설정",
+        "name": "릴레이 설정"
+      },
+      "DO_SET_RESUME_REPEAT_DIST": {
+        "description": "RTL 후 임무 재개 거리 설정",
+        "name": "재개 반복 거리"
+      },
+      "DO_SET_REVERSE": {
+        "description": "이동 방향 전진/후진 설정",
+        "name": "후진 설정"
+      },
+      "DO_SET_ROI": {
+        "description": "카메라 관심 영역(ROI) 설정",
+        "name": "ROI 설정"
+      },
+      "DO_SET_ROI_LOCATION": {
+        "description": "카메라를 지정 위치로 향하게 함",
+        "name": "ROI 위치"
+      },
+      "DO_SET_ROI_NONE": {
+        "description": "ROI 취소 - 추적 중지",
+        "name": "ROI 해제"
+      },
+      "DO_SET_ROI_SYSID": {
+        "description": "시스템 ID로 다른 기체 추적",
+        "name": "ROI 시스템"
+      },
+      "DO_SET_ROI_WPNEXT_OFFSET": {
+        "description": "카메라를 다음 Waypoint로 향하게 함",
+        "name": "ROI 다음 WP"
+      },
+      "DO_SET_SERVO": {
+        "description": "Servo를 PWM 값으로 설정",
+        "name": "Servo 설정"
+      },
+      "DO_SPRAYER": {
+        "description": "농약 살포기 활성화/비활성화",
+        "name": "살포기"
+      },
+      "DO_VTOL_TRANSITION": {
+        "description": "VTOL과 고정익 간 전환",
+        "name": "VTOL 전환"
+      },
+      "DO_WINCH": {
+        "description": "윈치 모터 제어",
+        "name": "윈치"
+      },
+      "IMAGE_START_CAPTURE": {
+        "description": "간격에 맞춰 사진 촬영 시작",
+        "name": "촬영 시작"
+      },
+      "IMAGE_STOP_CAPTURE": {
+        "description": "사진 촬영 중지",
+        "name": "촬영 중지"
+      },
+      "JUMP_TAG": {
+        "description": "DO_JUMP_TAG용 태그 레이블 지정",
+        "name": "점프 태그"
+      },
+      "NAV_ALTITUDE_WAIT": {
+        "description": "상승률 조건 충족 시까지 고도에서 대기",
+        "name": "고도 대기"
+      },
+      "NAV_ARC_WAYPOINT": {
+        "description": "Waypoint를 통과하는 곡선 호 경로 비행",
+        "name": "호 Waypoint"
+      },
+      "NAV_ATTITUDE_TIME": {
+        "description": "지정된 시간 동안 자세 유지",
+        "name": "자세 유지 시간"
+      },
+      "NAV_CONTINUE_AND_CHANGE_ALT": {
+        "description": "고도를 변경하며 다음 WP로 계속 비행",
+        "name": "계속/고도 변경"
+      },
+      "NAV_DELAY": {
+        "description": "지정 시간 동안 또는 특정 시각까지 대기",
+        "name": "지연"
+      },
+      "NAV_GUIDED_ENABLE": {
+        "description": "컴패니언에서 Guided 모드 활성화/비활성화",
+        "name": "Guided 활성화"
+      },
+      "NAV_LAND": {
+        "description": "지정된 위치에 착륙",
+        "name": "착륙"
+      },
+      "NAV_LAND_LOCAL": {
+        "name": "로컬 착륙"
+      },
+      "NAV_LOITER_TIME": {
+        "description": "지정 위치에서 X초 동안 Loiter",
+        "name": "시간 Loiter"
+      },
+      "NAV_LOITER_TO_ALT": {
+        "description": "Loiter하며 지정 고도까지 상승/하강",
+        "name": "고도 Loiter"
+      },
+      "NAV_LOITER_TURNS": {
+        "description": "지정 위치 주위를 N바퀴 선회",
+        "name": "회전 Loiter"
+      },
+      "NAV_LOITER_UNLIM": {
+        "description": "지정 위치에서 무기한 Loiter",
+        "name": "무기한 Loiter"
+      },
+      "NAV_PAYLOAD_PLACE": {
+        "description": "하강하여 화물 투하",
+        "name": "화물 내려놓기"
+      },
+      "NAV_RETURN_TO_LAUNCH": {
+        "description": "이륙/홈 위치로 복귀",
+        "name": "RTL"
+      },
+      "NAV_SCRIPT_TIME": {
+        "description": "지정된 시간 동안 Lua 스크립트 실행",
+        "name": "스크립트 시간"
+      },
+      "NAV_SPLINE_WAYPOINT": {
+        "description": "부드러운 곡선을 위한 스플라인 Waypoint",
+        "name": "스플라인 WP"
+      },
+      "NAV_TAKEOFF": {
+        "description": "지정 고도까지 이륙",
+        "name": "이륙"
+      },
+      "NAV_TAKEOFF_LOCAL": {
+        "name": "로컬 이륙"
+      },
+      "NAV_VTOL_LAND": {
+        "description": "지정 위치에 VTOL 착륙",
+        "name": "VTOL 착륙"
+      },
+      "NAV_VTOL_TAKEOFF": {
+        "description": "지정 고도까지 VTOL 이륙",
+        "name": "VTOL 이륙"
+      },
+      "NAV_WAYPOINT": {
+        "description": "선택적 Loiter 시간과 함께 Waypoint로 이동",
+        "name": "Waypoint"
+      },
+      "SET_CAMERA_FOCUS": {
+        "description": "카메라 초점 설정",
+        "name": "카메라 초점"
+      },
+      "SET_CAMERA_MODE": {
+        "description": "카메라 작동 모드 설정",
+        "name": "카메라 모드"
+      },
+      "SET_CAMERA_SOURCE": {
+        "description": "카메라 비디오 소스 설정",
+        "name": "카메라 소스"
+      },
+      "SET_CAMERA_ZOOM": {
+        "description": "카메라 줌 레벨 설정",
+        "name": "카메라 줌"
+      },
+      "SET_YAW_SPEED": {
+        "description": "로버용 Yaw 각도 및 속도 설정",
+        "name": "Yaw 속도 설정"
+      },
+      "VIDEO_START_CAPTURE": {
+        "description": "비디오 녹화 시작",
+        "name": "비디오 시작"
+      },
+      "VIDEO_STOP_CAPTURE": {
+        "description": "비디오 녹화 중지",
+        "name": "비디오 중지"
+      }
+    },
+    "unknownCommand": "알 수 없는 CMD {{command}}"
+  },
+  "missionValidation": {
+    "altHigh": "Waypoint {{count}}개가 {{altitude}} 이상입니다 - 고도 기준을 확인하세요.",
+    "altNonPositive": "Waypoint {{count}}개가 {{altitude}} 고도 이하입니다.",
+    "badJumps": "DO_JUMP 명령 {{count}}개가 존재하지 않는 Waypoint를 대상으로 합니다.",
+    "ceiling": "{{count}}개 항목이 FC 제한인 {{ceiling}}개를 초과합니다. 더 작은 비행으로 분할하세요.",
+    "emptyGroup": "\"{{name}}\" 그룹에 Waypoint가 없습니다.",
+    "midMissionReturn_one": "Survey {{count}}개가 임무 종료 전에 홈으로 복귀합니다. 이어서 비행하려면 연결하세요.",
+    "midMissionReturn_other": "Survey {{count}}개가 임무 종료 전에 홈으로 복귀합니다. 이어서 비행하려면 연결하세요.",
+    "noTakeoff": "이륙 명령이 없습니다 - 기체가 현재 상태에서 첫 번째 Waypoint로 직접 비행합니다.",
+    "hazard": "{{from}}에서 {{to}}(으)로 가는 구간이 위험 구역 \"{{zone}}\"을(를) 통과합니다",
+    "hazardFromHome": "홈에서 {{to}}(으)로 가는 구간이 위험 구역 \"{{zone}}\"을(를) 통과합니다"
+  },
+  "parameterGroups": {
+    "all": {
+      "description": "모든 Parameter",
+      "name": "전체"
+    },
+    "arming": {
+      "description": "Arming 체크 및 요구 사항",
+      "name": "Arming"
+    },
+    "battery": {
+      "description": "배터리 모니터 설정",
+      "name": "배터리"
+    },
+    "compass": {
+      "description": "Compass 및 지자기 센서 설정",
+      "name": "Compass"
+    },
+    "failsafe": {
+      "description": "Failsafe 동작 및 임계값",
+      "name": "Failsafe"
+    },
+    "flight_modes": {
+      "description": "비행 모드 설정",
+      "name": "비행 모드"
+    },
+    "gps": {
+      "description": "GPS 설정",
+      "name": "GPS"
+    },
+    "logging": {
+      "description": "데이터 로깅 및 스케줄러",
+      "name": "로깅"
+    },
+    "motors": {
+      "description": "모터 및 ESC 설정",
+      "name": "모터"
+    },
+    "navigation": {
+      "description": "Waypoint 및 내비게이션 설정",
+      "name": "내비게이션"
+    },
+    "rc": {
+      "description": "무선 조종기 입력 설정",
+      "name": "RC 입력"
+    },
+    "tuning": {
+      "description": "PID 및 자세 Tuning",
+      "name": "Tuning"
+    }
+  },
+  "prearmChecks": {
+    "category": {
+      "battery": "배터리",
+      "gps": "GPS",
+      "mission": "임무",
+      "motors": "모터",
+      "rc": "RC",
+      "sensors": "센서",
+      "system": "시스템"
+    },
+    "hint": {
+      "apAccel": "Accelerometer Calibration이 필요합니다.",
+      "apAhrsInconsistent": "IMU 코어 간 값이 일치하지 않습니다(보통 오래된 Calibration 때문). Accelerometer를 다시 Calibration하세요. SITL에서는 \"EEPROM 초기화\"로 재시작하세요.",
+      "apAhrsNotReady": "자세 추정이 준비되지 않았습니다. 기체를 가만히 두고 1분 정도 기다리거나 위에 표시된 센서 오류를 해결하세요.",
+      "apAirspeed": "대기속도 센서가 응답하지 않습니다. 배선과 피토관을 점검하세요.",
+      "apBaro": "Barometer가 응답하지 않습니다. FC 하드웨어를 확인하고 재부팅하세요.",
+      "apBattery": "배터리가 부족하거나 올바르게 보고되지 않았습니다. 충전 또는 교체하고, 수치가 잘못 보이면 배터리 모니터를 확인하세요.",
+      "apBoardType": "설정된 보드 유형이 이 FC와 일치하지 않습니다.",
+      "apCompassInconsistent": "Compass 값이 일치하지 않거나 자기장이 비정상입니다. 금속과 전원 케이블에서 멀리 떨어져 각 Compass 방향을 확인한 후 다시 Calibration하세요.",
+      "apCompassUncalibrated": "Compass가 Calibration되지 않았거나 기존 Calibration이 더 이상 맞지 않습니다.",
+      "apCompassUnhealthy": "Compass가 응답하지 않습니다. 배선과 감지 여부를 확인하세요.",
+      "apEkfAttitude": "EKF가 수렴하지 못합니다. 기체를 가만히 두세요. SITL에서는 \"EEPROM 초기화\"로 재시작하고 부팅 후 60-90초 동안 기다리세요.",
+      "apFence": "Fence에 위치 정보가 필요하거나 기체가 Fence 밖에 있습니다. GPS 수신을 기다리거나 기체를 Fence 안으로 이동하세요.",
+      "apFrameClass": "이 기체의 프레임 레이아웃이 설정되지 않았습니다. 모터 배치에 맞게 프레임 클래스와 유형을 설정하세요.",
+      "apGeneric": "이 체크에 대한 알려진 자동 수정 방법이 없습니다. FC에서 직접 전달된 메시지이며, Pre-arm 참조 문서에서 각 항목을 확인할 수 있습니다.",
+      "apGpsNotReady": "GPS가 아직 사용 가능한 수신을 확보하지 못했거나 감지되지 않았습니다. 탁 트인 하늘 아래에서 기다리시고, 계속되면 GPS 설정을 확인하세요.",
+      "apGyro": "Gyro 값이 일치하지 않거나 Calibration되지 않았습니다. 기체를 완전히 가만히 둔 채 재부팅하거나 Gyro Calibration을 실행하세요.",
+      "apLogging": "로깅을 사용할 수 없습니다: SD 카드가 없거나 가득 찼거나 손상되었습니다. 카드를 삽입하거나 교체하세요.",
+      "apMission": "현재 상태로 임무를 시작할 수 없습니다. 임무 계획에서 확인하세요.",
+      "apNeed3dFix": "GPS 3D 수신 대기 중입니다. 탁 트인 하늘 아래로 이동하여 기다리세요.",
+      "apNeedAlt": "EKF에 고도 추정이 필요합니다. 다른 센서 오류로 인한 것이므로 해당 오류를 먼저 해결하세요.",
+      "apNeedPosition": "EKF에 유효한 위치가 필요합니다. GPS 수신을 확보하고 부팅 후 수렴할 때까지 60-90초 동안 기다리세요.",
+      "apRadioFailsafe": "FC가 조종기 Failsafe 상태입니다. 송신기를 켜고 바인딩되었는지, Throttle 범위가 Failsafe 값보다 높은지 확인하세요.",
+      "apRangefinder": "거리 측정기(Rangefinder)가 응답하지 않습니다. 배선을 확인하세요. 장착되지 않은 경우 유형을 없음으로 설정해야 합니다.",
+      "apRcUncalibrated": "조종기 채널이 Calibration되지 않았습니다.",
+      "apSafetySwitch": "기체의 안전 스위치를 LED가 계속 켜질 때까지 길게 누르세요.",
+      "apThrottleHigh": "Throttle이 최소가 아닙니다. Throttle Stick을 끝까지 내리고 송신기의 트림을 확인하세요.",
+      "apWaitOrReboot": "FC가 센서가 안정화될 때까지 기다리거나 재부팅할 것을 요청합니다.",
+      "px4Accel": "Accelerometer가 Calibration되지 않았거나 일치하지 않습니다.",
+      "px4Attitude": "자세 추정이 안정적이지 않습니다. 기체를 수평으로 놓고 진동을 줄인 뒤 추정기가 안정화될 때까지 기다리세요.",
+      "px4Battery": "배터리가 부족하거나 비정상입니다. 충전 또는 교체하고, 수치가 잘못 보이면 배터리 설정을 확인하세요.",
+      "px4Esc": "ESC 또는 모터 문제가 감지되었습니다. ESC 배선, Telemetry 및 모터 출력을 확인하세요.",
+      "px4Generic": "이 체크에 대한 알려진 자동 수정 방법이 없습니다. FC에서 직접 전달된 메시지이며, 비행 전 체크 참조 문서에서 각 항목을 확인할 수 있습니다.",
+      "px4Geofence": "Geofence 조건으로 인해 Arming이 차단되었습니다. 기체를 Fence 안으로 이동하거나 Fence를 검토하세요.",
+      "px4GpsFix": "GPS 수신 대기 중입니다. 탁 트인 하늘 아래로 이동하여 기다리시고, 계속되면 GPS 설정을 확인하세요.",
+      "px4Gyro": "Gyro가 Calibration되지 않았습니다. Calibration 중 기체를 완전히 가만히 두세요.",
+      "px4Home": "홈 위치가 아직 설정되지 않았습니다. 홈을 기록할 수 있도록 유효한 위치 수신을 기다리세요.",
+      "px4KillSwitch": "킬 스위치가 활성화되어 있습니다. Arm하기 전에 송신기에서 해제하세요.",
+      "px4Mag": "지자기 센서가 Calibration되지 않았거나 값이 일치하지 않습니다. 금속과 전원 케이블에서 멀리 떨어져 다시 Calibration하세요.",
+      "px4PositionEstimate": "위치 추정이 준비되지 않았습니다. 탁 트인 하늘 아래에서 GPS 수신을 확보하고 추정기가 안정화될 때까지 기다리세요.",
+      "px4Radio": "조종기가 Calibration되지 않았거나 신호가 끊겼습니다. 송신기를 켜고 바인딩을 확인한 뒤 Calibration하세요.",
+      "px4Vibration": "진동이 높거나 Accelerometer 클리핑이 발생했습니다. FC 장착 및 방진을 개선하고 프로펠러 밸런스를 맞추세요."
+    },
+    "link": {
+      "ardupilotReference": "ArduPilot Pre-arm 참조",
+      "batterySetup": "배터리 설정",
+      "calibrateAccel": "Accelerometer Calibration",
+      "calibrateCompass": "Compass Calibration",
+      "calibrateGyro": "Gyro Calibration",
+      "calibrateRadio": "조종기 Calibration",
+      "checkRcInputs": "RC 입력 확인",
+      "compassSetup": "Compass 설정",
+      "failsafeSettings": "Failsafe 설정",
+      "gpsSetup": "GPS 설정",
+      "loggingSetup": "로깅 설정",
+      "openFence": "Fence 열기",
+      "openMission": "임무 열기",
+      "openSitl": "SITL 열기",
+      "px4Reference": "PX4 비행 전 체크 참조",
+      "sensorSetup": "센서 설정"
+    }
+  },
+  "rallyTypes": {
+    "landImmediately": "즉시 착륙",
+    "landIntoWind": "맞바람 방향으로 착륙"
+  },
+  "safetyConfigChecks": {
+    "calibrationLost": {
+      "consequence": "기록되었으나 재시작 후 유지되지 않았습니다. 기체는 이전에 저장된 값으로 비행하고 있습니다.",
+      "sensor": "센서",
+      "title": "마지막 {{type}} Calibration이 기체에 저장되어 있지 않습니다"
+    },
+    "compassWeak": {
+      "consequence": "위치 유지(Position Hold) 시 기체가 떠돌거나 원을 그릴 수 있습니다. 금속과 전원 배선에서 떨어져 다시 Calibration하면 보통 해결됩니다.",
+      "title": "Compass Calibration이 권장 수준보다 약합니다"
+    },
+    "ekfFailsafeReportOnly": {
+      "consequence": "내비게이션 Failsafe가 보고만 하도록 설정되어 있습니다. 비행 중 위치나 방위가 틀어져도 기체는 현재 모드로 계속 비행을 시도합니다.",
+      "consequenceWeakCompass": "Compass Calibration이 이미 약한 상태이며 내비게이션 Failsafe가 보고만 하도록 설정되어 있습니다. 방향을 잃은 기체가 착륙하지 않고 계속 비행하게 됩니다.",
+      "recommend": "내비게이션 실패 시 착륙",
+      "title": "기체가 자신의 위치를 잃더라도 아무 조치도 취해지지 않습니다"
+    },
+    "ekfThresholdDisabled": {
+      "consequence": "방위나 위치 추정이 잘못된 상태에서도 Arming이 차단되지 않으며, 비행 중 Failsafe도 작동하지 않습니다.",
+      "recommend": "기본 임계값 복원",
+      "title": "내비게이션 품질 체크가 꺼져 있습니다"
+    },
+    "fenceRtlWithWeakCompass": {
+      "consequence": "홈으로 비행하려면 Calibration이 약한 동일한 Compass 방위가 필요합니다. 제자리 착륙은 방위가 필요하지 않습니다.",
+      "recommend": "홈 복귀 대신 착륙",
+      "title": "Fence 이탈 시 기체가 홈으로 비행을 시도합니다"
+    },
+    "px4BatteryWarningOnly": {
+      "consequence": "배터리가 방전된 상태에서도 추락할 때까지 계속 비행합니다. 기체를 자동으로 착륙시키는 기능이 없습니다.",
+      "recommend": "위험 수준 시 복귀, 방전 시 착륙",
+      "title": "배터리가 방전되어도 경고만 표시됩니다"
+    },
+    "px4FenceNoAction": {
+      "consequence": "Fence가 아무 동작도 하지 않도록 설정되어 있어 허용 구역을 벗어나도 기체를 정지, 복귀 또는 착륙시키지 않습니다.",
+      "recommend": "Fence 경계에서 위치 유지",
+      "title": "Geofence를 넘어도 아무 조치도 취해지지 않습니다"
+    },
+    "px4FenceRtlWithWeakCompass": {
+      "consequence": "홈으로 비행하려면 Calibration이 약한 동일한 Compass 방위가 필요합니다. 제자리 위치 유지는 방위가 필요하지 않습니다.",
+      "recommend": "홈 복귀 대신 위치 유지",
+      "title": "Fence 이탈 시 기체가 홈으로 비행을 시도합니다"
+    },
+    "px4GcsLossDisabled": {
+      "consequence": "기체가 RC 범위를 벗어난 상태에서 Telemetry가 끊기면 연락할 수단 없이 계속 비행하게 됩니다.",
+      "recommend": "링크 손실 시 홈으로 복귀",
+      "title": "지상국 링크가 끊겨도 아무 조치도 취해지지 않습니다"
+    },
+    "px4MagCheckDisabled": {
+      "consequence": "철제 구조물 옆이나 지자기 센서가 엉뚱한 값을 읽는 상태에서도 Arming이 차단되지 않습니다.",
+      "recommend": "Compass 이상 시 Arm 거부",
+      "title": "Compass 강도 체크가 꺼져 있습니다"
+    },
+    "px4RcLossTerminates": {
+      "consequence": "비행 종료와 Disarm 모두 기체를 그 자리에서 추락시킵니다. 잠깐의 RC 끊김도 추락으로 이어집니다.",
+      "recommend": "조종기 신호 손실 시 홈으로 복귀",
+      "title": "조종기 신호를 잃으면 모터가 정지합니다"
+    }
+  },
+  "safetyMonitor": {
+    "controllerFighting": "누적된 I 항이 P 항을 압도함 - 명령이 요구와 반대로 작동합니다.",
+    "enablePidStreaming": "PID 스트리밍 활성화 (GCS_PID_MASK)",
+    "latchCleared": "운용자가 DANGER 래치를 해제했습니다",
+    "signal": {
+      "bodyRates": "지상에서의 기체 각속도",
+      "controllerFighting": "제어기 자체 충돌",
+      "integratorLoad": "적분기 부하",
+      "motorSpread": "지상 모터 출력 편차",
+      "restingAttitude": "정지 상태 자세 오프셋",
+      "throttleClimbCoherence": "Throttle 대비 상승률"
+    },
+    "throttleNotLifting": "Throttle은 올라가지만 기체가 뜨지 않습니다.",
+    "tipoverDetected": "스풀업 중 전복 전조 패턴이 감지되었습니다"
+  },
+  "sitlCustomFrame": {
+    "missingField": "누락되었거나 숫자가 아닌 필드: {{key}}",
+    "notJsonObject": "JSON 객체가 아닙니다",
+    "slungLoadHardpoint": "slungLoad: hardpoint는 3개 숫자의 배열이어야 합니다",
+    "slungLoadMissingField": "slungLoad: 누락되었거나 숫자가 아닌 필드: {{key}}",
+    "slungLoadNotObject": "slungLoad는 객체여야 합니다",
+    "slungLoadServoChannel": "slungLoad: {{key}}은(는) 정수형 Servo 채널이어야 합니다",
+    "template": {
+      "heavy_industrial_14s": "중형 산업용 옥타 14S",
+      "heavy_octa": "고중량 옥타 (Callisto급)",
+      "hexa": "헥사 (중형 시네마)",
+      "small_quad": "소형 Quad (기본값)"
+    }
+  },
+  "sitlUnsafeParams": {
+    "adsb": "하드웨어 ADSB 트랜스폰더 유형",
+    "batteryMonitor": "하드웨어 배터리 모니터 유형",
+    "boardSpecific": "하드웨어 식별 / 보드 전용",
+    "driverFamily": "하드웨어 식별 / 드라이버 계열",
+    "gpsDriver": "하드웨어 GPS 드라이버 유형",
+    "rangefinder": "하드웨어 거리 측정기 유형",
+    "serialProtocol": "하드웨어 버스 시리얼 프로토콜"
+  },
+  "telemetryTypes": {
+    "gpsFix": {
+      "noFix": "수신 없음",
+      "noGps": "GPS 없음"
+    },
+    "planeLandDisabled": "고정익 착륙에는 NAV_LAND Waypoint가 포함된 임무(또는 AUTOLAND 모드 + DO_LAND_START)가 필요합니다"
+  },
+  "trafficTypes": {
+    "adsbPreset": {
+      "adsb-fi": "adsb.fi (무료, 키 불필요)",
+      "adsbexchange": "ADSBExchange (RapidAPI 키)",
+      "airplanes-live": "airplanes.live (무료, 키 불필요)",
+      "custom": "사용자 지정 엔드포인트"
+    }
+  },
+  "vehicleProfile": {
+    "frame": {
+      "antennaTracker": "안테나 트래커",
+      "fixedWing": "고정익기",
+      "helicopter": "헬리콥터",
+      "multirotor": "멀티로터",
+      "rover": "로버",
+      "submarine": "잠수정",
+      "surfaceBoat": "수상 보트",
+      "unknown": "알 수 없음",
+      "vtol": "VTOL"
+    },
+    "frameUnknownId": "프레임 {{frame}}",
+    "unidentified": "식별되지 않은 기체"
+  },
+  "userModelParsers": {
+    "badLatLng": "위도 또는 경도가 누락되었거나 범위를 벗어났습니다",
+    "badNumber": "{{field}}이(가) 유효한 숫자가 아닙니다",
+    "emptyTable": "배치 테이블에 행이 없습니다.",
+    "invalidJson": "배치 테이블이 유효한 JSON이 아닙니다 ({{detail}})",
+    "missingFile": "행에 모델 파일 이름이 없습니다",
+    "noCrs": "이 CityJSON 파일에 좌표 참조 시스템(metadata.referenceSystem)이 지정되어 있지 않아 배치할 수 없습니다.",
+    "noGeometry": "이 CityJSON 파일에 그릴 수 있는 표면이 없습니다.",
+    "noValidRows": "배치 테이블에서 배치할 수 있는 모델이 없습니다. {{row}}행: {{problem}}.",
+    "notCityJson": "이 파일은 CityJSON이 아닙니다.",
+    "notFeatureCollection": "GeoJSON 테이블은 Point 피처의 FeatureCollection이어야 합니다.",
+    "notModelList": "models.json은 모델 목록이거나 \"models\" 목록을 포함한 객체여야 합니다.",
+    "unknownCrs": "알 수 없는 좌표 참조 시스템 EPSG:{{epsg}}. 이 CityJSON 파일을 배치할 수 없습니다."
+  },
+  "vtolTransition": {
+    "toHover": "호버링으로",
+    "toWing": "고정익으로"
+  }
+}
