@@ -91,7 +91,6 @@
     "gliderReleaseLabel": "相对 Home 的释放高度",
     "gliderReleaseValue": "{{m}} 米",
     "gliderReleaseHint": "释放前请在 FBWA 或 AUTO 模式下解锁。上方的 Home 高度是地面海拔，不是起始高度。"
-
   },
   "customFrame": {
     "active": "使用中",
@@ -143,8 +142,36 @@
     "connectToControl": "连接到 SITL 以控制环境",
     "title": "环境模拟",
     "turbulence": "乱流",
-    "voltageHint": "设为 0 则使用默认的模拟电压。非零值会覆盖模拟电池。",
-    "voltageOverride": "电压覆盖"
+    "voltageHint": "设为 0 使用模拟电池，其他值会将电池固定在该电压。",
+    "voltageOverride": "电压覆盖",
+    "externalPhysics": "风和电池由 {{host}} 上的外部模拟器提供，请在那里修改。",
+    "physicsEngine": "ArduDeck 物理",
+    "physicsBuiltin": "ArduPilot 物理",
+    "engineConnecting": "正在连接物理引擎",
+    "charge": "电量",
+    "fromDeg": "来自 {{deg}}°",
+    "simulated": "模拟",
+    "off": "关",
+    "beaufort": "蒲福 {{n}} 级",
+    "crosswind": "侧风 {{v}} m/s",
+    "readback": "飞行器测得来自 {{dir}}° 的 {{speed}} m/s",
+    "readbackHint": "飞控根据自身飞行估算的风，可用来确认设置已生效。",
+    "preset": {
+      "calm": "无风",
+      "breeze": "微风",
+      "gusty": "阵风",
+      "storm": "风暴",
+      "custom": "自定义"
+    },
+    "perCell": "{{n}}S 单节",
+    "draw": "电流",
+    "timeLeft": "剩余时间",
+    "minutes": "{{n}} 分钟",
+    "packVoltage": "满电电压",
+    "packVoltageHint": "ArduPilot 会随负载和电量下降拉低此电压。0 使用默认值。",
+    "legendWind": "风向来自",
+    "legendHeading": "航向",
+    "liveWithSag": "{{v}} V（压降 -{{sag}} V）"
   },
   "failurePanel": {
     "accel": "加速度计",

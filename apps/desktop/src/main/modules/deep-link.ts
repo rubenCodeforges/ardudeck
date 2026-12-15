@@ -13,6 +13,12 @@
  *   ardudeck://open?tool=area-editor
  *     - open a standalone tool that lives in its own window (not a renderer
  *       view), e.g. the Area Editor. Handled entirely in main.
+ *   ardudeck://params?set=NAME:VALUE,NAME:VALUE&source=<label>
+ *     - "Apply in ArduDeck" from a web page. Values go to the parameter review
+ *       dialog and are written only when the pilot applies them there; a NAME
+ *       without a value just opens it in Parameters. The link is untrusted:
+ *       names and values are validated here, the renderer checks them against
+ *       the vehicle's own parameter list.
  */
 
 import { app, BrowserWindow } from 'electron';
@@ -100,6 +106,9 @@ function handleDeepLink(url: string): void {
     case 'open':
       handleOpen(parsed);
       return;
+    case 'params':
+      handleParams(parsed);
+      return;
     default:
       console.warn('[DeepLink] Unknown action:', parsed.host);
   }
@@ -151,6 +160,41 @@ function handleOpen(parsed: URL): void {
   // No validation here - the renderer validates against its known view ids
   // (and capability gating) before navigating.
   deliver(IPC_CHANNELS.NAV_DEEP_LINK_OPEN, { view });
+}
+
+const PARAM_NAME_RE = /^[A-Z][A-Z0-9_]{0,15}$/;
+const MAX_LINK_PARAMS = 100;
+const MAX_SOURCE_LEN = 80;
+
+function handleParams(parsed: URL): void {
+  const changes: Array<{ name: string; value: number }> = [];
+  const open: string[] = [];
+  const entries = (parsed.searchParams.get('set') ?? '').split(',').map((e) => e.trim()).filter(Boolean);
+  if (entries.length === 0 || entries.length > MAX_LINK_PARAMS) {
+    console.warn('[DeepLink] params: missing or too many entries');
+    return;
+  }
+  for (const entry of entries) {
+    const [rawName, rawValue, ...rest] = entry.split(':');
+    const name = (rawName ?? '').trim().toUpperCase();
+    if (!PARAM_NAME_RE.test(name) || rest.length > 0) {
+      console.warn('[DeepLink] params: rejected entry', entry);
+      return;
+    }
+    if (rawValue === undefined || rawValue.trim() === '') {
+      open.push(name);
+      continue;
+    }
+    const value = Number(rawValue.trim());
+    if (!Number.isFinite(value)) {
+      console.warn('[DeepLink] params: rejected value', entry);
+      return;
+    }
+    changes.push({ name, value });
+  }
+  // Shown to the pilot as where the link came from; plain text, one line.
+  const source = (parsed.searchParams.get('source') ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, MAX_SOURCE_LEN);
+  deliver(IPC_CHANNELS.PARAM_DEEP_LINK, { changes, open, source });
 }
 
 function deliver(channel: string, payload: unknown): void {

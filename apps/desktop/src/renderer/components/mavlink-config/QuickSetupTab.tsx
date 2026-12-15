@@ -233,6 +233,9 @@ export function ElrsCard({ highlight }: { highlight: boolean }) {
       checks.push({ id: 'port', ok: p.get(pp) === MAVLINK2, text: t(`${k}.portMav`, { port: label(port) }), fix: () => p.set(pp, MAVLINK2) });
       const bp = `SERIAL${port}_BAUD`;
       if (p.has(bp)) checks.push({ id: 'baud', ok: p.get(bp) === BAUD_460800, text: t(`${k}.baudMav`), fix: () => p.set(bp, BAUD_460800) });
+      // ELRS receivers have no RTS/CTS lines; "auto" can latch on and stall the link
+      const fc = `BRD_SER${port}_RTSCTS`;
+      if (p.has(fc)) checks.push({ id: 'flow', ok: p.get(fc) === 0, text: t(`${k}.flowOff`, { port: label(port) }), fix: () => p.set(fc, 0) });
       if (p.has('RSSI_TYPE')) checks.push({ id: 'rssi', ok: p.get('RSSI_TYPE') === RSSI_FROM_RADIO, text: t(`${k}.rssiRadio`), fix: () => p.set('RSSI_TYPE', RSSI_FROM_RADIO) });
       const bits = p.meta('RC_PROTOCOLS')?.bitmask;
       const mavBit = bits ? Object.entries(bits).find(([, name]) => /mav/i.test(name)) : undefined;

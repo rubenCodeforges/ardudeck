@@ -5,7 +5,7 @@ import { Fragment, useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { FileCode, Globe, Library, ListOrdered, Share2 } from 'lucide-react';
 import { useConnectionStore } from '../../stores/connection-store';
-import { useMissionStore, clearHazardCrossingOverride, projectNameFromPath } from '../../stores/mission-store';
+import { useMissionStore, clearHazardCrossingOverride, allowHazardCrossingOnce, hazardCrossingOverrideArmed, projectNameFromPath } from '../../stores/mission-store';
 import { useSurveyStore } from '../../stores/survey-store';
 import {
   getModuleMissionPanels,
@@ -35,6 +35,7 @@ import { VaultSyncBadge } from '../vault/VaultSyncBadge';
 import { useCargoEnabled, MISSION_LIBRARY_CARGO_SLUG } from '../../modules/capabilities';
 import { useFleetVehicles } from '../../hooks/useFleet';
 import { useVehicleAppearanceStore, resolveVehicleColor } from '../../stores/vehicle-appearance-store';
+import { isAssignedToVehicle, GROUP_COLOR_PALETTE } from '../../../shared/mission-group-types';
 import { buildArduPilotWireMission } from '../../../shared/mission-wire';
 import { ui } from '../ui/ui-hooks';
 
@@ -346,29 +347,89 @@ export function MissionToolbar({ onResetLayout, showToast }: MissionToolbarProps
   // unassigned group with enough waypoints to give every vehicle a share.
   const fleetVehiclesLive = useFleetVehicles();
   const vehicleColorOverrides = useVehicleAppearanceStore((s) => s.overrides);
+  // No fleet connected: split for a planned number of vehicles. Each part is keyed to SYS n,
+  // so it pairs with that vehicle when it connects (assignment matching is by sysid).
+  const [plannedCount, setPlannedCount] = useState(2);
+  const planningOffline = fleetVehiclesLive.length < 2;
+  const distributeCount = planningOffline ? plannedCount : fleetVehiclesLive.length;
   const distributeTarget = useMemo(() => {
-    if (fleetVehiclesLive.length < 2) return null;
+    const n = distributeCount;
     const counts = new Map<string, number>();
     for (const it of missionStore.missionItems) {
       if (it.groupId) counts.set(it.groupId, (counts.get(it.groupId) ?? 0) + 1);
     }
     const candidates = missionStore.groups
-      .filter((g) => !g.assignedVehicleKey && (counts.get(g.id) ?? 0) >= fleetVehiclesLive.length * 2)
+      .filter((g) => !g.assignedVehicleKey && (counts.get(g.id) ?? 0) >= n * 2)
       .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0));
     return candidates.find((g) => g.id === missionStore.selectedGroupId) ?? candidates[0] ?? null;
-  }, [fleetVehiclesLive, missionStore.groups, missionStore.missionItems, missionStore.selectedGroupId]);
+  }, [distributeCount, missionStore.groups, missionStore.missionItems, missionStore.selectedGroupId]);
 
   const handleDistribute = () => {
     if (!distributeTarget) return;
-    const vehicles = fleetVehiclesLive.map((v) => ({
-      key: v.key,
-      label: v.label,
-      color: resolveVehicleColor(vehicleColorOverrides, v.key, v.sysid),
-    }));
+    const vehicles = planningOffline
+      ? Array.from({ length: plannedCount }, (_, i) => ({
+          key: `planned:${i + 1}.1`,
+          label: t('mission:missionToolbar.plannedVehicle', { n: i + 1 }),
+          color: GROUP_COLOR_PALETTE[i % GROUP_COLOR_PALETTE.length]!,
+        }))
+      : fleetVehiclesLive.map((v) => ({
+          key: v.key,
+          label: v.label,
+          color: resolveVehicleColor(vehicleColorOverrides, v.key, v.sysid),
+        }));
     const ids = missionStore.distributeGroupAcrossFleet(distributeTarget.id, vehicles);
     if (ids) {
-      showToast?.(t('mission:missionToolbar.distributed', { name: distributeTarget.name, count: ids.length }), 'success');
+      showToast?.(t(planningOffline ? 'mission:missionToolbar.distributedPlanned' : 'mission:missionToolbar.distributed', { name: distributeTarget.name, count: ids.length }), 'success');
     }
+  };
+
+  // Assigned groups whose vehicle is live: what "Upload all" sends, one group per vehicle.
+  const fleetUploads = useMemo(() => {
+    const out: Array<{ groupId: string; vehicleKey: string }> = [];
+    for (const g of missionStore.groups) {
+      if (!g.assignedVehicleKey) continue;
+      const v = fleetVehiclesLive.find((fv) => isAssignedToVehicle(g.assignedVehicleKey, fv));
+      if (v) out.push({ groupId: g.id, vehicleKey: v.key });
+    }
+    return out;
+  }, [missionStore.groups, fleetVehiclesLive]);
+  const [fleetUploading, setFleetUploading] = useState<{ done: number; total: number } | null>(null);
+  // Last Upload all outcome per group; "Retry failed" resends only the failed ones.
+  const [fleetResults, setFleetResults] = useState<Record<string, { ok: boolean; label: string; error?: string }>>({});
+  const fleetFailed = fleetUploads.filter((j) => fleetResults[j.groupId]?.ok === false);
+  const [fleetZoneConflict, setFleetZoneConflict] = useState<ZoneCrossing[] | null>(null);
+
+  // A logged admin override covers every crossing of this fleet upload, so it is re-armed per vehicle.
+  const runFleetUpload = async (overridden = false) => {
+    const jobs = fleetFailed.length > 0 ? fleetFailed : fleetUploads;
+    let ok = 0;
+    setFleetUploading({ done: 0, total: jobs.length });
+    for (const [i, job] of jobs.entries()) {
+      if (overridden) allowHazardCrossingOnce();
+      const label = fleetVehiclesLive.find((v) => v.key === job.vehicleKey)?.label ?? job.vehicleKey;
+      const done = await useMissionStore.getState().uploadGroupToVehicle(job.groupId, job.vehicleKey);
+      if (done) ok += 1;
+      const error = done ? undefined : useMissionStore.getState().error ?? undefined;
+      setFleetResults((r) => ({ ...r, [job.groupId]: { ok: done, label, error } }));
+      setFleetUploading({ done: i + 1, total: jobs.length });
+    }
+    clearHazardCrossingOverride();
+    setFleetUploading(null);
+    if (ok === jobs.length) showToast?.(t('mission:missionToolbar.fleetUploaded', { count: ok }), 'success');
+    else showToast?.(t('mission:missionToolbar.fleetUploadPartial', { ok, total: jobs.length }), 'error');
+  };
+
+  const handleFleetUpload = () => {
+    if (fleetUploads.length === 0 || fleetUploading) return;
+    clearHazardCrossingOverride();
+    const ms = useMissionStore.getState();
+    const hazards = useHazardsStore.getState().hazards;
+    const crossings = (fleetFailed.length > 0 ? fleetFailed : fleetUploads).flatMap((j) => hazardCrossings(ms.getUploadItemsForGroup(j.groupId), hazards, ms.homePosition));
+    if (crossings.length > 0) {
+      setFleetZoneConflict(crossings);
+      return;
+    }
+    void runFleetUpload();
   };
 
   // Fence store
@@ -811,7 +872,7 @@ export function MissionToolbar({ onResetLayout, showToast }: MissionToolbarProps
             appears when a fleet is connected and a group is big enough to split.
             After a split it hands over to a quiet "distributed" pill so the
             feature does not vanish without a trace. */}
-        {activeMode === 'mission' && !distributeTarget && fleetVehiclesLive.length >= 2 &&
+        {activeMode === 'mission' && !distributeTarget &&
           missionStore.groups.filter((g) => g.assignedVehicleKey).length >= 2 && (
           <div
             className="px-2.5 py-1.5 rounded flex items-center gap-1.5 text-xs font-medium text-cyan-500 border border-cyan-500/30 bg-cyan-500/10"
@@ -823,11 +884,45 @@ export function MissionToolbar({ onResetLayout, showToast }: MissionToolbarProps
             {t('mission:missionToolbar.distributedPill', { count: missionStore.groups.filter((g) => g.assignedVehicleKey).length })}
           </div>
         )}
+        {activeMode === 'mission' && !distributeTarget && fleetUploads.length >= 2 && (
+          <button {...ui('button', { variant: 'primary' })}
+            onClick={handleFleetUpload}
+            disabled={!!fleetUploading}
+            className="px-2.5 py-1.5 rounded flex items-center gap-1.5 text-xs font-semibold text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 disabled:opacity-60 transition-all"
+            data-tip={t('mission:missionToolbar.uploadToFleetTip', { count: fleetUploads.length })}
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+            </svg>
+            {fleetUploading
+              ? t('mission:missionToolbar.uploadingToFleet', { done: fleetUploading.done, total: fleetUploading.total })
+              : fleetFailed.length > 0
+                ? t('mission:missionToolbar.retryFailed', { count: fleetFailed.length })
+                : t('mission:missionToolbar.uploadToFleet', { count: fleetUploads.length })}
+          </button>
+        )}
+        {activeMode === 'mission' && !distributeTarget && fleetUploads.some((j) => fleetResults[j.groupId]) && (
+          <div className="flex items-center gap-1">
+            {fleetUploads.map((j) => {
+              const r = fleetResults[j.groupId];
+              if (!r) return null;
+              return (
+                <span
+                  key={j.groupId}
+                  className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${r.ok ? 'text-emerald-500 border-emerald-500/30 bg-emerald-500/10' : 'text-red-500 border-red-500/30 bg-red-500/10'}`}
+                  data-tip={r.ok ? t('mission:missionToolbar.fleetVehicleOk', { label: r.label }) : t('mission:missionToolbar.fleetVehicleFailed', { label: r.label, error: r.error ?? '' })}
+                >
+                  {r.label}
+                </span>
+              );
+            })}
+          </div>
+        )}
         {activeMode === 'mission' && distributeTarget && (
           <button {...ui('button', { variant: 'primary' })}
             onClick={handleDistribute}
             className="px-2.5 py-1.5 rounded flex items-center gap-1.5 text-xs font-semibold text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 shadow-[0_0_10px_rgba(34,211,238,0.35)] transition-all"
-            data-tip={t('mission:missionToolbar.splitTip', { name: distributeTarget.name, count: fleetVehiclesLive.length })}
+            data-tip={t(planningOffline ? 'mission:missionToolbar.splitPlannedTip' : 'mission:missionToolbar.splitTip', { name: distributeTarget.name, count: distributeCount })}
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <circle cx="12" cy="5" r="2.2" />
@@ -837,9 +932,18 @@ export function MissionToolbar({ onResetLayout, showToast }: MissionToolbarProps
             </svg>
             {t('mission:missionToolbar.distributeToFleet')}
             <span className="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] font-bold">
-              {fleetVehiclesLive.length}
+              {distributeCount}
             </span>
           </button>
+        )}
+        {activeMode === 'mission' && distributeTarget && planningOffline && (
+          <div className="flex items-center rounded border border-subtle overflow-hidden text-xs" data-tip={t('mission:missionToolbar.plannedCountTip')}>
+            <button type="button" onClick={() => setPlannedCount((c) => Math.max(2, c - 1))} disabled={plannedCount <= 2}
+              className="px-1.5 py-1 text-content-secondary hover:bg-surface-raised disabled:opacity-40" aria-label={t('mission:missionToolbar.plannedFewer')}>-</button>
+            <span className="px-1.5 tabular-nums text-content">{plannedCount}</span>
+            <button type="button" onClick={() => setPlannedCount((c) => Math.min(12, c + 1))} disabled={plannedCount >= 12}
+              className="px-1.5 py-1 text-content-secondary hover:bg-surface-raised disabled:opacity-40" aria-label={t('mission:missionToolbar.plannedMore')}>+</button>
+          </div>
         )}
         {activeMode === 'mission' && (
           <button {...ui('icon-button')}
@@ -1007,6 +1111,17 @@ export function MissionToolbar({ onResetLayout, showToast }: MissionToolbarProps
         />
       )}
       <IncomingShareCard />
+      {fleetZoneConflict && (
+        <HazardConflict
+          crossings={fleetZoneConflict}
+          missionName={useMissionStore.getState().projectRef?.name ?? useMissionLibraryStore.getState().selectedMission?.name ?? t('mission:missionShare.defaultName')}
+          onClose={() => setFleetZoneConflict(null)}
+          onContinue={() => {
+            setFleetZoneConflict(null);
+            void runFleetUpload(hazardCrossingOverrideArmed());
+          }}
+        />
+      )}
       {zoneConflict && (
         <HazardConflict
           crossings={zoneConflict}

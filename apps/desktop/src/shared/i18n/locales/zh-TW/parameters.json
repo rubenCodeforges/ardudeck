@@ -658,7 +658,9 @@
       "surfaces": "控制舵面",
       "motors": "馬達配置",
       "orientation": "感測器朝向"
-    }
+    },
+    "fromLink": "這些值來自一個連結：{{source}}。在你套用之前不會寫入任何內容。",
+    "fromLinkUnnamed": "這些值來自一個連結。在你套用之前不會寫入任何內容。"
   },
   "parametersView": {
     "addToFavourites": "加入我的最愛",
@@ -1073,5 +1075,19 @@
       "written": "已寫入"
     },
     "needsRestart": "請重新啟動一次 ArduDeck 以使用機隊參數。"
+  },
+  "paramLink": {
+    "waitingFrom": "來自 {{source}} 的參數正在等待 ({{count}})。連接飛行器以檢視。",
+    "waiting": "來自連結的參數正在等待 ({{count}})。連接飛行器以檢視。",
+    "dismiss": "忽略",
+    "note": "來自 {{source}}",
+    "skipped": "連結中未提供的參數：{{names}}",
+    "failed": "無法檢視該連結：{{reason}}",
+    "whyProtected": "受保護",
+    "whyUnknown": "此飛行器上不存在",
+    "whyReadOnly": "唯讀",
+    "whyArmed": "請先上鎖",
+    "whyNotLoaded": "參數未載入",
+    "whyInvalid": "無效"
   }
 }

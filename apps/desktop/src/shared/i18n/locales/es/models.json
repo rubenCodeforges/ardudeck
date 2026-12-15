@@ -84,5 +84,14 @@
   },
   "format": {
     "pointCloud": "Nube de puntos"
+  },
+  "cargo": {
+    "sectionTitle": "Cargados desde Cargo y Locus",
+    "details": "Mostrar detalles",
+    "openSource": "Abrir {{source}}",
+    "origin": "Origen",
+    "scenes": "Vistas 3D",
+    "allScenes": "Todas las vistas 3D",
+    "managedNote": "Cargado por {{source}}. Cambie la visibilidad aquí o abra {{source}} para gestionarlo o eliminarlo."
   }
 }

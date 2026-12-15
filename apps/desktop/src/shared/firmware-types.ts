@@ -96,6 +96,8 @@ export interface FlashResult {
   error?: string;
   duration?: number;               // Time taken in ms
   verified?: boolean;
+  /** A display kept its saved settings through the flash. */
+  settingsKept?: boolean;
   /** DroneBridge boot log info read over serial after flash */
   serialInfo?: {
     settings: Record<string, unknown> | null;

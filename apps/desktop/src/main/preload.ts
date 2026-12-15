@@ -3,6 +3,8 @@
  * Exposes safe APIs to the renderer process
  */
 
+import type { DisplayTarget, DisplayConfig, DisplayHello, DisplayHousing, DisplayWifiNetwork } from '../shared/instrument-display-types.js';
+import type { DoomFrame, DoomGameData, DoomPrepareProgress, DoomPrepareResult } from '../shared/doom-types.js';
 import type { FleetParamReadResult, FleetParamWrite, FleetParamWriteResult, FleetParamProgress } from '../shared/fleet-param-types.js';
 import type { OsIntegrationInfo, OsLinksState, OsDiscoveredVehicle } from '../shared/ardudeck-os-types.js';
 import type { CameraStartPhase } from '../shared/camera-types.js';
@@ -231,6 +233,8 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.CAMERA_MEDIA_OPEN, filePath),
   cameraMediaTrash: (filePath: string): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.CAMERA_MEDIA_TRASH, filePath),
+  cameraMediaRepair: (filePath: string): Promise<CameraMediaActionResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CAMERA_MEDIA_REPAIR, filePath),
   cameraMediaDrag: (filePath: string): void =>
     ipcRenderer.send(IPC_CHANNELS.CAMERA_MEDIA_DRAG, filePath),
   cameraDiagnostics: (): Promise<string> =>
@@ -244,6 +248,8 @@ const api = {
     ipcRenderer.on(IPC_CHANNELS.CAMERA_ENGINE_INSTALL_LOG, handler);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.CAMERA_ENGINE_INSTALL_LOG, handler);
   },
+  guidesLookupRunway: (a: { lat: number; lon: number }, b: { lat: number; lon: number }): Promise<{ airportIdent: string; airportName: string; fwd: string; rev: string } | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.GUIDES_LOOKUP_RUNWAY, a, b),
   cameraGimbalCommand: (vehicleKey: string, cmd: GimbalCommand): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.CAMERA_GIMBAL_COMMAND, vehicleKey, cmd),
   cameraCameraCommand: (vehicleKey: string, cmd: CameraCommand): Promise<boolean> =>
@@ -428,8 +434,8 @@ const api = {
   // the ArduPlane mixer translates them to whatever outputs they're mapped to.
   rcOverrideSet: (roll: number, pitch: number, throttle: number, yaw: number, modeChannel?: number, modePwm?: number): Promise<{ success: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.RC_OVERRIDE_SET, { roll, pitch, throttle, yaw, modeChannel, modePwm }),
-  rcOverrideRelease: (): Promise<{ success: boolean; error?: string }> =>
-    ipcRenderer.invoke(IPC_CHANNELS.RC_OVERRIDE_RELEASE),
+  rcOverrideRelease: (source?: 'joystick'): Promise<{ success: boolean; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.RC_OVERRIDE_RELEASE, source),
   // Full-channel joystick override: pwm per channel, 65535 = leave channel alone.
   rcOverrideSetChannels: (channels: number[]): Promise<{ success: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.RC_OVERRIDE_SET_CHANNELS, channels),
@@ -1502,6 +1508,48 @@ const api = {
   selectFirmwareFile: (): Promise<{ success: boolean; filePath?: string; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.FIRMWARE_SELECT_FILE),
 
+  // ArduPilot Custom Firmware Builder (custom.ardupilot.org)
+  fetchCustomBuildVersions: (
+    vehicleId: string
+  ): Promise<{ success: boolean; versions?: import('../shared/custom-build-types.js').CustomBuildVersion[]; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_BUILD_VERSIONS, vehicleId),
+
+  fetchCustomBuildBoards: (
+    vehicleId: string,
+    versionId: string
+  ): Promise<{ success: boolean; boards?: import('../shared/custom-build-types.js').CustomBuildBoard[]; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_BUILD_BOARDS, vehicleId, versionId),
+
+  fetchCustomBuildFeatures: (
+    vehicleId: string,
+    versionId: string,
+    boardId: string
+  ): Promise<{ success: boolean; features?: import('../shared/custom-build-types.js').CustomBuildFeature[]; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_BUILD_FEATURES, vehicleId, versionId, boardId),
+
+  submitCustomBuild: (
+    req: import('../shared/custom-build-types.js').CustomBuildSubmitRequest
+  ): Promise<import('../shared/custom-build-types.js').CustomBuildSubmitResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_BUILD_SUBMIT, req),
+
+  getCustomBuildStatus: (
+    buildId: string
+  ): Promise<{ success: boolean; status?: import('../shared/custom-build-types.js').CustomBuildStatus; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_BUILD_STATUS, buildId),
+
+  getCustomBuildLogs: (
+    buildId: string,
+    tail?: number
+  ): Promise<import('../shared/custom-build-types.js').CustomBuildLogsResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_BUILD_LOGS, buildId, tail),
+
+  downloadCustomBuildArtifact: (
+    buildId: string,
+    boardId: string,
+    vehicleId: string
+  ): Promise<import('../shared/custom-build-types.js').CustomBuildArtifactResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CUSTOM_BUILD_DOWNLOAD, buildId, boardId, vehicleId),
+
   enterBootloader: (): Promise<{ success: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.FIRMWARE_ENTER_BOOTLOADER),
 
@@ -1562,10 +1610,62 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.ESP32_DOWNLOAD_ESPTOOL),
   esp32Detect: (port: string): Promise<{ chip: string; mac: string } | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.ESP32_DETECT, port),
-  esp32Flash: (options: { port: string; chip: string; firmwarePath: string; flashOffset?: string; baudRate?: number; eraseAll?: boolean }): Promise<FlashResult> =>
+  esp32Flash: (options: { port: string; chip: string; firmwarePath: string; flashOffset?: string; baudRate?: number; eraseAll?: boolean; displaySettings?: 'keep' | 'restore'; mac?: string }): Promise<FlashResult> =>
     ipcRenderer.invoke(IPC_CHANNELS.ESP32_FLASH, options),
   esp32FlashTemplate: (options: { templateId: string; port: string; detectedChip?: string; eraseAll?: boolean }): Promise<FlashResult> =>
     ipcRenderer.invoke(IPC_CHANNELS.ESP32_FLASH_TEMPLATE, options),
+
+  // ArduDeck instrument displays
+  instrumentDisplayFirmware: (firmware?: string): Promise<string | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_FIRMWARE, firmware),
+  instrumentDisplayHousing: (board: string): Promise<DisplayHousing | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING, board),
+  instrumentDisplayHousingSave: (board: string): Promise<{ success: boolean; folder?: string; count?: number; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING_SAVE, board),
+  instrumentDisplayHello: (target: DisplayTarget): Promise<DisplayHello | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_HELLO, target),
+  instrumentDisplaySet: (target: DisplayTarget, config: DisplayConfig): Promise<{ ok: boolean; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_SET, target, config),
+  usbWatchStart: (): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.USB_WATCH_START),
+  onUsbDeviceChanged: (callback: () => void) => {
+    const handler = () => callback();
+    ipcRenderer.on(IPC_CHANNELS.USB_DEVICE_CHANGED, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.USB_DEVICE_CHANGED, handler);
+  },
+  instrumentDisplayWifiTest: (target: DisplayTarget, ssid: string, pass: string): Promise<{ ok: boolean; ip?: string; rssi?: number; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_WIFI_TEST, target, ssid, pass),
+  instrumentDisplayShow: (target: DisplayTarget, page: string): Promise<{ ok: boolean; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_SHOW, target, page),
+  instrumentDisplayScanWifi: (target: DisplayTarget): Promise<DisplayWifiNetwork[] | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_SCAN_WIFI, target),
+  instrumentDisplayTest: (target: DisplayTarget): Promise<{ ok: boolean; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_TEST, target),
+  instrumentDisplayIdentify: (target: DisplayTarget): Promise<{ ok: boolean; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_IDENTIFY, target),
+  instrumentDisplayUsbFeed: (port: string, on: boolean): Promise<boolean> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_USB_FEED, port, on),
+  instrumentDisplayAlert: (target: DisplayTarget, word: string, detail: string): Promise<{ ok: boolean; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_ALERT, target, word, detail),
+
+  // ESP32 Doom on a display board
+  doomFirmwareAvailable: (): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_FIRMWARE),
+  doomGameData: (): Promise<DoomGameData | null> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_GAME_DATA),
+  doomPrepare: (source: 'file' | 'shareware'): Promise<DoomPrepareResult> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_PREPARE, source),
+  onDoomProgress: (callback: (p: DoomPrepareProgress) => void) => {
+    const handler = (_: unknown, p: DoomPrepareProgress) => callback(p);
+    ipcRenderer.on(IPC_CHANNELS.DOOM_PROGRESS, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.DOOM_PROGRESS, handler);
+  },
+  doomFlash: (port: string, part: 'firmware' | 'data'): Promise<FlashResult> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_FLASH, port, part),
+  doomWad: (): Promise<Uint8Array | null> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_WAD),
+  doomOpen: (port: string): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_OPEN, port),
+  doomSend: (body: string): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_SEND, body),
+  doomClose: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_CLOSE),
+  onDoomFrame: (callback: (f: DoomFrame) => void) => {
+    const handler = (_: unknown, f: DoomFrame) => callback(f);
+    ipcRenderer.on(IPC_CHANNELS.DOOM_FRAME, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.DOOM_FRAME, handler);
+  },
 
   // DroneBridge ESP32
   dronebridgeDetect: (ip?: string): Promise<DroneBridgeDetected | null> =>
@@ -1613,6 +1713,7 @@ const api = {
   mavlinkForwardStatus: (): Promise<unknown> =>
     ipcRenderer.invoke(IPC_CHANNELS.MAVLINK_FORWARD_STATUS),
   phonePairStart: (): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_START),
+  phonePairGuides: (guides: unknown[]): void => ipcRenderer.send(IPC_CHANNELS.PHONE_PAIR_GUIDES, guides),
   phonePairStop: (): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_STOP),
   phonePairStatus: (): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_STATUS),
   phonePairSetCommands: (allow: boolean): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_SET_COMMANDS, allow),
@@ -2402,45 +2503,6 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.VIRTUAL_RC_RESET),
 
   // =============================================================================
-  // Bug Report / Logging
-  // =============================================================================
-
-  /** Collect logs from the last N hours */
-  reportCollectLogs: (hours?: number): Promise<unknown[]> =>
-    ipcRenderer.invoke(IPC_CHANNELS.REPORT_COLLECT_LOGS, hours),
-
-  /** Get system info for bug report */
-  reportGetSystemInfo: (): Promise<unknown> =>
-    ipcRenderer.invoke(IPC_CHANNELS.REPORT_GET_SYSTEM_INFO),
-
-  /** Get encryption configuration info */
-  reportGetEncryptionInfo: (): Promise<{ isPlaceholderKey: boolean; keyVersion: number; formatVersion: number }> =>
-    ipcRenderer.invoke(IPC_CHANNELS.REPORT_GET_ENCRYPTION_INFO),
-
-  /** Collect MSP board dump (enters CLI mode, board will reboot) */
-  reportCollectMspDump: (): Promise<{ success: boolean; dump?: unknown; error?: string }> =>
-    ipcRenderer.invoke(IPC_CHANNELS.REPORT_COLLECT_MSP_DUMP),
-
-  /** Collect MAVLink board dump (uses cached parameter data) */
-  reportCollectMavlinkDump: (): Promise<{ success: boolean; dump?: unknown; error?: string }> =>
-    ipcRenderer.invoke(IPC_CHANNELS.REPORT_COLLECT_MAVLINK_DUMP),
-
-  /** Save encrypted bug report to file */
-  reportSave: (
-    userDescription: string,
-    boardDump: unknown | null,
-    logHours?: number
-  ): Promise<{ success: boolean; filePath?: string; error?: string }> =>
-    ipcRenderer.invoke(IPC_CHANNELS.REPORT_SAVE, userDescription, boardDump, logHours),
-
-  /** Listen for report progress updates */
-  onReportProgress: (callback: (progress: { stage: string; message: string }) => void) => {
-    const handler = (_: unknown, progress: { stage: string; message: string }) => callback(progress);
-    ipcRenderer.on(IPC_CHANNELS.REPORT_PROGRESS, handler);
-    return () => ipcRenderer.removeListener(IPC_CHANNELS.REPORT_PROGRESS, handler);
-  },
-
-  // =============================================================================
   // Calibration
   // =============================================================================
 
@@ -2570,6 +2632,9 @@ const api = {
   // =============================================================================
   // App Version & Updates
   // =============================================================================
+
+  exportLogJson: (req: import('../shared/log-export').LogExportRequest, fileName: string): Promise<{ success: boolean; filePath?: string; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.LOGS_EXPORT_JSON, req, fileName),
 
   getAppVersion: (): Promise<string> =>
     ipcRenderer.invoke(IPC_CHANNELS.APP_GET_VERSION),
@@ -2852,6 +2917,12 @@ const api = {
       callback(payload);
     ipcRenderer.on(IPC_CHANNELS.MODULE_DEEP_LINK_INSTALL, handler);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.MODULE_DEEP_LINK_INSTALL, handler);
+  },
+
+  onParamDeepLink: (callback: (payload: { changes: Array<{ name: string; value: number }>; open: string[]; source: string }) => void) => {
+    const handler = (_: unknown, payload: { changes: Array<{ name: string; value: number }>; open: string[]; source: string }) => callback(payload);
+    ipcRenderer.on(IPC_CHANNELS.PARAM_DEEP_LINK, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.PARAM_DEEP_LINK, handler);
   },
 
   onNavDeepLinkOpen: (callback: (payload: { view: string }) => void) => {
@@ -3174,6 +3245,8 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.OVERLAY_GET_API_KEY, service),
   setApiKey: (service: string, key: string): Promise<{ success: boolean }> =>
     ipcRenderer.invoke(IPC_CHANNELS.OVERLAY_SET_API_KEY, service, key),
+  getGeoidUndulation: (lat: number, lng: number): Promise<number> =>
+    ipcRenderer.invoke(IPC_CHANNELS.GEOID_UNDULATION, lat, lng),
 
   // ─── Traffic overlays (ADS-B + glider/OGN) ───
   /** Subscribe to live traffic snapshots. Returns an unsubscribe function. */

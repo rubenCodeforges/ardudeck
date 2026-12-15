@@ -10,8 +10,10 @@
  * streamed from the DEM around the vehicle and rebuilt as it travels.
  */
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useMissionStore } from '../../stores/mission-store';
+import { useMapHomeStore } from '../map/instruments/registry';
+import { resolveHudHome } from './hud/home-readout';
 import type { OsdLayers } from '../../../shared/camera-types';
 import type { FleetVehicle } from '../../hooks/useFleet';
 import { useTelemetryStore } from '../../stores/telemetry-store';
@@ -20,8 +22,15 @@ import { useConnectionStore } from '../../stores/connection-store';
 import { getVehicleClass } from '../../../shared/telemetry-types';
 import { useFleetTelemetryStore } from '../../stores/fleet-telemetry-store';
 import { useCameraStore } from '../../stores/camera-store';
+import { useMapKeysStore } from '../../stores/map-keys-store';
 import { CameraOverlays } from './CameraOverlays';
 import { createSvtScene, type SvtScene, type SvtPose } from './svt/svt-scene';
+import type { Svt3dTilesSceneConfig, Svt3dTilesState } from './svt/svt-3d-tiles';
+import { createFramePoseBus } from './hud3d/frame-pose-bus';
+import { isValidCustomTilesUrl, valid3dTilesMode } from './svt/svt-3d-tiles-sources';
+import { TAWS_CAUTION_M, type TerrainAlert } from './svt/svt-taws';
+import { offerTourOnAppear } from '../../stores/tours-store';
+import { useSettingsStore } from '../../stores/settings-store';
 import {
   approxDistanceM,
   buildTerrainGeometry,
@@ -61,9 +70,33 @@ import { meshesFor, useSceneMeshStore } from '../../stores/scene-mesh-store';
  */
 const gridCache = new Map<string, ElevationGrid>();
 /** Offset from a vehicle's reported MSL to the terrain model, per vehicle: each one has its own home and baro datum. */
-const datumByVehicle = new Map<string, { offset: number; fromGround: boolean }>();
+// homeMsl (MSL minus height above home) is the reference the offset was taken against;
+// when it moves (SITL/EKF origin settling, home reset) the offset is stale and is redone.
+const datumByVehicle = new Map<string, { offset: number; fromGround: boolean; homeMsl: number; refGround: number }>();
+const DATUM_REF_JUMP_M = 20;
+// The eye may never sit further than this from (home terrain + height above home):
+// a stale or missing datum otherwise flies the camera at raw MSL, hundreds of metres off.
+const EYE_REF_TOLERANCE_M = 30;
 subscribeTerrainChanged(() => gridCache.clear());
 const GRID_CACHE_MAX = 6;
+/** Cache EGM96 geoid undulation (metres) per ~0.25 deg cell so re-anchoring is instant. */
+const geoidCache = new Map<string, number>();
+
+async function lookupGeoidUndulation(lat: number, lon: number): Promise<number> {
+  const key = `${Math.round(lat * 4)}:${Math.round(lon * 4)}`;
+  const cached = geoidCache.get(key);
+  if (cached !== undefined) return cached;
+  try {
+    const fn = window.electronAPI?.getGeoidUndulation;
+    if (!fn) return 0;
+    const n = await fn(lat, lon);
+    const val = Number.isFinite(n) ? n : 0;
+    geoidCache.set(key, val);
+    return val;
+  } catch {
+    return 0;
+  }
+}
 
 function cacheGrid(key: string, grid: ElevationGrid): void {
   gridCache.delete(key);
@@ -82,6 +115,8 @@ interface SyntheticVisionViewProps {
   osd: OsdLayers;
   /** Grid mode: clicking the tile activates the vehicle. */
   onActivate?: () => void;
+  /** Cargo camera overlays; off in the map's Vision instrument. */
+  moduleOverlays?: boolean;
   /** Rendered inside the view with its canvas and container, for the stream window's publisher. */
   streamSlot?: (refs: { canvasRef: RefObject<HTMLCanvasElement>; containerRef: RefObject<HTMLDivElement> }) => ReactNode;
 }
@@ -140,6 +175,9 @@ function blendPos(a: PosSample, b: PosSample, u: number): PosSample {
     lon: a.lon + (b.lon - a.lon) * u,
     altMsl: a.altMsl + (b.altMsl - a.altMsl) * u,
     agl: a.agl + (b.agl - a.agl) * u,
+    vN: a.vN + (b.vN - a.vN) * u,
+    vE: a.vE + (b.vE - a.vE) * u,
+    vD: a.vD + (b.vD - a.vD) * u,
   };
 }
 
@@ -182,7 +220,49 @@ function predictAtt(sample: Sample<AttSample>, now: number): AttSample {
   };
 }
 
-export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, streamSlot }: SyntheticVisionViewProps) {
+/**
+ * Eye height in the terrain model's frame. Normally reported MSL plus the datum offset, but
+ * never trusted past (home terrain + height above home): without a datum, or with a stale one,
+ * that reference is used instead. Without any terrain reference only the height above home is known.
+ */
+export function eyeMslFor(altMsl: number, heightAboveHome: number, datumOffset: number, refGround: number): number {
+  const fromRef = Number.isFinite(refGround) ? refGround + heightAboveHome : NaN;
+  const fromDatum = Number.isFinite(datumOffset) ? altMsl + datumOffset : NaN;
+  if (Number.isFinite(fromDatum) && (!Number.isFinite(fromRef) || Math.abs(fromDatum - fromRef) <= EYE_REF_TOLERANCE_M)) return fromDatum;
+  if (Number.isFinite(fromRef)) return fromRef;
+  return heightAboveHome;
+}
+
+interface AlertHold {
+  level: TerrainAlert['level'];
+  since: number;
+  shown: TerrainAlert;
+  clearAt: number;
+}
+const ALERT_RAISE_MS = 1000;
+const ALERT_CLEAR_MS = 2000;
+
+/** An alert shows after holding for ALERT_RAISE_MS and clears ALERT_CLEAR_MS after it ends, so it never blinks. */
+function debounceAlert(h: AlertHold, raw: TerrainAlert, now: number): TerrainAlert {
+  if (raw.level !== h.level) {
+    h.level = raw.level;
+    h.since = now;
+  }
+  const rank = { none: 0, caution: 1, warning: 2 } as const;
+  if (raw.level !== 'none' && now - h.since >= ALERT_RAISE_MS && rank[raw.level] >= rank[h.shown.level]) {
+    h.shown = raw;
+    h.clearAt = now + ALERT_CLEAR_MS;
+  } else if (raw.level !== 'none' && raw.level === h.shown.level) {
+    h.shown = raw;
+    h.clearAt = now + ALERT_CLEAR_MS;
+  } else if (h.shown.level !== 'none' && now >= h.clearAt) {
+    h.shown = raw.level !== 'none' && now - h.since >= ALERT_RAISE_MS ? raw : { level: 'none', seconds: NaN };
+    h.clearAt = now + ALERT_CLEAR_MS;
+  }
+  return h.shown;
+}
+
+export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, streamSlot, moduleOverlays = true }: SyntheticVisionViewProps) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -210,7 +290,21 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   // while it sits on the ground: SITL origins, baro drift and geoid models all
   // shift one against the other.
   const datumOffsetRef = useRef(0);
+  const datumKnownRef = useRef(false);
+  // Terrain height of the vehicle's height-above-home reference; NaN until a terrain patch is in.
+  const refGroundRef = useRef(NaN);
+  const [heightRefKnown, setHeightRefKnown] = useState(false);
   const [clearanceM, setClearanceM] = useState(NaN);
+  const [terrainAlert, setTerrainAlert] = useState<TerrainAlert>({ level: 'none', seconds: NaN });
+
+  const tourPromptsOn = useSettingsStore((st) => st.tourPromptsEnabled);
+  useEffect(() => {
+    const timer = setTimeout(() => offerTourOnAppear('vision-terrain-v013', tourPromptsOn), 1200);
+    return () => clearTimeout(timer);
+  }, [tourPromptsOn]);
+  // Read inside the render loop, which is set up once.
+  const tawsLiveRef = useRef(false);
+  const alertHoldRef = useRef<AlertHold>({ level: 'none', since: 0, shown: { level: 'none', seconds: NaN }, clearAt: 0 });
   // Published to React at ~30 Hz for the world-locked HUD overlay, which has to
   // sit on the same interpolated terrain or its symbology swims.
   const shownRef = useRef<SvtPose | null>(null);
@@ -218,6 +312,8 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   const publishAtRef = useRef(0);
   const isPrimaryRef = useRef(isPrimary);
   isPrimaryRef.current = isPrimary;
+  const hasStreamSlotRef = useRef(streamSlot != null);
+  hasStreamSlotRef.current = streamSlot != null;
   const [terrainStatus, setTerrainStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   // The SVT camera's vertical FOV, captured on mount so the world-locked HUD
   // overlay can drive its own camera with the exact same fov (zero calibration).
@@ -228,6 +324,21 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   const buildingsSource = useCameraStore((s) => validBuildings(s.svtBuildings));
   const roofImagery = useCameraStore((s) => s.svtRoofImagery);
   const facades = useCameraStore((s) => s.svtFacades);
+  const tiles3dMode = useCameraStore((s) => valid3dTilesMode(s.svt3dTilesMode));
+  const customTilesUrl = useCameraStore((s) => s.svtCustomTilesUrl);
+  const customTilesAttribution = useCameraStore((s) => s.svtCustomTilesAttribution);
+  const tiles3dHeightOffsetM = useCameraStore((s) => s.svt3dTilesHeightOffsetM);
+  const google3dTilesKey = useMapKeysStore((s) => s.google3dTilesKey);
+  const [tiles3dState, setTiles3dState] = useState<Svt3dTilesState>({
+    status: 'idle',
+    hasVisibleTiles: false,
+    attribution: '',
+  });
+  const [geoidUndulationM, setGeoidUndulationM] = useState(0);
+  const [renderFps, setRenderFps] = useState(0);
+  const googleTilesActive = tiles3dMode === 'google' && google3dTilesKey.length > 0;
+  const customTilesActive = tiles3dMode === 'custom' && isValidCustomTilesUrl(customTilesUrl);
+  const any3dTilesActive = googleTilesActive || customTilesActive;
   useEffect(() => {
     sceneRef.current?.setBuildingStyle({ roofImagery, facades });
     dirtyRef.current = true;
@@ -272,11 +383,19 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   const flatGroundspeed = useTelemetryStore((s) => s.vfrHud.groundspeed);
   const flatAttitude = useTelemetryStore((s) => s.attitude);
   const flatAltMsl = useTelemetryStore((s) => s.position.alt);
+  const flatAltMslRef = useRef(flatAltMsl);
+  flatAltMslRef.current = flatAltMsl;
+  // World overlays redraw from this every frame, locked to the terrain camera.
+  const framePoses = useMemo(() => createFramePoseBus(), []);
+  const flatRelAlt = useTelemetryStore((s) => s.position.relativeAlt);
   const fleetAttitude = useFleetTelemetryStore((s) => (vehicle ? s.byVehicle[vehicle.key]?.attitude : undefined));
 
   const position = vehicle?.position ?? null;
   const att = isPrimary ? flatAttitude : fleetAttitude;
   const armed = isPrimary ? flatArmed : (vehicle?.armed ?? false);
+  const flightModeName = useTelemetryStore((s) => s.flight.mode);
+  // Landing modes descend onto the ground on purpose; the look-ahead would cry PULL UP on every landing.
+  tawsLiveRef.current = isPrimary && armed && !onSurface && heightRefKnown && !/land/i.test(flightModeName);
   const climbRate = isPrimary ? flatClimb : 0;
   const groundspeed = isPrimary ? flatGroundspeed : (vehicle?.groundspeed ?? 0);
 
@@ -297,27 +416,38 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     const ground = sampleElevation(drapeGrid, position[0], position[1]);
     if (!Number.isFinite(ground)) return;
     const onGround = !armed && Math.abs(climbRate) <= 0.5 && groundspeed <= 1;
-    const known = datumByVehicle.get(vehicle.key);
+    const relAlt = isPrimary ? flatRelAlt : vehicle.altitudeAgl ?? 0;
+    const homeMsl = altMsl - relAlt;
+    const stored = datumByVehicle.get(vehicle.key);
+    const known = stored && Math.abs(stored.homeMsl - homeMsl) <= DATUM_REF_JUMP_M ? stored : undefined;
     if (onGround) {
-      datumByVehicle.set(vehicle.key, { offset: ground - altMsl, fromGround: true });
+      datumByVehicle.set(vehicle.key, { offset: ground - altMsl, fromGround: true, homeMsl, refGround: ground - relAlt });
     } else if (!known) {
       // Opened in the air: no ground fix, so take home's terrain (focused vehicle, home nearby) or else the terrain below, plus the height above home.
-      const home = vehicle.isActive ? useMissionStore.getState().homePosition : null;
+      const resolved = vehicle.isActive ? resolveHudHome(useMapHomeStore.getState().home, useMissionStore.getState().homePosition) : null;
+      const home = resolved ? { lat: resolved[0], lon: resolved[1] } : null;
       const homeLocal = home ? lonLatToLocal(drapeGrid, home.lat, home.lon) : null;
       const homeInGrid = !!homeLocal && Math.abs(homeLocal.x) < drapeGrid.halfSizeM && Math.abs(homeLocal.z) < drapeGrid.halfSizeM;
       const homeGround = home && homeInGrid ? sampleElevation(drapeGrid, home.lat, home.lon) : NaN;
       const base = Number.isFinite(homeGround) ? homeGround : ground;
-      datumByVehicle.set(vehicle.key, { offset: base + (vehicle.altitudeAgl ?? 0) - altMsl, fromGround: false });
-    } else {
+      datumByVehicle.set(vehicle.key, { offset: base + relAlt - altMsl, fromGround: false, homeMsl, refGround: base });
+    } else if (datumKnownRef.current && Number.isFinite(refGroundRef.current)) {
       return;
     }
-    datumOffsetRef.current = datumByVehicle.get(vehicle.key)!.offset;
+    const datum = datumByVehicle.get(vehicle.key)!;
+    datumOffsetRef.current = datum.offset;
+    refGroundRef.current = datum.refGround;
+    datumKnownRef.current = true;
+    setHeightRefKnown(true);
     dirtyRef.current = true;
-  }, [armed, drapeGrid, position, climbRate, groundspeed, vehicle, vehicle?.altitudeMsl, flatAltMsl, isPrimary]);
+  }, [armed, drapeGrid, position, climbRate, groundspeed, vehicle, vehicle?.altitudeMsl, flatAltMsl, flatRelAlt, isPrimary]);
 
   useEffect(() => {
     const known = vehicle ? datumByVehicle.get(vehicle.key) : undefined;
     datumOffsetRef.current = known?.offset ?? 0;
+    refGroundRef.current = known?.refGround ?? NaN;
+    datumKnownRef.current = !!known;
+    setHeightRefKnown(!!known);
     dirtyRef.current = true;
   }, [vehicle?.key]);
 
@@ -444,8 +574,18 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     const scene = createSvtScene(canvas, {
       onDirty: () => { dirtyRef.current = true; },
       onModelsLoaded: () => setModelsLoaded((n) => n + 1),
+      onWorld3dTilesState: (st) => setTiles3dState(st),
     });
     sceneRef.current = scene;
+    const probeHandle = {
+      probeRay: (
+        from: { lat: number; lon: number; altMsl: number },
+        to: { lat: number; lon: number; altMsl: number },
+      ) => scene.probeObstacleRay(from, to),
+      getObstacleSource: () => scene.getObstacleSource(),
+      getFov: () => scene.getFov(),
+    };
+    (window as unknown as { __ardudeckSvtProbe?: typeof probeHandle }).__ardudeckSvtProbe = probeHandle;
     const cam = useCameraStore.getState();
     scene.setBuildingStyle({ roofImagery: cam.svtRoofImagery, facades: cam.svtFacades });
     setSvtFov(scene.getFov());
@@ -456,7 +596,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       const r = container.getBoundingClientRect();
       const width = Math.round(r.width);
       const height = Math.round(r.height);
-      if (width === lastWidth && height === lastHeight) return;
+      if (width === 0 || height === 0 || (width === lastWidth && height === lastHeight)) return;
       lastWidth = width;
       lastHeight = height;
       scene.resize(width, height);
@@ -468,6 +608,8 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     const stopObservingSize = observeSettledResize(container, sizeToContainer);
 
     let raf = 0;
+    let fpsFrames = 0;
+    let fpsLastAt = performance.now();
     const loop = () => {
       const now = performance.now();
       const posBuf = posBufRef.current;
@@ -497,7 +639,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         shownAttRef.current = null;
       }
       const shown: SvtPose | null = pos && att
-        ? { ...pos, ...att, eyeMsl: pos.altMsl + datumOffsetRef.current, eyeFloorM: eyeFloorRef.current }
+        ? { ...pos, ...att, eyeMsl: eyeMslFor(pos.altMsl, pos.agl, datumKnownRef.current ? datumOffsetRef.current : NaN, refGroundRef.current), eyeFloorM: eyeFloorRef.current }
         : null;
       const was = shownRef.current;
       const moved =
@@ -508,21 +650,70 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
           shown.headingDeg !== was.headingDeg
         ));
       shownRef.current = shown;
-      if (dirtyRef.current || moved) {
+      const domHidden =
+        typeof container.checkVisibility === 'function'
+          ? !container.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+          : false;
+      const hidden = domHidden || (!hasStreamSlotRef.current && document.hidden);
+      if (hidden && moved) dirtyRef.current = true;
+      if (!hidden && (dirtyRef.current || moved)) {
         dirtyRef.current = false;
         if (shown) scene.setPose(shown);
         scene.render();
+        if (shown && isPrimaryRef.current) {
+          framePoses.publish({
+            lat: shown.lat,
+            lon: shown.lon,
+            altMsl: shown.altMsl !== 0 ? shown.altMsl : flatAltMslRef.current,
+            agl: shown.agl,
+            vN: shown.vN,
+            vE: shown.vE,
+            vD: shown.vD,
+            yawDeg: shown.headingDeg,
+            pitchDeg: shown.pitchDeg,
+            rollDeg: shown.rollDeg,
+          });
+        }
+        fpsFrames++;
         if (isPrimaryRef.current && now - publishAtRef.current > 33) {
           publishAtRef.current = now;
           setShownPose(shown);
           setClearanceM(scene.getClearanceM());
+          const live = tawsLiveRef.current && shown !== null;
+          const p = useTelemetryStore.getState().position;
+          const raw: TerrainAlert = live ? scene.assessTerrain(p.vx, p.vy, -p.vz) : { level: 'none', seconds: NaN };
+          const next = debounceAlert(alertHoldRef.current, raw, now);
+          // Tint only while an alert stands, in a band scaled to the height, so low flight
+          // over flat land is never painted and DEM noise cannot make it flicker.
+          const shading = live && shown && next.level !== 'none';
+          scene.setTerrainShade(shading ? shown.eyeMsl : NaN, shading ? Math.min(TAWS_CAUTION_M, 0.5 * Math.max(0, scene.getClearanceM())) : 0);
+          setTerrainAlert((prev) => (prev.level === next.level && prev.seconds === next.seconds ? prev : next));
         }
+      }
+      if (!hidden) {
+        const fpsElapsed = now - fpsLastAt;
+        if (fpsElapsed >= 750) {
+          const nextFps = Math.round((fpsFrames * 1000) / fpsElapsed);
+          setRenderFps((prev) => (prev === nextFps ? prev : nextFps));
+          fpsFrames = 0;
+          fpsLastAt = now;
+        }
+      } else {
+        fpsFrames = 0;
+        fpsLastAt = now;
       }
       raf = requestAnimationFrame(loop);
     };
+    const onVisibilityChange = () => {
+      if (!document.hidden) dirtyRef.current = true;
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
     raf = requestAnimationFrame(loop);
 
     return () => {
+      const w = window as unknown as { __ardudeckSvtProbe?: typeof probeHandle };
+      if (w.__ardudeckSvtProbe === probeHandle) delete w.__ardudeckSvtProbe;
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       cancelAnimationFrame(raf);
       stopObservingSize();
       scene.dispose();
@@ -642,6 +833,53 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [satellite, imagery, quality, drapeGrid, drapeLatKey, drapeLonKey, drapeRetry]);
 
+  // ─── World-scale 3D Tiles (Google Photorealistic / custom agency URL) ─────
+  const geoidLat = drapeGrid?.centerLat ?? null;
+  const geoidLon = drapeGrid?.centerLon ?? null;
+  useEffect(() => {
+    if (!any3dTilesActive || geoidLat == null || geoidLon == null) return;
+    let cancelled = false;
+    void lookupGeoidUndulation(geoidLat, geoidLon).then((n) => {
+      if (!cancelled) setGeoidUndulationM(n);
+    });
+    return () => { cancelled = true; };
+  }, [any3dTilesActive, geoidLat, geoidLon]);
+
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene) return;
+    let cfg: Svt3dTilesSceneConfig | null = null;
+    if (googleTilesActive) {
+      cfg = {
+        mode: 'google',
+        apiKey: google3dTilesKey,
+        geoidUndulationM,
+        heightOffsetM: tiles3dHeightOffsetM,
+        quality,
+      };
+    } else if (customTilesActive) {
+      cfg = {
+        mode: 'custom',
+        customUrl: customTilesUrl,
+        customAttribution: customTilesAttribution,
+        geoidUndulationM,
+        heightOffsetM: tiles3dHeightOffsetM,
+        quality,
+      };
+    }
+    scene.setWorld3dTiles(cfg);
+    dirtyRef.current = true;
+  }, [
+    googleTilesActive,
+    customTilesActive,
+    google3dTilesKey,
+    customTilesUrl,
+    customTilesAttribution,
+    geoidUndulationM,
+    tiles3dHeightOffsetM,
+    quality,
+  ]);
+
   // ─── Buildings ────────────────────────────────────────────────────────────
   const buildingsStep = BUILDINGS_RECENTER_M / 111_320;
   const buildingsLatKey = lat != null ? Math.round(lat / buildingsStep) : null;
@@ -651,7 +889,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     const scene = sceneRef.current;
     if (!scene) return;
     const grid = drapeGrid;
-    if (buildingsSource === 'off' || !grid || lat == null || lon == null) {
+    if (buildingsSource === 'off' || googleTilesActive || !grid || lat == null || lon == null) {
       if (buildingsRequestedRef.current !== null) cancelBuildingLoads();
       buildingsRequestedRef.current = null;
       ++buildingsTokenRef.current;
@@ -686,7 +924,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [buildingsSource, drapeGrid, buildingsLatKey, buildingsLonKey]);
+  }, [buildingsSource, googleTilesActive, drapeGrid, buildingsLatKey, buildingsLonKey]);
 
   // models cut the procedural buildings they stand in; re-cut when the set changes or a model's size becomes known
   useEffect(() => {
@@ -706,6 +944,17 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   // camera uses, so the symbology lands on the terrain. altMsl is the primary's
   // telemetry MSL (only the primary vehicle draws the overlay).
   const overlayPose = shownPose ?? nextPose;
+  // New identity per terrain patch, so ground-following overlay layers rebuild when it changes.
+  // Draping samples the DEM; only single anchor points (runway thresholds) ray into Google 3D,
+  // whose meshes have no BVH and cost far too much per path vertex.
+  const sampleTerrainMsl = useMemo(
+    () => (drapeGrid ? (pLat: number, pLon: number) => sceneRef.current?.terrainMslAt(pLat, pLon) ?? null : undefined),
+    [drapeGrid],
+  );
+  const sampleSurfaceMsl = useMemo(
+    () => (drapeGrid ? (pLat: number, pLon: number) => sceneRef.current?.surfaceMslAt(pLat, pLon) ?? null : undefined),
+    [drapeGrid],
+  );
   const worldOverlay = position && overlayPose
     ? {
         lat: overlayPose.lat,
@@ -715,12 +964,16 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         pitchDeg: overlayPose.pitchDeg,
         rollDeg: overlayPose.rollDeg,
         fov: svtFov,
+        sampleTerrainMsl,
+        sampleSurfaceMsl,
+        frames: framePoses,
       }
     : null;
 
   return (
     <div
       ref={containerRef}
+      data-tour="vision-svt"
       className="relative h-full w-full overflow-hidden bg-black"
       onClick={onActivate}
       title={onActivate ? t('camera:view.clickToActivate') : undefined}
@@ -728,7 +981,20 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       <canvas ref={canvasRef} className="block h-full w-full" />
       {streamSlot?.({ canvasRef, containerRef })}
 
-      {position && <CameraOverlays vehicle={vehicle} isPrimary={isPrimary} osd={svtOsd} attitude={overlayAttitude} worldOverlay={worldOverlay} />}
+      {/* Live SVT frame-rate readout tucked below the top-right battery indicator. */}
+      {renderFps > 0 && (
+        <div
+          className={`pointer-events-none absolute right-2 top-7 z-20 select-none rounded border border-white/10 bg-black/65 px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${
+            renderFps >= 50 ? 'text-emerald-300' : renderFps >= 30 ? 'text-amber-300' : 'text-red-400'
+          }`}
+          data-testid="svt-fps-counter"
+        >
+          {/* i18n-exempt: FPS diagnostic readout */}
+          SVT {renderFps} fps
+        </div>
+      )}
+
+      {position && <CameraOverlays vehicle={vehicle} isPrimary={isPrimary} osd={svtOsd} attitude={overlayAttitude} worldOverlay={worldOverlay} moduleOverlays={moduleOverlays} />}
 
       {!position && (
         <Center>
@@ -739,30 +1005,78 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         </Center>
       )}
 
-      {position && armed && !onSurface && Number.isFinite(clearanceM) && clearanceM < TERRAIN_CAUTION_M && (
+      {position && armed && !onSurface && (terrainAlert.level !== 'none' || (Number.isFinite(clearanceM) && clearanceM < TERRAIN_CAUTION_M)) && (
         <div
           className={
-            'absolute left-1/2 top-2 -translate-x-1/2 rounded px-2 py-1 text-[11px] font-semibold tracking-wide ' +
-            (clearanceM <= 0 ? 'bg-red-600/90 text-white' : 'bg-amber-500/90 text-black')
+            'pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded px-2 py-1 font-semibold tracking-wide ' +
+            (terrainAlert.level === 'warning'
+              ? 'animate-pulse bg-red-600 px-4 py-1.5 text-[15px] text-white shadow-lg ring-2 ring-red-300/70'
+              : terrainAlert.level === 'caution' || clearanceM <= 0
+                ? 'bg-amber-500/95 text-[12px] text-black'
+                : 'bg-amber-500/90 text-[11px] text-black')
           }
         >
-          {/* i18n-exempt: GPWS-style callout */}
-          {clearanceM <= 0 ? 'TERRAIN' : `TERRAIN ${Math.round(clearanceM)} m`}
+          {/* i18n-exempt: GPWS-style callouts */}
+          {terrainAlert.level === 'warning'
+            ? `PULL UP  ${terrainAlert.seconds} s`
+            : terrainAlert.level === 'caution'
+              ? `TERRAIN AHEAD  ${terrainAlert.seconds} s`
+              : clearanceM <= 0 ? 'TERRAIN' : `TERRAIN ${Math.round(clearanceM)} m`}
         </div>
       )}
 
+      {position && !heightRefKnown && (
+        <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded bg-amber-500/90 px-3 py-1.5 text-[12px] font-semibold text-black shadow-lg">
+          {t('camera:svt.heightUnverified')}
+        </div>
+      )}
       {position && terrainStatus === 'loading' && (
         <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded bg-black/55 px-2 py-1 text-[11px] text-white/80">
           <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white/90" />
           {t('camera:svt.loadingTerrain')}
         </div>
       )}
-      {position && buildingsSource !== 'off' && (
+      {position && buildingsSource !== 'off' && !any3dTilesActive && (
         <div className={`absolute bottom-1 right-2 text-[9px] ${buildingsStatus === 'error' ? 'text-amber-300' : 'text-white/50'}`}>
           {buildingsStatus === 'error' ? t('camera:svt.buildingsUnavailable') : t('camera:svt.osmCredit')}
         </div>
       )}
-      {position && buildingsStatus === 'loading' && terrainStatus !== 'loading' && (
+      {position && googleTilesActive && tiles3dState.hasVisibleTiles && (
+        <div
+          className="pointer-events-auto absolute bottom-1.5 right-2 flex max-w-[78%] items-center gap-1.5 rounded bg-black/65 px-2 py-0.5 text-[10px] text-white/90 shadow-sm"
+          title={tiles3dState.attribution || 'Google'}
+          data-testid="svt-google-attribution"
+        >
+          <GoogleOnDarkWordmark />
+          {tiles3dState.attribution && (
+            <span className="truncate text-[9px] text-white/80">{tiles3dState.attribution}</span>
+          )}
+        </div>
+      )}
+      {position && customTilesActive && tiles3dState.attribution && (
+        <div
+          className="pointer-events-auto absolute bottom-1.5 right-2 max-w-[78%] truncate rounded bg-black/60 px-2 py-0.5 text-[9px] text-white/80"
+          title={tiles3dState.attribution}
+          data-testid="svt-custom-tiles-attribution"
+        >
+          {tiles3dState.attribution}
+        </div>
+      )}
+      {position && any3dTilesActive && tiles3dState.status === 'loading' && terrainStatus !== 'loading' && (
+        <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded bg-black/55 px-2 py-1 text-[11px] text-white/80">
+          <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white/90" />
+          {t('camera:svt.loading3dTiles')}
+        </div>
+      )}
+      {position && any3dTilesActive && tiles3dState.status === 'error' && (
+        <div
+          className="absolute bottom-2 left-2 rounded bg-black/65 px-2 py-1 text-[11px] text-amber-300"
+          title={tiles3dState.errorMessage}
+        >
+          {t('camera:svt.tiles3dUnavailable')}
+        </div>
+      )}
+      {position && buildingsStatus === 'loading' && terrainStatus !== 'loading' && !any3dTilesActive && (
         <div className="absolute bottom-2 left-2 flex items-center gap-2 rounded bg-black/55 px-2 py-1 text-[11px] text-white/80">
           <div className="h-3 w-3 animate-spin rounded-full border-2 border-white/30 border-t-white/90" />
           {t('camera:svt.loadingBuildings')}
@@ -774,6 +1088,27 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         </div>
       )}
     </div>
+  );
+}
+
+/** Official-proportioned Google wordmark SVG for dark backdrops (Google Maps Platform 3D Tiles policy). */
+function GoogleOnDarkWordmark() {
+  return (
+    <svg
+      viewBox="0 0 272 92"
+      height={13}
+      className="shrink-0 select-none"
+      role="img"
+      aria-label={'Google' /* i18n-exempt: Google Maps Platform brand mark */}
+      fill="#ffffff"
+    >
+      <path d="M115.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18C71.25 34.32 81.24 25 93.5 25s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44S80.99 39.2 80.99 47.18c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z" />
+      <path d="M163.75 47.18c0 12.77-9.99 22.18-22.25 22.18s-22.25-9.41-22.25-22.18c0-12.85 9.99-22.18 22.25-22.18s22.25 9.32 22.25 22.18zm-9.74 0c0-7.98-5.79-13.44-12.51-13.44s-12.51 5.46-12.51 13.44c0 7.9 5.79 13.44 12.51 13.44s12.51-5.55 12.51-13.44z" />
+      <path d="M209.75 26.34v39.82c0 16.38-9.66 23.07-21.08 23.07-10.75 0-17.22-7.19-19.66-13.07l8.48-3.53c1.51 3.61 5.21 7.87 11.17 7.87 7.31 0 11.84-4.51 11.84-13v-3.19h-.34c-2.18 2.69-6.38 5.04-11.68 5.04-11.09 0-21.25-9.66-21.25-22.09 0-12.52 10.16-22.26 21.25-22.26 5.29 0 9.49 2.35 11.68 4.96h.34v-3.61h9.25zm-8.56 20.92c0-7.81-5.21-13.52-11.84-13.52-6.72 0-12.35 5.71-12.35 13.52 0 7.73 5.63 13.36 12.35 13.36 6.63 0 11.84-5.63 11.84-13.36z" />
+      <path d="M225 3v65h-9.5V3h9.5z" />
+      <path d="M262.02 54.48l7.56 5.04c-2.44 3.61-8.32 9.83-18.48 9.83-12.6 0-22.01-9.74-22.01-22.18 0-13.19 9.49-22.18 20.92-22.18 11.51 0 17.14 9.16 18.98 14.11l1.01 2.52-29.65 12.28c2.27 4.45 5.8 6.72 10.75 6.72 4.96 0 8.4-2.44 10.92-6.14zm-23.27-7.98l19.82-8.23c-1.09-2.77-4.37-4.7-8.23-4.7-4.95 0-11.84 4.37-11.59 12.93z" />
+      <path d="M35.29 41.41V32H67c.31 1.64.47 3.58.47 5.68 0 7.06-1.93 15.79-8.15 22.01-6.05 6.3-13.78 9.66-24.02 9.66C16.32 69.35.36 53.89.36 34.91.36 15.93 16.32.47 35.3.47c10.5 0 17.98 4.12 23.6 9.49l-6.64 6.64c-4.03-3.78-9.49-6.72-16.97-6.72-13.86 0-24.7 11.17-24.7 25.03 0 13.86 10.84 25.03 24.7 25.03 8.99 0 14.11-3.61 17.39-6.89 2.66-2.66 4.41-6.46 5.1-11.65l-22.49.01z" />
+    </svg>
   );
 }
 

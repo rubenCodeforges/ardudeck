@@ -242,7 +242,8 @@
     "linkLost": "載具連結中斷,搖桿控制已釋放",
     "needsMavlink": "需要已連線的 MAVLink 載具",
     "noBridge": "此視窗中沒有 SITL RC 橋接,影格無處可去",
-    "overrideRejected": "覆寫被連結拒絕"
+    "overrideRejected": "覆寫被連結拒絕",
+    "takenElsewhere": "螢幕搖桿已在另一個 ArduDeck 視窗中被接管，因此此視窗已釋放。"
   },
   "px4SitlStore": {
     "disconnecting": "正在中斷與已停止的 SITL 的連線。",

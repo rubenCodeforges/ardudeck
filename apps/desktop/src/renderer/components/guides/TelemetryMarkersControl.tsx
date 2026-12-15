@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronDown, Crosshair, Eraser, FileDown, FileUp, MapPin, Trash2 } from 'lucide-react';
+import { ChevronDown, Crosshair, Eraser, FileDown, FileUp, MapPin, Pentagon, PlaneLanding, Spline, Trash2 } from 'lucide-react';
 import { ui } from '../ui/ui-hooks';
-import { useGuideStore, isMarker, type MapGuide } from '../../stores/guide-store';
+import { useGuideStore, isMarker, minGuidePoints, type MapGuide } from '../../stores/guide-store';
+import { startPick } from '../../modules/module-map-registry';
 import { useSettingsStore } from '../../stores/settings-store';
 import { dropMarkerAtVehicle } from './marker-actions';
 import { ExportGuidesDialog } from './ExportGuidesDialog';
@@ -123,6 +124,21 @@ export function TelemetryMarkersControl({ notify, onFocus, placing, onPlace }: {
     notify(t('map:markers.dropped', { name: g.name }));
   };
 
+  const drawGuide = async (draw: 'line' | 'polygon' | 'runway') => {
+    setOpen(false);
+    onFocus?.();
+    if (!showGuides) setShowGuides(true);
+    const geometry = draw === 'polygon' ? 'polygon' : 'line';
+    const prompt = t(draw === 'runway' ? 'map:markers.drawRunwayPrompt' : `mission:guidesPanel.drawPrompt.${geometry}`);
+    const points = await startPick(prompt, geometry === 'line' ? 'path' : 'polygon');
+    if (!points || points.length < minGuidePoints(geometry)) return;
+    const store = useGuideStore.getState();
+    const n = store.guides.filter((g) => (g.kind ?? 'polygon') === geometry && (draw === 'runway') === (g.role === 'takeoff')).length + 1;
+    const name = draw === 'runway' ? t('map:markers.runwayName', { n }) : t(`mission:guidesPanel.defaultName.${geometry}`, { n });
+    const g = store.upsertGuide({ name, kind: geometry, polygon: points, role: draw === 'runway' ? 'takeoff' : 'area', scope: 'project' });
+    notify(t('map:markers.guideAdded', { name: g.name }));
+  };
+
   const importFile = () => {
     setOpen(false);
     void useGuideStore.getState().importGuides().then((res) => {
@@ -134,7 +150,7 @@ export function TelemetryMarkersControl({ notify, onFocus, placing, onPlace }: {
   };
 
   return (
-    <div ref={box} className="relative self-stretch flex items-stretch shadow-lg rounded" data-testid="telemetry-markers">
+    <div ref={box} className="relative self-stretch flex items-stretch shadow-lg rounded" data-testid="telemetry-markers" data-tour="telemetry-mark">
       <button
         {...ui('button', { variant: 'secondary' })}
         type="button"
@@ -196,6 +212,23 @@ export function TelemetryMarkersControl({ notify, onFocus, placing, onPlace }: {
             </button>
             <div className="px-1 pt-1.5">
               <MarkerCoordsInput onAdded={(name) => { onFocus?.(); notify(t('map:markers.dropped', { name })); }} />
+            </div>
+          </div>
+          <div className="shrink-0 p-1.5 border-t border-subtle">
+            <div className="px-1 pb-1 text-[10px] font-medium text-content-tertiary">{t('map:markers.drawTitle')}</div>
+            <div className="grid grid-cols-3 gap-1" data-tour="telemetry-draw-guide">
+              <button type="button" onClick={() => void drawGuide('line')} className="flex items-center justify-center gap-1.5 h-8 rounded-md text-xs text-content hover:bg-surface-raised" data-tip={t('map:markers.drawLineTip')}>
+                <Spline className="w-3.5 h-3.5 text-amber-500" />
+                {t('map:markers.drawLine')}
+              </button>
+              <button type="button" onClick={() => void drawGuide('polygon')} className="flex items-center justify-center gap-1.5 h-8 rounded-md text-xs text-content hover:bg-surface-raised" data-tip={t('map:markers.drawAreaTip')}>
+                <Pentagon className="w-3.5 h-3.5 text-slate-400" />
+                {t('map:markers.drawArea')}
+              </button>
+              <button type="button" onClick={() => void drawGuide('runway')} className="flex items-center justify-center gap-1.5 h-8 rounded-md text-xs text-content hover:bg-surface-raised" data-tip={t('map:markers.drawRunwayTip')}>
+                <PlaneLanding className="w-3.5 h-3.5 text-emerald-500" />
+                {t('map:markers.drawRunway')}
+              </button>
             </div>
           </div>
           <div className="shrink-0 grid grid-cols-3 gap-1 p-1.5 border-t border-subtle">

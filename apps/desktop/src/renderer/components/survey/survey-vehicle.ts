@@ -141,3 +141,8 @@ export function vehiclePlanningNote(
     : t('survey:surveyVehicle.startNormal');
   return t('survey:surveyVehicle.planningNote', { vehicle: vehicleClassLabel(vehicleClass), turns, start });
 }
+
+/** Climb target for a takeoff ArduDeck adds itself: the pilot's setting, but never above the mission it leads into. */
+export function autoTakeoffAltitude(setting: number | undefined, missionAltitude: number): number {
+  return setting !== undefined && setting > 0 ? Math.min(setting, missionAltitude) : missionAltitude;
+}

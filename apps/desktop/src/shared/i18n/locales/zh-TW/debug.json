@@ -18,5 +18,29 @@
     "msgs_other": "{{count}} 則訊息",
     "noLogEntries": "沒有紀錄",
     "noMessages": "沒有來自自動駕駛儀的訊息"
+  },
+  "logExport": {
+    "exportJson": "匯出 JSON",
+    "exportJsonTip": "將此清單儲存為 JSON 檔案，以附加到錯誤回報",
+    "titleApp": "匯出應用程式日誌",
+    "titleFc": "匯出飛控訊息",
+    "count_other": "{{count}} 筆",
+    "intro": "儲存前，ArduDeck 會從檔案中移除私人資料：",
+    "found": "找到 {{count}} 處",
+    "noneFound": "未找到",
+    "scrub": "移除私人資料（建議）",
+    "keepWarning": "檔案將保留上面列出的全部內容。請僅私下分享，切勿發到公開的 issue。",
+    "export": "匯出",
+    "saved": "已儲存到 {{path}}",
+    "rules": {
+      "coordinates": "位置（座標、起始位置）",
+      "homePaths": "資料夾路徑中的使用者名稱",
+      "ipAddresses": "IP 位址",
+      "emails": "電子郵件地址",
+      "passwords": "密碼、金鑰和權杖",
+      "serials": "序號",
+      "hardwareAddresses": "硬體位址（MAC、藍牙）"
+    },
+    "kept": "參數、飛行模式、韌體和錯誤訊息會保留在檔案中。公開發佈前請檢查檔案。"
   }
 }

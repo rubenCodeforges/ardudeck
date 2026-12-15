@@ -222,6 +222,15 @@ export interface SurveyConfig {
    * next leg aligned instead of cutting the corner.
    */
   maxTurnAngle?: number;
+  /** Plane corridor. How far a racetrack loop runs past the bend, in metres; unset follows the overshoot. */
+  turnLoopDistance?: number;
+  /**
+   * Plane corridor. Fly each racetrack with the bend's pass-by distance (P3) and the next
+   * waypoint's acceptance radius (P2) set to the loop distance, instead of a drawn overshoot waypoint.
+   */
+  turnLoopUseParams?: boolean;
+  /** Plane corridor. How far the aircraft flies straight on after the last line, in metres; unset follows the overshoot, 0 ends on the line. */
+  exitExtension?: number;
   /** Bank the plan assumes when working out the aircraft's turn radius. */
   planBankDeg?: number;
   /**
@@ -299,6 +308,15 @@ export interface SurveyFleetMission {
   warnings?: string[];
 }
 
+export interface WaypointNav {
+  index: number;
+  acceptRadius?: number;
+  passBy?: number;
+}
+
+/** ArduPlane keeps P2 and P3 of a waypoint in one byte each. */
+export const WAYPOINT_NAV_MAX_M = 255;
+
 export interface SurveyResult {
   waypoints: LatLng[];
   /**
@@ -325,6 +343,11 @@ export interface SurveyResult {
    * runs from a line's start to its end; without it a line is its start and the next waypoint.
    */
   legEnds?: number[];
+  /**
+   * NAV_WAYPOINT acceptance radius (P2) and pass-by distance (P3) in metres, by index into
+   * `waypoints`. Plane racetracks flown on parameters instead of drawn waypoints.
+   */
+  waypointNav?: WaypointNav[];
   /** Grid with tie lines: the subset of `legStarts` that begin a tie line. */
   tieLineStarts?: number[];
   /**

@@ -270,7 +270,8 @@
       "advanced": "Gelişmiş",
       "configuration": "Yapılandırma",
       "maps": "Haritalar",
-      "vehicle": "Araç"
+      "vehicle": "Araç",
+      "input": "Giriş"
     },
     "compat": {
       "body": "Geçerli profilin <type>{{type}}</type> için yapılandırılmış, ancak bir <fw>{{firmware}}</fw> kartına{{board}} bağlısın.",
@@ -597,6 +598,23 @@
       "auto": "Sormadan bağlan",
       "autoHint": "Bağlantı ekranı açıkken araç duyulur duyulmaz bağlanır. Bu bilgisayardaki simülatör her zaman tıklamanı bekler.",
       "note": "Dinleme araca hiçbir şey göndermez. Aynı ağdaki herkes bu şekilde yayın yapan araca ulaşabilir, bu yüzden adaptörün varsayılan WiFi şifresini değiştir."
+    },
+    "google3dTiles": {
+      "label": "Google Photorealistic 3D Tiles API anahtarı",
+      "freeAt": "- sistem anahtarlığında saklanır; Map Tiles API etkinleştirme:",
+      "placeholder": "Google Maps Platform API anahtarınızı yapıştırın",
+      "configured": "Anahtar kaydedildi: Vision katmanlarından Google Photorealistic 3D seçeneğini açın"
+    },
+    "tiles3d": {
+      "title": "3D Tiles (Synthetic Vision)",
+      "hint": "Kendi anahtarınızla Google Photorealistic 3D Tiles akışı alın veya kurumsal bir OGC 3D Tiles sunucusu bağlayın. Vision içinde açılana kadar varsayılan olarak kapalıdır.",
+      "customUrlLabel": "Özel OGC 3D Tiles URL (tileset.json)",
+      "customUrlPlaceholder": "https://example.org/sehir-3dtiles/tileset.json",
+      "customUrlInvalid": "Geçerli bir http:// veya https:// tileset URL adresi girin.",
+      "customUrlHint": "HTTP/HTTPS üzerinden sunulan belediye veya kurum 3B şehir modelleri için. EGM96 jeoidi ile SVT kaynağına hizalanır.",
+      "customAttributionLabel": "Özel kaynak bilgisi (isteğe bağlı)",
+      "customAttributionPlaceholder": "örn. Şehir 3B Coğrafi Veri",
+      "heightOffsetLabel": "Yükseklik ofseti (m)"
     }
   },
   "signingSection": {

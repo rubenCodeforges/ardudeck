@@ -84,5 +84,14 @@
   },
   "format": {
     "pointCloud": "點雲"
+  },
+  "cargo": {
+    "sectionTitle": "來自 Cargo 與 Locus",
+    "details": "顯示詳細資料",
+    "openSource": "開啟 {{source}}",
+    "origin": "原點",
+    "scenes": "3D 檢視",
+    "allScenes": "所有 3D 檢視",
+    "managedNote": "由 {{source}} 載入。可於此切換顯示狀態，或開啟 {{source}} 進行管理或移除。"
   }
 }

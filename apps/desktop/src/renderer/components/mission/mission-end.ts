@@ -28,6 +28,7 @@ import {
   type SurveyFinish,
   type SurveyLaunch,
   type SurveyStart,
+  autoTakeoffAltitude,
 } from '../survey/survey-vehicle';
 
 export function isReturnCommand(command: number): boolean {
@@ -208,6 +209,7 @@ export function applyFlightBreaks(
   items: MissionItem[],
   groups: Group[],
   wantsEnd: (group: SurveyGroup) => boolean,
+  defaultTakeoffAltitude?: number,
 ): MissionItem[] {
   const ordered = inFlightOrder(items, groups);
   const surveys = new Map(ordered.filter(isSurveyGroup).map((g) => [g.id, g]));
@@ -257,7 +259,7 @@ export function applyFlightBreaks(
         : null;
       if (wanted !== null && !isTakeoffCommand(it.command)) {
         out.push({
-          ...createTakeoffWaypoint(0, 0, 0, ends.altitude ?? it.altitude, 15),
+          ...createTakeoffWaypoint(0, 0, 0, autoTakeoffAltitude(defaultTakeoffAltitude, ends.altitude ?? it.altitude), 15),
           command: wanted,
           groupId: group.id,
         });

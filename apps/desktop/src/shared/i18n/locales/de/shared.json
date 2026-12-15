@@ -323,11 +323,11 @@
         "name": "Rückwärts setzen"
       },
       "DO_SET_ROI": {
-        "description": "Region of Interest für die Kamera setzen",
+        "description": "Interessenbereich (ROI) setzen: Fahrzeug und Gimbal richten sich auf diesen Ort aus",
         "name": "ROI setzen"
       },
       "DO_SET_ROI_LOCATION": {
-        "description": "Kamera auf Position ausrichten",
+        "description": "Interessenbereich (ROI) setzen: Fahrzeug und Gimbal richten sich auf diesen Ort aus",
         "name": "ROI-Position"
       },
       "DO_SET_ROI_NONE": {
@@ -339,7 +339,7 @@
         "name": "ROI-System"
       },
       "DO_SET_ROI_WPNEXT_OFFSET": {
-        "description": "Kamera auf nächsten Wegpunkt ausrichten",
+        "description": "Auf den nächsten Wegpunkt ausrichten",
         "name": "ROI nächster WP"
       },
       "DO_SET_SERVO": {

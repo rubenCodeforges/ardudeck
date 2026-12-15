@@ -33,7 +33,7 @@ import { useInDock } from './dock-context';
 import { SegmentBar, SignalBars, FillBehind, gaugeTint } from './ReadoutPrimitives';
 import { useLinkUp } from './useLinkUp';
 import { rssiState } from '../../../utils/rssi-state';
-import { useMapHomeStore } from './registry';
+import { useBatteryLevels, useMapHomeStore } from './registry';
 import { STRIP_HEIGHT } from './stripMetrics';
 
 export type ReadoutSource = 'battery' | 'gps' | 'altitude' | 'speed' | 'heading' | 'vsi' | 'home' | 'link';
@@ -249,17 +249,19 @@ function BatteryReadout({ treatment }: { treatment: ReadoutTreatment }): JSX.Ele
   const voltage = useTelemetryStore((s) => s.battery.voltage);
   const current = useTelemetryStore((s) => s.battery.current);
   const remaining = useTelemetryStore((s) => s.battery.remaining);
+  const levels = useBatteryLevels(useTelemetryStore((s) => s.primaryBatteryId) ?? 0);
+  const charge = levels.charge(remaining, voltage);
 
-  const known = connected && remaining >= 0;
+  const known = connected && charge.pct >= 0;
   const currentKnown = connected && current > 0;
   const r: Readout = {
     tag: t('map:instrument.bat'),
-    value: known ? `${Math.round(remaining)}%` : '--',
+    value: known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--',
     valueCh: 4,
     detail: connected ? `${voltage.toFixed(1)}V${currentKnown ? `  ${current.toFixed(0)}A` : ''}` : '--',
-    fraction: known ? remaining / 100 : 0,
+    fraction: known ? charge.pct / 100 : 0,
     known,
-    color: known ? bandColor(remaining) : GAUGE_COLORS.tickMinor,
+    color: known ? bandColor(charge.pct) : GAUGE_COLORS.tickMinor,
   };
   return <ReadoutView treatment={treatment} r={r} />;
 }
@@ -278,17 +280,19 @@ export function BatteryInstanceReadout({ monitorId, treatment }: { monitorId: nu
   const fresh = !!inst && now - inst.updatedAt < BATTERY_INSTANCE_STALE_MS;
   const remaining = inst?.remaining ?? -1;
   const current = inst?.current ?? 0;
+  const levels = useBatteryLevels(monitorId);
+  const charge = levels.charge(remaining, inst?.voltage ?? 0);
 
-  const known = fresh && remaining >= 0;
+  const known = fresh && charge.pct >= 0;
   const currentKnown = fresh && current > 0;
   const r: Readout = {
     tag: t('map:instrument.batN', { n: monitorId + 1 }),
-    value: known ? `${Math.round(remaining)}%` : '--',
+    value: known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--',
     valueCh: 4,
     detail: fresh && inst ? `${inst.voltage.toFixed(1)}V${currentKnown ? `  ${current.toFixed(0)}A` : ''}` : '--',
-    fraction: known ? remaining / 100 : 0,
+    fraction: known ? charge.pct / 100 : 0,
     known,
-    color: known ? bandColor(remaining) : GAUGE_COLORS.tickMinor,
+    color: known ? bandColor(charge.pct) : GAUGE_COLORS.tickMinor,
   };
   return <ReadoutView treatment={treatment} r={r} />;
 }

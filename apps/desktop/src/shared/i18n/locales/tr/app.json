@@ -9,10 +9,10 @@
   },
   "legacyStream": {
     "allow": "Akışları iste ve bu araca kaydet",
-    "body": "{{label}}, modern mesaj bazlı isteğe hiçbir şey yanıtlamadı. Eski istek genellikle çalışır, ancak bu hava aracında ArduPilot<b> bu hızları SR*_ parametrelerine kaydeder</b>; bu hızlar bu uçuştan sonra da, diğer tüm yer kontrol istasyonlarında da kalır.",
+    "body": "{{label}}, modern mesaj bazlı isteğe hiçbir şey yanıtlamadı. Eski istek genellikle çalışır, ancak bu hava aracında ArduPilot<b> bu hızları SR*_ / MAV*_ parametrelerine kaydeder</b>; bu hızlar bu uçuştan sonra da, diğer tüm yer kontrol istasyonlarında da kalır.",
     "conservative": "İzin verirsen istenen hızlar seçtiğin telemetri hızı değil, ihtiyatlı olanlardır (attitude 10 Hz); böylece yavaş bir telsiz bağlantısı kullanılabilir kalır.",
     "decline": "Aracıma dokunma",
-    "declineHint": "Reddedersen araç mevcut hızlarını korur. SR*_ parametrelerini Parametreler bölümünden kendin yükseltebilirsin.",
+    "declineHint": "Reddedersen araç mevcut hızlarını korur. SR*_ / MAV*_ parametrelerini Parametreler bölümünden kendin yükseltebilirsin.",
     "fleetLink": "Bu bir filo bağlantısı, bu yüzden her bağlanışta olur.",
     "notWithoutAsking": "ArduDeck, sormadan aracında değişiklik yapmaz.",
     "title": "{{label}} aracından telemetri yok"

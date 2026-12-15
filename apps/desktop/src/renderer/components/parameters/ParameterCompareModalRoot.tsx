@@ -39,6 +39,11 @@ function CompareModal() {
   const fileSkippedCount = useParameterStore(s => s.fileSkippedCount);
   const fileTotalCount = useParameterStore(s => s.fileTotalCount);
   const fileVehicleType = useParameterStore(s => s.fileVehicleType);
+  const proposalSource = useParameterStore(s => s.proposalSource);
+  // The source belongs to one proposal; any other dialog opened later must not inherit it.
+  useEffect(() => {
+    if (!showCompareModal && proposalSource !== null) useParameterStore.setState({ proposalSource: null });
+  }, [showCompareModal, proposalSource]);
   const isApplyingFileParams = useParameterStore(s => s.isApplyingFileParams);
   const applyProgress = useParameterStore(s => s.applyProgress);
   const closeCompareModal = useParameterStore(s => s.closeCompareModal);
@@ -128,6 +133,7 @@ function CompareView({
   isApplying, progress, onToggle, onSelectAll, onDeselectAll, onApply, onCancel,
 }: CompareViewProps) {
   const { t } = useTranslation();
+  const proposalSource = useParameterStore(s => s.proposalSource);
   // SITL-safe mode: filter out hardware-identity / hardware-bus params that
   // would crash a simulated FC (HAL panic on unmodeled peripheral registers).
   // Defaults ON when the active connection is a SITL target. User can disable
@@ -179,6 +185,16 @@ function CompareView({
             ? t('parameters:parameterCompareModal.noDifferences')
             : t('parameters:parameterCompareModal.willChange', { count: diffs.length })}
         </p>
+        {proposalSource !== null && (
+          <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-blue-500/10 border border-blue-500/30 rounded-lg">
+            <Info className="w-4 h-4 text-blue-400 shrink-0" />
+            <span className="text-xs text-content-secondary">
+              {proposalSource
+                ? t('parameters:parameterCompareModal.fromLink', { source: proposalSource })
+                : t('parameters:parameterCompareModal.fromLinkUnnamed')}
+            </span>
+          </div>
+        )}
         {fileVehicleType && currentVehicleType && fileVehicleType !== currentVehicleType && (
           <div className="mt-2 flex items-center gap-2 px-3 py-2 bg-amber-500/10 border border-amber-500/30 rounded-lg">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />

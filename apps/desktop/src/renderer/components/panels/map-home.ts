@@ -1,13 +1,13 @@
 import { useMapHomeStore } from '../map/instruments/registry';
 import { useTelemetryStore } from '../../stores/telemetry-store';
 
-/**
- * The map home to start from: the one this map had before it was last unmounted.
- * A view switch remounts the map, and starting empty made the next GPS fix (in flight: the aircraft) home.
- */
-export function initialMapHome(): [number, number] | null {
-  // never the planned home: a mission planned elsewhere put home kilometres from the aircraft
-  return useMapHomeStore.getState().home;
+type Home = [number, number] | null;
+
+/** Write the shared map home, as a value or an updater. Never the planned home: that can be kilometres away. */
+export function setMapHome(next: Home | ((prev: Home) => Home)): void {
+  const { home, setHome } = useMapHomeStore.getState();
+  const value = typeof next === 'function' ? next(home) : next;
+  if (value !== home) setHome(value);
 }
 
 /** Seed home from a fix only on the ground: once armed, the aircraft's position is not home. */

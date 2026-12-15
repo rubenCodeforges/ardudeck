@@ -2,7 +2,7 @@
  * Telemetry rates without the parameter archaeology.
  *
  * Two things make ArduPilot's stream rates hostile to newcomers: the number
- * in SR0_/MAV0_ is the MAVLink CHANNEL, not the serial port (SERIAL7 alone
+ * in SR0_/MAV1_ is the MAVLink CHANNEL, not the serial port (SERIAL7 alone
  * is channel 0), and the groups are named EXTRA1/EXTRA2/RAW_SENS rather than
  * after anything a pilot can see. So this tab computes the mapping from the
  * vehicle's own parameters, names every slider after what it changes on
@@ -16,7 +16,7 @@ import { useParameterStore } from '../../stores/parameter-store';
 import { useConnectionStore } from '../../stores/connection-store';
 import { useInspectorStore, startInspector, getInspectorSnapshot } from '../../stores/inspector-store';
 import {
-  mavlinkLinks, paramLookup, RATE_GROUPS, rateParamName, rateScheme, readRates, rateGroupLabel,
+  mavlinkLinks, paramLookup, RATE_GROUPS, rateParamName, ratePrefix, rateScheme, readRates, rateGroupLabel,
   bandwidthCost, serialCapacity,
 } from '../../../shared/mavlink-channels';
 import Px4TelemetryRates from './Px4TelemetryRates';
@@ -222,7 +222,7 @@ function ArduPilotTelemetryRates() {
                       {l.baud === null ? '-' : l.baud.toLocaleString()}
                     </td>
                     <td className="px-3 py-2.5">
-                      <span className="text-xs font-mono text-content">{prefix}{l.channel}_*</span>
+                      <span className="text-xs font-mono text-content">{ratePrefix(prefix, l.channel)}*</span>
                     </td>
                   </tr>
                 );
@@ -248,7 +248,7 @@ function ArduPilotTelemetryRates() {
           <div className="flex items-center justify-between mb-3">
             <h4 className="text-sm font-medium text-content">
               {t('mavlink-config:telemetryRatesTab.linkRates', { label: link?.label })}
-              <span className="ml-2 text-xs font-mono text-content-secondary">{scheme}{channel}_*</span>
+              <span className="ml-2 text-xs font-mono text-content-secondary">{scheme && channel !== null ? `${ratePrefix(scheme, channel)}*` : null}</span>
             </h4>
             <span className="text-xs text-content-secondary">
               {isMyLink ? t('mavlink-config:telemetryRatesTab.requestedMeasured') : t('mavlink-config:telemetryRatesTab.requestedOnly')}

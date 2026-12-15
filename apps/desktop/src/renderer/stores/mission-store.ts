@@ -569,7 +569,12 @@ function applyBreaks(
   // Repair the stored order first: on an interleaved list, "the group's last
   // waypoint" is meaningless and the returns land in the wrong places.
   const tidy = normalizeItemOrder(state.missionItems, state.groups);
-  const missionItems = applyFlightBreaks(tidy, state.groups, (g) => ends.get(g.id) ?? true);
+  const missionItems = applyFlightBreaks(
+    tidy,
+    state.groups,
+    (g) => ends.get(g.id) ?? true,
+    useSettingsStore.getState().missionDefaults.defaultTakeoffAltitude,
+  );
   const anySeparate = [...ends.values()].filter(Boolean).length > 1;
   const groups = state.groups.map((g) => {
     if (g.kind !== 'survey') return g;
@@ -725,6 +730,11 @@ let zoneOverrideOnce = false;
 /** After an admin override is logged: the next upload may cross locked zones, once. */
 export function allowHazardCrossingOnce(): void {
   zoneOverrideOnce = true;
+}
+
+/** True while a logged admin override waits for its upload. */
+export function hazardCrossingOverrideArmed(): boolean {
+  return zoneOverrideOnce;
 }
 
 /** Drops an unused override, e.g. when the pilot cancels the upload dialog that followed it. */
@@ -1629,7 +1639,7 @@ export const useMissionStore = create<MissionStore>((set, get) => ({
       const missionItems = applyFlightBreaks(tidied, renumbered, (g) => {
         const flight = flightOf.get(g.id);
         return flight === undefined || lastOfFlight.get(flight) === g.id;
-      });
+      }, useSettingsStore.getState().missionDefaults.defaultTakeoffAltitude);
 
       return { groups: renumbered, missionItems, isDirty: true };
     });

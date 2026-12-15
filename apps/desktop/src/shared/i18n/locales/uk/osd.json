@@ -42,7 +42,9 @@
     "scale": "Масштаб {{value}}×",
     "style": "Стиль",
     "units": "Одиниці",
-    "vehicleProfile": "Профіль апарата"
+    "vehicleProfile": "Профіль апарата",
+    "presetClean": "Chystyi",
+    "presetFighter": "Vynyshchuvach"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "Висота й швидкість",

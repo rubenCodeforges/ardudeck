@@ -118,7 +118,10 @@
     "success": "韌體已燒錄並驗證",
     "verified": "已驗證",
     "writeComplete": "寫入完成",
-    "writing": "寫入中:{{percent}}%"
+    "writing": "寫入中:{{percent}}%",
+    "portInUse": "{{port}} 正被 {{program}} 佔用。請關閉它後重試。",
+    "starting": "正在啟動燒錄工具，可能需要 20 秒",
+    "toolDownloadFailed": "無法下載燒錄工具。請檢查網路連線後再試一次。"
   },
   "fileFilters": {
     "allFiles": "所有檔案",
@@ -128,7 +131,6 @@
     "ardudeckMission": "ArduDeck 任務",
     "ardudeckSurvey": "ArduDeck 測繪",
     "boundaryFiles": "邊界檔案",
-    "deckReport": "DeckReport 檔案",
     "evidencePack": "證據包 (JSON)",
     "fenceFiles": "圍欄檔案",
     "firmwareFiles": "韌體檔案",
@@ -151,7 +153,8 @@
     "zipArchive": "Zip 壓縮檔",
     "qgcParameterFiles": "QGroundControl 參數檔案",
     "allParameterFiles": "參數檔案（.param、.params）",
-    "guideFiles": "標記和參考圖形"
+    "guideFiles": "標記和參考圖形",
+    "json": "JSON 檔案"
   },
   "firmwareDownloader": {
     "aborted": "下載已中止",
@@ -252,8 +255,6 @@
     "noSigningKeySetPassphrase": "尚未設定簽章金鑰。請先設定密語。",
     "notConnected": "未連線",
     "notConnectedFc": "未連線到飛控",
-    "notConnectedMavlink": "未連線到 MAVLink 機板",
-    "notConnectedMsp": "未連線到 MSP 機板",
     "notConnectedToFc": "未連線到飛控",
     "notEdgetxCard": "不是已掛載的 EdgeTX SD 卡",
     "notMissionDocument": "不是任務文件",
@@ -266,16 +267,7 @@
     "portInUse": "此連接埠正被使用中的連線佔用。請先中斷連線。",
     "portRequired": "序列連線需要連接埠",
     "rebootingFc": "正在重新啟動飛控",
-    "reportCollectingDiff": "正在收集 diff all...",
-    "reportCollectingDump": "正在收集 dump all...",
-    "reportCollectingLogs": "正在收集記錄...",
-    "reportCollectingMavlink": "正在收集 MAVLink 診斷資訊...",
-    "reportCollectingStatus": "正在收集狀態...",
-    "reportEncrypting": "正在加密報告...",
-    "reportEnteringCli": "正在進入 CLI 模式...",
-    "reportExitingCli": "正在離開 CLI 模式(機板將重新啟動)...",
     "restartingSitlApply": "正在重新啟動 SITL 以套用變更",
-    "saveBugReportTitle": "儲存錯誤報告",
     "saveCanceled": "已取消儲存",
     "saveFailed": "儲存失敗",
     "saveFenceTitle": "儲存圍欄",
@@ -348,7 +340,9 @@
     "uploadStalled": "上傳逾時：飛控已停止請求項目",
     "auxUploadUnconfirmed": "上傳未確認：載具已收到所有項目，但確認遺失。起飛前請下載檢查。",
     "auxUploadDiffers": "上傳未確認：載具中的內容與傳送的不一致（第 {{items}} 項）。起飛前請重新上傳。",
-    "clearUnconfirmed": "清除未確認：載具沒有回應。起飛前請下載檢查。"
+    "clearUnconfirmed": "清除未確認：載具沒有回應。起飛前請下載檢查。",
+    "exportLogTitle": "匯出日誌",
+    "joystickOwnsSticks": "搖桿正在控制。請先在輸入裝置頁面釋放。"
   },
   "licenseValidator": {
     "invalidKeyFormat": "金鑰格式無效",
@@ -446,6 +440,7 @@
     "waitingVehicleStart": "正在等待載具開始校準..."
   },
   "media": {
+    "repairFailed": "無法修復此錄影。原始檔案未變更。",
     "downloadFailed": "下載失敗",
     "engineNotInstalled": "影像引擎未安裝",
     "engineNotInstalledDetail": "影像引擎未安裝。點擊「安裝」下載(約 95MB,僅需一次)。",

@@ -69,7 +69,15 @@
     "status": "状态（模式/卫星/油门）",
     "swarm": "群飞目标",
     "vsi": "垂直速度",
-    "waypoints": "航点 （3D）"
+    "waypoints": "航点 （3D）",
+    "energyCues": "能量提示 (速度趋势 / 加速度)",
+    "fenceHome": "3D 电子围栏、返航坪与下滑道",
+    "traffic": "空中交通框 (ADS-B / 机群)",
+    "wpTargetBox": "下一航点目标框",
+    "wpTunnel": "空中走廊隧道",
+    "homePath": "AR 返航路径",
+    "markers": "显示所有地图标记 (3D)",
+    "guides": "在地形上显示参考图形 (3D)"
   },
   "panel": {
     "configureFeeds": "设置视频源",
@@ -133,7 +141,25 @@
     },
     "roofImagery": "由图生成屋顶",
     "roofImageryNeedsSatellite": "需要打开卫星图。",
-    "facades": "窗户立面"
+    "facades": "窗户立面",
+    "layoutSingle": "单路画面",
+    "layoutPip": "第二路画面在角落（画中画）",
+    "layoutSplit": "两路画面并排",
+    "secondFeedPick": "此处显示哪一路画面",
+    "swapFeeds": "与主画面互换",
+    "layoutGrid": "最多四路画面网格显示",
+    "tiles3dSource": "3D Tiles",
+    "tiles3d": {
+      "off": "关闭",
+      "google": "Google 写实 3D",
+      "googleTip": "使用您的 Google Maps Platform API 密钥加载全球写实三维地形与建筑。",
+      "googleNeedsKey": "请在 设置 > 地图 中填写 Google Maps Platform API 密钥以启用。",
+      "custom": "自定义 3D Tiles 地址",
+      "customTip": "加载您配置的城市或机构 OGC 3D Tiles 三维模型。",
+      "customNeedsUrl": "请在 设置 > 地图 中填写自定义 tileset.json 地址以启用。",
+      "configure": "配置"
+    },
+    "sticksTip": "屏幕摇杆：在此视图中通过 RC 覆盖飞行"
   },
   "presets": {
     "ardudeckSim": {
@@ -303,7 +329,16 @@
     "rtspTip": "RTSP 传输。TCP（默认）可通过防火墙与有损耗的链接。UDP 在干净的区域网络上延迟最低，但需要防火墙让 ArduDeck 的媒体 hub 进入。自动会优先尝试 UDP。",
     "selectVehicle": "选择载具以设置其相机视频源。",
     "via": "通过",
-    "viaTip": "接收棒：ArduDeck 直接以插入的接收棒接收。网络：由另一部地面站将视频转发到 UDP 网址。"
+    "viaTip": "接收棒：ArduDeck 直接以插入的接收棒接收。网络：由另一部地面站将视频转发到 UDP 网址。",
+    "arGuides": "AR 引导",
+    "arGuidesTip": "在此视频上绘制贴合地面的引导。请先校准：HFOV、俯仰、偏航修正和延迟。",
+    "mountTilt": "俯仰",
+    "mountTiltTip": "无云台时相机相对机身的俯仰角，度，向下为负。",
+    "yawTrim": "偏航修正",
+    "yawTrimTip": "左右旋转叠加层，直到引导与实际地物对齐。",
+    "videoLatency": "延迟",
+    "videoLatencyTip": "视频延迟（毫秒）。增大直到引导在转弯时不再漂移。",
+    "arCalibrateHint": "在已知跑道或道路上空校准：先调 HFOV 使长度吻合，再调俯仰和偏航修正使其对齐，最后调延迟使其在转弯时保持稳定。"
   },
   "sourceSwitch": {
     "show": "显示 {{label}}"
@@ -348,7 +383,10 @@
     "theVehicle": "载具",
     "osmCredit": "© OpenStreetMap",
     "buildingsUnavailable": "建筑物无法使用",
-    "loadingBuildings": "正在加载建筑物..."
+    "loadingBuildings": "正在加载建筑物...",
+    "heightUnverified": "地形未加载：视图高度未经验证，请按仪表飞行",
+    "loading3dTiles": "正在加载 3D Tiles...",
+    "tiles3dUnavailable": "3D Tiles 不可用（请检查 API 密钥或地址）"
   },
   "view": {
     "clickToActivate": "点击以设为使用中",
@@ -407,6 +445,10 @@
     "videoDetectedFrom": "检测到来自 {{sender}} 的视频：按「新增」并选择视频源。"
   },
   "gallery": {
+    "damaged": "视频链路在此处丢帧，播放时会跳过损坏的部分。",
+    "repair": "生成完好的副本",
+    "repairing": "正在生成完好的副本...",
+    "repairFailed": "无法修复此录像。原文件未改动。",
     "openTip": "录影与快照",
     "menuItem": "录影与快照",
     "toastLink": "图库",
@@ -436,5 +478,31 @@
     "confirmTrash": "移到垃圾桶",
     "emptyTitle": "尚无录影",
     "emptyBody": "使用实时视频上方的录影与快照按钮。录影会保存到你的视频文件夹（Mac 为 Movies）下的 ArduDeck，快照保存到 Pictures/ArduDeck，全部都会显示在这里。"
+  },
+  "guideNav": {
+    "approach": "APPR RWY {{n}}",
+    "threshold": "THR",
+    "glidePath": "GP {{deg}}°",
+    "xtk": "XTK",
+    "dtg": "DTG",
+    "brg": "BRG",
+    "eta": "ETA",
+    "edge": "EDGE",
+    "offApproach": "不在进近航道",
+    "right": "右",
+    "left": "左",
+    "inside": "区域内",
+    "outside": "区域外",
+    "crossing": "正在越界",
+    "inNofly": "位于禁飞区",
+    "loc": "LOC",
+    "gp": "GP",
+    "landingSpot": "LAND RWY {{n}}",
+    "hgt": "HGT",
+    "drift": "偏移",
+    "vs": "VS",
+    "hover": "悬停",
+    "roi": "ROI",
+    "dist": "距离"
   }
 }

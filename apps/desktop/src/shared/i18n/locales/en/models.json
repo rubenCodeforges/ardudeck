@@ -84,5 +84,14 @@
   },
   "format": {
     "pointCloud": "Point cloud"
+  },
+  "cargo": {
+    "sectionTitle": "Loaded from Cargo & Locus",
+    "details": "Show details",
+    "openSource": "Open {{source}}",
+    "origin": "Origin",
+    "scenes": "3D views",
+    "allScenes": "All 3D views",
+    "managedNote": "Loaded by {{source}}. Toggle visibility here, or open {{source}} to manage or remove it."
   }
 }

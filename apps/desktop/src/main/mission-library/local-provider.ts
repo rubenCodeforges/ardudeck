@@ -147,6 +147,7 @@ export class LocalMissionLibraryProvider implements MissionLibraryProvider {
         results = results.filter(m =>
           m.name.toLowerCase().includes(q) ||
           m.description.toLowerCase().includes(q) ||
+          (m.site ?? '').toLowerCase().includes(q) ||
           m.tags.some(t => t.toLowerCase().includes(q))
         );
       }

@@ -1,3 +1,4 @@
+import { onUsbDevicesChanged, usbEventsAvailable } from '../usb-events.js';
 import Store from 'electron-store';
 import { listSerialPorts, SerialTransport, TcpTransport, type SerialPortInfo, type Transport } from '@ardudeck/comms';
 import { BaySession } from './bay-session.js';
@@ -65,6 +66,7 @@ export class BayManager {
   private qaKeys = new Map<string, string>();
   private busy = new Set<string>();
   private scanTimer: ReturnType<typeof setInterval> | null = null;
+  private usbUnsub: (() => void) | null = null;
   private emitTimer: ReturnType<typeof setTimeout> | null = null;
   /** Flashing and rebooting re-enumerate USB: one at a time across bays. */
   private usbChain: Promise<unknown> = Promise.resolve();
@@ -78,19 +80,22 @@ export class BayManager {
   // ── Lifecycle ─────────────────────────────────────────────────
 
   get running(): boolean {
-    return this.scanTimer !== null;
+    return this.scanTimer !== null || this.usbUnsub !== null;
   }
 
   start(): void {
-    if (this.scanTimer) return;
+    if (this.running) return;
     void this.scan();
-    this.scanTimer = setInterval(() => void this.scan(), 2000);
+    if (usbEventsAvailable()) this.usbUnsub = onUsbDevicesChanged(() => void this.scan());
+    else this.scanTimer = setInterval(() => void this.scan(), 2000);
     for (const endpoint of stationStore.get('tcpBays')) void this.addTcp(endpoint, false);
   }
 
   async stop(): Promise<void> {
     if (this.scanTimer) clearInterval(this.scanTimer);
     this.scanTimer = null;
+    this.usbUnsub?.();
+    this.usbUnsub = null;
     const all = [...this.sessions.values()];
     this.sessions.clear();
     await Promise.all(all.map((s) => s.close()));

@@ -3,9 +3,8 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPoi
 import { usePseudoTxStore, rcFunctionsFromParams } from '../../../stores/pseudo-tx-store';
 import { useConnectionStore } from '../../../stores/connection-store';
 import { useParameterStore } from '../../../stores/parameter-store';
-import { useTelemetryStore } from '../../../stores/telemetry-store';
 import { useVehicleClass } from '../../../hooks/useVehicleClass';
-import { useHandoverCheck } from '../../../hooks/useHandoverCheck';
+import { isAirborne, liveRadio, useHandoverCheck } from '../../../hooks/useHandoverCheck';
 import { radioUsable, reversibleThrottle } from '../../../utils/joystick-safety';
 import { GAUGE_COLORS } from './RoundGauge';
 import { gaugeTint } from './ReadoutPrimitives';
@@ -16,24 +15,30 @@ export type SticksVariant = 'full' | 'compact';
 
 interface Pos { x: number; y: number }
 
-const RADIO_FRESH_MS = 1500;
 const mono = 'font-mono tabular-nums leading-none whitespace-nowrap';
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 
 /** role=slider: the instrument drag ignores sliders, so dragging a pad flies instead of moving it. */
-function Pad({ value, size, enabled, live, label, onChange, onRelease }: {
+let penDown = false;
+
+function Pad({ value, size, enabled, live, label, onChange, onRelease, pen }: {
   value: Pos; size: number; enabled: boolean; live: boolean; label: string;
-  onChange: (p: Pos) => void; onRelease: () => void;
+  onChange: (p: Pos) => void; onRelease: (byPen: boolean) => void;
+  pen: { pressure: boolean; tilt: boolean; palm: boolean };
 }): JSX.Element {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(false);
+  const kind = useRef<string>('mouse');
 
   const fromEvent = (e: ReactPointerEvent) => {
     const r = ref.current?.getBoundingClientRect();
     if (!r) return;
-    onChange({ x: clamp(((e.clientX - r.left) / r.width) * 2 - 1), y: clamp(((e.clientY - r.top) / r.height) * 2 - 1) });
+    let p = { x: clamp(((e.clientX - r.left) / r.width) * 2 - 1), y: clamp(((e.clientY - r.top) / r.height) * 2 - 1) };
+    if (e.pointerType === 'pen' && pen.tilt) p = { x: clamp(e.tiltX / 45), y: clamp(e.tiltY / 45) };
+    if (e.pointerType === 'pen' && pen.pressure) p = { ...p, y: clamp(1 - 2 * e.pressure) };
+    onChange(p);
   };
-  const end = () => { setActive(false); onRelease(); };
+  const end = () => { setActive(false); if (kind.current === 'pen') penDown = false; onRelease(kind.current === 'pen'); };
   const half = size / 2;
   const r = half - 9;
   const dx = half + value.x * r;
@@ -49,6 +54,10 @@ function Pad({ value, size, enabled, live, label, onChange, onRelease }: {
         aria-disabled={!enabled}
         onPointerDown={(e) => {
           if (!enabled || e.button !== 0) return;
+          // A resting palm reports as a wide touch, or lands while the pen is down.
+          if (pen.palm && e.pointerType === 'touch' && (penDown || e.width > 40)) return;
+          kind.current = e.pointerType;
+          if (e.pointerType === 'pen') penDown = true;
           e.preventDefault();
           e.stopPropagation();
           e.currentTarget.setPointerCapture(e.pointerId);
@@ -89,6 +98,7 @@ export function SticksInstrument({ variant = 'full' }: { variant?: SticksVariant
   const vehicleUp = useConnectionStore((s) => s.connectionState.isConnected);
   const params = useParameterStore((s) => s.parameters);
   const vehicleClass = useVehicleClass();
+  const touch = usePseudoTxStore((s) => s.settings.touch);
   const check = useHandoverCheck();
   const checkRef = useRef(check);
   checkRef.current = check;
@@ -97,7 +107,7 @@ export function SticksInstrument({ variant = 'full' }: { variant?: SticksVariant
     const v = params.get(n)?.value;
     return typeof v === 'number' ? v : undefined;
   }, [params]);
-  const centredThrottle = reversibleThrottle(vehicleClass, param);
+  const centredThrottle = reversibleThrottle(vehicleClass, param) || touch.throttleSpring;
   const ours = control && virtual;
   const otherInControl = control && !virtual;
 
@@ -134,17 +144,15 @@ export function SticksInstrument({ variant = 'full' }: { variant?: SticksVariant
   /** Start where the vehicle already is: its live radio if one is flying it, else neutral. */
   const startPositions = (): { l: Pos; r: Pos } => {
     const fns = rcFunctionsFromParams();
-    const tel = useTelemetryStore.getState();
-    const rc = tel.rcChannels.channels;
-    const fresh = tel.lastRcChannels > 0 && Date.now() - tel.lastRcChannels < RADIO_FRESH_MS;
-    if (fresh && radioUsable({ roles: fns, liveRc: rc })) {
+    const rc = liveRadio();
+    if (rc && radioUsable({ roles: fns, liveRc: rc })) {
       const at = (ch: number) => rc[ch - 1]!;
       return {
         l: { x: clamp((at(fns.yaw) - 1500) / 500), y: clamp(1 - (2 * (at(fns.throttle) - 1000)) / 1000) },
         r: { x: clamp((at(fns.roll) - 1500) / 500), y: clamp((at(fns.pitch) - 1500) / 500) },
       };
     }
-    return { l: { x: 0, y: centredThrottle ? 0 : 1 }, r: { x: 0, y: 0 } };
+    return { l: { x: 0, y: centredThrottle || isAirborne() ? 0 : 1 }, r: { x: 0, y: 0 } };
   };
 
   const stopControl = () => {
@@ -183,7 +191,7 @@ export function SticksInstrument({ variant = 'full' }: { variant?: SticksVariant
         ? { text: t('map:sticksInstrument.noVehicle'), color: GAUGE_COLORS.textDim }
         : { text: t('map:sticksInstrument.off'), color: GAUGE_COLORS.textDim };
   const message = sendError ?? note;
-  const box = variant === 'full' ? 104 : 80;
+  const box = Math.round((variant === 'full' ? 104 : 80) * (touch.size === 'small' ? 0.8 : touch.size === 'large' ? 1.3 : 1));
   const chrome = inDock ? {} : { background: GAUGE_COLORS.face, border: `1.5px solid ${ours ? gaugeTint(GAUGE_COLORS.green, 60) : GAUGE_COLORS.bezelEdge}` };
 
   return (
@@ -212,12 +220,14 @@ export function SticksInstrument({ variant = 'full' }: { variant?: SticksVariant
         <Pad
           value={left} size={box} enabled={ours} live={ours} label={t('map:sticksInstrument.left')}
           onChange={setLeft}
-          onRelease={() => setLeft((p) => ({ x: 0, y: centredThrottle ? 0 : p.y }))}
+          pen={{ pressure: touch.penPressure === 'throttle', tilt: false, palm: touch.palmRejection }}
+          onRelease={(byPen) => { if (!byPen || touch.penLiftIdle) setLeft((p) => ({ x: 0, y: centredThrottle ? 0 : p.y })); }}
         />
         <Pad
           value={right} size={box} enabled={ours} live={ours} label={t('map:sticksInstrument.right')}
           onChange={setRight}
-          onRelease={() => setRight({ x: 0, y: 0 })}
+          pen={{ pressure: false, tilt: touch.penTilt === 'rollPitch', palm: touch.palmRejection }}
+          onRelease={(byPen) => { if (!byPen || touch.penLiftIdle) setRight({ x: 0, y: 0 }); }}
         />
       </div>
       <GliderBalloonControls variant="instrument" />

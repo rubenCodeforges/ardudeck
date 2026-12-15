@@ -70,7 +70,7 @@ interface GuideStore {
   setShowLabels: (show: boolean) => void;
   /** Add (no id, or an unknown id) or replace a guide. Points are kept as given. */
   upsertGuide: (input: GuideInput) => MapGuide;
-  patchGuide: (id: string, patch: Partial<Pick<MapGuide, 'name' | 'color' | 'role' | 'notes' | 'polygon' | 'holes' | 'icon'>>) => void;
+  patchGuide: (id: string, patch: Partial<Pick<MapGuide, 'name' | 'color' | 'role' | 'notes' | 'polygon' | 'holes' | 'icon' | 'showInVision' | 'hideCenterline' | 'landingReverse' | 'glidePathDeg' | 'runwayIdents' | 'runwayWidthM' | 'approachProfile'>>) => void;
   /** Monotonic trigger + bounds for "focus the map on this guide" requests. */
   focusSeq: number;
   focusBounds: [[number, number], [number, number]] | null;
@@ -78,6 +78,8 @@ interface GuideStore {
   openMarkerId: string | null;
   openSeq: number;
   openMarker: (id: string) => void;
+  /** Make this guide the one the HUD navigates to; null clears it. One at a time. */
+  setActiveGuide: (id: string | null) => void;
 
   /** Read a KML, KMZ, GeoJSON, Shapefile, GPX or CSV file into guides of the plan in the editor. */
   importGuides: () => Promise<GuideImportResult>;
@@ -269,6 +271,14 @@ export const useGuideStore = create<GuideStore>((set, get) => {
 
   patchGuide: (id, patch) => {
     commit(get().guides.map((g) => (g.id === id ? edited({ ...g, ...patch }) : g)));
+  },
+  setActiveGuide: (id) => {
+    commit(get().guides.map((g) => {
+      const on = g.id === id;
+      if (Boolean(g.activeGuide) === on) return g;
+      const { activeGuide: _was, ...rest } = g;
+      return on ? { ...rest, activeGuide: true } : rest;
+    }));
   },
   focusSeq: 0,
   focusBounds: null,

@@ -270,6 +270,141 @@
         "title": "Changez sans vous déconnecter",
         "body": "Ciblez un autre véhicule à tout moment. Les autres restent connectés et continuent de diffuser en arrière-plan."
       }
+    },
+    "sitlEnvironment": {
+      "title": "Météo et batterie pour SITL",
+      "blurb": "Vent, turbulence et batterie changent en direct, quelle que soit la physique de votre SITL.",
+      "physics": {
+        "title": "Quelle physique tourne",
+        "body": "Le panneau suit la simulation en cours : la <b>physique ArduPilot</b> utilise les paramètres SIM_WIND et SIM_BATT, la <b>physique ArduDeck</b> reçoit des commandes en direct. Les réglages sans effet sont masqués."
+      },
+      "windDial": {
+        "title": "Faites glisser l'origine du vent",
+        "body": "Faites glisser autour de l'anneau pour régler la direction. Le chevron est votre cap, le vent de travers se lit d'un coup d'œil ; Beaufort et vent de travers s'affichent dessous."
+      },
+      "presets": {
+        "title": "Météo en un geste",
+        "body": "Calme, Brise, Rafales et Tempête règlent vitesse et turbulence ensemble. Tout autre mélange s’affiche comme Personnalisé."
+      },
+      "readback": {
+        "title": "Voyez l'effet",
+        "body": "C’est le vent que le contrôleur de vol estime à partir de son vol, pour vérifier que le réglage est arrivé."
+      },
+      "battery": {
+        "title": "Batterie sous charge",
+        "body": "Tension en direct avec chute, tension par cellule, courant et temps restant. Le curseur règle la tension batterie pleine (ou la fige en physique ArduDeck)."
+      }
+    },
+    "visionTerrain": {
+      "title": "Alerte terrain dans Vision",
+      "blurb": "Vision regarde devant sur votre trajectoire et prévient avant le relief.",
+      "alerts": {
+        "title": "TERRAIN AHEAD et PULL UP",
+        "body": "Vision projette votre trajectoire 30 secondes en avant sur le relief. <b>TERRAIN AHEAD</b> (ambre) : la trajectoire se rapproche du sol ; <b>PULL UP</b> (rouge, clignotant) : impact sous 15 secondes.",
+        "body2": "Le relief à votre hauteur ou au-dessus est teinté en rouge. Les modes atterrissage et le vol stationnaire restent silencieux."
+      }
+    },
+    "markerCard": {
+      "title": "Couleurs de marqueur et ROI",
+      "blurb": "Colorez un marqueur et orientez le véhicule vers lui.",
+      "colors": {
+        "title": "Choisir une couleur",
+        "body": "Choisissez une couleur dans la rangée, ou <b>+</b> pour n’importe quelle couleur."
+      },
+      "actions": {
+        "title": "Voler, zoom, ROI",
+        "body": "<b>Voler ici</b> envoie le véhicule. Les actions des cargos comme <b>Set ROI</b> apparaissent ici ; le ROI actif s’affiche sur la carte et la fiche."
+      }
+    },
+    "vehicleLines": {
+      "blurb": "Les lignes du véhicule montrent où il pointe, où il va réellement et où le pilote automatique le dirige. Choisissez celles que vous voyez et leur longueur.",
+      "chip": {
+        "body": "<b>Intelligent</b> trace une ligne de mouvement qui suit le virage, un secteur de dérive quand le vent vous pousse de côté et une ligne pointillée vers le prochain waypoint avec temps et distance. <b>MP classique</b> trace les quatre lignes de Mission Planner. Chaque ligne peut être <b>Courte</b>, <b>30 s</b> ou aller jusqu'au <b>Bord</b> de la carte.",
+        "title": "Choisissez vos lignes"
+      },
+      "title": "Lignes du véhicule",
+      "vehicle": {
+        "body": "Les mêmes interrupteurs s'ouvrent depuis le véhicule lui-même et en bas de <b>Couches</b>. Dans une flotte, choisissez <b>Lignes du véhicule</b> en bas du menu du véhicule.",
+        "title": "Clic droit sur le véhicule"
+      }
+    },
+    "actionsInstrument": {
+      "title": "Boutons d'action sur la carte",
+      "blurb": "Pince, éclairage, trappes et largage de charge utile en boutons sur la carte.",
+      "use": {
+        "title": "Votre charge en un clic",
+        "body": "Chaque bouton pilote un servo, un relais, un canal RC, un mode de vol ou une commande MAVLink que vous configurez : touchez pour basculer, maintenez pour tout ce qui est irréversible. Le voyant et la position en surbrillance montrent ce que le véhicule a atteint.",
+        "body2": "Survolez l'instrument et cliquez sur son engrenage pour choisir un style : carte, bande, touches rondes, interrupteurs, simple et simple compact. Ses réglages contiennent les boutons et leurs canaux."
+      }
+    },
+    "firmwareFlash": {
+      "title": "Nouvel ecran Flash Firmware",
+      "blurb": "Trois etapes claires a gauche, cible et progression en 5 etapes a droite.",
+      "hardware": {
+        "title": "01 Materiel et detection USB",
+        "body": "Recherchez votre controleur ou cliquez sur <b>Auto-detecter</b> en USB. L alerte de connexion ne s affiche que pour une vraie carte USB/serie, jamais en SITL."
+      },
+      "source": {
+        "title": "02 Source firmware et vehicule",
+        "body": "Choisissez ArduPilot, PX4, Betaflight, iNav ou un fichier local puis votre vehicule. Activez <b>Avance</b> en haut pour Beta/Dev et Custom Build."
+      },
+      "target": {
+        "title": "Cible et journal en direct",
+        "body": "Verifiez carte et version ici, suivez les <b>5 etapes</b> (Telechargement, Bootloader, Effacement, Ecriture, Verification) et consultez le <b>Journal</b>."
+      }
+    },
+    "customFirmwareBuilder": {
+      "title": "Custom Firmware Builder (Experimental)",
+      "blurb": "Compilez un firmware ArduPilot sur mesure directement dans ArduDeck.",
+      "experimental": {
+        "title": "Experimental, propulse par ArduPilot",
+        "body": "Cette fonction est <b>Experimentale</b> et compile sur les serveurs officiels <b>ArduPilot Custom Firmware Builder</b> (<code>custom.ardupilot.org</code>)."
+      },
+      "presets": {
+        "title": "Presets intelligents et alertes vehicule",
+        "body": "Partez d un preset comme <b>1 Mo / Minimal</b>, enregistrez les votres ou partagez-les en JSON. Si le vehicule utilise une option decochee (ex. scripts Lua ou QuadPlane), une alerte vous previent."
+      },
+      "features": {
+        "title": "Rechercher les options et suivre la compilation",
+        "body": "Filtrez des centaines d options par categorie avec gestion auto des dependances. Cliquez sur <b>Compiler le firmware</b> pour suivre les logs, voir la memoire flash libre et flasher le <code>.apj</code>."
+      }
+    },
+    "fighterHudAdditions": {
+      "title": "Couches tactiques SVT et HUD Chasseur",
+      "blurb": "Indicateurs energie, boite waypoint, tunnel 3D, boites trafic, cloture 3D, aire home et pente approche.",
+      "toggles": {
+        "title": "Interrupteurs par couche tactique",
+        "body": "Activez chaque indicateur separement : <b>Indicateurs energie</b>, <b>Boite cible waypoint</b> (distance et ETE), <b>Tunnel 3D</b>, <b>Boites trafic</b> (ADS-B et essaim) et <b>Cloture 3D, aire home & pente approche</b>.",
+        "body2": "Les couches 3D restent automatiquement calees sur le terrain de Vision Synthetique."
+      },
+      "presets": {
+        "title": "Presets Epure vs Chasseur",
+        "body": "Passez en un clic d <b>Epure</b> (couches tactiques coupees) a <b>Chasseur</b> (suite complete activee), ou enregistrez vos presets ci-dessous."
+      }
+    },
+    "radioHudAndroid": {
+      "title": "Les radios Android aussi",
+      "blurb": "Vous utilisez une radio Android ou un terminal portable ? Passez la page Radio sur Android pour y installer ArduDeck Mobile.",
+      "os": {
+        "title": "EdgeTX ou Android",
+        "body": "Les radios <b>EdgeTX</b> reçoivent le widget ArduDeck conçu ici. Les radios et terminaux <b>Android</b> exécutent à la place l'application complète ArduDeck Mobile : choisissez Android pour le téléchargement et la configuration."
+      }
+    },
+    "visionSticks": {
+      "title": "Piloter depuis Vision",
+      "blurb": "Affichez les manches à l'écran sur la vue Vision et pilotez en RC override tout en regardant la scène.",
+      "toggle": {
+        "title": "Manches à l'écran",
+        "body": "L'icône <b>manette</b> affiche les manches sur Vision, en Synthetic, Live et en fenêtre détachée. Activez <b>Contrôle</b> sur les manches pour piloter ; masquez-les et le véhicule revient à sa propre radio."
+      }
+    },
+    "mapGuidesDraw": {
+      "title": "Dessiner des guides en vol",
+      "blurb": "Dessinez lignes, zones et pistes directement sur la carte de vol et voyez-les dans Vision.",
+      "draw": {
+        "title": "Dessiner un guide",
+        "body": "Ouvrez la flèche à côté de <b>Marquer</b> et choisissez <b>Ligne</b>, <b>Zone</b> ou <b>Piste</b>. Les guides rejoignent la même liste qu'en planification. Pour les voir dans Vision, activez <b>Afficher les guides sur le terrain</b> dans les instruments du HUD : une piste apparaît comme une bande avec l'approche prolongée."
+      }
     }
   }
 }

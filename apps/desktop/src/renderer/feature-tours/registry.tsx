@@ -4,6 +4,8 @@ import { useConfigTabMenuStore } from '../stores/config-tab-menu-store';
 import { useWorkspaceDialogStore } from '../stores/workspace-dialog-store';
 import { useSurveyMenuStore } from '../stores/survey-menu-store';
 import { useParameterStore } from '../stores/parameter-store';
+import { useFirmwareStore } from '../stores/firmware-store';
+import { useCustomBuildStore } from '../stores/custom-build-store';
 import { hasDualVtolControllers } from '../components/mavlink-config/mavlink-pid-schemes';
 
 // Feature tours are the per-release "what's new" walkthroughs. They are NOT
@@ -330,6 +332,20 @@ export const FEATURE_TOURS: FeatureTour[] = [
     ],
   },
   {
+    id: 'radio-hud-android',
+    view: 'radio-hud',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.radioHudAndroid.title',
+    blurbKey: 'feature-tours:registry.radioHudAndroid.blurb',
+    steps: [
+      {
+        selector: '[data-tour="hud-os"]',
+        predicate: present('[data-tour="hud-os"]'),
+        content: <TourText k="radioHudAndroid.os" />,
+      },
+    ],
+  },
+  {
     id: 'map-instruments-beta1',
     view: 'telemetry',
     version: '0.1.2',
@@ -432,6 +448,154 @@ export const FEATURE_TOURS: FeatureTour[] = [
       predicate: present('[data-tour="fleet-strip-vehicle"]'),
       content: <TourText k={`fleetFocus.${k}`} />,
     })),
+  },
+  {
+    id: 'sitl-environment-v013',
+    view: 'telemetry',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.sitlEnvironment.title',
+    blurbKey: 'feature-tours:registry.sitlEnvironment.blurb',
+    predicate: present('[data-tour="env-wind-dial"]'),
+    steps: (['physics', 'wind-dial', 'presets', 'readback', 'battery'] as const).map((k) => ({
+      selector: `[data-tour="env-${k}"]`,
+      predicate: present(`[data-tour="env-${k}"]`),
+      content: <TourText k={`sitlEnvironment.${k === 'wind-dial' ? 'windDial' : k}`} />,
+    })),
+  },
+  {
+    id: 'vision-terrain-v013',
+    view: 'telemetry',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.visionTerrain.title',
+    blurbKey: 'feature-tours:registry.visionTerrain.blurb',
+    predicate: present('[data-tour="vision-svt"]'),
+    steps: [
+      {
+        selector: '[data-tour="vision-svt"]',
+        predicate: present('[data-tour="vision-svt"]'),
+        content: <TourText k="visionTerrain.alerts" paragraphs={2} />,
+      },
+    ],
+  },
+  {
+    id: 'vision-sticks-v013',
+    view: 'telemetry',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.visionSticks.title',
+    blurbKey: 'feature-tours:registry.visionSticks.blurb',
+    predicate: present('[data-tour="vision-sticks"]'),
+    steps: [
+      {
+        selector: '[data-tour="vision-sticks"]',
+        predicate: present('[data-tour="vision-sticks"]'),
+        content: <TourText k="visionSticks.toggle" />,
+      },
+    ],
+  },
+  {
+    id: 'actions-instrument-v013',
+    view: 'telemetry',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.actionsInstrument.title',
+    blurbKey: 'feature-tours:registry.actionsInstrument.blurb',
+    predicate: present('[data-tour="actions-instrument"]'),
+    steps: [
+      { selector: '[data-tour="actions-instrument"]', predicate: present('[data-tour="actions-instrument"]'), content: <TourText k="actionsInstrument.use" paragraphs={2} /> },
+    ],
+  },
+  {
+    id: 'marker-card-v013',
+    view: 'telemetry',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.markerCard.title',
+    blurbKey: 'feature-tours:registry.markerCard.blurb',
+    // Starts the first time a marker card is open, which is when it is useful.
+    predicate: present('[data-tour="marker-card"]'),
+    steps: [
+      { selector: '[data-tour="marker-colors"]', predicate: present('[data-tour="marker-colors"]'), content: <TourText k="markerCard.colors" /> },
+      { selector: '[data-tour="marker-actions"]', predicate: present('[data-tour="marker-actions"]'), content: <TourText k="markerCard.actions" /> },
+    ],
+  },
+  {
+    id: 'vehicle-lines-v013',
+    view: 'telemetry',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.vehicleLines.title',
+    blurbKey: 'feature-tours:registry.vehicleLines.blurb',
+    predicate: present('[data-tour="map-lines"]'),
+    steps: [
+      { selector: '[data-tour="map-lines"]', predicate: present('[data-tour="map-lines"]'), content: <TourText k="vehicleLines.chip" /> },
+      {
+        selector: '.tactical-vehicle-marker.tvi-topmost',
+        predicate: present('.tactical-vehicle-marker.tvi-topmost'),
+        content: <TourText k="vehicleLines.vehicle" />,
+      },
+    ],
+  },
+  {
+    id: 'map-guides-draw-v013',
+    view: 'telemetry',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.mapGuidesDraw.title',
+    blurbKey: 'feature-tours:registry.mapGuidesDraw.blurb',
+    predicate: present('[data-tour="telemetry-mark"]'),
+    steps: [
+      { selector: '[data-tour="telemetry-mark"]', predicate: present('[data-tour="telemetry-mark"]'), content: <TourText k="mapGuidesDraw.draw" /> },
+    ],
+  },
+  {
+    id: 'firmware-flash-v013',
+    view: 'firmware',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.firmwareFlash.title',
+    blurbKey: 'feature-tours:registry.firmwareFlash.blurb',
+    predicate: present('[data-tour="fw-hardware"]'),
+    steps: [
+      { selector: '[data-tour="fw-hardware"]', predicate: present('[data-tour="fw-hardware"]'), content: <TourText k="firmwareFlash.hardware" /> },
+      { selector: '[data-tour="fw-source"]', predicate: present('[data-tour="fw-source"]'), content: <TourText k="firmwareFlash.source" /> },
+      { selector: '[data-tour="fw-target"]', predicate: present('[data-tour="fw-target"]'), content: <TourText k="firmwareFlash.target" /> },
+    ],
+  },
+  {
+    id: 'custom-firmware-builder-v013',
+    view: 'firmware',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.customFirmwareBuilder.title',
+    blurbKey: 'feature-tours:registry.customFirmwareBuilder.blurb',
+    predicate: present('[data-tour="custom-build-banner"]'),
+    steps: [
+      {
+        selector: '[data-tour="custom-build-banner"]',
+        setup: () => {
+          useFirmwareStore.getState().setAdvancedMode(true);
+          useCustomBuildStore.getState().setCustomBuilderActive(true);
+        },
+        mutationObservables: ['[data-tour="custom-build-banner"]'],
+        content: <TourText k="customFirmwareBuilder.experimental" />,
+      },
+      {
+        selector: '[data-tour="custom-build-presets"]',
+        mutationObservables: ['[data-tour="custom-build-presets"]'],
+        content: <TourText k="customFirmwareBuilder.presets" />,
+      },
+      {
+        selector: '[data-tour="custom-build-features"]',
+        mutationObservables: ['[data-tour="custom-build-features"]'],
+        content: <TourText k="customFirmwareBuilder.features" />,
+      },
+    ],
+  },
+  {
+    id: 'fighter-hud-additions-v013',
+    view: 'osd',
+    version: '0.1.3',
+    titleKey: 'feature-tours:registry.fighterHudAdditions.title',
+    blurbKey: 'feature-tours:registry.fighterHudAdditions.blurb',
+    predicate: present('[data-tour="hud-builtin-presets"]'),
+    steps: [
+      { selector: '[data-tour="hud-tactical-toggles"]', predicate: present('[data-tour="hud-tactical-toggles"]'), content: <TourText k="fighterHudAdditions.toggles" paragraphs={2} /> },
+      { selector: '[data-tour="hud-builtin-presets"]', predicate: present('[data-tour="hud-builtin-presets"]'), content: <TourText k="fighterHudAdditions.presets" /> },
+    ],
   },
 ];
 

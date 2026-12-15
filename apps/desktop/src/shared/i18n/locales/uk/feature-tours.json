@@ -270,6 +270,141 @@
         "title": "Перемикайтеся без відключення",
         "body": "Сфокусуйтеся на іншому апараті в будь-який момент. Решта залишаються підключеними й далі передають дані у фоні."
       }
+    },
+    "sitlEnvironment": {
+      "title": "Погода й батарея для SITL",
+      "blurb": "Вітер, турбулентність і батарея змінюються наживо, яку б фізику не використовував SITL.",
+      "physics": {
+        "title": "Яка фізика працює",
+        "body": "Панель стежить за запущеною симуляцією: <b>фізика ArduPilot</b> бере параметри SIM_WIND і SIM_BATT, <b>фізика ArduDeck</b> приймає живі команди. Елементи без дії приховано."
+      },
+      "windDial": {
+        "title": "Тягніть, звідки дме вітер",
+        "body": "Тягніть по кільцю, щоб задати напрямок. Шеврон це ваш курс, тож бічний вітер видно одразу; Бофорт і бічний вітер нижче."
+      },
+      "presets": {
+        "title": "Погода одним дотиком",
+        "body": "Штиль, Бриз, Пориви й Шторм задають швидкість і турбулентність разом. Будь-яке інше поєднання показано як Власний."
+      },
+      "readback": {
+        "title": "Побачте дію",
+        "body": "Це вітер, який польотний контролер оцінює за власним польотом, тож видно, що налаштування дійшло."
+      },
+      "battery": {
+        "title": "Батарея під навантаженням",
+        "body": "Жива напруга з просіданням, напруга на банку, струм і залишок часу. Повзунок задає напругу повної батареї (або фіксує її у фізиці ArduDeck)."
+      }
+    },
+    "visionTerrain": {
+      "title": "Попередження про рельєф у Vision",
+      "blurb": "Vision дивиться вперед уздовж траєкторії та попереджає до підйому рельєфу.",
+      "alerts": {
+        "title": "TERRAIN AHEAD і PULL UP",
+        "body": "Vision проєктує поточний курс на 30 секунд уперед над рельєфом. <b>TERRAIN AHEAD</b> (бурштиновий): траєкторія наближається до землі; <b>PULL UP</b> (червоний, блимає): зіткнення за 15 секунд.",
+        "body2": "Рельєф на вашій висоті або вище фарбується червоним. Режими посадки та зависання не попереджають."
+      }
+    },
+    "markerCard": {
+      "title": "Кольори маркерів і ROI",
+      "blurb": "Розфарбуйте маркер і наведіть на нього апарат.",
+      "colors": {
+        "title": "Виберіть колір",
+        "body": "Виберіть колір у ряду або <b>+</b> для будь-якого кольору."
+      },
+      "actions": {
+        "title": "Політ, зум, ROI",
+        "body": "<b>Летіти сюди</b> відправляє апарат. Дії з карго, як-от <b>Set ROI</b>, з’являються тут; активний ROI видно на картці й мапі."
+      }
+    },
+    "vehicleLines": {
+      "blurb": "Лінії від апарата показують, куди він дивиться, куди насправді рухається і куди веде автопілот. Обери, які бачити і якої довжини.",
+      "chip": {
+        "body": "<b>Розумний</b> малює лінію руху, що згинається в повороті, клин зносу, коли вітер зносить убік, і пунктир до наступної точки з часом і відстанню. <b>Класичний MP</b> малює чотири лінії Mission Planner. Кожна лінія може бути <b>Коротка</b>, <b>30 с</b> або тягнутися <b>До краю</b> мапи.",
+        "title": "Обери свої лінії"
+      },
+      "title": "Лінії апарата",
+      "vehicle": {
+        "body": "Ті самі перемикачі відкриваються з самого апарата і внизу <b>Шарів</b>. У флоті обери <b>Лінії апарата</b> внизу меню апарата.",
+        "title": "Правий клік на апараті"
+      }
+    },
+    "actionsInstrument": {
+      "title": "Кнопки дій на мапі",
+      "blurb": "Захоплювач, освітлення, люки та скидання вантажу як кнопки на карті.",
+      "use": {
+        "title": "Корисне навантаження одним кліком",
+        "body": "Кожна кнопка керує налаштованим вами сервоприводом, реле, RC-каналом, режимом польоту або командою MAVLink: торкніться, щоб перемкнути, утримуйте для всього, що не можна скасувати. Лампа і виділена позиція показують, чого досяг апарат.",
+        "body2": "Наведіть на інструмент і натисніть шестірню, щоб вибрати вигляд: картка, смуга, круглі клавіші, перемикачі, простий і простий компактний. У його налаштуваннях кнопки та їхні канали."
+      }
+    },
+    "firmwareFlash": {
+      "title": "Onovlenyi ekran proshyvky",
+      "blurb": "Try chytski kroky livoruch, zvedennia tsili ta 5-etapnyi prohres pravoruch.",
+      "hardware": {
+        "title": "01 Plata ta avtovyznachennia USB",
+        "body": "Oberit kontroler abo natysnit <b>Avtovyznachennia</b> po USB. Poperedzhennia pro pidkliuchennia ziaivliaietsia lyshe dlia realnoi USB-platy, ne dlia SITL."
+      },
+      "source": {
+        "title": "02 Dzherelo proshyvky ta typ bortu",
+        "body": "Oberit ArduPilot, PX4, Betaflight, iNav abo lokalnyi fail i typ bortu. Uvimknit <b>Rozshyrenyi</b> vhori dlia Beta/Dev ta Custom Build."
+      },
+      "target": {
+        "title": "Tsil proshyvky ta zhyvyi loh",
+        "body": "Perevirte platu y versiiu, stezhte za <b>5 etapamy</b> ta zhyvym vyvodom u <b>Zhurnali proshyvky</b>."
+      }
+    },
+    "customFirmwareBuilder": {
+      "title": "Eksperymentalnyi Custom Firmware Builder",
+      "blurb": "Zbyraite kastomnu proshyvku ArduPilot priamo v ArduDeck.",
+      "experimental": {
+        "title": "Eksperymentalno, na bazi ArduPilot",
+        "body": "Funktsiia maie status <b>Eksperymentalno</b> ta kompiliuie na ofitsiinykh serverakh <b>ArduPilot Custom Firmware Builder</b> (<code>custom.ardupilot.org</code>)."
+      },
+      "presets": {
+        "title": "Rozumni presety ta poperedzhennia",
+        "body": "Vykorystovuite presety na kshtalt <b>1 MB / Minimalnyi</b>, zberihaite vlasni ta dilitsia u JSON. Yakshcho vy vymknete aktyvnu funktsiiu bortu (napryklad Lua abo QuadPlane), ziaivysia poperedzhennia."
+      },
+      "features": {
+        "title": "Poshuk funktsii ta zhyvyi loh zbirky",
+        "body": "Filtruite sotni funktsii za katehoriiamy; zalezhnosti peremykaiutsia avtomatychno. Natysnit <b>Zibraty proshyvku</b>, shchob pobachyty zhyvyi loh, vilnyi flash i proshyty <code>.apj</code>."
+      }
+    },
+    "fighterHudAdditions": {
+      "title": "Taktychni shary SVT ta HUD",
+      "blurb": "Indykatory enerhii, ramka tochky marshrutu, 3D-tunel, ramky trafiku, 3D-heozona, Home ta hlisada.",
+      "toggles": {
+        "title": "Peremykachi kozhnoho sharu",
+        "body": "Vmykaite okremo: <b>Indykatory enerhii</b>, <b>Tsilovu ramku tochky</b> (vidstan i ETE), <b>3D-tunel marshrutu</b>, <b>Ramky trafiku</b> (ADS-B i rii) ta <b>3D-heozonu, Home i hlisadu</b>.",
+        "body2": "Usi 3D-shary avtomatychno pryviazani do reliefu Synthetic Vision."
+      },
+      "presets": {
+        "title": "Presety Chystyi ta Vynyshchuvach",
+        "body": "Peremykaites odnym klikom mizh <b>Chystyi</b> (taktychni shary vymkneno) ta <b>Vynyshchuvach</b> (povnyi taktychnyi nabir uvimkneno)."
+      }
+    },
+    "radioHudAndroid": {
+      "title": "І Android-апаратура",
+      "blurb": "Користуєтеся Android-апаратурою чи портативним пристроєм? Перемкніть сторінку апаратури на Android, щоб встановити на неї ArduDeck Mobile.",
+      "os": {
+        "title": "EdgeTX чи Android",
+        "body": "Апаратура <b>EdgeTX</b> отримує віджет ArduDeck, створений тут. Апаратура й портативні пристрої на <b>Android</b> натомість запускають повний застосунок ArduDeck Mobile: оберіть Android, щоб побачити завантаження й кроки налаштування."
+      }
+    },
+    "visionSticks": {
+      "title": "Керуйте з Vision",
+      "blurb": "Покажіть екранні стіки поверх вигляду Vision і керуйте через RC override, дивлячись на сцену.",
+      "toggle": {
+        "title": "Екранні стіки",
+        "body": "Значок <b>геймпада</b> показує стіки поверх Vision: у Synthetic, Live та окремому вікні. Увімкніть <b>Керування</b> на стіках, щоб летіти; сховайте їх, і апарат повернеться до власної апаратури."
+      }
+    },
+    "mapGuidesDraw": {
+      "title": "Малюйте орієнтири в польоті",
+      "blurb": "Малюйте лінії, області та смуги просто на польотній карті й бачте їх у Vision.",
+      "draw": {
+        "title": "Намалювати орієнтир",
+        "body": "Відкрийте стрілку біля <b>Позначити</b> і виберіть <b>Лінія</b>, <b>Область</b> або <b>Смуга</b>. Орієнтири потрапляють у той самий список, що й у плануванні. Щоб бачити їх у Vision, увімкніть <b>Показати орієнтири на рельєфі</b> в інструментах HUD: смуга показується як смуга з продовженим заходом."
+      }
     }
   }
 }

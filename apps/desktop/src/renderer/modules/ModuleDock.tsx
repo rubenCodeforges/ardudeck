@@ -11,7 +11,7 @@
  * position persists.
  */
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Boxes, Box, ChevronLeft, ChevronRight, GripVertical, X } from 'lucide-react';
 import {
@@ -38,6 +38,8 @@ function loadPos(): { x: number; y: number } | null {
 const DEFAULT_RIGHT = 16;
 const DEFAULT_BOTTOM = 52;
 const DOCK_GAP = 12;
+
+const MENU_GAP = 10;
 
 type Rect = { left: number; top: number; right: number; bottom: number };
 
@@ -89,6 +91,23 @@ export function ModuleDock() {
     if (openKey && !panels.some((p) => keyOf(p) === openKey)) setOpenKey(null);
     if (windowKey && !panels.some((p) => keyOf(p) === windowKey)) setWindowKey(null);
   }, [panels, openKey, windowKey]);
+
+  // Open toward the side with more room, so a dock parked at the top drops down.
+  const [placement, setPlacement] = useState<{ down: boolean; maxH: number }>({ down: false, maxH: 600 });
+  useLayoutEffect(() => {
+    if (!menuOpen) return;
+    const measure = () => {
+      const r = btnRef.current?.getBoundingClientRect();
+      if (!r) return;
+      const above = r.top - MENU_GAP - 8;
+      const below = window.innerHeight - r.bottom - MENU_GAP - 8;
+      const down = below > above;
+      setPlacement({ down, maxH: Math.max(160, Math.min(window.innerHeight * 0.75, down ? below : above)) });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [menuOpen, pos, clearLeft]);
 
   if (panels.length === 0) return null;
 
@@ -154,6 +173,7 @@ export function ModuleDock() {
     }
   };
 
+
   // Default clears the bottom status strips (mission "Ready to upload" bar,
   // console line) and steps left of any floating panel parked in that corner; user drags override via pos.
   const anchor = clearLeft !== null
@@ -172,12 +192,16 @@ export function ModuleDock() {
       <div className="relative" style={{ pointerEvents: 'auto' }}>
         {menuOpen && (
           <div
-            className="absolute w-72 overflow-hidden rounded-xl border border-subtle bg-surface-overlay text-content shadow-xl backdrop-blur-md"
-            style={{ bottom: 'calc(100% + 10px)', [alignLeft ? 'left' : 'right']: 0 }}
+            className="absolute flex w-72 flex-col overflow-hidden rounded-xl border border-subtle bg-surface-overlay text-content shadow-xl backdrop-blur-md"
+            style={{
+              [placement.down ? 'top' : 'bottom']: `calc(100% + ${MENU_GAP}px)`,
+              [alignLeft ? 'left' : 'right']: 0,
+              maxHeight: placement.maxH,
+            }}
           >
             {open && Body ? (
               <>
-                <div className="flex items-center gap-1 border-b border-subtle px-2 py-2">
+                <div className="flex shrink-0 items-center gap-1 border-b border-subtle px-2 py-2">
                   <button
                     onClick={() => setOpenKey(null)}
                     className="rounded-md p-1 text-content-secondary transition-colors hover:bg-surface-raised hover:text-content"
@@ -194,13 +218,13 @@ export function ModuleDock() {
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="max-h-[60vh] overflow-auto p-4">
+                <div className="min-h-0 flex-1 overflow-auto p-4">
                   <Body />
                 </div>
               </>
             ) : (
               <>
-                <div className="flex items-center justify-between border-b border-subtle px-3 py-2.5">
+                <div className="flex shrink-0 items-center justify-between border-b border-subtle px-3 py-2.5">
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-content-tertiary">
                     {t('modules:moduleDock.cargo')}
                   </span>
@@ -212,7 +236,7 @@ export function ModuleDock() {
                     <X className="h-4 w-4" />
                   </button>
                 </div>
-                <div className="flex flex-col gap-0.5 p-1.5">
+                <div className="flex min-h-0 flex-col gap-0.5 overflow-auto p-1.5">
                   {panels.map((p) => (
                     <button
                       key={keyOf(p)}

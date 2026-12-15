@@ -553,7 +553,7 @@ If a parameter requires a reboot, mention it in your explanation text.${rebootPa
         <div className="text-center">
           <p className="mb-2">{t('logs:ai.needsKey')}</p>
           <button
-            onClick={() => useNavigationStore.getState().setView('settings' as never)}
+            onClick={() => useNavigationStore.getState().setView('settings', 'advanced:settings-ai-analysis')}
             className="text-purple-400 hover:text-purple-300 text-sm underline"
           >
             {t('logs:ai.configure')}

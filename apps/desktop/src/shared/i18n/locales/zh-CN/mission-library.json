@@ -89,7 +89,10 @@
     "sortLastModified": "最后修改",
     "tabMissions": "任务",
     "tabProjects": "项目",
-    "tabSurveyAreas": "测绘区域"
+    "tabSurveyAreas": "测绘区域",
+    "noProject": "无项目",
+    "groupCount_one": "{{count}} 个任务",
+    "groupCount_other": "{{count}} 个任务"
   },
   "projectsBrowser": {
     "copyFromBackup": "从备份复制",
@@ -104,7 +107,9 @@
     "summary": "{{areas}} 个区域 · {{missions}} 个任务",
     "surveyAreas": "测绘区域",
     "waypointsOnly": "仅含航点",
-    "wpCount": "{{count}} 个航点"
+    "wpCount": "{{count}} 个航点",
+    "allAreas": "显示全部 {{count}} 个测绘区域",
+    "fewerAreas": "收起"
   },
   "relativeDate": {
     "daysAgo": "{{n}} 天前",

@@ -2,6 +2,8 @@
 import { useMemo } from 'react';
 import type { CoordinateFormatRegistration } from '@ardudeck/module-sdk';
 import { createSlugRegistry } from '../modules/slug-registry';
+import { looksLikeGridOrUtmInput } from '../modules/cargo-suggestion-triggers';
+import { offerCargoSuggestion } from '../stores/cargo-suggestions-store';
 import { useSettingsStore } from '../stores/settings-store';
 
 export interface LatLon { lat: number; lon: number }
@@ -125,6 +127,9 @@ export function parsePosition(text: string, formats = allFormats(), preferred = 
   for (const f of [first, ...formats.filter((x) => x !== first)]) {
     const p = f.parse(text);
     if (p) return p;
+  }
+  if (looksLikeGridOrUtmInput(text)) {
+    offerCargoSuggestion('grid-coords-used');
   }
   return null;
 }

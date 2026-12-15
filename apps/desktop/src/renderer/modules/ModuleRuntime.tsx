@@ -13,6 +13,7 @@ import { unregisterModulePanels } from './module-panel-registry';
 import { unregisterModuleOsdElements } from './module-osd-registry';
 import { unregisterModuleHudInstruments } from './module-hud-registry';
 import { unregisterModuleMapInstrumentsForSlug } from './module-map-instruments';
+import { unregisterModuleMarkerActionsForSlug } from './module-marker-action-registry';
 import { unregisterModuleWorkspacePanelsForSlug } from './module-workspace-panels';
 import { settleCargoTheme } from './module-theme-registry';
 
@@ -90,6 +91,7 @@ export function ModuleRuntime({ children }: { children: ReactNode }) {
       cancelModuleProposalsForSlug(slug);
       clearModuleAlertsForSlug(slug);
       unregisterModuleMapLayersForSlug(slug);
+      unregisterModuleMarkerActionsForSlug(slug);
       unregisterModuleSurveyGenerators(slug);
       unregisterModuleExtensionsForSlug(slug);
       unregisterModulePanels(slug);

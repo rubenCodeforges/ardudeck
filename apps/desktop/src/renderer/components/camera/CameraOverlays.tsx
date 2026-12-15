@@ -16,6 +16,8 @@ import { LiveFighterHud } from './hud/LiveFighterHud';
 import { LiveHudWorldOverlay, type WorldOverlayPose } from './hud3d/LiveHudWorldOverlay';
 import { MountPoint } from '../../modules/MountPoint';
 import { useHudOverlayStore } from '../../stores/hud-overlay-store';
+import { VisionSticksOverlay } from './VisionSticks';
+import { GuideNavHud, RoiNavHud } from './hud/GuideNavHud';
 
 interface CameraOverlaysProps {
   vehicle: FleetVehicle | null;
@@ -32,9 +34,11 @@ interface CameraOverlaysProps {
    * Omitted for backgrounds without a known pose (e.g. an uncalibrated live feed).
    */
   worldOverlay?: WorldOverlayPose | null;
+  /** Cargo camera overlays; off in the map's Vision instrument. */
+  moduleOverlays?: boolean;
 }
 
-export function CameraOverlays({ vehicle, isPrimary, osd, attitude = null, frameCenter = null, worldOverlay = null }: CameraOverlaysProps) {
+export function CameraOverlays({ vehicle, isPrimary, osd, attitude = null, frameCenter = null, worldOverlay = null, moduleOverlays = true }: CameraOverlaysProps) {
   const hudActive = isPrimary && osd.hud;
   const setHudOverlayActive = useHudOverlayStore((s) => s.setActive);
 
@@ -54,10 +58,13 @@ export function CameraOverlays({ vehicle, isPrimary, osd, attitude = null, frame
           pose (Synthetic Vision); the on/off toggle is the HUD `waypoints` widget
           (checked inside LiveHudWorldOverlay), which lives in the HUD editor. */}
       {isPrimary && worldOverlay && <LiveHudWorldOverlay pose={worldOverlay} />}
-      {hudActive && <LiveFighterHud />}
+      {hudActive && <LiveFighterHud vfovDeg={worldOverlay?.fov} hfovDeg={worldOverlay?.hfov} framePoses={worldOverlay?.frames} />}
       {/* Module-contributed camera/HUD overlays. Drawn on
           the same viewport as the fighter HUD; modules self-gate via host.hud. */}
-      {isPrimary && <MountPoint name="cameraOverlay" />}
+      {hudActive && <GuideNavHud />}
+      {hudActive && isPrimary && <RoiNavHud />}
+      {isPrimary && moduleOverlays && <MountPoint name="cameraOverlay" />}
+      {isPrimary && moduleOverlays && <VisionSticksOverlay />}
       <CameraOsd
         layers={
           hudActive

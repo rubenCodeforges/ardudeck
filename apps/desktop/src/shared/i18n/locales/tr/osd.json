@@ -42,7 +42,9 @@
     "scale": "Ölçek {{value}}×",
     "style": "Stil",
     "units": "Birimler",
-    "vehicleProfile": "Araç profili"
+    "vehicleProfile": "Araç profili",
+    "presetClean": "Sade",
+    "presetFighter": "Savasci"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "İrtifa ve Hız",

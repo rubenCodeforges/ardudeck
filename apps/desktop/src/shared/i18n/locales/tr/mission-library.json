@@ -89,7 +89,10 @@
     "sortLastModified": "Son değişiklik",
     "tabMissions": "Görevler",
     "tabProjects": "Projeler",
-    "tabSurveyAreas": "Survey alanları"
+    "tabSurveyAreas": "Survey alanları",
+    "noProject": "Proje yok",
+    "groupCount_one": "{{count}} görev",
+    "groupCount_other": "{{count}} görev"
   },
   "projectsBrowser": {
     "copyFromBackup": "yedekten kopyala",
@@ -104,7 +107,9 @@
     "summary": "{{areas}} alan · {{missions}} görev",
     "surveyAreas": "Survey alanları",
     "waypointsOnly": "yalnızca waypoint",
-    "wpCount": "{{count}} WP"
+    "wpCount": "{{count}} WP",
+    "allAreas": "{{count}} tarama alanının tümünü göster",
+    "fewerAreas": "Daha az göster"
   },
   "relativeDate": {
     "daysAgo": "{{n}} gün önce",

@@ -170,6 +170,8 @@ export function getMapLibreTileUrl(layerKey: LayerKey): string {
 
 /** API key service name for Carto basemaps, as stored by Settings > Maps (same name on mobile). */
 export const CARTO_KEY_SERVICE = 'carto';
+/** API key service name for Google Photorealistic 3D Tiles (user-supplied key, OS keychain). */
+export const GOOGLE_3D_TILES_KEY_SERVICE = 'google-3d-tiles';
 /** Carto's documented keyed raster URL; without a valid key it serves an "API KEY REQUIRED" tile. */
 export const CARTO_DARK_URL = 'https://basemaps.cartocdn.com/rastertiles/dark_all/{z}/{x}/{y}.png?key={key}';
 export const CARTO_ATTRIBUTION = '© OpenStreetMap contributors © CARTO'; // i18n-exempt

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Rangefinder page">
+  <defs>
+    <clipPath id="clip-rangefinder"><circle cx="120" cy="120" r="112"/></clipPath>
+    <radialGradient id="rangefinder-face" cx="50%" cy="28%" r="74%">
+      <stop offset="0%" stop-color="#1c2536"/>
+      <stop offset="56%" stop-color="#101622"/>
+      <stop offset="100%" stop-color="#070a10"/>
+    </radialGradient>
+    <radialGradient id="rangefinder-glow" cx="62%" cy="48%" r="56%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.18" data-bind="glow"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" data-bind="glow"/>
+    </radialGradient>
+    <radialGradient id="rangefinder-hub" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="55%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </radialGradient>
+    <linearGradient id="rangefinder-glass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09"/>
+      <stop offset="38%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#clip-rangefinder)">
+    <circle cx="120" cy="120" r="112" fill="#0f131a"/>
+    
+    <circle cx="120" cy="120" r="110.5" fill="none" stroke="#000000" stroke-opacity="0.58" stroke-width="3"/>
+    <circle cx="120" cy="120" r="108.8" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+    <path d="M 120.00 17.00 A 103.00 103.00 0 1 1 17.00 120.00" fill="none" stroke="#1b2434" stroke-width="10"/>
+    <path d="M 120.00 17.00 A 103.00 103.00 0 0 1 186.89 41.68" fill="none" stroke="#ef4444" stroke-width="16.0" stroke-linecap="butt" opacity="0.25"/>
+    <path d="M 120.00 17.00 A 103.00 103.00 0 0 1 186.89 41.68" fill="none" stroke="#ef4444" stroke-width="10.0" stroke-linecap="butt"/>
+    <path d="M 186.89 41.68 A 103.00 103.00 0 0 1 217.96 151.83" fill="none" stroke="#f59e0b" stroke-width="16.0" stroke-linecap="butt" opacity="0.25"/>
+    <path d="M 186.89 41.68 A 103.00 103.00 0 0 1 217.96 151.83" fill="none" stroke="#f59e0b" stroke-width="10.0" stroke-linecap="butt"/>
+    <path d="M 217.96 151.83 A 103.00 103.00 0 0 1 17.00 120.00" fill="none" stroke="#163c2b" stroke-width="10"/>
+    <line x1="120.0" y1="28.0" x2="120.0" y2="11.0" stroke="#f6f9ff" stroke-width="2.3"/>
+    <line x1="143.6" y1="21.8" x2="145.4" y2="14.0" stroke="#596880" stroke-width="0.9"/>
+    <line x1="164.0" y1="33.6" x2="169.5" y2="22.9" stroke="#bcc9dc" stroke-width="1.3"/>
+    <line x1="185.6" y1="43.2" x2="190.8" y2="37.1" stroke="#596880" stroke-width="0.9"/>
+    <line x1="194.4" y1="65.9" x2="208.2" y2="55.9" stroke="#f6f9ff" stroke-width="2.3"/>
+    <line x1="213.3" y1="81.3" x2="220.7" y2="78.3" stroke="#596880" stroke-width="0.9"/>
+    <line x1="215.8" y1="104.8" x2="227.7" y2="102.9" stroke="#bcc9dc" stroke-width="1.3"/>
+    <line x1="220.7" y1="127.9" x2="228.7" y2="128.6" stroke="#596880" stroke-width="0.9"/>
+    <line x1="212.3" y1="150.0" x2="223.7" y2="153.7" stroke="#bcc9dc" stroke-width="1.3"/>
+    <line x1="206.1" y1="172.8" x2="212.9" y2="177.0" stroke="#596880" stroke-width="0.9"/>
+    <line x1="185.1" y1="185.1" x2="197.1" y2="197.1" stroke="#f6f9ff" stroke-width="2.3"/>
+    <line x1="172.0" y1="206.6" x2="176.1" y2="213.4" stroke="#596880" stroke-width="0.9"/>
+    <line x1="149.5" y1="216.6" x2="151.9" y2="224.2" stroke="#596880" stroke-width="0.9"/>
+    <line x1="125.3" y1="220.9" x2="125.7" y2="228.9" stroke="#596880" stroke-width="0.9"/>
+    <line x1="100.7" y1="219.1" x2="99.2" y2="227.0" stroke="#596880" stroke-width="0.9"/>
+    <line x1="81.1" y1="203.4" x2="73.9" y2="218.8" stroke="#f6f9ff" stroke-width="2.3"/>
+    <line x1="53.4" y1="195.9" x2="48.1" y2="202.0" stroke="#596880" stroke-width="0.9"/>
+    <line x1="38.2" y1="172.1" x2="28.1" y2="178.6" stroke="#bcc9dc" stroke-width="1.3"/>
+    <line x1="23.0" y1="148.3" x2="15.4" y2="150.5" stroke="#596880" stroke-width="0.9"/>
+    <line x1="28.0" y1="120.0" x2="11.0" y2="120.0" stroke="#f6f9ff" stroke-width="2.3"/>
+    <text x="120.0" y="43.0" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="700" fill="#f6f9ff">0</text>
+    <text x="182.3" y="74.7" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="700" fill="#94a3b8">2</text>
+    <text x="174.4" y="174.4" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="700" fill="#f6f9ff">5</text>
+    <text x="87.5" y="189.8" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="700" fill="#94a3b8">10</text>
+    <text x="43.0" y="120.0" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="700" fill="#f6f9ff">20</text>
+    <polygon data-bind="pointer" points="210.82,114.29 228.62,102.60 229.94,123.65" fill="#f6f9ff" stroke="#070a10" stroke-width="0.9" stroke-linejoin="round"/>
+    <text x="120.0" y="108.0" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="46" font-weight="800" fill="#f6f9ff" data-bind="value">3.2</text>
+    <text x="120.0" y="146.0" text-anchor="middle" dominant-baseline="central" font-family="'Inter', -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="800" fill="#fbbf24" data-bind="unit">M AGL</text>
+    
+  </g>
+<circle cx="120" cy="120" r="116.75" fill="none" stroke="#262c37" stroke-width="6.5"/><circle cx="120" cy="120" r="119.25" fill="none" stroke="#05060a" stroke-width="1.5"/><circle cx="120" cy="120" r="112.75" fill="none" stroke="#a07319" stroke-width="1.5"/></svg>

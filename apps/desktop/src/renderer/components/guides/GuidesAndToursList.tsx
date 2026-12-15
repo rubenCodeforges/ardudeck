@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { GraduationCap, PlayCircle, RotateCcw } from 'lucide-react';
+import { GraduationCap, Package, PlayCircle, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { APP_GUIDES } from '../../guides/registry';
 import { FEATURE_TOURS } from '../../feature-tours';
@@ -54,7 +54,12 @@ export function GuidesAndToursList() {
 export function GuidesAndToursCard() {
   const enabled = useSettingsStore((s) => s.tourPromptsEnabled);
   const setEnabled = useSettingsStore((s) => s.setTourPromptsEnabled);
+  const cargoSuggestionsEnabled = useSettingsStore((s) => s.cargoSuggestionsEnabled);
+  const setCargoSuggestionsEnabled = useSettingsStore((s) => s.setCargoSuggestionsEnabled);
+  const dismissedCount = useSettingsStore((s) => Object.keys(s.dismissedCargoSuggestions).length);
+  const resetDismissedCargos = useSettingsStore((s) => s.resetDismissedCargoSuggestions);
   const { t } = useTranslation();
+  const dontSuggestCargos = !cargoSuggestionsEnabled;
 
   return (
     <div className="bg-gradient-to-br from-surface to-surface-base rounded-xl border border-subtle p-4 mb-4">
@@ -77,6 +82,39 @@ export function GuidesAndToursCard() {
         >
           <div className={`w-4 h-4 rounded-full bg-white border border-strong shadow-sm absolute top-0.5 transition-all ${
             enabled ? 'left-[18px]' : 'left-0.5'
+          }`} />
+        </button>
+      </div>
+      <div className="mt-3 border-t border-subtle pt-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0">
+          <Package className="w-4 h-4 text-blue-400 shrink-0" />
+          <div className="min-w-0">
+            <div className="text-sm font-medium text-content">{t('modules:cargoSuggestion.dontSuggest')}</div>
+            <div className="text-[11px] text-content-secondary">{t('modules:cargoSuggestion.dontSuggestDesc')}</div>
+            {dismissedCount > 0 && (
+              <button
+                type="button"
+                onClick={resetDismissedCargos}
+                className="mt-1 flex items-center gap-1 text-[11px] text-content-secondary hover:text-content transition-colors"
+              >
+                <RotateCcw className="h-3 w-3" />
+                {t('modules:cargoSuggestion.resetDismissed', { count: dismissedCount })}
+              </button>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={dontSuggestCargos}
+          aria-label={t('modules:cargoSuggestion.dontSuggest')}
+          onClick={() => setCargoSuggestionsEnabled(!cargoSuggestionsEnabled)}
+          className={`relative w-9 h-5 rounded-full transition-colors shrink-0 ${
+            dontSuggestCargos ? 'bg-blue-600' : 'bg-surface-inset border border-subtle'
+          }`}
+        >
+          <div className={`w-4 h-4 rounded-full bg-white border border-strong shadow-sm absolute top-0.5 transition-all ${
+            dontSuggestCargos ? 'left-[18px]' : 'left-0.5'
           }`} />
         </button>
       </div>
