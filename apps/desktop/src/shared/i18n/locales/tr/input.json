@@ -332,5 +332,7 @@
     "trigger2nd": "Tetik 2. kademe",
     "trimHat": "Trim hat",
     "twist": "Döndürme"
-  }
+  },
+  "experimental": "Deneysel",
+  "experimentalTip": "Yeni ve henüz birçok kumandayla test edilmedi. Seninkiyle nasıl çalıştığını bize bildir."
 }

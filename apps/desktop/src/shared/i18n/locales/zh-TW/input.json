@@ -329,5 +329,7 @@
     "trigger2nd": "扳機二段",
     "trimHat": "配平苦力帽",
     "twist": "扭轉"
-  }
+  },
+  "experimental": "實驗性",
+  "experimentalTip": "新功能，尚未在許多控制器上測試。請告訴我們它在你的控制器上的表現。"
 }

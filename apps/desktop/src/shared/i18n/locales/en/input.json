@@ -332,5 +332,7 @@
     "trigger2nd": "Trigger 2nd",
     "trimHat": "Trim hat",
     "twist": "Twist"
-  }
+  },
+  "experimental": "Experimental",
+  "experimentalTip": "New and not yet tested on many controllers. Tell us how it works with yours."
 }

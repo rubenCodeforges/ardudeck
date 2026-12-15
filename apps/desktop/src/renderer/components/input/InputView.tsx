@@ -17,7 +17,13 @@ export function InputView({ embedded = false }: { embedded?: boolean } = {}): JS
     <div className={`cu ${embedded ? '' : 'h-full overflow-y-auto p-6'}`}>
       <header className="cu-head">
         <div>
-          <h2>{t('input:title')}</h2>
+          <h2 className="flex items-center gap-2">
+            {t('input:title')}
+            <span data-tip={t('input:experimentalTip')}
+              className="shrink-0 rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-px text-[10px] font-medium uppercase tracking-wide text-amber-600 dark:text-amber-400">
+              {t('input:experimental')}
+            </span>
+          </h2>
           <p className="cu-note">{t('input:subtitle')}</p>
         </div>
         <div className={`cu-own ${inControl ? 'fly' : ''}`}>

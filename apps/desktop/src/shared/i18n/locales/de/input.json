@@ -332,5 +332,7 @@
     "trigger2nd": "Abzug 2. Stufe",
     "trimHat": "Trimm-Hat",
     "twist": "Drehung"
-  }
+  },
+  "experimental": "Experimentell",
+  "experimentalTip": "Neu und noch nicht mit vielen Controllern getestet. Sag uns, wie es mit deinem funktioniert."
 }

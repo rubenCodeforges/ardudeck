@@ -332,5 +332,7 @@
     "trigger2nd": "Gâchette 2e",
     "trimHat": "Chapeau trim",
     "twist": "Rotation"
-  }
+  },
+  "experimental": "Expérimental",
+  "experimentalTip": "Nouveau et pas encore testé avec beaucoup de manettes. Dites-nous comment il fonctionne avec la vôtre."
 }

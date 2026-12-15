@@ -332,5 +332,7 @@
     "trigger2nd": "Gatillo 2.º",
     "trimHat": "Seta de trim",
     "twist": "Giro"
-  }
+  },
+  "experimental": "Experimental",
+  "experimentalTip": "Nuevo y aún no probado con muchos mandos. Cuéntanos cómo funciona con el tuyo."
 }
