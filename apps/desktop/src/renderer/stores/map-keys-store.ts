@@ -15,6 +15,7 @@ export const useMapKeysStore = create<MapKeysState>((set) => ({
   google3dTiles: false,
   google3dTilesKey: '',
   refresh: async () => {
+    if (typeof window === 'undefined') return;
     const [cartoRes, googleRes] = await Promise.all([
       window.electronAPI?.getApiKey?.(CARTO_KEY_SERVICE),
       window.electronAPI?.getApiKey?.(GOOGLE_3D_TILES_KEY_SERVICE),

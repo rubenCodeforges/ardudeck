@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { usePseudoTxStore, preferredRcChannels, initPseudoTx } from './pseudo-tx-store';
+import { useConnectionStore } from './connection-store';
 import { RC_MID } from '../utils/pseudo-tx';
 import { configOf, withConfig } from '../input/controller-config';
 import { defaultInputSettings } from '../input/input-settings';
@@ -83,9 +84,26 @@ describe('pseudo transmitter store', () => {
 });
 
 describe('source preference', () => {
+  const setVehicleConnected = (isConnected: boolean) => {
+    const cs = useConnectionStore.getState().connectionState;
+    useConnectionStore.setState({ connectionState: { ...cs, isConnected } });
+  };
+
   beforeEach(() => {
     usePseudoTxStore.getState().disable();
     setPads([]);
+    usePseudoTxStore.getState().poll();
+    setVehicleConnected(true);
+  });
+
+  afterEach(() => setVehicleConnected(false));
+
+  it('shows a plugged-in controller while no vehicle is connected, so it can be tried out', () => {
+    setVehicleConnected(false);
+    setPads([pad([1, 1, 1, 1])]);
+    usePseudoTxStore.setState({ enabled: false });
+    usePseudoTxStore.getState().poll();
+    expect(preferredRcChannels([]).source).toBe('pseudo');
   });
 
   it('overrides a live flight controller when the switch is on', () => {
