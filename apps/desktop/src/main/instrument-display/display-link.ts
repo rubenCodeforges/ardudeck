@@ -344,7 +344,7 @@ function command(target: DisplayTarget, line: string, expectHello: boolean, wait
 
 export async function displayHello(target: DisplayTarget): Promise<DisplayHello | null> {
   // Opening the port resets most boards, so a background check only uses a feed that is running. A flash or Doom may have the port.
-  if (target.port && target.openOnly && (paused.has(target.port) || !feeds.get(target.port)?.isOpen)) throw new Error('no open feed');
+  if (target.port && target.openOnly && (paused.has(target.port) || !feeds.get(target.port)?.isOpen)) throw new Error('no open feed'); // i18n-exempt: internal
   const reply = await command(target, PREFIX + 'HELLO', true);
   return reply.hello;
 }

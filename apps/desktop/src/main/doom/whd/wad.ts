@@ -70,7 +70,7 @@ export class Wad {
         const numLumps = rdS32(file, 4);
         const infoTableOfs = rdS32(file, 8);
         if (infoTableOfs < 0 || numLumps < 0 || infoTableOfs + numLumps * 16 > file.length) {
-            fail('Failed to read WAD directory');
+            fail('Failed to read WAD directory'); // i18n-exempt: internal WAD converter error
         }
         for (let i = 0; i < numLumps; i++) {
             const e = infoTableOfs + i * 16;

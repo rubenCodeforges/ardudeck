@@ -189,8 +189,8 @@ const isPreset = (name: string) => PRESET_INSTRUMENT_LAYOUTS.some((p) => p.name 
 
 export async function proposeLayout(input: { name: string; reason: string; fromCurrent?: boolean; instruments?: LayoutInstrument[]; apply?: boolean }) {
   const name = input.name.trim();
-  if (!name) return { ok: false, reason: 'name is required' };
-  if (isPreset(name)) return { ok: false, reason: 'that name belongs to a built-in layout; pick another' };
+  if (!name) return { ok: false, reason: 'name is required' }; // i18n-exempt: reply to the AI assistant
+  if (isPreset(name)) return { ok: false, reason: 'that name belongs to a built-in layout; pick another' }; // i18n-exempt: reply to the AI assistant
   const store = useMapInstrumentsStore.getState();
   let snap: InstrumentLayoutSnapshot;
   if (input.fromCurrent || !input.instruments?.length) {
@@ -200,7 +200,7 @@ export async function proposeLayout(input: { name: string; reason: string; fromC
       const d = findMapInstrument(i.id);
       return !d || (i.variant !== undefined && !variantsOf(d).includes(i.variant));
     });
-    if (bad.length) return { ok: false, reason: `unknown instrument or variant: ${bad.map((b) => b.id).join(', ')} (see list_instruments)` };
+    if (bad.length) return { ok: false, reason: `unknown instrument or variant: ${bad.map((b) => b.id).join(', ')} (see list_instruments)` }; // i18n-exempt: reply to the AI assistant
     snap = snapshotFromInstruments(input.instruments, store.captureLayoutSnapshot());
   }
   const shown = Object.keys(snap.visible).filter((k) => snap.visible[k]);
@@ -216,7 +216,7 @@ export async function proposeLayout(input: { name: string; reason: string; fromC
     action: 'save',
   });
   if (!answer.accepted) return { ok: false, reason: answer.error ?? 'user cancelled' };
-  if (!useMapInstrumentsStore.getState().importLayout(name, snap)) return { ok: false, reason: 'the layout did not pass validation' };
+  if (!useMapInstrumentsStore.getState().importLayout(name, snap)) return { ok: false, reason: 'the layout did not pass validation' }; // i18n-exempt: reply to the AI assistant
   if (input.apply) {
     const saved = useMapInstrumentsStore.getState().savedLayouts[name];
     if (saved) useMapInstrumentsStore.getState().applyLayout(saved, name);
@@ -228,7 +228,7 @@ export async function applyLayout(input: { name: string; reason: string }) {
   const preset = PRESET_INSTRUMENT_LAYOUTS.find((p) => p.name === input.name);
   const saved = useMapInstrumentsStore.getState().savedLayouts[input.name];
   const layout = preset?.layout ?? (saved ? sanitizeLayout(saved) : null);
-  if (!layout) return { ok: false, reason: 'no layout with that name (see list_layouts)' };
+  if (!layout) return { ok: false, reason: 'no layout with that name (see list_layouts)' }; // i18n-exempt: reply to the AI assistant
   const shown = Object.keys(layout.visible).filter((k) => layout.visible[k]);
   const answer = await proposeWorkspace(AGENT_SLUG, agentName(), {
     name: t('modules:workspaceProposal.applyTitle', { name: preset ? t(preset.nameKey) : input.name }),
@@ -247,8 +247,8 @@ export async function applyLayout(input: { name: string; reason: string }) {
 }
 
 export async function deleteLayout(input: { name: string; reason: string }) {
-  if (isPreset(input.name)) return { ok: false, reason: 'built-in layouts cannot be deleted' };
-  if (!useMapInstrumentsStore.getState().savedLayouts[input.name]) return { ok: false, reason: 'no saved layout with that name (see list_layouts)' };
+  if (isPreset(input.name)) return { ok: false, reason: 'built-in layouts cannot be deleted' }; // i18n-exempt: reply to the AI assistant
+  if (!useMapInstrumentsStore.getState().savedLayouts[input.name]) return { ok: false, reason: 'no saved layout with that name (see list_layouts)' }; // i18n-exempt: reply to the AI assistant
   const answer = await proposeWorkspace(AGENT_SLUG, agentName(), {
     name: t('modules:workspaceProposal.deleteTitle', { name: input.name }),
     reason: input.reason,
@@ -340,10 +340,10 @@ export function planActionButtons(current: ActionButton[], changes: ActionButton
 
 export async function proposeActionButtons(input: { reason: string; window?: string; changes: ActionButtonChange[] }) {
   const win = input.window ?? 'actions';
-  if (!knownInstanceIds('actions').includes(win)) return { ok: false, reason: `no Actions window "${win}" (see list_action_buttons)` };
+  if (!knownInstanceIds('actions').includes(win)) return { ok: false, reason: `no Actions window "${win}" (see list_action_buttons)` }; // i18n-exempt: reply to the AI assistant
   const current = useActionButtonsStore.getState().byId[win] ?? [];
   const plan = planActionButtons(current, input.changes, () => crypto.randomUUID());
-  if (plan.lines.length === 0) return { ok: false, reason: 'nothing valid to change', errors: plan.errors };
+  if (plan.lines.length === 0) return { ok: false, reason: 'nothing valid to change', errors: plan.errors }; // i18n-exempt: reply to the AI assistant
   const answer = await proposeWorkspace(AGENT_SLUG, agentName(), { name: t('modules:workspaceProposal.actionsTitle'), reason: input.reason, lines: plan.lines, action: 'apply' });
   if (!answer.accepted) return { ok: false, reason: answer.error ?? 'user cancelled', errors: plan.errors };
   const st = useActionButtonsStore.getState();

@@ -58,7 +58,7 @@ export function PagesEditor({ config, onChange, previewSize = 180, draws = () =>
           {([null, ...COCKPIT_STYLES] as const).map((s) => (
             <button key={s ?? 'ardudeck'} type="button" aria-pressed={style === s} onClick={() => { setStyle(s); setTried(null); }}
               className={`rounded-md px-3 py-1 text-xs ${style === s ? 'bg-surface-raised font-medium text-content' : 'text-content-secondary hover:text-content'}`}>
-              {s ? t(`displays:cockpit.${s}`) : 'ArduDeck'}
+              {s ? t(`displays:cockpit.${s}`) : 'ArduDeck' /* i18n-exempt: brand */}
             </button>
           ))}
         </div>

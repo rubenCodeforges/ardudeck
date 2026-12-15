@@ -47,7 +47,7 @@ export const DISPLAY_BOARDS: DisplayBoard[] = [
     button: 'GPIO 10',
   },
   {
-    id: 'xiao-s3', kind: 'devkit', shape: 'round', name: 'Seeed XIAO ESP32-S3', driver: 'GC9A01', res: '240 × 240', chips: ['esp32s3'], firmware: 'xiao-s3', noteKey: 'displays:board.note.driverRes',
+    id: 'xiao-s3', kind: 'devkit', shape: 'round', name: 'Seeed XIAO ESP32-S3', driver: 'GC9A01', res: '240 × 240', chips: ['esp32s3'], firmware: 'xiao-s3', noteKey: 'displays:board.note.driverRes', // i18n-exempt: board name
     wiring: wiring([['VCC', '3V3'], ['GND', 'GND'], ['SCL', 'D8 (GPIO 7)'], ['SDA', 'D10 (GPIO 9)'], ['CS', 'D1 (GPIO 2)'], ['DC', 'D2 (GPIO 3)'], ['RST', 'D3 (GPIO 4)']]),
     can: { tx: 'D4 (GPIO 5)', rx: 'D5 (GPIO 6)' },
     button: 'D0 (GPIO 1)',
@@ -179,7 +179,7 @@ export const NOT_ON_DISPLAY: string[] = [
 ];
 
 export const DISPLAY_ALERTS: { id: DisplayAlertId; source: string; word: string; detail: string }[] = [
-  { id: 'battery', source: 'SYS_STATUS, BATTERY_STATUS', word: 'BATTERY', detail: 'RTL  21.0 V' },
+  { id: 'battery', source: 'SYS_STATUS, BATTERY_STATUS', word: 'BATTERY', detail: 'RTL  21.0 V' }, // i18n-exempt: sample alert as the board shows it
   { id: 'failsafe', source: 'HEARTBEAT system_status', word: 'RADIO', detail: 'RTL' },
   { id: 'ekf', source: 'EKF_STATUS_REPORT', word: 'EKF', detail: 'LAND' },
   { id: 'fence', source: 'FENCE_STATUS', word: 'FENCE', detail: 'RTL' },

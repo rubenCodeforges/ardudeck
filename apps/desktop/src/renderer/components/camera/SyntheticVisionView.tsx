@@ -1018,7 +1018,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         >
           {/* i18n-exempt: GPWS-style callouts */}
           {terrainAlert.level === 'warning'
-            ? `PULL UP  ${terrainAlert.seconds} s`
+            ? `PULL UP  ${terrainAlert.seconds} s` // i18n-exempt: GPWS callout
             : terrainAlert.level === 'caution'
               ? `TERRAIN AHEAD  ${terrainAlert.seconds} s`
               : clearanceM <= 0 ? 'TERRAIN' : `TERRAIN ${Math.round(clearanceM)} m`}

@@ -477,7 +477,7 @@ class Converter {
         } else if (bpp === 8) {
             if (useRuns) vpt = VP8_RUNS;
         }
-        if (vpt === -1) fail('Unknown vpt type');
+        if (vpt === -1) fail('Unknown vpt type'); // i18n-exempt: internal WAD converter error
         out.push(((vpt << 2) | ((ph.width & 0x100) >> 7) | (shared >= 0 ? 1 : 0)) & 0xff);
         out.push(ph.topoffset & 0xff);
         out.push(ph.leftoffset & 0xff);
@@ -570,7 +570,7 @@ class Converter {
     convertTextures(): void {
         const wad = this.wad;
         const pnames = wad.getLumpByName('pnames');
-        if (!pnames) fail('No PNAMES lump');
+        if (!pnames) fail('No PNAMES lump'); // i18n-exempt: internal WAD converter error
         const pcount = rdS32(pnames.data, 0);
         const pnameLookup: number[] = [];
         for (let i = 0; i < pcount; i++) pnameLookup.push(wad.getLumpIndex(wadString(pnames.data, 4 + i * 8)));
@@ -617,7 +617,7 @@ class Converter {
             tex.width = mWidth & 0xffff;
             const pow2 = (1 << (31 - Math.clz32(tex.width))) >>> 0;
             if (mWidth !== pow2) tex.width = pow2 & 0xffff;
-            if (mHeight >= 256) fail('Texture too tall');
+            if (mHeight >= 256) fail('Texture too tall'); // i18n-exempt: internal WAD converter error
             tex.height = mHeight & 0xff;
             tex.patch0 = 0;
             tex.patchCount = mPatchCount & 0xff;
@@ -989,7 +989,7 @@ class Converter {
             const sector = rdS16(d, o + 28);
             if (z.length >= 65536) fail('sidedefs too big');
             mapping.push(z.length);
-            if (top < 0 || mid < 0 || bottom < 0) fail('Missing sidedef texture');
+            if (top < 0 || mid < 0 || bottom < 0) fail('Missing sidedef texture'); // i18n-exempt: internal WAD converter error
             const onebyteTexture = (!top || top < 256) && (!mid || mid < 256) && (!bottom || bottom < 256);
             let enc: number;
             if (top === 0) {
@@ -1302,7 +1302,7 @@ class Converter {
             const special = rdS16(d, o + 22);
             let tag = rdS16(d, o + 24);
             if (!(tag === 999 || tag === 666 || tag === 667 || tag < 254)) fail(`Tag out of range ${tag}`);
-            if (floorpic < 0 || ceilingpic < 0) fail('Missing sector flat');
+            if (floorpic < 0 || ceilingpic < 0) fail('Missing sector flat'); // i18n-exempt: internal WAD converter error
             floorpic -= fstart;
             ceilingpic -= fstart;
             if (floorpic < 0 || floorpic > 255 || ceilingpic < 0 || ceilingpic > 255) fail('Expect <256 flats');

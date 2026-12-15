@@ -410,7 +410,7 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
                   <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${i < index ? 'bg-green-600 text-white' : i === index ? 'bg-red-600 text-white' : 'border border-subtle text-content-tertiary'}`}>
                     {i < index ? <Check className="h-3 w-3" /> : i + 1}
                   </span>
-                  <span className={`text-xs ${i === index ? 'font-semibold text-content' : 'text-content-secondary'}`}>{t(`displays:doom.step.${s}`, { flash: 'Flash Doom', data: 'Game data', play: 'Play' }[s])}</span>
+                  <span className={`text-xs ${i === index ? 'font-semibold text-content' : 'text-content-secondary'}`}>{t(`displays:doom.step.${s}`, { flash: 'Flash Doom', data: 'Game data', play: 'Play' }[s]) /* i18n-exempt: English fallback, keys in displays.json */}</span>
                 </div>
               ))}
             </div>
@@ -576,7 +576,7 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
 }
 
 const DOES: Record<string, string> = {
-  move: 'Move forward and back', turn: 'Turn', fire: 'Fire', use: 'Use, open doors', run: 'Run',
-  strafe: 'Strafe left and right', mapMenu: 'Map / menu', weapon: 'Pick a weapon', menuMap: 'Menu / map', moveStrafe: 'Move and strafe',
-  weaponCycle: 'Previous or next weapon', menu: 'Menu', map: 'Map',
+  move: 'Move forward and back', turn: 'Turn', fire: 'Fire', use: 'Use, open doors', run: 'Run', // i18n-exempt: English fallback, keys in displays.json
+  strafe: 'Strafe left and right', mapMenu: 'Map / menu', weapon: 'Pick a weapon', menuMap: 'Menu / map', moveStrafe: 'Move and strafe', // i18n-exempt: English fallback, keys in displays.json
+  weaponCycle: 'Previous or next weapon', menu: 'Menu', map: 'Map', // i18n-exempt: English fallback, keys in displays.json
 };

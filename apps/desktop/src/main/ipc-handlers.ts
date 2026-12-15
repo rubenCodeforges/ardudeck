@@ -15047,7 +15047,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_STATUS, () => phonePairStatus());
   ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_SET_COMMANDS, (_e, allow: boolean) => {
     phoneRelay.setAllowCommands(allow === true);
-    sendLog(mainWindow, 'info', allow ? 'Paired phones may send commands' : 'Paired phones are read-only');
+    sendLog(mainWindow, 'info', allow ? 'Paired phones may send commands' : 'Paired phones are read-only'); // i18n-exempt: dev log
     pushPhonePairStatus();
     return phonePairStatus();
   });
@@ -15252,13 +15252,13 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   setFcLogBridge({
     list: async () => {
       const focus = focusedVehicle();
-      if (!focus) throw new Error('No vehicle connected');
+      if (!focus) throw new Error('No vehicle connected'); // i18n-exempt: MCP tool error
       logDownloadManager = null;
       return logManagerFor(focus).requestLogList();
     },
     download: async (logId, logSize) => {
       const focus = focusedVehicle();
-      if (!focus) throw new Error('No vehicle connected');
+      if (!focus) throw new Error('No vehicle connected'); // i18n-exempt: MCP tool error
       return fetchFcLog(logManagerFor(focus), logId, logSize);
     },
   });

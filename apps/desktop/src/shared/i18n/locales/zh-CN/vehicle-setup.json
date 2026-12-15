@@ -228,7 +228,10 @@
       "steering": "转向",
       "throttleLeft": "油门左",
       "throttleRight": "油门右",
-      "omniMotor": "电机 {{n}}"
+      "omniMotor": "电机 {{n}}",
+      "elevatorsY": "升降舵（Y 线）",
+      "elevatorLeft": "升降舵，左",
+      "elevatorRight": "升降舵，右"
     },
     "test": {
       "aileron": "摇杆向右：右副翼向上，左副翼向下",
@@ -247,7 +250,9 @@
       "spoilerLeft": "摇杆向右：左扰流板动作",
       "spoilerRight": "摇杆向右：右扰流板动作",
       "groundSteering": "向右偏航：轮子向右转",
-      "landingGear": "起落架开关：起落架动作"
+      "landingGear": "起落架开关：起落架动作",
+      "elevatorLeft": "拉杆：左升降舵向上",
+      "elevatorRight": "拉杆：右升降舵向上"
     }
   },
   "vehicle": {
@@ -474,6 +479,10 @@
       }
     },
     "subframe": {
+      "0": {
+        "label": "BlueROV1",
+        "hint": "6 个推进器"
+      },
       "1": {
         "label": "BlueROV2",
         "hint": "矢量推进，6 个推进器"
@@ -485,10 +494,6 @@
       "3": {
         "label": "矢量 6DOF 90°",
         "hint": "8 个推进器"
-      },
-      "0": {
-        "label": "BlueROV1",
-        "hint": "6 个推进器"
       },
       "4": {
         "label": "SimpleROV-3",
@@ -862,13 +867,13 @@
       "cells": "电芯",
       "capacity": "容量",
       "monitor": {
-        "4": {
-          "label": "电源模块",
-          "hint": "电压和电流"
-        },
         "3": {
           "label": "仅电压",
           "hint": "无电流传感器"
+        },
+        "4": {
+          "label": "电源模块",
+          "hint": "电压和电流"
         },
         "8": {
           "label": "智能电池",
@@ -914,6 +919,16 @@
       "recommended": "推荐",
       "unverified": "未验证",
       "caution": "注意"
+    },
+    "elevator": {
+      "y": {
+        "label": "一个输出，Y 线",
+        "hint": "两个舵机一起动作"
+      },
+      "two": {
+        "label": "两个输出",
+        "hint": "每个舵机一个：微调和反向分别设置"
+      }
     }
   }
 }

@@ -2830,7 +2830,7 @@ export function RadioHudView() {
                 onClick={() => setRadioOs(os)}
                 className={`rounded-md px-3 py-1 transition-colors ${radioOs === os ? 'bg-surface-raised font-medium text-content shadow-sm' : 'text-content-secondary hover:text-content'}`}
               >
-                {os === 'edgetx' ? 'EdgeTX' : 'Android'}
+                {os === 'edgetx' ? 'EdgeTX' : 'Android' /* i18n-exempt: brand */}
               </button>
             ))}
           </div>
