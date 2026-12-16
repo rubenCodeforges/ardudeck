@@ -1,6 +1,6 @@
 {
   "navigationRail": {
-    "cargo": "화물(Cargo)",
+    "cargo": "Cargo",
     "cliTerminal": "CLI 터미널",
     "companionComputer": "컴패니언 컴퓨터",
     "fleetVault": "Fleet Vault",
@@ -25,7 +25,7 @@
     "locus": "LOCUS",
     "logs": "로그",
     "lua-graph": "LUA",
-    "mission": "임무",
+    "mission": "미션",
     "modules": "CARGO",
     "osd": "OSD",
     "parameters": "PARAMS",

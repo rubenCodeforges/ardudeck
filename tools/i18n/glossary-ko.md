@@ -20,13 +20,13 @@ Arm / Disarm / Armed / Disarmed / ARMED / DISARMED / Force Arm / Arming (keep En
 | flight mode | 비행 모드 |
 | waypoint | Waypoint |
 | mission | 미션 |
-| survey | Survey |
+| survey | Survey (note: `photogrammetry` = 사진측량, `surveyed points` = 측량 지점) |
 | corridor | 선형 경로 |
 | branch (corridor) | 분기선 |
 | cut hole | 제외 영역 추가 |
 | point (area editor) | 포인트 |
 | geofence / fence | Geofence / Fence |
-| rally point | Rally 포인트 |
+| rally point | Rally Point |
 | home / home position | 홈 / 홈 위치 |
 | takeoff / land / return | 이륙 / 착륙 / 복귀 |
 | failsafe | Failsafe |
@@ -34,7 +34,7 @@ Arm / Disarm / Armed / Disarmed / ARMED / DISARMED / Force Arm / Arming (keep En
 | write / read (params to FC) | 쓰기 / 읽기 |
 | upload / download | 업로드 / 다운로드 |
 | flash (firmware) | Flash |
-| calibration / calibrate | Calibration |
+| calibration / calibrate | Calibration (note: `RTCM corrections` / `compensation` = 보정) |
 | accelerometer / gyro / compass / barometer / magnetometer | Accelerometer / Gyro / Compass / Barometer / Magnetometer |
 | estimator | 추정기(Estimator) |
 | fitness | Fitness |
@@ -66,9 +66,11 @@ Arm / Disarm / Armed / Disarmed / ARMED / DISARMED / Force Arm / Arming (keep En
 | simulator / SITL | 시뮬레이터 / SITL |
 | obstacle | 장애물 |
 | camera / gimbal / manager | 카메라 / Gimbal / Manager |
+| cargo (add-on) | Cargo |
+| payload / load (physical) | 화물 |
 | overlay | Overlay |
 | buffer | Buffer |
-| offline map cache | 오프라인 지도 캐시 |
+| offline map | 오프라인 지도 |
 | Save / Cancel / Apply / Close / Delete / Reset | 저장 / 취소 / 적용 / 닫기 / 삭제 / 초기화 |
 | Loading... | 불러오는 중... |
 | Unknown | 알 수 없음 |

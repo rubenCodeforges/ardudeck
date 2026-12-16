@@ -381,14 +381,14 @@
       "requirement3": "캐스터 마운트포인트 인증 정보"
     },
     "piMavsdkAutonomy": {
-      "description": "온보드 자율 임무를 위한 MAVSDK 포함 Python 환경입니다. GCS 링크 없이 스크립트를 실행합니다.",
+      "description": "온보드 자율 미션를 위한 MAVSDK 포함 Python 환경입니다. GCS 링크 없이 스크립트를 실행합니다.",
       "feature1": "MAVSDK Python",
       "feature2": "MAVLink 라우팅",
-      "feature3": "임무 스크립트 예제",
+      "feature3": "미션 스크립트 예제",
       "feature4": "Geofence 통합",
       "feature5": "ArduDeck Agent",
       "feature6": "부팅 시 자동 시작",
-      "name": "자율 임무 러너",
+      "name": "자율 미션 러너",
       "requirement1": "Raspberry Pi 4 또는 5",
       "requirement2": "MicroSD 카드 (16GB+)",
       "requirement3": "FC와 UART 또는 USB 연결",

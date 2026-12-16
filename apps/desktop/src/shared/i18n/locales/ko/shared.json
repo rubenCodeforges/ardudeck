@@ -56,7 +56,7 @@
     },
     "accelQuick": {
       "description": "기체를 수평으로 가만히 둔 1자세 Calibration. 기체를 뒤집지 않고도 ArduPilot이 Arm에 필요한 Offset을 기록합니다.",
-      "name": "Accelerometer (빠른 보정)"
+      "name": "Accelerometer (빠른 Calibration)"
     },
     "compass": {
       "description": "기체를 모든 방향으로 회전시켜 Compass를 Calibration하세요.",
@@ -104,7 +104,7 @@
     "labelCompass": "Compass",
     "labelPower": "전원",
     "labelVibration": "진동",
-    "recurringDetail": "최근 {{total}}회 비행 중 {{bad}}회에서 {{label}} 문제가 감지되었습니다. 다음 임무 전에 점검하세요.",
+    "recurringDetail": "최근 {{total}}회 비행 중 {{bad}}회에서 {{label}} 문제가 감지되었습니다. 다음 미션 전에 점검하세요.",
     "recurringTitle": "반복되는 {{label}} 문제",
     "vibrationDetail": "최근 최대 진동 평균이 {{recent}} m/s2로 이전 {{prior}} 대비 상승했습니다. 모터/프로펠러 밸런스와 방진을 점검하세요.",
     "vibrationTitle": "진동 상승 추세"
@@ -235,7 +235,7 @@
         "name": "점프"
       },
       "DO_JUMP_TAG": {
-        "description": "태그된 임무 항목으로 이동",
+        "description": "태그된 미션 항목으로 이동",
         "name": "태그 점프"
       },
       "DO_LAND_START": {
@@ -259,7 +259,7 @@
         "name": "낙하산"
       },
       "DO_PAUSE_CONTINUE": {
-        "description": "현재 임무 일시 중지 또는 재개",
+        "description": "현재 미션 일시 중지 또는 재개",
         "name": "일시 중지/재개"
       },
       "DO_RALLY_LAND": {
@@ -299,8 +299,8 @@
         "name": "홈 설정"
       },
       "DO_SET_MISSION_CURRENT": {
-        "description": "횟수 카운트 없이 임무 항목으로 이동",
-        "name": "임무 항목 설정"
+        "description": "횟수 카운트 없이 미션 항목으로 이동",
+        "name": "미션 항목 설정"
       },
       "DO_SET_MODE": {
         "description": "비행 모드 설정",
@@ -315,7 +315,7 @@
         "name": "릴레이 설정"
       },
       "DO_SET_RESUME_REPEAT_DIST": {
-        "description": "RTL 후 임무 재개 거리 설정",
+        "description": "RTL 후 미션 재개 거리 설정",
         "name": "재개 반복 거리"
       },
       "DO_SET_REVERSE": {
@@ -489,8 +489,8 @@
     "badJumps": "DO_JUMP 명령 {{count}}개가 존재하지 않는 Waypoint를 대상으로 합니다.",
     "ceiling": "{{count}}개 항목이 FC 제한인 {{ceiling}}개를 초과합니다. 더 작은 비행으로 분할하세요.",
     "emptyGroup": "\"{{name}}\" 그룹에 Waypoint가 없습니다.",
-    "midMissionReturn_one": "Survey {{count}}개가 임무 종료 전에 홈으로 복귀합니다. 이어서 비행하려면 연결하세요.",
-    "midMissionReturn_other": "Survey {{count}}개가 임무 종료 전에 홈으로 복귀합니다. 이어서 비행하려면 연결하세요.",
+    "midMissionReturn_one": "Survey {{count}}개가 미션 종료 전에 홈으로 복귀합니다. 이어서 비행하려면 연결하세요.",
+    "midMissionReturn_other": "Survey {{count}}개가 미션 종료 전에 홈으로 복귀합니다. 이어서 비행하려면 연결하세요.",
     "noTakeoff": "이륙 명령이 없습니다 - 기체가 현재 상태에서 첫 번째 Waypoint로 직접 비행합니다.",
     "hazard": "{{from}}에서 {{to}}(으)로 가는 구간이 위험 구역 \"{{zone}}\"을(를) 통과합니다",
     "hazardFromHome": "홈에서 {{to}}(으)로 가는 구간이 위험 구역 \"{{zone}}\"을(를) 통과합니다"
@@ -549,7 +549,7 @@
     "category": {
       "battery": "배터리",
       "gps": "GPS",
-      "mission": "임무",
+      "mission": "미션",
       "motors": "모터",
       "rc": "RC",
       "sensors": "센서",
@@ -573,7 +573,7 @@
       "apGpsNotReady": "GPS가 아직 사용 가능한 수신을 확보하지 못했거나 감지되지 않았습니다. 탁 트인 하늘 아래에서 기다리시고, 계속되면 GPS 설정을 확인하세요.",
       "apGyro": "Gyro 값이 일치하지 않거나 Calibration되지 않았습니다. 기체를 완전히 가만히 둔 채 재부팅하거나 Gyro Calibration을 실행하세요.",
       "apLogging": "로깅을 사용할 수 없습니다: SD 카드가 없거나 가득 찼거나 손상되었습니다. 카드를 삽입하거나 교체하세요.",
-      "apMission": "현재 상태로 임무를 시작할 수 없습니다. 임무 계획에서 확인하세요.",
+      "apMission": "현재 상태로 미션를 시작할 수 없습니다. 미션 계획에서 확인하세요.",
       "apNeed3dFix": "GPS 3D 수신 대기 중입니다. 탁 트인 하늘 아래로 이동하여 기다리세요.",
       "apNeedAlt": "EKF에 고도 추정이 필요합니다. 다른 센서 오류로 인한 것이므로 해당 오류를 먼저 해결하세요.",
       "apNeedPosition": "EKF에 유효한 위치가 필요합니다. GPS 수신을 확보하고 부팅 후 수렴할 때까지 60-90초 동안 기다리세요.",
@@ -611,7 +611,7 @@
       "gpsSetup": "GPS 설정",
       "loggingSetup": "로깅 설정",
       "openFence": "Fence 열기",
-      "openMission": "임무 열기",
+      "openMission": "미션 열기",
       "openSitl": "SITL 열기",
       "px4Reference": "PX4 비행 전 체크 참조",
       "sensorSetup": "센서 설정"
@@ -721,7 +721,7 @@
       "noFix": "수신 없음",
       "noGps": "GPS 없음"
     },
-    "planeLandDisabled": "고정익 착륙에는 NAV_LAND Waypoint가 포함된 임무(또는 AUTOLAND 모드 + DO_LAND_START)가 필요합니다"
+    "planeLandDisabled": "고정익 착륙에는 NAV_LAND Waypoint가 포함된 미션(또는 AUTOLAND 모드 + DO_LAND_START)가 필요합니다"
   },
   "trafficTypes": {
     "adsbPreset": {

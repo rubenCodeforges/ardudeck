@@ -63,7 +63,7 @@
     "vtol": "VTOL"
   },
   "welcome": {
-    "drawMissionAreas": "실시간 지도에서 임무 영역 그리기",
+    "drawMissionAreas": "실시간 지도에서 미션 영역 그리기",
     "firmwareFlashDesc": "USB 또는 DFU로 Firmware Flash",
     "flightLogAnalysis": "비행 로그 분석",
     "flightLogAnalysisDesc": "AI 기반 비행 로그 검토",

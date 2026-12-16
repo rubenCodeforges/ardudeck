@@ -11,7 +11,7 @@
     "clientHint": "이 주소의 원격 장치에 연결",
     "connectSitlFirst": "먼저 SITL에 연결하세요",
     "crsfHint": "ExpressLRS 송신기가 WiFi로 브로드캐스트하는 Telemetry입니다. ELRS Lua 스크립트에서 Telemetry Mode를 WiFi로 설정하고 백팩 네트워크에 연결한 뒤 여기 포트 14550에서 수신 대기하세요. 기체 설정을 변경하지 않아도 INAV를 포함한 모든 CRSF 수신기 뒤에서 동작합니다.",
-    "crsfReadOnly": "읽기 전용: 위치, 자세, 고도, 배터리, 비행 모드 및 링크 품질만 표시됩니다. 단방향 링크이므로 임무, Parameter, 모드 변경 또는 명령은 전송할 수 없습니다.",
+    "crsfReadOnly": "읽기 전용: 위치, 자세, 고도, 배터리, 비행 모드 및 링크 품질만 표시됩니다. 단방향 링크이므로 미션, Parameter, 모드 변경 또는 명령은 전송할 수 없습니다.",
     "crsfTitle": "ExpressLRS 백팩의 CRSF Telemetry",
     "crsfTwoWay": "양방향 링크가 필요하면 ELRS Link Mode를 MAVLink로 전환하고 대신 MAVLink 옵션으로 연결하세요. 이를 위해서는 ELRS 3.5 이상(백팩 1.5+)을 사용하는 ESP 기반 송신기, 빠른 패킷 속도, 그리고 수신기 UART가 460800의 MAVLink(Receiver: SERIAL, protocol MAVLINK)로 설정된 INAV 8+가 필요합니다. 어느 쪽이든 INAV 설정은 USB로 진행합니다.",
     "downloadNeeded": "다운로드 필요",

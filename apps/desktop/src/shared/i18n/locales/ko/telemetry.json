@@ -19,7 +19,7 @@
     "importNotLayout": "ArduDeck 작업 공간 레이아웃 파일이 아닙니다.",
     "importedName": "가져온 레이아웃",
     "missionDescription": "지도, Waypoints, 고도 프로필.",
-    "missionLabel": "임무",
+    "missionLabel": "미션",
     "pilotDescription": "합성 비전 분할이 있는 지도.",
     "pilotLabel": "조종사"
   },

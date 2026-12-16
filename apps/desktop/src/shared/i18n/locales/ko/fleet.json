@@ -20,7 +20,7 @@
     "leave": "Fleet 이탈",
     "leaveTip": "Fleet에서 {{label}} 제외 - 나머지는 편대를 유지합니다",
     "reformShape": "재편성: {{label}}",
-    "startMission": "임무 시작",
+    "startMission": "미션 시작",
     "takeOffFleet": "Fleet 이륙"
   },
   "fleetCoordination": {
@@ -28,15 +28,15 @@
     "altitudeTip": "이륙 고도 (m)",
     "collapseFleet": "Fleet 접기",
     "engineError": "엔진 오류",
-    "engineReportTip": "조정 엔진의 최신 보고서 (그룹 이륙 / 임무 시작)",
+    "engineReportTip": "조정 엔진의 최신 보고서 (그룹 이륙 / 미션 시작)",
     "expandFleet": "Fleet 펼치기",
     "fleet": "Fleet",
     "leaderModeTip": "{{label}} 모드",
     "reformTip": "{{label}}의 Fleet 재편성: {{shape}}",
-    "startMission": "임무 시작",
-    "startMissionTip": "{{label}}은(는) 업로드된 임무를 AUTO로 비행하고, 윙맨들은 편대를 유지하며 따라갑니다",
-    "startMissions": "임무 시작 ({{count}})",
-    "startMissionsTip": "각 기체에 할당된 WP 그룹을 업로드하고 {{count}}개 임무를 모두 AUTO로 시작합니다",
+    "startMission": "미션 시작",
+    "startMissionTip": "{{label}}은(는) 업로드된 미션를 AUTO로 비행하고, 윙맨들은 편대를 유지하며 따라갑니다",
+    "startMissions": "미션 시작 ({{count}})",
+    "startMissionsTip": "각 기체에 할당된 WP 그룹을 업로드하고 {{count}}개 미션를 모두 AUTO로 시작합니다",
     "takeOff": "이륙",
     "takeOffAll": "모두 이륙",
     "takeOffAllTip": "연결된 모든 기체가 함께 Arm하고 {{alt}} m까지 상승합니다",
@@ -57,8 +57,8 @@
     "confirmDisarm_other": "기체 {{count}}대를 Disarm할까요?",
     "confirmRtl_one": "기체 {{count}}대를 홈으로 복귀(RTL)시킬까요?",
     "confirmRtl_other": "기체 {{count}}대를 홈으로 복귀(RTL)시킬까요?",
-    "confirmStart_one": "기체 {{count}}대의 임무를 시작할까요?",
-    "confirmStart_other": "기체 {{count}}대의 임무를 시작할까요?",
+    "confirmStart_one": "기체 {{count}}대의 미션를 시작할까요?",
+    "confirmStart_other": "기체 {{count}}대의 미션를 시작할까요?",
     "selected": "{{count}}대 선택됨",
     "start": "시작"
   },
@@ -98,7 +98,7 @@
     "allTip": "모든 기체의 비행 경로 그리기 (선택된 기체는 실선, 나머지는 흐리게)",
     "selected": "선택된 기체만",
     "selectedTip": "선택된 기체의 비행 경로만 그리기",
-    "title": "임무 경로"
+    "title": "미션 경로"
   },
   "mesh": {
     "hops_one": "{{count}} 홉",

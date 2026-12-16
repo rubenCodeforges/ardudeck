@@ -417,14 +417,14 @@
       "windowSystem": "창 시스템"
     },
     "header": {
-      "subtitle": "임무 기본값 및 기체 프로필 구성",
+      "subtitle": "미션 기본값 및 기체 프로필 구성",
       "title": "설정"
     },
     "mapOverlays": "지도 Overlay",
     "mapOverlaysHint": "공역 및 공항 데이터용 API 키",
     "mavlink": {
       "sysid": "GCS 시스템 ID",
-      "sysidHint": "이 지상국이 전송할 때 사용하는 MAVLink 시스템 ID입니다(1~255, 기본값 255). 공유 링크의 각 지상국에 고유한 ID를 부여하지 않으면 Parameter 및 임무 전송이 지상국 간에 뒤섞입니다.",
+      "sysidHint": "이 지상국이 전송할 때 사용하는 MAVLink 시스템 ID입니다(1~255, 기본값 255). 공유 링크의 각 지상국에 고유한 ID를 부여하지 않으면 Parameter 및 미션 전송이 지상국 간에 뒤섞입니다.",
       "sysidWarning": "기체는 SYSID_MYGCS(ArduPilot 4.6+에서는 MAV_GCS_SYSID)에 설정된 ID로부터만 조이스틱/RC 오버라이드를 수락하고 해당 ID를 기준으로 GCS Failsafe를 실행합니다. 기체를 조종하는 지상국은 해당 Parameter와 일치시켜 두세요."
     },
     "mission": {
@@ -437,7 +437,7 @@
       "takeoffAlt": "이륙 고도",
       "takeoffAltHint": "이륙 후 고도",
       "terrain": "지표면 기준 고도 (AGL)",
-      "title": "임무 계획 기본값",
+      "title": "미션 계획 기본값",
       "waypointAlt": "Waypoint 고도",
       "waypointAltHint": "새 Waypoint의 기본 고도"
     },
@@ -455,7 +455,7 @@
       "placeholder": "API 키 붙여넣기"
     },
     "perf": {
-      "hint": "가져온 대규모 경계와 큰 임무에서도 지도 응답성을 유지하기 위한 안전 장치입니다. 모든 곳에 적용됩니다.",
+      "hint": "가져온 대규모 경계와 큰 미션에서도 지도 응답성을 유지하기 위한 안전 장치입니다. 모든 곳에 적용됩니다.",
       "maxInteractive": "최대 대화형 Waypoints",
       "maxInteractiveHint": "화면에 이 수 이하의 Waypoints가 보일 때 드래그 가능한 마커가 표시됩니다",
       "maxPhotos": "최대 사진 마커",
