@@ -23,6 +23,8 @@ import { useOverlayStore } from '../../../stores/overlay-store';
 import { OVERLAYS } from './OverlayToggles';
 import { useModuleMapLayerToggles } from '../../panels/ModuleMapLayers';
 import { useUserModelsStore } from '../../../stores/user-models-store';
+import { useSceneMeshStore } from '../../../stores/scene-mesh-store';
+import { USER_MODELS_SLUG } from '../../../../shared/scene-models/user-models';
 import { useModuleBasemaps } from '../../../stores/basemap-store';
 
 interface MapLayersControlProps {
@@ -194,7 +196,9 @@ function ModuleLayerToggles({ row }: { row: (on: boolean) => string }): JSX.Elem
 
 function UserModelsEntry({ row, onOpen }: { row: (on: boolean) => string; onOpen: () => void }): JSX.Element {
   const { t } = useTranslation();
-  const count = useUserModelsStore((s) => s.models.length);
+  const userCount = useUserModelsStore((s) => s.models.length);
+  const cargoCount = useSceneMeshStore((s) => s.entries.filter((e) => e.slug !== USER_MODELS_SLUG).length);
+  const count = userCount + cargoCount;
   return (
     <div className="p-1 border-t border-subtle">
       <button

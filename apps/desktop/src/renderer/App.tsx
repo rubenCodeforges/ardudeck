@@ -25,7 +25,6 @@ import CliView from './components/cli/CliView';
 import { OsdView } from './components/osd/OsdView';
 import { RadioHudView } from './components/radio-hud/RadioHudView';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
-import ReportBugView from './components/report/ReportBugView';
 import SitlView from './components/sitl/SitlView';
 import { CalibrationView } from './components/calibration/CalibrationView';
 import { MissionLibraryView } from './components/mission-library/MissionLibraryView';
@@ -62,6 +61,8 @@ import { shouldMirrorToSharedStore } from './lib/telemetry-routing';
 import { useCalibrationStore } from './stores/calibration-store';
 import { useTelemetryStore } from './stores/telemetry-store';
 import { useNavigationStore, isViewId, type ViewId } from './stores/navigation-store';
+import { useParamLinkStore } from './stores/param-link-store';
+import { ParamLinkNotice } from './components/parameters/ParamLinkNotice';
 import { useModuleStore } from './stores/module-store';
 import { isViewAvailable, useEnabledCapabilitySlugs } from './modules/capabilities';
 import { useParameterStore } from './stores/parameter-store';
@@ -1076,6 +1077,20 @@ function App() {
     void useModuleStore.getState().loadModules();
   }, []);
 
+  // ardudeck://params link: names alone open in Parameters; values wait for the review dialog there.
+  useEffect(() => {
+    const unsub = window.electronAPI.onParamDeepLink?.((link) => {
+      const escaped = link.open.map((n) => n.replace(/[^A-Z0-9_]/g, ''));
+      if (link.changes.length === 0) {
+        if (escaped.length > 0) setView('parameters', `^(${escaped.join('|')})$`);
+        return;
+      }
+      useParamLinkStore.getState().setPending(link);
+      setView('parameters');
+    });
+    return () => { unsub?.(); };
+  }, [setView]);
+
   // ardudeck://open?view=<id> deep link -> navigate, but only to a real view
   // whose capability (if any) is enabled.
   const enabledCapabilitySlugs = useEnabledCapabilitySlugs();
@@ -1194,9 +1209,6 @@ function App() {
       if (currentView === 'library') {
         return <MissionLibraryView />;
       }
-      if (currentView === 'report') {
-        return <ReportBugView />;
-      }
       if (currentView === 'lua-graph') {
         return <LuaGraphView />;
       }
@@ -1311,8 +1323,6 @@ function App() {
         return <OsdView />;
       case 'radio-hud':
         return <RadioHudView />;
-      case 'report':
-        return <ReportBugView />;
       case 'calibration':
         return <CalibrationView />;
       case 'lua-graph':
@@ -1472,6 +1482,7 @@ function App() {
     <div className="pointer-events-none fixed inset-0 z-30 [&>*]:pointer-events-auto">
       <MountPoint name="floatingOverlay" />
     </div>
+    <ParamLinkNotice />
     <ModuleDock />
     <ModuleProposalDialog />
     <MissionFitDialog />

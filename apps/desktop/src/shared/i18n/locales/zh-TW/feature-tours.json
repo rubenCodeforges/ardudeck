@@ -270,6 +270,141 @@
         "title": "切換無需中斷連線",
         "body": "隨時可以將焦點切換到另一架載具。其他載具保持連線,並在背景持續傳輸資料。"
       }
+    },
+    "sitlEnvironment": {
+      "title": "SITL 天氣與電池",
+      "blurb": "無論 SITL 使用哪種物理，風、亂流和電池都可即時調整。",
+      "physics": {
+        "title": "目前執行的物理",
+        "body": "面板跟隨正在執行的模擬：<b>ArduPilot 物理</b>使用 SIM_WIND 和 SIM_BATT 參數，<b>ArduDeck 物理</b>接收即時指令。無效的控制項會被隱藏。"
+      },
+      "windDial": {
+        "title": "拖動設定風的來向",
+        "body": "沿圓環拖動設定風向。箭頭是你的航向，側風一目了然；下方顯示蒲福等級和側風。"
+      },
+      "presets": {
+        "title": "一鍵天氣",
+        "body": "無風、微風、陣風和風暴同時設定風速和亂流。其他組合顯示為自訂。"
+      },
+      "readback": {
+        "title": "查看生效情況",
+        "body": "這是飛控根據自身飛行估算的風，可確認設定已送達飛行器。"
+      },
+      "battery": {
+        "title": "負載下的電池",
+        "body": "即時電壓及壓降、單節電壓、電流和剩餘時間。滑桿設定滿電電壓（在 ArduDeck 物理下為固定電壓）。"
+      }
+    },
+    "visionTerrain": {
+      "title": "Vision 中的地形警告",
+      "blurb": "Vision 沿航跡前瞻，在接近升高地形前發出警告。",
+      "alerts": {
+        "title": "TERRAIN AHEAD 與 PULL UP",
+        "body": "Vision 將目前航跡在地形上向前推算 30 秒。<b>TERRAIN AHEAD</b>（琥珀色）表示航跡正接近地面；<b>PULL UP</b>（紅色閃爍）表示 15 秒內撞地。",
+        "body2": "與你同高或更高的地形顯示為紅色。降落模式和懸停不會告警。"
+      }
+    },
+    "markerCard": {
+      "title": "標記顏色與 ROI",
+      "blurb": "為標記著色，並讓飛行器朝向它。",
+      "colors": {
+        "title": "選擇顏色",
+        "body": "從一排顏色中選擇，或點 <b>+</b> 選擇任意顏色。"
+      },
+      "actions": {
+        "title": "飛往、縮放、ROI",
+        "body": "<b>飛往此處</b>派出飛行器。來自 cargo 的操作（如 <b>Set ROI</b>）也在這裡；目前 ROI 會顯示在卡片和地圖上。"
+      }
+    },
+    "vehicleLines": {
+      "blurb": "飛行器上的線條顯示機頭朝向、實際運動方向以及自動駕駛儀的引導方向。選擇要顯示的線條及其長度。",
+      "chip": {
+        "body": "<b>智慧</b>模式繪製隨轉彎彎曲的運動線、風把你吹偏時的偏流扇形，以及通往下一個航點並標註時間和距離的虛線。<b>經典 MP</b> 繪製 Mission Planner 的四條線。每條線可設為<b>短</b>、<b>30 秒</b>或延伸<b>到邊緣</b>。",
+        "title": "選擇線條"
+      },
+      "title": "飛行器線條",
+      "vehicle": {
+        "body": "同樣的開關也可從飛行器本身和<b>圖層</b>底部開啟。在機群中，請使用飛行器選單底部的<b>飛行器線條</b>。",
+        "title": "右鍵點擊飛行器"
+      }
+    },
+    "actionsInstrument": {
+      "title": "地圖上的動作按鈕",
+      "blurb": "夾爪、燈光、艙門和酬載釋放，作為地圖上的按鈕。",
+      "use": {
+        "title": "一鍵操作載荷",
+        "body": "每個按鈕驅動你設定的伺服機、繼電器、RC 通道、飛行模式或 MAVLink 指令：點按切換，無法復原的操作需按住。指示燈和醒目位置顯示飛行器的實際狀態。",
+        "body2": "將滑鼠停在儀表上並點擊齒輪選擇外觀：卡片、條狀、圓鍵、開關、簡潔和簡潔緊湊。其設定中可配置按鈕及其通道。"
+      }
+    },
+    "firmwareFlash": {
+      "title": "全新韌體燒錄介面",
+      "blurb": "左側清楚三步驟設定，右側即時顯示目標摘要與 5 階段燒錄進度。",
+      "hardware": {
+        "title": "01 硬體與 USB 自動偵測",
+        "body": "搜尋飛控型號或點擊 <b>自動偵測</b> 透過 USB 識別。已連線警告僅針對實體 USB/序列埠飛控，不會誤報 SITL 模擬連線。"
+      },
+      "source": {
+        "title": "02 韌體來源與機型選擇",
+        "body": "選擇 ArduPilot、PX4、Betaflight、iNav 或本機檔案，並在 7 種機型卡片中挑選載具。開啟上方 <b>進階</b> 可顯示 Beta/Dev 與自訂建置。"
+      },
+      "target": {
+        "title": "即時燒錄目標與日誌",
+        "body": "在此核對飛控板與版本，追蹤 <b>5 階段進度條</b>（下載、引導、抹除、寫入、驗證），並在 <b>燒錄日誌</b> 中查看即時輸出。"
+      }
+    },
+    "customFirmwareBuilder": {
+      "title": "實驗性自訂韌體建置器",
+      "blurb": "在 ArduDeck 內直接依需求裁減或客製 ArduPilot 韌體。",
+      "experimental": {
+        "title": "實驗性功能，由 ArduPilot 提供支援",
+        "body": "本功能標記為 <b>實驗性</b>，將於官方 <b>ArduPilot Custom Firmware Builder</b>（<code>custom.ardupilot.org</code>）伺服器上遠端編譯，點擊連結可在網頁檢視建置詳情。"
+      },
+      "presets": {
+        "title": "智慧預設與載具參數防護",
+        "body": "可一鍵套用 <b>1 MB / 精簡版</b> 等內建預設，儲存個人預設或透過 JSON 分享。若取消目前載具正在使用的功能（如 Lua 腳本或 QuadPlane），系統會自動提醒。"
+      },
+      "features": {
+        "title": "搜尋功能並檢視即時編譯日誌",
+        "body": "依分類或關鍵字篩選數百項功能，相依項自動連動。點擊 <b>建置韌體</b> 即可在燒錄日誌即時檢視編譯進度、精確剩餘 Flash 空間，並直接燒錄產生的 <code>.apj</code>。"
+      }
+    },
+    "fighterHudAdditions": {
+      "title": "戰術 SVT 與戰機 HUD 強化",
+      "blurb": "能量提示、下一航點目標框、3D 空中走廊、空中交通框及 3D 電子圍欄與返航下滑道。",
+      "toggles": {
+        "title": "獨立戰術圖層開關",
+        "body": "依需求切換每項航空提示：<b>能量提示</b>（空速趨勢箭頭與 FPM 加速度標）、<b>下一航點目標框</b>（距離與 ETE）、<b>空中走廊隧道</b>、<b>空中交通框</b>（ADS-B 與機群）以及 <b>3D 電子圍欄、返航坪與下滑道</b>。",
+        "body2": "所有 3D 空間圖層自動與合成視景地形精準對齊。"
+      },
+      "presets": {
+        "title": "簡潔與戰機一鍵預設",
+        "body": "一鍵於 <b>簡潔</b>（關閉所有戰術疊加）與 <b>戰機</b>（開啟完整戰術 SVT/HUD 套件）間切換，或在下方儲存自訂預設。"
+      }
+    },
+    "radioHudAndroid": {
+      "title": "也支援 Android 遙控器",
+      "blurb": "使用 Android 遙控器或手持裝置？將遙控器頁面切換到 Android，即可在其上使用 ArduDeck Mobile。",
+      "os": {
+        "title": "EdgeTX 或 Android",
+        "body": "<b>EdgeTX</b> 遙控器使用在此設計的 ArduDeck 小工具。<b>Android</b> 遙控器與手持裝置則執行完整的 ArduDeck Mobile 應用程式：選擇 Android 即可查看下載與設定步驟。"
+      }
+    },
+    "visionSticks": {
+      "title": "在 Vision 中飛行",
+      "blurb": "在 Vision 檢視上顯示螢幕搖桿，一邊觀看畫面一邊透過 RC 覆寫飛行。",
+      "toggle": {
+        "title": "螢幕搖桿",
+        "body": "<b>手把</b>圖示會在 Vision 上顯示搖桿，支援 Synthetic、Live 與彈出視窗。開啟搖桿上的<b>控制</b>即可飛行；隱藏搖桿後載具會交還給自己的遙控器。"
+      }
+    },
+    "mapGuidesDraw": {
+      "title": "飛行中繪製參考圖形",
+      "blurb": "直接在飛行地圖上繪製線、區域和跑道，並在 Vision 中查看。",
+      "draw": {
+        "title": "繪製參考圖形",
+        "body": "打開<b>標記</b>旁的箭頭，選擇<b>線</b>、<b>區域</b>或<b>跑道</b>。參考圖形會加入與規劃中相同的清單。要在 Vision 中查看，請在 HUD 儀表中開啟<b>在地形上顯示參考圖形</b>：跑道顯示為跑道帶並延長進場線。"
+      }
     }
   }
 }

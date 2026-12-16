@@ -658,7 +658,9 @@
       "surfaces": "Run the surface check",
       "motors": "Run the motor test",
       "orientation": "Check the board orientation"
-    }
+    },
+    "fromLink": "These values come from a link: {{source}}. Nothing is written until you apply.",
+    "fromLinkUnnamed": "These values come from a link. Nothing is written until you apply."
   },
   "parametersView": {
     "addToFavourites": "Add to favourites",
@@ -1076,5 +1078,19 @@
       "written": "Written"
     },
     "needsRestart": "Restart ArduDeck once to use fleet parameters."
+  },
+  "paramLink": {
+    "waitingFrom": "Parameters from {{source}} are waiting ({{count}}). Connect a vehicle to review them.",
+    "waiting": "Parameters from a link are waiting ({{count}}). Connect a vehicle to review them.",
+    "dismiss": "Dismiss",
+    "note": "From {{source}}",
+    "skipped": "Not offered from the link: {{names}}",
+    "failed": "The link could not be reviewed: {{reason}}",
+    "whyProtected": "protected",
+    "whyUnknown": "not on this vehicle",
+    "whyReadOnly": "read-only",
+    "whyArmed": "disarm first",
+    "whyNotLoaded": "parameters not loaded",
+    "whyInvalid": "invalid"
   }
 }

@@ -62,6 +62,8 @@ import { FleetParamsDialog } from '../parameters/FleetParamsDialog';
 import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
 import { useConfigTabMenuStore } from '../../stores/config-tab-menu-store';
 import { useNavigationStore } from '../../stores/navigation-store';
+import { useParamLinkStore } from '../../stores/param-link-store';
+import { proposeParameterChanges } from '../../lib/param-proposal';
 import { formatParamValue } from '../../../shared/parameter-types';
 import { firmwareLabel } from '../../../shared/firmware-types';
 import { useFlightStack } from '../../hooks/useFlightStack';
@@ -569,6 +571,34 @@ export const MavlinkConfigView: React.FC = () => {
     setToast({ message, type });
     setTimeout(() => setToast(null), type === 'error' ? 8000 : 3000);
   }, []);
+
+  // "Apply in ArduDeck" link: review the values in the standard dialog; nothing is written until the pilot applies.
+  const paramLink = useParamLinkStore((s) => s.pending);
+  useEffect(() => {
+    if (!paramLink) return;
+    useParamLinkStore.getState().setPending(null);
+    setActiveTab('parameters');
+    const note = paramLink.source ? t('parameters:paramLink.note', { source: paramLink.source }) : '';
+    void proposeParameterChanges(
+      paramLink.changes.map((c) => ({ name: c.name, value: c.value, reason: note })),
+      10 * 60_000,
+      { source: paramLink.source },
+    ).then((outcome) => {
+      // param-proposal's reasons are English identifiers; the pilot sees them translated.
+      const why = (reason: string): string =>
+        reason.startsWith('denylisted') ? t('parameters:paramLink.whyProtected')
+          : reason === 'unknown parameter' ? t('parameters:paramLink.whyUnknown')
+          : reason === 'read-only' ? t('parameters:paramLink.whyReadOnly')
+          : reason.startsWith('vehicle is armed') ? t('parameters:paramLink.whyArmed')
+          : reason.startsWith('parameters are not loaded') ? t('parameters:paramLink.whyNotLoaded')
+          : t('parameters:paramLink.whyInvalid');
+      if (outcome.rejected.length > 0) {
+        showToast(t('parameters:paramLink.skipped', { names: outcome.rejected.map((r) => `${r.name} (${why(r.reason)})`).join(', ') }), 'error');
+      } else if (!outcome.ok && outcome.reason && outcome.reason !== 'user cancelled' && outcome.applied === undefined) {
+        showToast(t('parameters:paramLink.failed', { reason: why(outcome.reason) }), 'error');
+      }
+    }).catch(() => { /* review timed out: the dialog is already closed */ });
+  }, [paramLink, showToast, t]);
 
   // Load parameters on mount unless a full set is already in hand. Keyed on
   // the download state, not the count: connect-time batch reads leave a few

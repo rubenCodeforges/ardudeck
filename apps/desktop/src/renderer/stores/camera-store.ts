@@ -19,10 +19,12 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import type { SvtQuality } from '../components/camera/svt/svt-terrain';
 import { DEFAULT_SVT_IMAGERY, validImagery, type SvtImagery } from '../components/camera/svt/svt-satellite';
 import { DEFAULT_SVT_BUILDINGS, validBuildings, type SvtBuildings } from '../components/camera/svt/svt-building-sources';
+import { DEFAULT_SVT_3D_TILES_MODE, valid3dTilesMode, type Svt3dTilesMode } from '../components/camera/svt/svt-3d-tiles-sources';
 import {
   type CameraSourceConfig,
   type CameraStreamSession,
   type CameraViewMode,
+  type CameraFeedLayout,
   type CameraRenderMode,
   type OsdLayers,
   type VideoStreamInfoIpc,
@@ -39,6 +41,10 @@ interface CameraState {
   sources: Record<string, CameraSourceConfig>;
   /** The chosen source id per vehicle. */
   selectedByVehicle: Record<string, string>;
+  /** The second feed shown beside or inside the first, per vehicle. */
+  secondaryByVehicle: Record<string, string>;
+  /** How a vehicle with two or more feeds is shown in follow mode. */
+  feedLayout: CameraFeedLayout;
 
   viewMode: CameraViewMode;
   /** Live link numbers over the feed (bitrate, fps, loss). */
@@ -60,6 +66,14 @@ interface CameraState {
   svtFacades: boolean;
   /** Synthetic-vision terrain detail (never the near-field imagery). */
   svtQuality: SvtQuality;
+  /** World-scale 3D Tiles overlay in Synthetic Vision (off by default). */
+  svt3dTilesMode: Svt3dTilesMode;
+  /** Custom OGC 3D Tiles root tileset.json URL (for agency/city models). */
+  svtCustomTilesUrl: string;
+  /** Optional credit/attribution line shown when Custom 3D Tiles are active. */
+  svtCustomTilesAttribution: string;
+  /** Optional vertical fine-tune offset in metres for 3D Tiles alignment (-200..200). */
+  svt3dTilesHeightOffsetM: number;
   /** Pin this window to one vehicle, ignoring the active selection. Null = follow. */
   lockedVehicleKey: string | null;
   osd: OsdLayers;
@@ -83,6 +97,10 @@ interface CameraState {
   updateSource: (id: string, patch: Partial<CameraSourceConfig>) => void;
   removeSource: (id: string) => void;
   setSelectedSource: (vehicleKey: string, sourceId: string | null) => void;
+  setSecondarySource: (vehicleKey: string, sourceId: string | null) => void;
+  /** Exchange the main and second feed of a vehicle. */
+  swapFeeds: (vehicleKey: string) => void;
+  setFeedLayout: (layout: CameraFeedLayout) => void;
 
   setViewMode: (mode: CameraViewMode) => void;
   setRenderMode: (mode: CameraRenderMode) => void;
@@ -93,6 +111,10 @@ interface CameraState {
   setSvtBuildings: (source: SvtBuildings) => void;
   setSvtRoofImagery: (on: boolean) => void;
   setSvtFacades: (on: boolean) => void;
+  setSvt3dTilesMode: (mode: Svt3dTilesMode) => void;
+  setSvtCustomTilesUrl: (url: string) => void;
+  setSvtCustomTilesAttribution: (attribution: string) => void;
+  setSvt3dTilesHeightOffsetM: (offsetM: number) => void;
   setLockedVehicle: (vehicleKey: string | null) => void;
   toggleOsd: (layer: keyof OsdLayers) => void;
   setGridCols: (cols: number) => void;
@@ -113,6 +135,8 @@ export const useCameraStore = create<CameraState>()(
     (set, get) => ({
       sources: {},
       selectedByVehicle: {},
+      secondaryByVehicle: {},
+      feedLayout: 'single',
       viewMode: 'follow',
       showStats: false,
       setShowStats: (showStats) => set({ showStats }),
@@ -124,6 +148,10 @@ export const useCameraStore = create<CameraState>()(
       svtRoofImagery: true,
       svtFacades: true,
       svtQuality: 'medium',
+      svt3dTilesMode: DEFAULT_SVT_3D_TILES_MODE,
+      svtCustomTilesUrl: '',
+      svtCustomTilesAttribution: '',
+      svt3dTilesHeightOffsetM: 0,
       lockedVehicleKey: null,
       osd: { ...DEFAULT_OSD_LAYERS },
       gridCols: 2,
@@ -144,6 +172,7 @@ export const useCameraStore = create<CameraState>()(
             [
               ...Object.values(s.sources).map((src) => src.vehicleKey),
               ...Object.keys(s.selectedByVehicle),
+              ...Object.keys(s.secondaryByVehicle),
               ...Object.keys(s.gimbalByVehicle),
               ...(s.lockedVehicleKey ? [s.lockedVehicleKey] : []),
             ].filter((k) => !live.has(k)),
@@ -162,6 +191,9 @@ export const useCameraStore = create<CameraState>()(
             ),
             selectedByVehicle: Object.fromEntries(
               Object.entries(s.selectedByVehicle).map(([k, v]) => [mapKey(k), v]),
+            ),
+            secondaryByVehicle: Object.fromEntries(
+              Object.entries(s.secondaryByVehicle).map(([k, v]) => [mapKey(k), v]),
             ),
             gimbalByVehicle: Object.fromEntries(
               Object.entries(s.gimbalByVehicle).map(([k, v]) => [mapKey(k), v]),
@@ -209,6 +241,27 @@ export const useCameraStore = create<CameraState>()(
           return { selectedByVehicle: selected };
         }),
 
+      setSecondarySource: (vehicleKey, sourceId) =>
+        set((s) => {
+          const secondary = { ...s.secondaryByVehicle };
+          if (sourceId) secondary[vehicleKey] = sourceId;
+          else delete secondary[vehicleKey];
+          return { secondaryByVehicle: secondary };
+        }),
+
+      swapFeeds: (vehicleKey) =>
+        set((s) => {
+          const main = s.selectedByVehicle[vehicleKey];
+          const second = secondaryFeedId(s, vehicleKey);
+          if (!main || !second) return {};
+          return {
+            selectedByVehicle: { ...s.selectedByVehicle, [vehicleKey]: second },
+            secondaryByVehicle: { ...s.secondaryByVehicle, [vehicleKey]: main },
+          };
+        }),
+
+      setFeedLayout: (feedLayout) => set({ feedLayout }),
+
       setViewMode: (viewMode) => set({ viewMode }),
       setRenderMode: (renderMode) => set({ renderMode }),
       setSyntheticFallback: (syntheticFallback) => set({ syntheticFallback }),
@@ -218,6 +271,11 @@ export const useCameraStore = create<CameraState>()(
       setSvtBuildings: (svtBuildings) => set({ svtBuildings: validBuildings(svtBuildings) }),
       setSvtRoofImagery: (svtRoofImagery) => set({ svtRoofImagery }),
       setSvtFacades: (svtFacades) => set({ svtFacades }),
+      setSvt3dTilesMode: (svt3dTilesMode) => set({ svt3dTilesMode: valid3dTilesMode(svt3dTilesMode) }),
+      setSvtCustomTilesUrl: (svtCustomTilesUrl) => set({ svtCustomTilesUrl: svtCustomTilesUrl.trim() }),
+      setSvtCustomTilesAttribution: (svtCustomTilesAttribution) => set({ svtCustomTilesAttribution: svtCustomTilesAttribution.trim() }),
+      setSvt3dTilesHeightOffsetM: (offsetM) =>
+        set({ svt3dTilesHeightOffsetM: Number.isFinite(offsetM) ? Math.max(-200, Math.min(200, Math.round(offsetM * 10) / 10)) : 0 }),
       setLockedVehicle: (lockedVehicleKey) => set({ lockedVehicleKey }),
       toggleOsd: (layer) => set((s) => ({ osd: { ...s.osd, [layer]: !s.osd[layer] } })),
       setGridCols: (gridCols) => set({ gridCols: Math.max(1, Math.min(4, gridCols)) }),
@@ -256,6 +314,8 @@ export const useCameraStore = create<CameraState>()(
       partialize: (s) => ({
         sources: s.sources,
         selectedByVehicle: s.selectedByVehicle,
+        secondaryByVehicle: s.secondaryByVehicle,
+        feedLayout: s.feedLayout,
         viewMode: s.viewMode,
         showStats: s.showStats,
         renderMode: s.renderMode,
@@ -266,6 +326,10 @@ export const useCameraStore = create<CameraState>()(
         svtRoofImagery: s.svtRoofImagery,
         svtFacades: s.svtFacades,
         svtQuality: s.svtQuality,
+        svt3dTilesMode: s.svt3dTilesMode,
+        svtCustomTilesUrl: s.svtCustomTilesUrl,
+        svtCustomTilesAttribution: s.svtCustomTilesAttribution,
+        svt3dTilesHeightOffsetM: s.svt3dTilesHeightOffsetM,
         osd: s.osd,
         gridCols: s.gridCols,
         gimbalByVehicle: s.gimbalByVehicle,
@@ -280,6 +344,21 @@ if (typeof window !== 'undefined') {
   window.addEventListener('storage', (e) => {
     if (e.key === 'ardudeck-camera') void useCameraStore.persist.rehydrate();
   });
+}
+
+/**
+ * The vehicle's second feed: the one picked for it, else the first other feed
+ * the vehicle has. Null when it has only one, so a single feed never doubles.
+ */
+export function secondaryFeedId(
+  state: Pick<CameraState, 'sources' | 'selectedByVehicle' | 'secondaryByVehicle'>,
+  vehicleKey: string,
+): string | null {
+  const main = state.selectedByVehicle[vehicleKey];
+  if (!main) return null;
+  const picked = state.secondaryByVehicle[vehicleKey];
+  if (picked && picked !== main && state.sources[picked]?.vehicleKey === vehicleKey) return picked;
+  return Object.values(state.sources).find((src) => src.vehicleKey === vehicleKey && src.id !== main)?.id ?? null;
 }
 
 export function sourcesForVehicle(state: CameraState, vehicleKey: string): CameraSourceConfig[] {

@@ -89,7 +89,10 @@
     "sortLastModified": "Last Modified",
     "tabMissions": "Missions",
     "tabProjects": "Projects",
-    "tabSurveyAreas": "Survey areas"
+    "tabSurveyAreas": "Survey areas",
+    "noProject": "No project",
+    "groupCount_one": "{{count}} mission",
+    "groupCount_other": "{{count}} missions"
   },
   "projectsBrowser": {
     "copyFromBackup": "copy from backup",
@@ -104,7 +107,9 @@
     "summary": "{{areas}} areas · {{missions}} missions",
     "surveyAreas": "Survey areas",
     "waypointsOnly": "waypoints only",
-    "wpCount": "{{count}} WPs"
+    "wpCount": "{{count}} WPs",
+    "allAreas": "Show all {{count}} survey areas",
+    "fewerAreas": "Show fewer"
   },
   "relativeDate": {
     "daysAgo": "{{n}}d ago",

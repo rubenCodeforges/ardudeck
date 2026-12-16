@@ -46,6 +46,7 @@ import { TemplateGallery } from './TemplateGallery';
 import { TileInspector } from './TileInspector';
 import { HudGuide } from './HudGuide';
 import { SonarSetupCard } from './SonarSetupCard';
+import { AndroidRadioPanel } from './AndroidRadioPanel';
 
 /**
  * Radio HUD studio: configure the ArduDeck EdgeTX widget, arrange its tiles
@@ -1928,6 +1929,13 @@ function loadPersistedStudio(): PersistedStudio | null {
 }
 
 export function RadioHudView() {
+  const [radioOs, setRadioOsState] = useState<'edgetx' | 'android'>(() => {
+    try { return localStorage.getItem('radio-hud.os') === 'android' ? 'android' : 'edgetx'; } catch { return 'edgetx'; }
+  });
+  const setRadioOs = (os: 'edgetx' | 'android') => {
+    setRadioOsState(os);
+    try { localStorage.setItem('radio-hud.os', os); } catch { /* per-viewer choice only */ }
+  };
   const { t } = useTranslation();
   const persisted = useMemo(loadPersistedStudio, []);
   const [cfg, setCfg] = useState<HudCfg>(persisted?.cfg ?? DEFAULT_CFG);
@@ -2812,7 +2820,22 @@ export function RadioHudView() {
           </svg>
           <h1 className="text-xl font-semibold text-content">{t('radio-hud:radioHudView.title')}</h1>
           <span className="text-xs text-content-secondary">{t('radio-hud:radioHudView.subtitle')}</span>
+          <div role="radiogroup" aria-label={t('radio-hud:android.osLabel')} data-tour="hud-os" className="ml-auto flex rounded-lg border border-subtle bg-surface p-0.5 text-xs">
+            {(['edgetx', 'android'] as const).map((os) => (
+              <button
+                key={os}
+                type="button"
+                role="radio"
+                aria-checked={radioOs === os}
+                onClick={() => setRadioOs(os)}
+                className={`rounded-md px-3 py-1 transition-colors ${radioOs === os ? 'bg-surface-raised font-medium text-content shadow-sm' : 'text-content-secondary hover:text-content'}`}
+              >
+                {os === 'edgetx' ? 'EdgeTX' : 'Android' /* i18n-exempt: brand */}
+              </button>
+            ))}
+          </div>
         </div>
+        {radioOs === 'android' ? <div className="h-3" /> : (
         <div {...ui('tabs')} role="tablist" className="mt-3 flex gap-1">
           {(['editor', 'guide'] as const).map((id) => (
             <button
@@ -2830,10 +2853,13 @@ export function RadioHudView() {
             </button>
           ))}
         </div>
+        )}
       </div>
 
       <div className="flex-1 overflow-auto">
-        {tab === 'guide' && !isBw ? (
+        {radioOs === 'android' ? (
+          <AndroidRadioPanel />
+        ) : tab === 'guide' && !isBw ? (
           <HudGuide renderState={(state) => (
             <div style={{ height: SCREEN_H * guideScale }}>
               <div style={{ transform: `scale(${guideScale})`, transformOrigin: 'top left', width: SCREEN_W, height: SCREEN_H }}>
@@ -2999,6 +3025,7 @@ export function RadioHudView() {
       </div>
 
       {/* fixed action footer: status left, the one action right, clear of the cargo dock */}
+      {radioOs === 'edgetx' && (
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-subtle bg-surface-input py-3 pl-6 pr-48">
         <div className="min-w-[180px] flex-1 text-xs">
           {applyError ? (
@@ -3041,6 +3068,7 @@ export function RadioHudView() {
           {confirmApply ? t('radio-hud:radioHudView.overwriteConfirm', { target: applyTarget || t('radio-hud:radioHudView.everyModel') }) : applyLabel}
         </button>
       </div>
+      )}
 
       {gallery && (
         <TemplateGallery

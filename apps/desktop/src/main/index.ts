@@ -21,6 +21,7 @@ import { setupDeepLinks, handleStartupArgs, flushPendingDeepLink, deliverDeepLin
 import { initWindowManager, restoreDetachedWindows, setupWindowManagerIpc, getMainFullScreen, setMainFullScreen, registerSecondaryWindow } from './window-manager.js';
 import { createSplashWindow, splashSetStatus, closeSplash } from './splash-window.js';
 import { initMainI18n, setupI18nIpc } from './i18n-main.js';
+import { setupHidPermissions } from './input/hid-permissions.js';
 import { Worker } from 'node:worker_threads';
 import Store from 'electron-store';
 import { registerArduDeckDialect } from '@ardudeck/mavlink-ts';
@@ -425,6 +426,7 @@ app.whenReady().then(() => {
   // Must run before the first BrowserWindow exists: creating a session is
   // what triggers the Safe Storage keychain read on macOS.
   maybeShowKeychainNotice();
+  setupHidPermissions();
 
   // Instant branded launch card; covers the gap while the renderer boots hidden.
   const splash = isDesktopSurface ? null : createSplashWindow();

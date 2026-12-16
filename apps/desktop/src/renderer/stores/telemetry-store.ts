@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { ORIENTATION_DOWN, type DistanceSensorData, type EkfStatusData, type TelemetryState, type AttitudeData, type PositionData, type GpsData, type BatteryData, type BatteryInstanceData, type VfrHudData, type WindData, type FlightState, type RcChannelsData, type RadioStatusData, type SensorHealth, type NavControllerData, type GuidedTargetData, type RpmData } from '../../shared/telemetry-types';
+import { ORIENTATION_DOWN, type DistanceSensorData, type EkfStatusData, type FcHomeData, type TelemetryState, type AttitudeData, type PositionData, type GpsData, type BatteryData, type BatteryInstanceData, type VfrHudData, type WindData, type FlightState, type RcChannelsData, type RadioStatusData, type SensorHealth, type NavControllerData, type GuidedTargetData, type RpmData } from '../../shared/telemetry-types';
 import type { VibrationData, EscTelemetryData, ServoOutputData } from '../../shared/motor-test-types';
 
 /** Batch telemetry update - all fields optional */
@@ -27,6 +27,7 @@ export interface TelemetryBatch {
   /** DISTANCE_SENSOR readings this batch, keyed by orientation. */
   distanceSensors?: Record<number, Omit<DistanceSensorData, 'receivedAt'>>;
   ekf?: EkfStatusData;
+  fcHome?: FcHomeData;
   /** Source vehicle key, tagged by the main process for per-vehicle routing. */
   __vehicleKey?: string;
 }
@@ -99,6 +100,7 @@ const initialState: TelemetryState = {
   rangefinder: null,
   proximity: {},
   ekf: null,
+  fcHome: null,
   armedAt: null,
 };
 
@@ -190,6 +192,7 @@ export const useTelemetryStore = create<TelemetryStore>((set, get) => ({
       updates.ekf = batch.ekf;
       updates.lastEkf = now;
     }
+    if (batch.fcHome) updates.fcHome = batch.fcHome;
     if (batch.rcChannels) {
       updates.rcChannels = batch.rcChannels;
       updates.lastRcChannels = now;

@@ -338,12 +338,20 @@ export function OutputsStep({ vehicle, answers, setAnswers, read }: StepProps) {
   const air = answers.airframe ?? 'normal';
   const ailerons = (air === 'normal' || air === 'vtail' || air === 'invv') && !(answers.extras ?? []).includes('flaperon') && answers.vtolType !== 'tail';
   const yLead = answers.aileronY !== false;
+  const elevatorY = answers.elevatorY !== false;
+  const elevators = air === 'normal' || air === 'three';
   return (
     <div className="space-y-4">
       {ailerons && (
         <div className="grid grid-cols-2 gap-2">
           <Pick picto="aileron.y" label={t(`${K}.aileron.y.label`)} hint={t(`${K}.aileron.y.hint`)} on={yLead} onClick={() => setAnswers({ ...answers, aileronY: true })} />
           <Pick picto="aileron.two" label={t(`${K}.aileron.two.label`)} hint={t(`${K}.aileron.two.hint`)} on={!yLead} onClick={() => setAnswers({ ...answers, aileronY: false })} />
+        </div>
+      )}
+      {elevators && (
+        <div className="grid grid-cols-2 gap-2">
+          <Pick picto="elevator.y" label={t(`${K}.elevator.y.label`)} hint={t(`${K}.elevator.y.hint`)} on={elevatorY} onClick={() => setAnswers({ ...answers, elevatorY: true })} />
+          <Pick picto="elevator.two" label={t(`${K}.elevator.two.label`)} hint={t(`${K}.elevator.two.hint`)} on={!elevatorY} onClick={() => setAnswers({ ...answers, elevatorY: false })} />
         </div>
       )}
       <OutputsTable rows={rows} read={read} />

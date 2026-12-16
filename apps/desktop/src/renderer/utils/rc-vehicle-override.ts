@@ -18,12 +18,14 @@ export function packStickChannels(channels: number[], fns: RcFunctionMap): numbe
 }
 
 export function packOverrideChannels(channels: number[], mapping: ChannelMap[]): number[] {
+  return packDrivenChannels(channels, mapping.map((m) => m.source.kind !== 'none'));
+}
+
+export function packDrivenChannels(channels: number[], driven: readonly boolean[]): number[] {
   const out = new Array<number>(OVERRIDE_CHANNELS).fill(OVERRIDE_IGNORE);
   for (let i = 0; i < OVERRIDE_CHANNELS; i++) {
-    const map = mapping[i];
-    if (!map || map.source.kind === 'none') continue;
     const pwm = channels[i];
-    if (pwm === undefined) continue;
+    if (!driven[i] || pwm === undefined) continue;
     out[i] = Math.max(800, Math.min(2200, Math.round(pwm)));
   }
   return out;

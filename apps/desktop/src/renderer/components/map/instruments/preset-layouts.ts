@@ -288,6 +288,7 @@ const SWARM_COCKPIT: InstrumentLayoutSnapshot = {
     'fleet-separation': true,
     'fleet-ops': true,
     'fleet-radar': true,
+    vision: true,
   },
   scale: { 'group:d5': 0.8 },
   opacity: 1,
@@ -313,6 +314,7 @@ const SWARM_COCKPIT: InstrumentLayoutSnapshot = {
     'instrument:group:d1': { ax: 'right', ay: 'top', dx: 64, dy: 56, v: 4 },
     'instrument:group:d2': { ax: 'left', ay: 'top', dx: 0, dy: 64, v: 4 },
     'instrument:group:d3': { ax: 'center', ay: 'top', dx: -13.5, dy: 0, v: 4 },
+    'instrument:vision': { ax: 'right', ay: 'bottom', dx: 260, dy: 150, v: 4 },
   },
 };
 

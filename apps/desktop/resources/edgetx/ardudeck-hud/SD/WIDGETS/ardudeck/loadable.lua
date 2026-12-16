@@ -1349,22 +1349,27 @@ end
 -- ===================== driving and diving instruments =====================
 local function kmh(ms) return ms * 3.6 end
 
--- Arc made of short segments (0 deg = up, clockwise); no arc call on every EdgeTX build.
+-- Ring arc made of filled segments (0 deg = up, clockwise); no arc call on every EdgeTX build.
+-- Two triangles per 6 deg step whatever the thickness: a stack of 1 px arcs costs a line per
+-- pixel of thickness per step and ran the widget into the CPU limit on 800x480 radios.
 local function arc(cx, cy, r, a0, a1, thick, color)
-  if a1 <= a0 then return end
+  if a1 <= a0 or thick < 1 then return end
+  local ri = r - thick + 1
   local step = 6
-  for k = 0, thick - 1 do
-    local rr = r - k
-    local px, py
-    local a = a0
-    while true do
-      local rad = math.rad(a)
-      local qx, qy = cx + math.sin(rad) * rr, cy - math.cos(rad) * rr
-      if px then lcd.drawLine(px, py, qx, qy, SOLID, color) end
-      px, py = qx, qy
-      if a >= a1 then break end
-      a = math.min(a1, a + step)
+  local a = a0
+  local s, c = math.sin(math.rad(a)), math.cos(math.rad(a))
+  local ox, oy, ix, iy = cx + s * r, cy - c * r, cx + s * ri, cy - c * ri
+  while a < a1 do
+    a = math.min(a1, a + step)
+    s, c = math.sin(math.rad(a)), math.cos(math.rad(a))
+    local ox2, oy2, ix2, iy2 = cx + s * r, cy - c * r, cx + s * ri, cy - c * ri
+    if thick == 1 then
+      lcd.drawLine(ox, oy, ox2, oy2, SOLID, color)
+    else
+      lcd.drawFilledTriangle(ox, oy, ox2, oy2, ix2, iy2, color)
+      lcd.drawFilledTriangle(ox, oy, ix2, iy2, ix, iy, color)
     end
+    ox, oy, ix, iy = ox2, oy2, ix2, iy2
   end
 end
 

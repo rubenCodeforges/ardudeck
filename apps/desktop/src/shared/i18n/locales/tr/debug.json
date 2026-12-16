@@ -18,5 +18,30 @@
     "msgs_other": "{{count}} mesaj",
     "noLogEntries": "Günlük kaydı yok",
     "noMessages": "Otopilottan mesaj yok"
+  },
+  "logExport": {
+    "exportJson": "JSON dışa aktar",
+    "exportJsonTip": "Bu listeyi bir hata raporuna eklemek için JSON dosyası olarak kaydet",
+    "titleApp": "Uygulama günlüğünü dışa aktar",
+    "titleFc": "FC mesajlarını dışa aktar",
+    "count_one": "{{count}} kayıt",
+    "count_other": "{{count}} kayıt",
+    "intro": "Kaydetmeden önce ArduDeck dosyadan özel verileri kaldırır:",
+    "found": "{{count}} bulundu",
+    "noneFound": "bulunamadı",
+    "scrub": "Özel verileri kaldır (önerilir)",
+    "keepWarning": "Dosya yukarıda listelenen her şeyi içerir. Yalnızca özel olarak paylaşın, asla herkese açık bir issue'da değil.",
+    "export": "Dışa aktar",
+    "saved": "{{path}} konumuna kaydedildi",
+    "rules": {
+      "coordinates": "Konumlar (koordinatlar, ev konumu)",
+      "homePaths": "Klasör yollarındaki kullanıcı adınız",
+      "ipAddresses": "IP adresleri",
+      "emails": "E-posta adresleri",
+      "passwords": "Parolalar, anahtarlar ve belirteçler",
+      "serials": "Seri numaraları",
+      "hardwareAddresses": "Donanım adresleri (MAC, Bluetooth)"
+    },
+    "kept": "Parametreler, uçuş modları, yazılım ve hata mesajları dosyada kalır. Herkese açık paylaşmadan önce kontrol edin."
   }
 }

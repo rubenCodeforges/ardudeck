@@ -33,14 +33,19 @@ import { MeshNodePanel } from './panels/MeshNodePanel';
 import { Trans, useTranslation } from 'react-i18next';
 import { ui } from '../ui/ui-hooks';
 import type { MeshNodeFound } from '../../../shared/ipc-channels';
+import { useNavigationStore } from '../../stores/navigation-store';
+import { useInstrumentDisplayStore } from '../../stores/instrument-display-store';
+import { DisplaysSettings } from '../instrument-displays/DisplaysSettings';
+import { DISPLAYS_ENABLED } from '../instrument-displays/enabled';
 
 // ─── Tab types ──────────────────────────────────────────────────────────────
 
-type CompanionTab = 'store' | 'dronebridge' | 'dashboard';
+type CompanionTab = 'store' | 'dronebridge' | 'displays' | 'dashboard';
 
 const TAB_ITEMS: Array<{ id: CompanionTab; labelKey: string; icon: string }> = [
   { id: 'store', labelKey: 'companion:dashboard.tabTemplates', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
   { id: 'dronebridge', labelKey: 'companion:dashboard.tabDroneBridge', icon: 'M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0' },
+  ...(DISPLAYS_ENABLED ? [{ id: 'displays' as const, labelKey: 'displays:settings.tab', icon: 'M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' }] : []),
   { id: 'dashboard', labelKey: 'companion:dashboard.tabDashboard', icon: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z' },
 ];
 
@@ -1013,10 +1018,22 @@ export function CompanionDashboard() {
   const setDroneBridgeIp = useCompanionStore((s) => s.setDroneBridgeIp);
 
   // Default to Store tab when nothing is connected, Dashboard when agent is connected
-  const defaultTab: CompanionTab = connectionState.state === 'connected' ? 'dashboard'
+  const scrollTarget = useNavigationStore((s) => s.scrollTarget);
+  // A development run may have saved displays in the profile an installed ArduDeck uses.
+  const hasDisplays = useInstrumentDisplayStore((s) => s.displays.length > 0) && DISPLAYS_ENABLED;
+  const defaultTab: CompanionTab = DISPLAYS_ENABLED && scrollTarget === 'displays' ? 'displays'
+    : connectionState.state === 'connected' ? 'dashboard'
     : droneBridgeIp ? 'dronebridge'
+    : hasDisplays ? 'displays'
     : 'store';
   const [activeTab, setActiveTab] = useState<CompanionTab>(defaultTab);
+
+  // Deep link from the display toast, the setup wizard and the send button
+  useEffect(() => {
+    if (scrollTarget !== 'displays') return;
+    if (DISPLAYS_ENABLED) setActiveTab('displays');
+    useNavigationStore.getState().clearScrollTarget();
+  }, [scrollTarget]);
 
   // Called by CompanionStoreTab after a successful ESP32 flash
   const handleFlashComplete = useCallback((templateId: string, apIp?: string) => {
@@ -1033,6 +1050,7 @@ export function CompanionDashboard() {
       <div className="flex-1 overflow-hidden">
         {activeTab === 'store' && <CompanionStoreTab onFlashComplete={handleFlashComplete} />}
         {activeTab === 'dronebridge' && <DroneBridgeTab />}
+        {DISPLAYS_ENABLED && activeTab === 'displays' && <div className="h-full overflow-y-auto p-6"><DisplaysSettings /></div>}
         {activeTab === 'dashboard' && <DashboardTab />}
       </div>
     </div>

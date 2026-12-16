@@ -10,6 +10,8 @@ import { t } from '../../shared/i18n/index.js';
 export const CENTRE_TOLERANCE_US = 60;
 /** PWM an idle throttle may sit above its end stop. */
 export const IDLE_TOLERANCE_US = 80;
+/** PWM a throttle may sit from the middle when taking over in the air. */
+export const HOVER_TOLERANCE_US = 150;
 /** A live radio value outside this is a failsafe or a dead receiver, not a stick. */
 const RADIO_PLAUSIBLE: [number, number] = [900, 2100];
 
@@ -41,6 +43,8 @@ export interface HandoverContext {
   param: (name: string) => number | undefined;
   /** What the vehicle's own radio sends right now (index 0 = CH1), or null when none is live. */
   liveRc: readonly number[] | null;
+  /** Flying right now: an idle throttle would drop it, so the stick has to be in the middle instead. */
+  airborne?: boolean;
   /** Per-channel override from the mapping (index 0 = CH1). */
   safeAt: readonly (SafeAt | undefined)[];
 }
@@ -89,6 +93,7 @@ export function handoverTargets(ctx: HandoverContext, channelCount = 16): Channe
     if (radio) { out.push(near(ctx.liveRc![ch - 1]!, 'radio')); continue; }
     if (role !== 'throttle') { out.push(near(l.trim, 'centre')); continue; }
     if (reversibleThrottle(ctx.vehicleClass, ctx.param)) { out.push(near(l.trim, 'zeroThrust')); continue; }
+    if (ctx.airborne) { out.push({ channel: ch, role, basis: 'centre', mode: 'near', pwm: (l.min + l.max) / 2, tolerance: HOVER_TOLERANCE_US }); continue; }
     out.push(l.reversed
       ? { channel: ch, role, basis: 'idle', mode: 'atLeast', pwm: l.max - IDLE_TOLERANCE_US, tolerance: IDLE_TOLERANCE_US }
       : { channel: ch, role, basis: 'idle', mode: 'atMost', pwm: l.min + IDLE_TOLERANCE_US, tolerance: IDLE_TOLERANCE_US });
@@ -128,7 +133,9 @@ function wantText(target: ChannelTarget): string {
 
 /** Is it safe to hand the sticks over right now, given what the joystick would send on each channel? */
 export function checkHandover(ctx: HandoverContext, sent: (channel: number) => number | null): ControlCheck {
-  const targets = handoverTargets(ctx);
+  // Steering and throttle are all a car or boat needs; a channel nobody drives is never sent, so it stays with its own radio.
+  const optional = (target: ChannelTarget): boolean => ctx.vehicleClass === 'rover' && (target.role === 'pitch' || target.role === 'yaw');
+  const targets = handoverTargets(ctx).filter((target) => !optional(target) || sent(target.channel) !== null);
   const channels: ChannelVerdict[] = targets.map((target) => {
     const pwm = sent(target.channel);
     return { target, pwm, ok: pwm !== null && targetMet(target, pwm) };

@@ -22,13 +22,14 @@ export const RC_MID = 1500;
 export const RC_MAX = 2000;
 
 /** Where a channel's value comes from on the HID device. */
+/** `device` is the input device key (vendor:product); absent means the primary device. */
 export type ChannelSource =
   | { kind: 'none' }
-  | { kind: 'axis'; index: number }
+  | { kind: 'axis'; index: number; device?: string }
   /** Two-position switch reported as a button: released low, pressed high. */
-  | { kind: 'button'; index: number }
+  | { kind: 'button'; index: number; device?: string }
   /** Three-position switch as a pair of buttons; neither pressed is centre. */
-  | { kind: 'button3'; low: number; high: number };
+  | { kind: 'button3'; low: number; high: number; device?: string };
 
 export interface ChannelMap {
   source: ChannelSource;
@@ -41,6 +42,23 @@ export interface ChannelMap {
   expo: number;
   /** Where this channel must rest before a handover; absent = let the vehicle decide. */
   safeAt?: 'auto' | 'centre' | 'low' | 'high' | 'any';
+  /** Endpoint scale, 0.3 to 1. Absent = full travel. */
+  rate?: number;
+}
+
+/** Measured travel of one physical axis, in raw -1..1 units. */
+export interface AxisCalibration {
+  min: number;
+  center: number;
+  max: number;
+}
+
+/** Raw axis to -1..1 through its measured ends and rest point; uncalibrated axes pass through. */
+export function calibrateAxis(raw: number, cal: AxisCalibration | undefined): number {
+  if (!cal) return raw;
+  const span = raw >= cal.center ? cal.max - cal.center : cal.center - cal.min;
+  if (span < 1e-3) return 0;
+  return Math.min(1, Math.max(-1, (raw - cal.center) / span));
 }
 
 export function defaultChannelMap(): ChannelMap {
@@ -82,7 +100,7 @@ export function shapeAxis(raw: number, map: ChannelMap): number {
     const s = Math.sign(v);
     v = s * ((Math.abs(v) - map.deadband) / Math.max(1e-3, 1 - map.deadband));
   }
-  v = applyExpo(v, map.expo);
+  v = applyExpo(v, map.expo) * Math.min(1, Math.max(0.3, map.rate ?? 1));
   if (map.reverse) v = -v;
   return Math.min(1, Math.max(-1, v + map.trim));
 }

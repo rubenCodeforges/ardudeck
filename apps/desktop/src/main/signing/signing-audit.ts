@@ -40,10 +40,25 @@ export { verifyAuditChain } from './signing-audit-chain.js';
 // oldest entries; verification runs from the first retained entry forward.
 const MAX_ENTRIES = 5000;
 
-const auditStore = new Store<{ entries: SigningAuditEntry[]; nextSeq: number }>({
+const auditStore = new Store<{ entries: SigningAuditEntry[]; nextSeq: number; hashedFingerprintsFromSeq?: number }>({
   name: 'mavlink-signing-audit',
   defaults: { entries: [], nextSeq: 1 },
 });
+
+// Entries recorded before this seq carry fingerprints made of raw key bytes.
+// They stay untouched in the store (the hash chain covers them) and are shown
+// as KEY_REDACTED wherever the log leaves the store.
+if (auditStore.get('hashedFingerprintsFromSeq') === undefined) {
+  auditStore.set('hashedFingerprintsFromSeq', auditStore.get('nextSeq'));
+}
+
+export const LEGACY_FINGERPRINT_REDACTED = '[KEY_REDACTED]';
+
+/** Copies of the entries with pre-hash fingerprints replaced; the stored entries are not changed. */
+export function redactLegacyFingerprints(entries: SigningAuditEntry[]): SigningAuditEntry[] {
+  const from = auditStore.get('hashedFingerprintsFromSeq') ?? 1;
+  return entries.map((e) => (e.fingerprint && e.seq < from ? { ...e, fingerprint: LEGACY_FINGERPRINT_REDACTED } : e));
+}
 
 export interface RecordSigningEventInput {
   event: SigningAuditEvent;
@@ -117,6 +132,7 @@ const SCOPE_STATEMENT = [
   'MAVLink-2 signing provides packet authentication, not encryption. Telemetry payloads are not confidential on the wire.',
   'A direct USB / serial connection to the autopilot bypasses signing entirely. Signing protects network and radio links.',
   'The audit log is tamper-evident (SHA-256 hash chain) but stored locally; it is not a tamper-proof external ledger.',
+  'Key fingerprints in entries recorded by older ArduDeck versions contained key bytes and are exported as [KEY_REDACTED]. The chain was verified on the stored entries before that replacement, so those entries will not re-hash from this file.',
 ];
 
 /** Assemble the machine-readable evidence pack. */
@@ -129,7 +145,7 @@ export function buildEvidencePack(ctx: EvidencePackContext): EvidencePack {
     connection: ctx.connection,
     posture: ctx.posture,
     chain: verifyAuditChain(auditLog),
-    auditLog,
+    auditLog: redactLegacyFingerprints(auditLog),
     scope: SCOPE_STATEMENT,
   };
 }

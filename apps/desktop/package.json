@@ -156,6 +156,14 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "../../hardware/esp32-display",
+        "to": "esp32-display",
+        "filter": [
+          "dist/ardudeck-display-*.bin",
+          "housings/**/*"
+        ]
       }
     ],
     "files": [
@@ -171,7 +179,8 @@
           "detect-libc/**",
           "node-addon-api/**",
           "debug/**",
-          "ms/**"
+          "ms/**",
+          "usb/**"
         ]
       }
     ],

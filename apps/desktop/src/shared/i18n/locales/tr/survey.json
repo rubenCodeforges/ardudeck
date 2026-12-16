@@ -127,7 +127,7 @@
       "plane": "Uçak",
       "planeDesc": "Sabit kanat: şeritler taşma alır, keskin kıvrımlarda yarış pisti dönüşü yapar"
     },
-    "corridorOvershootHint": "Dönmeden önce her şerit sonunun bu kadar ötesine uçar; böylece dönüş haritalanan hattın dışında olur. Kavşaklara dokunulmaz. Aşağıdaki dönüş waypoint'lerinin boyutunu da belirler.",
+    "corridorOvershootHint": "Dönmeden önce her şerit sonunun bu kadar ötesine uçar, böylece dönüş haritalanan hattın dışında olur. Kavşaklara dokunulmaz. Giriş hattı varsa ilk hattan önce eklenmez, son hat da çıkış uzatmasıyla biter.",
     "corridorWidthM": "Koridor genişliği (m)",
     "crosshatchOffsetHint": "Dik geçiş, daha iyi fotogrametri için {{altitude}} (+{{offset}}%) irtifada uçulur.",
     "crosshatchSameAlt": "Her iki geçiş aynı irtifada. İkinci geçişi daha yüksekte uçurmak için artır.",
@@ -296,7 +296,13 @@
     "tieLinesOff": "Kapalı. Manyetometre taramaları genellikle her 5 ila 10 hatta bir tane ekler.",
     "surveyNamePrefix": "Tarama",
     "sectionWord": "Bölüm",
-    "flightWord": "Uçuş"
+    "flightWord": "Uçuş",
+    "exitExtension": "Çıkış uzatması",
+    "exitExtensionHint": "Uçağın son hattan sonra ne kadar düz devam edeceği. 0 taramayı hat üzerinde bitirir.",
+    "turnLoopDistance": "Döngü mesafesi",
+    "turnLoopUseParams": "Çizilmiş yarış pisti yerine P2 ve P3 kullan",
+    "turnLoopUseParamsHint": "Kırılma noktası döngü mesafesini geçiş mesafesi (P3), sonraki nokta kabul yarıçapı (P2) olarak alır; uçak kırılmayı geçer ve erken döner. Yalnızca ArduPlane, en fazla {{max}} m.",
+    "turnLoopDistanceHint": "Her yarış pisti döngüsünün, uçak geri dönmeden önce keskin bir dönüşü ne kadar geçeceği."
   },
   "surveyMapOverlay": {
     "clickToAddControlPoint": "Kontrol noktası eklemek için tıkla",

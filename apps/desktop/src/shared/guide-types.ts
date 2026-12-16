@@ -75,6 +75,22 @@ export interface MapGuide {
   vehicle?: string;
   /** Symbol drawn in a marker's pin; absent = a plain pin. */
   icon?: MarkerIcon;
+  /** Pin this marker on terrain in Synthetic Vision and Live camera overlays. */
+  showInVision?: boolean;
+  /** Take-off / landing line: leave out the extended centreline in Vision. */
+  hideCenterline?: boolean;
+  /** The one guide the HUD navigates to (approach, cross-track or area edge). */
+  activeGuide?: boolean;
+  /** Take-off / landing line: land toward the first point instead of away from it. */
+  landingReverse?: boolean;
+  /** Take-off / landing line: glide path angle, degrees. Absent = 3. */
+  glidePathDeg?: number;
+  /** Take-off / landing line: published designators, [landing toward the last point, the reverse]. */
+  runwayIdents?: [string, string];
+  /** Take-off / landing line: approach shape. Absent = from the vehicle (plane glide, QuadPlane vtol, copter vertical). */
+  approachProfile?: ApproachProfile;
+  /** Take-off / landing line: strip width drawn in Vision, metres. Absent = 10. */
+  runwayWidthM?: number;
 }
 
 /** A single dropped point, as opposed to a set of surveyed points or a shape. */
@@ -122,6 +138,11 @@ function newId(): string {
     : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+export type ApproachProfile = 'glide' | 'vtol' | 'vertical';
+export const APPROACH_PROFILES: ApproachProfile[] = ['glide', 'vtol', 'vertical'];
+
+export const RUNWAY_IDENT = /^(0?[1-9]|[12]\d|3[0-6])[LRC]?$/;
+
 /** Guides read from a project file or a shared package are untrusted: keep only well-formed fields. */
 export function sanitizeGuides(raw: unknown): MapGuide[] {
   if (!Array.isArray(raw)) return [];
@@ -162,6 +183,16 @@ export function sanitizeGuides(raw: unknown): MapGuide[] {
     const vehicle = text(g.vehicle, GUIDE_LIMITS.name);
     if (vehicle) guide.vehicle = vehicle;
     if (isMarkerIcon(g.icon) && g.icon !== 'pin') guide.icon = g.icon;
+    if (g.showInVision === true) guide.showInVision = true;
+    if (g.hideCenterline === true) guide.hideCenterline = true;
+    if (g.activeGuide === true) guide.activeGuide = true;
+    if (g.landingReverse === true) guide.landingReverse = true;
+    if (finite(g.glidePathDeg) && g.glidePathDeg >= 1 && g.glidePathDeg <= 15) guide.glidePathDeg = g.glidePathDeg;
+    if (APPROACH_PROFILES.includes(g.approachProfile as ApproachProfile)) guide.approachProfile = g.approachProfile as ApproachProfile;
+    if (finite(g.runwayWidthM) && g.runwayWidthM >= 2 && g.runwayWidthM <= 100) guide.runwayWidthM = g.runwayWidthM;
+    if (Array.isArray(g.runwayIdents) && g.runwayIdents.length === 2 && g.runwayIdents.every((x) => typeof x === 'string' && RUNWAY_IDENT.test(x))) {
+      guide.runwayIdents = [g.runwayIdents[0] as string, g.runwayIdents[1] as string];
+    }
     out.push(guide);
   }
   return out;

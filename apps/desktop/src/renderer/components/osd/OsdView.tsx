@@ -52,6 +52,39 @@ function hudValuesFromDemo(d: DemoTelemetry): FighterHudValues {
     mode: d.flightMode, armed: d.isArmed, distance: d.distance, homeDirection: d.homeDirection,
     gForce: d.gForce, gpsSats: d.gpsSats, hdop: 0.8, lat: d.latitude, lon: d.longitude,
     windSpeed: d.windSpeed,
+    accelMs2: 1.4,
+    speedTrendMs: 6.5,
+    wpTarget: {
+      label: 'WP 3', // i18n-exempt: HUD aviation waypoint designation
+      bearingRel: 8,
+      elevation: 2,
+      distanceM: 420,
+      eteSec: 26,
+      altDeltaM: 15,
+    },
+    contacts: [
+      {
+        key: 'demo-adsb',
+        label: 'DLH402',
+        bearingRel: -16,
+        elevation: 4,
+        distanceM: 2800,
+        altDeltaM: 160,
+        verticalRateMps: 3.2,
+        kind: 'adsb',
+        threat: 'warn',
+      },
+      {
+        key: 'demo-swarm',
+        label: 'SYS 2', // i18n-exempt: MAVLink system id callsign
+        bearingRel: 19,
+        elevation: -2,
+        distanceM: 145,
+        altDeltaM: -8,
+        kind: 'swarm',
+        leader: true,
+      },
+    ],
   };
 }
 

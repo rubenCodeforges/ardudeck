@@ -270,6 +270,141 @@
         "title": "Wechseln ohne zu trennen",
         "body": "Fokussieren Sie jederzeit ein anderes Fahrzeug. Die anderen bleiben verbunden und senden im Hintergrund weiter."
       }
+    },
+    "sitlEnvironment": {
+      "title": "Wetter und Akku für SITL",
+      "blurb": "Wind, Turbulenz und Akku ändern sich live, egal welche Physik dein SITL nutzt.",
+      "physics": {
+        "title": "Welche Physik läuft",
+        "body": "Das Panel folgt der laufenden Simulation: <b>ArduPilot-Physik</b> nutzt SIM_WIND- und SIM_BATT-Parameter, <b>ArduDeck-Physik</b> nimmt Live-Befehle. Wirkungslose Regler werden ausgeblendet."
+      },
+      "windDial": {
+        "title": "Windrichtung ziehen",
+        "body": "Am Ring ziehen, um die Windrichtung zu setzen. Der Winkel ist dein Kurs, so ist Seitenwind sofort lesbar; Beaufort und Seitenwind stehen darunter."
+      },
+      "presets": {
+        "title": "Wetter mit einem Tipp",
+        "body": "Windstill, Brise, Böig und Sturm setzen Geschwindigkeit und Turbulenz zusammen. Jede andere Mischung zeigt Eigene."
+      },
+      "readback": {
+        "title": "Wirkung sehen",
+        "body": "Das ist der Wind, den der Flugcontroller aus seinem Flug schätzt, so siehst du, dass die Einstellung ankommt."
+      },
+      "battery": {
+        "title": "Akku unter Last",
+        "body": "Live-Spannung mit Einbruch, Zellspannung, Strom und Restzeit. Der Regler setzt die volle Akkuspannung (oder fixiert sie bei ArduDeck-Physik)."
+      }
+    },
+    "visionTerrain": {
+      "title": "Geländewarnung in Vision",
+      "blurb": "Vision schaut entlang deines Flugwegs voraus und warnt vor ansteigendem Gelände.",
+      "alerts": {
+        "title": "TERRAIN AHEAD und PULL UP",
+        "body": "Vision projiziert deinen Kurs 30 Sekunden voraus über das Gelände. <b>TERRAIN AHEAD</b> (gelb) heißt, der Weg nähert sich dem Boden; <b>PULL UP</b> (rot, blinkend) heißt Aufprall in 15 Sekunden.",
+        "body2": "Gelände auf oder über deiner Höhe wird rot getönt. Landemodi und Schweben bleiben still."
+      }
+    },
+    "markerCard": {
+      "title": "Markerfarben und ROI",
+      "blurb": "Marker einfärben und das Fahrzeug darauf ausrichten.",
+      "colors": {
+        "title": "Farbe wählen",
+        "body": "Wähle eine Farbe aus der Reihe oder <b>+</b> für jede Farbe."
+      },
+      "actions": {
+        "title": "Fliegen, Zoom, ROI",
+        "body": "<b>Hierher fliegen</b> schickt das Fahrzeug. Aktionen aus Cargos wie <b>Set ROI</b> erscheinen hier; das aktive ROI zeigt sich auf der Karte und der Kachel."
+      }
+    },
+    "vehicleLines": {
+      "blurb": "Linien am Fahrzeug zeigen, wohin es zeigt, wohin es sich wirklich bewegt und wohin der Autopilot steuert. Wähle, welche du siehst und wie lang sie sind.",
+      "chip": {
+        "body": "<b>Smart</b> zeichnet eine Bewegungslinie, die sich mit der Kurve biegt, einen Driftkeil, wenn Wind dich seitlich versetzt, und eine gestrichelte Linie zum nächsten Wegpunkt mit Zeit und Entfernung. <b>Klassisch MP</b> zeichnet die vier Mission-Planner-Linien. Jede Linie kann <b>Kurz</b>, <b>30 s</b> oder bis zum <b>Rand</b> der Karte reichen.",
+        "title": "Linien wählen"
+      },
+      "title": "Fahrzeuglinien",
+      "vehicle": {
+        "body": "Dieselben Schalter öffnen sich direkt am Fahrzeug und unten in <b>Ebenen</b>. In einer Flotte wähle <b>Fahrzeuglinien</b> unten im Fahrzeugmenü.",
+        "title": "Rechtsklick auf das Fahrzeug"
+      }
+    },
+    "actionsInstrument": {
+      "title": "Aktionstasten auf der Karte",
+      "blurb": "Greifer, Licht, Klappen und Nutzlastauslösung als Tasten auf der Karte.",
+      "use": {
+        "title": "Deine Nutzlast per Klick",
+        "body": "Jede Taste steuert einen Servo, ein Relais, einen RC-Kanal, einen Flugmodus oder einen MAVLink-Befehl, den du einrichtest: tippen zum Schalten, halten für alles, was sich nicht rückgängig machen lässt. Lampe und markierte Position zeigen, was das Fahrzeug erreicht hat.",
+        "body2": "Fahre über das Instrument und klicke auf das Zahnrad, um eine Ansicht zu wählen: Karte, Leiste, runde Tasten, Schalter, einfach und einfach kompakt. In den Einstellungen liegen Tasten und Kanäle."
+      }
+    },
+    "firmwareFlash": {
+      "title": "Neuer Firmware-Flash",
+      "blurb": "Drei klare Schritte links, Live-Zieluebersicht und 5-Stufen-Fortschritt rechts.",
+      "hardware": {
+        "title": "01 Hardware und USB-Erkennung",
+        "body": "Suche deinen Flight Controller oder klicke auf <b>Auto-Erkennung</b> per USB. Verbindungswarnungen gelten nur fuer echte USB-/Seriell-Boards, nicht fuer SITL."
+      },
+      "source": {
+        "title": "02 Firmware-Quelle und Fahrzeugtyp",
+        "body": "Waehle ArduPilot, PX4, Betaflight, iNav oder eine lokale Datei und dann dein Fahrzeug. Aktiviere <b>Erweitert</b> oben fuer Beta/Dev und Custom Build."
+      },
+      "target": {
+        "title": "Live-Ziel und Flash-Log",
+        "body": "Pruefe Board und Version, verfolge die <b>5 Phasen</b> (Download, Bootloader, Loeschen, Schreiben, Pruefen) und lies alle Ausgaben im <b>Flash-Log</b>."
+      }
+    },
+    "customFirmwareBuilder": {
+      "title": "Experimenteller Custom Firmware Builder",
+      "blurb": "Kompiliere angepasste ArduPilot-Firmware direkt in ArduDeck.",
+      "experimental": {
+        "title": "Experimentell, bereitgestellt von ArduPilot",
+        "body": "Diese Funktion ist <b>Experimentell</b> und kompiliert auf dem offiziellen <b>ArduPilot Custom Firmware Builder</b> (<code>custom.ardupilot.org</code>). Ueber den Link kannst du Builds direkt im Browser pruefen."
+      },
+      "presets": {
+        "title": "Smarte Presets und Schutzwarnungen",
+        "body": "Nutze Presets wie <b>1 MB / Minimal</b>, speichere eigene Presets oder teile sie als JSON. Wenn ein verbundenes Fahrzeug eine abgewahlte Funktion aktiv nutzt (z. B. Lua-Skripte oder QuadPlane), warnt ArduDeck automatisch."
+      },
+      "features": {
+        "title": "Funktionen filtern und Live-Log verfolgen",
+        "body": "Durchsuche hunderte Board-Funktionen nach Kategorie; Abhaengigkeiten werden automatisch mitgeschaltet. Klicke auf <b>Firmware bauen</b> fuer Live-Compiler-Logs, exakten freien Flash-Speicher und direktes Flashen der <code>.apj</code>."
+      }
+    },
+    "fighterHudAdditions": {
+      "title": "Taktische SVT- und Fighter-HUD-Overlays",
+      "blurb": "Energieanzeige, Wegpunkt-Zielbox, 3D-Tunnel, Verkehrsboxen sowie 3D-Zaun, Home-Pad und Gleitpfad.",
+      "toggles": {
+        "title": "Einzeln schaltbare taktische Ebenen",
+        "body": "Schalte jede Anzeige separat: <b>Energieanzeige</b> (Speed-Trend und Beschleunigungspfeil am FPM), <b>Wegpunkt-Zielbox</b> (Distanz und ETE), <b>3D-Flugkorridor</b>, <b>Verkehrsboxen</b> (ADS-B und Schwarm) sowie <b>3D-Zaun, Home-Pad & Gleitpfad</b>.",
+        "body2": "Alle 3D-Ebenen richten sich automatisch exakt am Synthetic-Vision-Gelaende aus."
+      },
+      "presets": {
+        "title": "Clean- und Fighter-Presets",
+        "body": "Wechsle mit einem Klick zwischen <b>Clean</b> (taktische Overlays aus) und <b>Fighter</b> (alle taktischen SVT/HUD-Ebenen an) oder speichere unten dein eigenes HUD-Preset."
+      }
+    },
+    "radioHudAndroid": {
+      "title": "Auch Android-Sender",
+      "blurb": "Du nutzt einen Android-Sender oder ein Handheld? Stelle die Funkseite auf Android um und hol dir ArduDeck Mobile darauf.",
+      "os": {
+        "title": "EdgeTX oder Android",
+        "body": "<b>EdgeTX</b>-Sender bekommen das hier gestaltete ArduDeck-Widget. <b>Android</b>-Sender und Handhelds führen stattdessen die vollständige ArduDeck-Mobile-App aus: Wähle Android für Download und Einrichtung."
+      }
+    },
+    "visionSticks": {
+      "title": "Aus Vision fliegen",
+      "blurb": "Blende die Bildschirm-Sticks über der Vision-Ansicht ein und fliege per RC-Override, während du die Szene siehst.",
+      "toggle": {
+        "title": "Bildschirm-Sticks",
+        "body": "Das <b>Gamepad</b>-Symbol zeigt die Sticks über Vision, in Synthetic, Live und im Pop-out. Schalte <b>Steuerung</b> an den Sticks ein, um zu fliegen; blende sie aus und das Fahrzeug geht zurück an seine eigene Funke."
+      }
+    },
+    "mapGuidesDraw": {
+      "title": "Hilfslinien im Flug zeichnen",
+      "blurb": "Linien, Flächen und Pisten direkt auf der Flugkarte zeichnen und in Vision sehen.",
+      "draw": {
+        "title": "Hilfslinie zeichnen",
+        "body": "Öffne den Pfeil neben <b>Markieren</b> und wähle <b>Linie</b>, <b>Fläche</b> oder <b>Piste</b>. Hilfslinien landen in derselben Liste wie in der Planung. Damit Vision sie zeigt, schalte in den HUD-Instrumenten <b>Hilfslinien auf dem Gelände anzeigen</b> ein: eine Piste erscheint als Streifen mit verlängertem Anflug."
+      }
     }
   }
 }

@@ -323,11 +323,11 @@
         "name": "设置倒车"
       },
       "DO_SET_ROI": {
-        "description": "设置相机的兴趣区域",
+        "description": "设置兴趣区域 (ROI)：飞行器和云台朝向此位置",
         "name": "设置 ROI"
       },
       "DO_SET_ROI_LOCATION": {
-        "description": "将相机指向某位置",
+        "description": "设置兴趣区域 (ROI)：飞行器和云台朝向此位置",
         "name": "ROI 位置"
       },
       "DO_SET_ROI_NONE": {
@@ -339,7 +339,7 @@
         "name": "ROI 系统"
       },
       "DO_SET_ROI_WPNEXT_OFFSET": {
-        "description": "将相机指向下一个航点",
+        "description": "朝向下一个航点",
         "name": "ROI 下一航点"
       },
       "DO_SET_SERVO": {

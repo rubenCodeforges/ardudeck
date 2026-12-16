@@ -5,7 +5,7 @@
  * No pre-bundled binaries — everything is fetched on demand and cached locally.
  */
 
-import { spawn, execSync } from 'child_process';
+import { execFile, spawn, execSync } from 'child_process';
 import * as path from 'path';
 import * as fs from 'fs';
 import { mkdir, writeFile, chmod, readFile } from 'fs/promises';
@@ -13,6 +13,7 @@ import { app, BrowserWindow } from 'electron';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
 import type { FlashProgress, FlashResult } from '../../shared/firmware-types.js';
 import { t } from '../../shared/i18n/index.js';
+import { dropSettingsBackup, hasSettingsBackups, settingsBackupFor, splitAroundSettings } from './display-settings-backup.js';
 
 // ─── Chip Variants ──────────────────────────────────────────────────────────
 
@@ -61,21 +62,17 @@ function getEsptoolAssetName(version: string): string {
   return `esptool-${version}-linux-amd64.tar.gz`;
 }
 
+/** Pinned: output parsing is tested against this release (v4 output is parsed too). */
+const ESPTOOL_VERSION = 'v5.7.0';
+
 export async function downloadEsptool(): Promise<string> {
   const destDir = path.join(getToolsDir(), 'esptool');
   const binaryPath = getDownloadedEsptoolPath();
 
   if (fs.existsSync(binaryPath)) return binaryPath;
 
-  const releaseResp = await fetch('https://api.github.com/repos/espressif/esptool/releases/latest');
-  if (!releaseResp.ok) throw new Error(`Failed to fetch esptool release info: ${releaseResp.status}`); // i18n-exempt
-  const release = await releaseResp.json() as { tag_name: string; assets: Array<{ name: string; browser_download_url: string }> };
-  const version = release.tag_name;
-  const assetName = getEsptoolAssetName(version);
-  const asset = release.assets.find((a) => a.name === assetName);
-  if (!asset) throw new Error(`No esptool binary found for ${process.platform}/${process.arch}`); // i18n-exempt
-
-  const dlResp = await fetch(asset.browser_download_url);
+  const assetName = getEsptoolAssetName(ESPTOOL_VERSION);
+  const dlResp = await fetch(`https://github.com/espressif/esptool/releases/download/${ESPTOOL_VERSION}/${assetName}`);
   if (!dlResp.ok) throw new Error(`Failed to download esptool: ${dlResp.status}`); // i18n-exempt
   const buffer = Buffer.from(await dlResp.arrayBuffer());
 
@@ -134,6 +131,8 @@ export function getEsptoolPath(): string {
 }
 
 export async function isEsptoolAvailable(): Promise<boolean> {
+  // Starting it just to ask for the version costs another 10 to 19 s on macOS.
+  if (fs.existsSync(getDownloadedEsptoolPath())) return true;
   const esptoolPath = getEsptoolPath();
   return new Promise((resolve) => {
     const proc = spawn(esptoolPath, ['version'], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -344,9 +343,9 @@ function sendProgress(window: BrowserWindow | null, progress: FlashProgress): vo
 }
 
 function parseEsptoolProgress(line: string): { progress: number; state: FlashProgress['state']; message: string } | null {
-  const writeMatch = line.match(/Writing at 0x[\da-fA-F]+\.\.\.\s*\((\d+)\s*%\)/);
+  const writeMatch = line.match(/Writing at 0x[\da-fA-F]+.*?(\d+(?:\.\d+)?)\s*%/);
   if (writeMatch) {
-    const pct = parseInt(writeMatch[1]!, 10);
+    const pct = Math.min(100, Math.round(parseFloat(writeMatch[1]!)));
     return { progress: pct, state: 'flashing', message: t('main:esp32Flasher.writing', { percent: pct }) };
   }
   if (line.includes('Erasing flash') || line.includes('Erasing region')) { // i18n-exempt
@@ -358,7 +357,7 @@ function parseEsptoolProgress(line: string): { progress: number; state: FlashPro
   if (line.includes('Hash of data verified') || line.includes('Leaving...')) { // i18n-exempt
     return { progress: 100, state: 'verifying', message: t('main:esp32Flasher.verified') };
   }
-  const chipMatch = line.match(/Chip is (ESP32\S*)/);
+  const chipMatch = line.match(/Chip (?:is|type:)\s*(ESP32\S*)/);
   if (chipMatch) {
     return { progress: 0, state: 'preparing', message: t('main:esp32Flasher.detected', { chip: chipMatch[1] }) };
   }
@@ -379,6 +378,8 @@ interface MultiBinFlashOptions {
   flashSize: string;
   baudRate?: number;
   eraseAll?: boolean;
+  /** Every line esptool prints. */
+  onLine?: (line: string) => void;
 }
 
 function flashMultiBin(
@@ -419,36 +420,74 @@ function flashMultiBin(
     });
 
     let lastProgress = 0;
+    // esptool counts every file from 0 to 100 %, so one bar over all of them goes by bytes.
+    const sizes = options.binaries.map((b) => { try { return fs.statSync(b.filePath).size; } catch { return 0; } });
+    const totalBytes = sizes.reduce((a, b) => a + b, 0) || 1;
+    let fileIndex = 0;
+    const overall = (pct: number) => Math.min(99, Math.floor((sizes.slice(0, fileIndex).reduce((a, b) => a + b, 0) + (pct / 100) * (sizes[fileIndex] ?? 0)) / totalBytes * 100));
+    const lastLines: string[] = [];
     let errorOutput = '';
+    let stuck = false;
+    sendProgress(window, { state: 'preparing', progress: 0, message: t('main:esp32Flasher.starting', { defaultValue: "Starting the flash tool, this can take 20 seconds" }) });
+    const watch = connectWatch(() => { stuck = true; proc.kill('SIGKILL'); });
 
-    const handleOutput = (data: Buffer) => {
-      for (const line of data.toString().split('\n')) {
-        const trimmed = line.trim();
-        if (!trimmed) continue;
+    const handleLine = (line: string) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      options.onLine?.(trimmed);
+      lastLines.push(trimmed);
+      if (lastLines.length > 15) lastLines.shift();
 
-        const progressInfo = parseEsptoolProgress(trimmed);
-        if (progressInfo && progressInfo.progress >= lastProgress) {
-          lastProgress = progressInfo.progress;
-          sendProgress(window, progressInfo);
-        }
+      let info = parseEsptoolProgress(trimmed);
+      if (info?.state === 'flashing') {
+        const percent = overall(info.progress);
+        if (/^Wrote \d/.test(trimmed)) fileIndex = Math.min(fileIndex + 1, sizes.length);
+        info = { progress: percent, state: 'flashing', message: t('main:esp32Flasher.writing', { percent }) };
+      } else if (info?.state === 'verifying') {
+        info = fileIndex >= sizes.length ? { ...info, progress: 99 } : null;
+      }
+      if (info && info.progress >= lastProgress) {
+        lastProgress = info.progress;
+        sendProgress(window, info);
+      }
 
-        if (
-          trimmed.toLowerCase().includes('error') ||
-          trimmed.toLowerCase().includes('failed') ||
-          trimmed.toLowerCase().includes('fatal') ||
-          trimmed.includes('A fatal error occurred')
-        ) {
-          errorOutput += trimmed + '\n';
-        }
+      if (
+        trimmed.toLowerCase().includes('error') ||
+        trimmed.toLowerCase().includes('failed') ||
+        trimmed.toLowerCase().includes('fatal') ||
+        trimmed.includes('A fatal error occurred')
+      ) {
+        errorOutput += trimmed + '\n';
       }
     };
 
-    proc.stdout.on('data', handleOutput);
-    proc.stderr.on('data', handleOutput);
+    // A chunk can end inside a line, and progress lines may end in \r alone.
+    const lineReader = () => {
+      let rest = '';
+      return {
+        data: (data: Buffer) => {
+          watch.line(data.toString());
+          const lines = (rest + data.toString()).split(/[\r\n]+/);
+          rest = lines.pop() ?? '';
+          lines.forEach(handleLine);
+        },
+        end: () => { handleLine(rest); rest = ''; },
+      };
+    };
+    const out = lineReader();
+    const err = lineReader();
+    proc.stdout.on('data', out.data);
+    proc.stderr.on('data', err.data);
 
     proc.on('close', (code) => {
+      watch.stop();
+      out.end();
+      err.end();
+      if (code !== 0) console.warn('[esp32] flash failed on', options.port, 'code', code, lastLines.join(' | ')); // i18n-exempt
       const duration = Date.now() - startTime;
-      if (code === 0) {
+      if (stuck) {
+        resolve({ success: false, error: t('main:esp32Flasher.connectFailed'), duration });
+      } else if (code === 0) {
         sendProgress(window, { state: 'complete', progress: 100, message: t('common:flashComplete') });
         resolve({ success: true, message: t('main:esp32Flasher.success'), duration, verified: true });
       } else {
@@ -484,9 +523,81 @@ function flashMultiBin(
   });
 }
 
+// ─── Port Checks ────────────────────────────────────────────────────────────
+
+const LSOF_TIMEOUT_MS = 3000;
+const HOLDER_CHECKS = 4;
+const HOLDER_RETRY_MS = 400;
+/** esptool itself gives up about 6 s after "Connecting"; with a second reader on the port it can go on for ever. */
+const CONNECT_TIMEOUT_MS = 9000;
+/** esptool unpacks itself on every start and macOS scans the result: 10 to 19 s before its first line. */
+const START_TIMEOUT_MS = 40000;
+
+/** A fresh install has no esptool yet. False when it could not be downloaded. */
+export async function ensureEsptool(): Promise<boolean> {
+  try {
+    if (!(await isEsptoolAvailable())) await downloadEsptool();
+    return true;
+  } catch (err) {
+    console.warn('[esp32] esptool download failed:', err instanceof Error ? err.message : err); // i18n-exempt
+    return false;
+  }
+}
+
+function portHolderNow(port: string): Promise<string | null> {
+  return new Promise((resolve) => {
+    // macOS has two names for one port, /dev/tty.x and /dev/cu.x, and lsof only reports the one it is asked for.
+    const names = [...new Set([port, port.replace('/dev/tty.', '/dev/cu.'), port.replace('/dev/cu.', '/dev/tty.')])];
+    execFile('lsof', ['-F', 'pc', ...names], { timeout: LSOF_TIMEOUT_MS }, (_err, stdout) => {
+      const pid = /^p(\d+)$/m.exec(stdout ?? '')?.[1];
+      if (!pid) { resolve(null); return; }
+      resolve(Number(pid) === process.pid ? 'ArduDeck' : `${/^c(.+)$/m.exec(stdout)?.[1] ?? ''} (${pid})`.trim());
+    });
+  });
+}
+
+/** The program that has the port open. macOS and Linux let a second one open it too, and the two then steal each other's replies. */
+async function portHolder(port: string): Promise<string | null> {
+  if (process.platform === 'win32') return null;
+  let holder: string | null = null;
+  for (let i = 0; i < HOLDER_CHECKS; i++) {
+    holder = await portHolderNow(port);
+    // Our own feed can still be closing; another program gets one more look as well.
+    if (!holder || (holder !== 'ArduDeck' && i > 0)) return holder;
+    await new Promise((r) => setTimeout(r, HOLDER_RETRY_MS));
+  }
+  return holder;
+}
+
+/** Text for the user when the port cannot be flashed right now, null when it is free. */
+export async function portProblem(port: string): Promise<string | null> {
+  if (process.platform !== 'win32' && !fs.existsSync(port)) return t('main:esp32Flasher.connectFailed');
+  const holder = await portHolder(port);
+  return holder ? t('main:esp32Flasher.portInUse', { defaultValue: "{{port}} is in use by {{program}}. Close it, then try again.", port, program: holder }) : null;
+}
+
+/** Calls onStuck when esptool has not reached the board in time. Feed it every output line. */
+export function connectWatch(onStuck: () => void): { line: (text: string) => void; stop: () => void } {
+  let timer: ReturnType<typeof setTimeout> | undefined = setTimeout(onStuck, START_TIMEOUT_MS);
+  let connecting = false;
+  const stop = () => { if (timer) clearTimeout(timer); timer = undefined; };
+  return {
+    stop,
+    line: (text) => {
+      if (/Connected to|Chip (?:is|type)|Uploading stub|Running stub/.test(text)) { stop(); return; }
+      if (!connecting && timer && text.includes('Connecting')) { // i18n-exempt
+        connecting = true;
+        clearTimeout(timer);
+        timer = setTimeout(onStuck, CONNECT_TIMEOUT_MS);
+      }
+    },
+  };
+}
+
 // ─── Chip Detection ─────────────────────────────────────────────────────────
 
 export async function detectEsp32Chip(port: string): Promise<{ chip: string; mac: string } | null> {
+  if (!(await ensureEsptool())) return null;
   const esptoolPath = getEsptoolPath();
 
   return new Promise((resolve) => {
@@ -495,22 +606,25 @@ export async function detectEsp32Chip(port: string): Promise<{ chip: string; mac
     });
 
     let output = '';
-    proc.stdout.on('data', (data: Buffer) => { output += data.toString(); });
-    proc.stderr.on('data', (data: Buffer) => { output += data.toString(); });
+    const watch = connectWatch(() => proc.kill('SIGTERM'));
+    const onData = (data: Buffer) => { output += data.toString(); watch.line(data.toString()); };
+    proc.stdout.on('data', onData);
+    proc.stderr.on('data', onData);
 
     proc.on('close', (code) => {
-      if (code !== 0) { resolve(null); return; }
-      const chipMatch = output.match(/Chip is (ESP32\S*)/);
-      const macMatch = output.match(/MAC:\s*([\da-f:]+)/i);
+      watch.stop();
+      if (code !== 0) { console.warn('[esp32] chip-id failed on', port, 'code', code, output.slice(-400)); resolve(null); return; } // i18n-exempt
+      const chipMatch = output.match(/Chip (?:is|type:)\s*(ESP32\S*)/);
+      const macMatch = output.match(/^MAC:\s*([\da-f:]+)/im);
       if (chipMatch) {
         resolve({ chip: chipMatch[1]!, mac: macMatch?.[1] ?? 'unknown' });
       } else {
+        console.warn('[esp32] chip-id gave no chip on', port, output.slice(-400)); // i18n-exempt
         resolve(null);
       }
     });
 
-    proc.on('error', () => resolve(null));
-    setTimeout(() => proc.kill('SIGTERM'), 10000);
+    proc.on('error', (err) => { watch.stop(); console.warn('[esp32] esptool did not start:', esptoolPath, err.message); resolve(null); }); // i18n-exempt
   });
 }
 
@@ -622,6 +736,11 @@ export interface Esp32FlashOptions {
   flashOffset?: string;
   baudRate?: number;
   eraseAll?: boolean;
+  /** 'keep': an instrument display already runs on the board. 'restore': put back the copy taken before Doom. */
+  displaySettings?: 'keep' | 'restore';
+  /** The board's address when the caller knows it; saves starting esptool once more to read it. */
+  mac?: string;
+  onLine?: (line: string) => void;
 }
 
 export async function flashEsp32(
@@ -635,9 +754,33 @@ export async function flashEsp32(
   if (!fs.existsSync(options.firmwarePath)) {
     return { success: false, error: `Firmware file not found: ${options.firmwarePath}`, duration: 0 };
   }
+  const problem = await portProblem(options.port);
+  if (problem) return { success: false, error: problem, duration: 0 };
+  if (!(await ensureEsptool())) return { success: false, error: t('main:esp32Flasher.toolDownloadFailed'), duration: 0 };
 
   const esptoolPath = getEsptoolPath();
   const chipKey = ESP32_CHIPS[options.chip.toLowerCase()] ?? 'esp32';
+
+  let backup: string | null = null;
+  if (options.displaySettings === 'restore' && hasSettingsBackups()) {
+    const mac = options.mac ?? (await detectEsp32Chip(options.port))?.mac;
+    // Without the board's address its saved settings cannot be found, and a full flash would wipe them.
+    if (!mac) return { success: false, error: t('main:esp32Flasher.connectFailed'), duration: 0 };
+    backup = settingsBackupFor(mac);
+  }
+  if (options.displaySettings === 'keep' || backup) {
+    const split = splitAroundSettings(options.firmwarePath, backup);
+    try {
+      const result = await flashMultiBin(
+        { port: options.port, chipKey, binaries: split.binaries, flashMode: 'dio', flashFreq: '40m', flashSize: '4MB', baudRate: options.baudRate, eraseAll: false, onLine: options.onLine },
+        esptoolPath, window, abortController,
+      );
+      if (result.success && backup) dropSettingsBackup(backup);
+      return { ...result, settingsKept: result.success };
+    } finally {
+      split.cleanup();
+    }
+  }
 
   return flashMultiBin(
     {
@@ -649,6 +792,7 @@ export async function flashEsp32(
       flashSize: '4MB',
       baudRate: options.baudRate,
       eraseAll: options.eraseAll,
+      onLine: options.onLine,
     },
     esptoolPath,
     window,

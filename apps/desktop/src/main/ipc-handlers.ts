@@ -4,11 +4,15 @@
  */
 
 import { ipcMain, BrowserWindow, dialog, app, shell, safeStorage, session, ShareMenu, webContents as allWebContents, type WebContents } from 'electron';
+import { lookupRunway } from './runway-lookup';
 import { join, dirname, basename } from 'path';
 import { existsSync, readFileSync, statSync, mkdirSync } from 'fs';
 import { execFile as execFileCb } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import type { DisplayTarget, DisplayConfig } from '../shared/instrument-display-types.js';
+import { forwardPacketToUsbFeeds, forwardToUsbFeeds } from './instrument-display/display-link.js';
+import { displaysEnabled } from './instrument-display/enabled.js';
 import type { GraphicsInfo, GraphicsMode } from '../shared/window-types.js';
 import Store from 'electron-store';
 import {
@@ -16,6 +20,7 @@ import {
   getAuditLog,
   verifyAuditChain,
   buildEvidencePack,
+  redactLegacyFingerprints,
   renderPostureReport,
   type SecureLinkPosture,
 } from './signing/signing-audit.js';
@@ -35,6 +40,8 @@ import { registerCompanionIpcHandlers } from './companion/companion-ipc-handlers
 import { registerDroneBridgeIpcHandlers } from './dronebridge/dronebridge-ipc-handlers.js';
 import { registerCameraSettingsIpcHandlers } from './camera-settings/camera-settings-ipc.js';
 import { mavlinkTee, phoneRelay } from './mavlink-tee.js';
+import { buildGuideSnapshot } from './link-guides.js';
+import { sanitizeGuides } from '../shared/guide-types.js';
 import { linkBeacon } from './link-beacon.js';
 import { linkClient } from './link-client.js';
 
@@ -66,7 +73,7 @@ import {
 import { OrchestrationServerLink } from './connection/orchestration-link.js';
 import { makeVehicleKey } from './connection/types.js';
 import type { TransportConfig, TransportEntry, TransportId, VehicleEntry } from './connection/types.js';
-import { LinkBond, type BondLinkKind, type LinkBondEvent } from './link-bond.js';
+import { LinkBond, type BondLinkKind, type LinkBondEvent, type LinkBondStatus } from './link-bond.js';
 import {
   MAVLinkParser,
   type MAVLinkPacket,
@@ -181,7 +188,8 @@ import type { MotorTestStartRequest, MotorTestResponse, EscTelemetryData, EscMot
 import { getBoardInfoFromVersion } from '../shared/board-ids.js';
 import { decodeAutopilotVersion } from '../shared/autopilot-version.js';
 import { registerProductionIpc, shutdownProduction, releaseProductionPort } from './production/production-ipc.js';
-import { detectBoards, fetchFirmwareVersions, downloadFirmware, copyCustomFirmware, flashWithDfu, flashWithAvrdude, flashWithSerialBootloader, flashWithArduPilotBootloader, getArduPilotBoards, getArduPilotVersions, getBetaflightBoards, getBetaflightVersions, resolveBetaflightDownloadUrl, getInavBoards, getInavVersions, type BoardInfo, type VersionGroup } from './firmware/index.js';
+import { detectBoards, fetchFirmwareVersions, downloadFirmware, copyCustomFirmware, flashWithDfu, flashWithAvrdude, flashWithSerialBootloader, flashWithArduPilotBootloader, getArduPilotBoards, getArduPilotVersions, getBetaflightBoards, getBetaflightVersions, resolveBetaflightDownloadUrl, getInavBoards, getInavVersions, fetchCustomBuildVersions, fetchCustomBuildBoards, fetchCustomBuildFeatures, submitCustomBuild, getCustomBuildStatus, getCustomBuildLogs, downloadCustomBuildArtifact, type BoardInfo, type VersionGroup } from './firmware/index.js';
+import type { CustomBuildSubmitRequest } from '../shared/custom-build-types.js';
 import { scanForEdgeTxCards, probeVolume as probeEdgeTxVolume } from './edgetx/sd-detector.js';
 import { getPackage as getEdgeTxPackage, catalogInfo as edgeTxCatalogInfo, ARDUDECK_BW_SCRIPT } from './edgetx/package-registry.js';
 import { addTelemetryScreen, removeTelemetryScreen, listModels } from './edgetx/model-telemetry.js';
@@ -231,6 +239,7 @@ import { DroneCanBridge, MAV_CMD_CAN_FORWARD } from './dronecan/dronecan-bridge.
 import { canStatsPath, parseCanBusStats } from '../shared/can-bus-stats.js';
 import type { DroneCanParamValue } from '../shared/dronecan-types.js';
 import { LogDownloadManager, type LogListEntry } from './mavlink-log/index.js';
+import { setFcLogBridge, type FcLogDownload } from './testing/log-bridge.js';
 import { classifyStream, classifyDatagrams } from './link-doctor/stream-classifier.js';
 import { detectElrsModule, setElrsLinkMode, cancelElrsOperation } from './link-doctor/elrs-service.js';
 import { CrsfReceiver } from './crsf/crsf-receiver.js';
@@ -240,9 +249,10 @@ import { wfbngReceiver } from './media/wfbng-receiver.js';
 import { decodeServoOutputRaw } from './servo-output-decode.js';
 import { decodePx4ParamValue, encodePx4ParamSetValue } from './px4-param-bytewise.js';
 import type { FleetParamValue, FleetParamReadResult, FleetParamWrite, FleetParamWriteResult } from '../shared/fleet-param-types.js';
-import { writeFile, readFile, mkdir } from 'node:fs/promises';
+import { writeFile, readFile, mkdir, stat } from 'node:fs/promises';
+import { LOG_EXPORT_FORMAT, LOG_EXPORT_VERSION, type LogExportRequest } from '../shared/log-export.js';
 import { networkInterfaces, tmpdir, hostname } from 'node:os';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, createHash } from 'node:crypto';
 import { writeFile as writeFileAsync } from 'node:fs/promises';
 import { sitlProcess } from './sitl/sitl-process.js';
 import { simEngineProcess } from './sim/sim-engine-process.js';
@@ -260,19 +270,6 @@ import { orchestratorProcess } from './orchestrator/orchestrator-process.js';
 import {
   initUnifiedLogger,
   shutdownLogger,
-  collectLogs,
-  collectSystemInfo,
-  createReportPayload,
-  createMspBoardDump,
-  createMavlinkBoardDump,
-  applyPrivacyFilter,
-  encryptReport,
-  getEncryptionInfo,
-  type FileLogEntry,
-  type BoardDump,
-  type BoardDumpMsp,
-  type BoardDumpMavlink,
-  type SystemInfo,
 } from './logging/index.js';
 import {
   detectSimulators,
@@ -297,7 +294,7 @@ import { isMissionPackage, MISSION_PACKAGE_EXT, type MissionPackage } from '../s
 import { fileNameFromTitle } from '../shared/file-name.js';
 import { HAZARDS_FILE_EXTENSION } from '../shared/hazard-types.js';
 import { HazardStore, type HazardResult } from './hazards/hazard-store.js';
-import { applyReversal, armStandInChannels, DEFAULT_STICK_MAP, overrideChannels, overrideFields, releaseChannels, reversedAxes, stickMapFrom, throttleLowPwm, type StickAxis, type StickChannelMap } from '../shared/rc-map.js';
+import { applyReversal, armStandInChannels, DEFAULT_STICK_MAP, overrideChannels, overrideFields, RC_OVERRIDE_IGNORE, releaseChannels, reversedAxes, stickMapFrom, throttleLowPwm, type StickAxis, type StickChannelMap } from '../shared/rc-map.js';
 
 // =============================================================================
 // Legacy Board Detection
@@ -447,6 +444,25 @@ let packetBatchTimer: NodeJS.Timeout | null = null;
 // preload refcounts and reports); raw frames are batched and sent only while
 // this is non-empty, and only to these windows.
 const packetStreamWindows = new Set<number>();
+
+function queueRawPacket(mainWindow: BrowserWindow, packet: MAVLinkPacket): void {
+  if (packetStreamWindows.size === 0) return;
+  packetBatch.push({
+    msgid: packet.msgid,
+    sysid: packet.sysid,
+    compid: packet.compid,
+    seq: packet.seq,
+    payload: new Uint8Array(packet.payload),
+    rxtime: packet.rxtime.getTime(),
+    isMavlink2: packet.isMavlink2,
+    isSigned: packet.isSigned,
+  });
+  if (packetBatch.length >= PACKET_BATCH_MAX) {
+    flushPacketBatch(mainWindow);
+  } else if (!packetBatchTimer) {
+    packetBatchTimer = setTimeout(() => flushPacketBatch(mainWindow), PACKET_BATCH_FLUSH_MS);
+  }
+}
 // Tracks last armed state reported to renderer so we only log on transitions
 let lastReportedArmed: boolean | null = null;
 // GPS diagnostics passthrough; holds the GPS port exclusively, so it only runs disarmed
@@ -593,27 +609,36 @@ function loadAllSavedKeys(): void {
   const saved = signingStore.get('savedKeys') ?? [];
   allSavedKeys = [];
   allSavedFingerprints = [];
+  let migrated = false;
   for (const entry of saved) {
     try {
-      if (!safeStorage.isEncryptionAvailable()) continue;
-      const decrypted = safeStorage.decryptString(Buffer.from(entry.encryptedKey, 'base64'));
+      const decrypted = safeStorage.isEncryptionAvailable()
+        ? safeStorage.decryptString(Buffer.from(entry.encryptedKey, 'base64'))
+        : entry.encryptedKey;
+      if (!/^[0-9a-f]{64}$/i.test(decrypted)) continue;
       const bytes = new Uint8Array(32);
       for (let i = 0; i < 32; i++) {
         bytes[i] = parseInt(decrypted.substring(i * 2, i * 2 + 2), 16);
       }
+      const fingerprint = signingFingerprint(bytes);
+      if (entry.fingerprint !== fingerprint) {
+        entry.fingerprint = fingerprint;
+        migrated = true;
+      }
       allSavedKeys.push(bytes);
-      allSavedFingerprints.push(entry.fingerprint);
+      allSavedFingerprints.push(fingerprint);
     } catch {
       // Skip corrupted entries
     }
   }
+  if (migrated) signingStore.set('savedKeys', saved);
 }
 
 /**
  * Save a key to the saved keys list (deduplicates by fingerprint).
  */
 function addToSavedKeys(key: Uint8Array): void {
-  const fingerprint = Array.from(key.slice(0, 6)).map(b => b.toString(16).padStart(2, '0')).join('');
+  const fingerprint = signingFingerprint(key);
   const saved = signingStore.get('savedKeys') ?? [];
 
   // Check if already saved (by fingerprint)
@@ -772,9 +797,9 @@ async function passphraseToKey(passphrase: string): Promise<Uint8Array> {
 /**
  * Get current signing status.
  */
-/** 6-byte (12 hex char) fingerprint of a signing key, the format used everywhere. */
+/** 12 hex chars of SHA-256(key): identifies a signing key without revealing any of its bytes. */
 function signingFingerprint(key: Uint8Array): string {
-  return Array.from(key.slice(0, 6)).map(b => b.toString(16).padStart(2, '0')).join('');
+  return createHash('sha256').update(key).digest('hex').slice(0, 12);
 }
 
 function getSigningStatus(): SigningStatus {
@@ -1036,6 +1061,7 @@ const TELEM_STREAM_MESSAGES: { msgId: number; cat: 'attitude' | 'position' | 'ot
   { msgId: 168, cat: 'other', hz: 1 },   // WIND (ArduPilot wind estimation, 1Hz is plenty)
   { msgId: 132, cat: 'other', hz: 5 },   // DISTANCE_SENSOR (rangefinder + proximity sectors)
   { msgId: 193, cat: 'other', hz: 2 },   // EKF_STATUS_REPORT (EKF health instrument)
+  { msgId: 242, cat: 'other', hz: 0.2 }, // HOME_POSITION (the FC moves home on arm; everything reads it)
   { msgId: 231, cat: 'other', hz: 1 },   // WIND_COV (PX4's wind message; AP uses 168)
   { msgId: 241, cat: 'other' },          // VIBRATION (for motor test view)
   { msgId: 226, cat: 'other', hz: 2 },   // RPM (RPM1/RPM2 sensors, heli head speed)
@@ -1496,6 +1522,35 @@ const BOND_ORIGIN_ID = 'origin';
 const MSG_TIMESYNC = 111;
 const TIMESYNC_CRC_EXTRA = 34;
 let linkBond: LinkBond | null = null;
+// Same stats engine with one member, so a lone link still shows rate, loss and RSSI.
+let singleLinkStats: LinkBond | null = null;
+let singleLinkTimer: NodeJS.Timeout | null = null;
+
+function currentLinkStatus(): LinkBondStatus | null {
+  if (linkBond && linkBond.size > 1) return linkBond.status();
+  return singleLinkStats ? { ...singleLinkStats.status(), single: true } : null;
+}
+
+function noteSingleLinkPacket(packet: MAVLinkPacket): void {
+  if (linkBond || !connectionState.isConnected || connectionState.protocol === 'msp' || !currentTransport) return;
+  const sysid = connectionState.systemId;
+  if (sysid === undefined) return;
+  if (!singleLinkStats || singleLinkStats.sysid !== sysid) {
+    singleLinkStats = new LinkBond({ sysid });
+    singleLinkStats.addMember(BOND_ORIGIN_ID, currentTransport, bondLinkLabel(lastPrimaryConfig), bondLinkKind(lastPrimaryConfig), true, Date.now());
+  }
+  singleLinkStats.accept(BOND_ORIGIN_ID, packet);
+  if (!singleLinkTimer) {
+    singleLinkTimer = setInterval(() => {
+      if (!connectionState.isConnected) {
+        singleLinkStats = null;
+        if (singleLinkTimer) clearInterval(singleLinkTimer);
+        singleLinkTimer = null;
+      }
+      if (!linkBond) pushBondStatus(getMainWindow());
+    }, 1000);
+  }
+}
 let bondOriginTransport: Transport | null = null;
 let bondPacketSink: ((packet: MAVLinkPacket) => void) | null = null;
 let bondEvalTimer: NodeJS.Timeout | null = null;
@@ -1503,6 +1558,52 @@ let bondProbeTimer: NodeJS.Timeout | null = null;
 let bondStatusTick = 0;
 let bondProbeSeq = 1n;
 const bondedTransportIds = new Set<TransportId>();
+/** Links of the vehicle that closed (radio unplugged, socket dropped), retried until they rejoin. */
+const bondRelinks = new Map<string, ReturnType<typeof setInterval>>();
+const BOND_RELINK_MS = 2000;
+/** An opened link that brings no heartbeat of the vehicle in this time is closed and tried again. */
+const BOND_RELINK_JOIN_MS = 8000;
+let bondRelinkOpen: ((options: TransportConfig) => Promise<TransportId | null>) | null = null;
+let bondRelinkDrop: ((transportId: TransportId) => Promise<void>) | null = null;
+
+function scheduleBondRelink(options: TransportConfig | null): void {
+  if (!options || !bondRelinkOpen) return;
+  const key = JSON.stringify(options);
+  if (bondRelinks.has(key)) return;
+  let busy = false;
+  let attempt: { id: TransportId; at: number } | null = null;
+  const stop = () => {
+    clearInterval(timer);
+    bondRelinks.delete(key);
+  };
+  const timer = setInterval(() => {
+    if (!connectionState.isConnected || connectionState.protocol === 'msp' || !bondRelinkOpen) {
+      stop();
+      if (attempt && !bondedTransportIds.has(attempt.id)) void bondRelinkDrop?.(attempt.id);
+      return;
+    }
+    if (busy) return;
+    if (attempt && bondedTransportIds.has(attempt.id)) {
+      stop();
+      return;
+    }
+    if (attempt && connectionRegistry.getTransport(attempt.id) && Date.now() - attempt.at < BOND_RELINK_JOIN_MS) return;
+    busy = true;
+    const stale = attempt;
+    attempt = null;
+    void (async () => {
+      if (stale) await bondRelinkDrop?.(stale.id);
+      const id = await bondRelinkOpen!(options);
+      if (id) attempt = { id, at: Date.now() };
+    })().finally(() => { busy = false; });
+  }, BOND_RELINK_MS);
+  bondRelinks.set(key, timer);
+}
+
+function cancelBondRelinks(): void {
+  for (const timer of bondRelinks.values()) clearInterval(timer);
+  bondRelinks.clear();
+}
 const bondWaiting = new Set<TransportId>();
 
 function bondLinkKind(cfg?: TransportConfig | null): BondLinkKind {
@@ -1545,13 +1646,14 @@ function bondLabel(id: string | null): string | null {
 
 function pushBondStatus(win: BrowserWindow | null): void {
   if (!win) return;
-  safeSend(win, IPC_CHANNELS.LINK_BOND_CHANGED, linkBond && linkBond.size > 1 ? linkBond.status() : null);
+  safeSend(win, IPC_CHANNELS.LINK_BOND_CHANGED, currentLinkStatus());
 }
 
-function announceBondEvents(win: BrowserWindow | null, events: LinkBondEvent[]): void {
+function announceBondEvents(win: BrowserWindow | null, events: LinkBondEvent[], removed?: { id: string; label: string | null }): void {
+  const labelOf = (id: string | null | undefined) => (removed && id === removed.id ? removed.label : bondLabel(id ?? null));
   for (const event of events) {
-    const fromLabel = event.type === 'switched' ? bondLabel(event.fromId) : event.type === 'allLost' ? null : bondLabel(event.id);
-    const toLabel = event.type === 'switched' ? bondLabel(event.toId) : null;
+    const fromLabel = event.type === 'switched' ? labelOf(event.fromId) : event.type === 'allLost' ? null : labelOf(event.id);
+    const toLabel = event.type === 'switched' ? labelOf(event.toId) : null;
     if (win) {
       if (event.type === 'switched') {
         const key = event.reason === 'manual' ? 'main:linkBond.switchedManual' : event.reason === 'recovered' ? 'main:linkBond.switchedBack' : 'main:linkBond.switchedLost';
@@ -1652,9 +1754,10 @@ function tryJoinBond(transportId: TransportId, sysid: number, compid: number, ve
 function leaveBond(transportId: TransportId): void {
   bondWaiting.delete(transportId);
   if (!linkBond || !bondedTransportIds.delete(transportId)) return;
+  const label = bondLabel(transportId);
   const event = linkBond.removeMember(transportId);
   const win = getMainWindow();
-  if (event) announceBondEvents(win, [event]);
+  if (event) announceBondEvents(win, [event], { id: transportId, label });
   if (linkBond.size <= 1 && linkBond.has(BOND_ORIGIN_ID)) dissolveBond();
   else pushBondStatus(win);
 }
@@ -1679,6 +1782,7 @@ function dissolveBond(keepWaiting = false): void {
 
 async function closeBondedLinks(): Promise<void> {
   const ids = [...bondedTransportIds, ...bondWaiting];
+  cancelBondRelinks();
   dissolveBond();
   bondWaiting.clear();
   for (const id of ids) {
@@ -1700,8 +1804,10 @@ function bondSurvivesOriginLoss(): boolean {
   if (!linkBond?.has(BOND_ORIGIN_ID)) return false;
   const others = linkBond.status().members.filter((m) => m.id !== BOND_ORIGIN_ID && m.alive);
   if (others.length === 0) return false;
+  const label = bondLabel(BOND_ORIGIN_ID);
   const event = linkBond.removeMember(BOND_ORIGIN_ID);
-  if (event) announceBondEvents(getMainWindow(), [event]);
+  if (event) announceBondEvents(getMainWindow(), [event], { id: BOND_ORIGIN_ID, label });
+  scheduleBondRelink(lastPrimaryConfig);
   return true;
 }
 
@@ -2100,6 +2206,52 @@ async function sendCommandLongToVehicle(
   return true;
 }
 
+/** RC channels Action buttons hold, per vehicle; resent so ArduPilot's RC_OVERRIDE_TIME never lapses. */
+const actionChannelPins = new Map<string, Map<number, number>>();
+let actionChannelTimer: NodeJS.Timeout | null = null;
+const ACTION_CHANNEL_RESEND_MS = 1000;
+
+async function sendActionChannels(vehicleKey: string, extra: Record<number, number> = {}): Promise<boolean> {
+  const target = resolveVehicleTarget(vehicleKey);
+  if (!target) return false;
+  const out = new Array<number>(18).fill(RC_OVERRIDE_IGNORE);
+  for (const [ch, pwm] of actionChannelPins.get(vehicleKey) ?? []) out[ch - 1] = pwm;
+  for (const [ch, pwm] of Object.entries(extra)) out[Number(ch) - 1] = pwm;
+  const payload = serializeRcChannelsOverride({ targetSystem: target.sysid, targetComponent: 1, ...overrideFields(out) });
+  const packet = await sendMavlinkPacket(RC_CHANNELS_OVERRIDE_ID, payload, RC_CHANNELS_OVERRIDE_CRC_EXTRA, { link: target.transport });
+  await target.transport.write(packet);
+  return true;
+}
+
+async function setActionChannel(vehicleKey: string, channel: number, pwm: number | null): Promise<boolean> {
+  if (!Number.isInteger(channel) || channel < 1 || channel > 18) return false;
+  if (pwm !== null && (!Number.isInteger(pwm) || pwm < 800 || pwm > 2200)) return false;
+  const target = resolveVehicleTarget(vehicleKey);
+  if (!target) return false;
+  const map = knownStickMapFor(target.sysid) ?? DEFAULT_STICK_MAP;
+  if ([map.roll, map.pitch, map.throttle, map.yaw].includes(channel)) return false;
+  const pins = actionChannelPins.get(vehicleKey) ?? new Map<number, number>();
+  if (pwm === null) {
+    pins.delete(channel);
+    if (pins.size === 0) actionChannelPins.delete(vehicleKey);
+    // 0 hands ch1-8 back to the radio, UINT16_MAX-1 does it for ch9-18.
+    return sendActionChannels(vehicleKey, { [channel]: channel <= 8 ? 0 : RC_OVERRIDE_IGNORE - 1 });
+  }
+  pins.set(channel, pwm);
+  actionChannelPins.set(vehicleKey, pins);
+  if (!actionChannelTimer) {
+    actionChannelTimer = setInterval(() => {
+      for (const key of [...actionChannelPins.keys()]) {
+        // A vehicle that went away drops its holds rather than grabbing them back on reconnect.
+        if (!resolveVehicleTarget(key)) { actionChannelPins.delete(key); continue; }
+        void sendActionChannels(key).catch(() => undefined);
+      }
+      if (actionChannelPins.size === 0 && actionChannelTimer) { clearInterval(actionChannelTimer); actionChannelTimer = null; }
+    }, ACTION_CHANNEL_RESEND_MS);
+  }
+  return sendActionChannels(vehicleKey);
+}
+
 /**
  * Ask the vehicle for its component metadata URI, then walk the component
  * information chain to pull its own parameter and event definitions.
@@ -2200,7 +2352,12 @@ function buildBackgroundTransport(options: ConnectOptions): Transport {
   switch (options.type) {
     case 'serial':
       if (!options.port) throw new Error(t('main:ipc.portRequired'));
-      return new SerialTransport(options.port, { baudRate: options.baudRate ?? 115200 });
+      return new SerialTransport(options.port, {
+        baudRate: options.baudRate ?? 115200,
+        dtrEnable: options.holdLinesHigh === true,
+        rtsEnable: options.holdLinesHigh === true,
+        rtscts: options.flowControl === true,
+      });
     case 'tcp':
       if (!options.host || !options.tcpPort) throw new Error(t('main:ipc.hostPortRequired'));
       return new TcpTransport({ host: options.host, port: options.tcpPort });
@@ -2493,6 +2650,8 @@ function createBackgroundDiscoveryHandler(
             }
           }
 
+          // Fleet links feed the inspector too; the primary link queues its own frames.
+          if (entry.transport !== currentTransport) queueRawPacket(mainWindow, packet);
           if (packet.msgid === MSG_PARAM_VALUE && entry.transport !== currentTransport) tapFleetParam(entry.transport, packet);
           if (entry.transport !== currentTransport && isFromFocusedVehicle(entry.transport, packet.sysid)) {
             routeFocusedFleetPacket(mainWindow, packet);
@@ -2713,9 +2872,6 @@ function awaitParamEcho(paramId: string, timeoutMs: number): Promise<number | nu
 // STATUSTEXT chunk reassembly buffer (for multi-chunk messages >50 chars)
 const statustextChunkBuffer = new Map<number, { severity: number; chunks: string[]; timer: NodeJS.Timeout | null }>();
 
-// MAVLink diagnostic cache for bug reports
-let cachedSysStatus: BoardDumpMavlink['sys_status'] | null = null;
-let cachedHeartbeat: BoardDumpMavlink['heartbeat'] | null = null;
 /** Last decoded flight-mode name from the primary heartbeat, for command logs. */
 let lastFlightModeName = 'Unknown';
 // Frame of the last DO_REPOSITION sent to each sysid: a bare FAILED ack can't
@@ -2725,15 +2881,8 @@ const lastGotoFrameBySysid = new Map<number, number>();
 // Last GPS_RAW_INT from the active vehicle, consumed by the NTRIP client's
 // GGA position uploads (issue #60). Timestamped so a dead link goes stale.
 let lastGpsRawForNtrip: { gps: GpsData; atMs: number } | null = null;
-let cachedAutopilotVersion: BoardDumpMavlink['autopilot_version'] | null = null;
-let statustextHistory: Array<{ ts: number; severity: number; severityLabel: string; text: string }> = [];
-const MAX_STATUSTEXT_HISTORY = 150;
 
 function resetMavlinkDiagCache(): void {
-  cachedSysStatus = null;
-  cachedHeartbeat = null;
-  cachedAutopilotVersion = null;
-  statustextHistory = [];
   lastReportedArmed = null;
   resetRcChannelState();
 }
@@ -3703,10 +3852,10 @@ const MSG_EXTENDED_SYS_STATE = 245;
 const MSG_POSITION_TARGET_GLOBAL_INT = 87;
 const MSG_COMMAND_ACK = 77;
 
-// One-shot waiters for a COMMAND_ACK from the primary vehicle, keyed by command id.
-const commandAckWaiters = new Map<number, Set<(result: number) => void>>();
+// One-shot COMMAND_ACK waiters keyed by command id, optionally scoped to a vehicle system id.
+const commandAckWaiters = new Map<number, Set<(result: number, sysid: number) => void>>();
 
-function awaitCommandAck(command: number, timeoutMs: number): Promise<number | null> {
+function awaitCommandAck(command: number, timeoutMs: number, expectedSysid?: number): Promise<number | null> {
   return new Promise((resolve) => {
     let waiters = commandAckWaiters.get(command);
     if (!waiters) commandAckWaiters.set(command, waiters = new Set());
@@ -3715,7 +3864,12 @@ function awaitCommandAck(command: number, timeoutMs: number): Promise<number | n
       waiters!.delete(onAck);
       resolve(result);
     };
-    const onAck = (result: number) => done(result);
+    const onAck = (result: number, sysid: number) => {
+      if (expectedSysid != null && sysid !== expectedSysid) return;
+      // MAV_RESULT_IN_PROGRESS is a progress notification, not completion.
+      if (result === 5) return;
+      done(result);
+    };
     const timer = setTimeout(() => done(null), timeoutMs);
     waiters.add(onAck);
   });
@@ -3725,6 +3879,7 @@ const MSG_TERRAIN_REQUEST = 133;
 const MSG_WIND = 168;
 const MSG_DISTANCE_SENSOR = 132;
 const MSG_EKF_STATUS_REPORT = 193;
+const MSG_HOME_POSITION = 242;
 const MSG_WIND_COV = 231;
 const MSG_NAMED_VALUE_FLOAT = 251;
 const MSG_STATUSTEXT = 253;
@@ -4128,7 +4283,11 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
         const pitchDeg = Math.asin(sp) * RAD;
         const yawDeg = Math.atan2(2 * (w * z + x * y), 1 - 2 * (y * y + z * z)) * RAD;
         const vehicleKey = connectionRegistry.getActiveVehicleKey() ?? parseVehicleKey;
-        safeSend(mainWindow, IPC_CHANNELS.CAMERA_GIMBAL_ATTITUDE, { vehicleKey, rollDeg, pitchDeg, yawDeg });
+        // GIMBAL_DEVICE_FLAGS: YAW_IN_EARTH_FRAME (2048) / YAW_IN_VEHICLE_FRAME (4096); with neither,
+        // YAW_LOCK (16) means the yaw is held in the earth frame.
+        const flags = g.flags ?? 0;
+        const yawEarthFrame = (flags & 2048) !== 0 || ((flags & 4096) === 0 && (flags & 16) !== 0);
+        safeSend(mainWindow, IPC_CHANNELS.CAMERA_GIMBAL_ATTITUDE, { vehicleKey, rollDeg, pitchDeg, yawDeg, yawEarthFrame });
       } catch { /* malformed — ignore */ }
       break;
     }
@@ -4224,9 +4383,6 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       };
       lastFlightModeName = modeName;
       queueMavlinkTelemetry(mainWindow, { flight });
-
-      // Cache for bug report diagnostics
-      cachedHeartbeat = { autopilot: autopilotType, type: vehicleType, base_mode: baseMode, custom_mode: customMode, system_status: payload[7]! };
       break;
     }
 
@@ -4243,20 +4399,6 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
         health: readUint32(payload, 8),
       };
       queueMavlinkTelemetry(mainWindow, { battery, sensorHealth });
-
-      // Cache full SYS_STATUS for bug report diagnostics
-      cachedSysStatus = {
-        sensors_present: readUint32(payload, 0),
-        sensors_enabled: readUint32(payload, 4),
-        sensors_health: readUint32(payload, 8),
-        load: readUint16(payload, 12),
-        voltage_battery: readUint16(payload, 14),
-        current_battery: readInt16(payload, 16),
-        errors_count1: readUint16(payload, 18),
-        errors_count2: readUint16(payload, 20),
-        errors_count3: readUint16(payload, 22),
-        errors_count4: readUint16(payload, 24),
-      };
       break;
     }
 
@@ -4457,6 +4599,15 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
           flags: readUint16(payload, 20),
         },
       });
+      break;
+    }
+
+    case MSG_HOME_POSITION: {
+      // HOME_POSITION (242): latitude(4, i32 degE7), longitude(4, i32 degE7), altitude(4, i32 mm MSL)
+      const lat = readInt32(payload, 0) / 1e7;
+      const lon = readInt32(payload, 4) / 1e7;
+      if (lat === 0 && lon === 0) break;
+      queueMavlinkTelemetry(mainWindow, { fcHome: { lat, lon, altMsl: readInt32(payload, 8) / 1000 } });
       break;
     }
 
@@ -4776,10 +4927,6 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
 
       const severityLabel = SEVERITY_LABELS[severity] ?? 'INFO';
       mainWindow.webContents.send(IPC_CHANNELS.MAVLINK_STATUSTEXT, { severity, severityLabel, text });
-      statustextHistory.push({ ts: Date.now(), severity, severityLabel, text });
-      if (statustextHistory.length > MAX_STATUSTEXT_HISTORY) {
-        statustextHistory = statustextHistory.slice(-MAX_STATUSTEXT_HISTORY);
-      }
       break;
     }
 
@@ -4801,17 +4948,10 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       const chunkId = payload.length >= 54 ? readUint16(payload, 51) : 0;
       const chunkSeq = payload.length >= 54 ? (payload[53] ?? 0) : 0;
 
-      // Helper to push to statustext history ring buffer
-      const pushStatustextHistory = (sev: number, sevLabel: string, msg: string): void => {
-        statustextHistory.push({ ts: Date.now(), severity: sev, severityLabel: sevLabel, text: msg });
-        if (statustextHistory.length > MAX_STATUSTEXT_HISTORY) statustextHistory = statustextHistory.slice(-MAX_STATUSTEXT_HISTORY);
-      };
-
       if (chunkId === 0) {
         // Single-chunk message — emit immediately
         const severityLabel = SEVERITY_LABELS[severity] ?? 'INFO';
         mainWindow.webContents.send(IPC_CHANNELS.MAVLINK_STATUSTEXT, { severity, severityLabel, text });
-        pushStatustextHistory(severity, severityLabel, text);
         // Forward to MAVLink calibration module if calibration is active
         if (isMavlinkCalibrationActive()) handleCalibrationStatusText(text, severity);
       } else {
@@ -4833,7 +4973,6 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
           const fullText = entry.chunks.join('');
           const severityLabel = SEVERITY_LABELS[entry.severity] ?? 'INFO';
           mainWindow.webContents.send(IPC_CHANNELS.MAVLINK_STATUSTEXT, { severity: entry.severity, severityLabel, text: fullText });
-          pushStatustextHistory(entry.severity, severityLabel, fullText);
           if (isMavlinkCalibrationActive()) handleCalibrationStatusText(fullText, entry.severity);
           statustextChunkBuffer.delete(chunkId);
         } else {
@@ -4844,7 +4983,6 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
               const fullText = buf.chunks.join('');
               const severityLabel = SEVERITY_LABELS[buf.severity] ?? 'INFO';
               mainWindow.webContents.send(IPC_CHANNELS.MAVLINK_STATUSTEXT, { severity: buf.severity, severityLabel, text: fullText });
-              pushStatustextHistory(buf.severity, severityLabel, fullText);
               if (isMavlinkCalibrationActive()) handleCalibrationStatusText(fullText, buf.severity);
               statustextChunkBuffer.delete(chunkId);
             }
@@ -4890,7 +5028,7 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       const ackCommand = readUint16(payload, 0);
       const ackResult = payload[2] ?? 0;
       if (ackCommand === MAV_CMD_CAN_FORWARD) droneCan?.handleForwardAck(ackResult);
-      for (const waiter of [...(commandAckWaiters.get(ackCommand) ?? [])]) waiter(ackResult);
+      for (const waiter of [...(commandAckWaiters.get(ackCommand) ?? [])]) waiter(ackResult, packet.sysid);
       // MAV_RESULT: 0=ACCEPTED, 1=TEMPORARILY_REJECTED, 2=DENIED, 3=UNSUPPORTED, 4=FAILED, 5=IN_PROGRESS
       const MAV_RESULT_NAMES = ['ACCEPTED', 'TEMPORARILY_REJECTED', 'DENIED', 'UNSUPPORTED', 'FAILED', 'IN_PROGRESS'];
       const resultName = MAV_RESULT_NAMES[ackResult] ?? `UNKNOWN(${ackResult})`;
@@ -5174,13 +5312,6 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
               sendConnectionState(mainWindow);
             }
           }
-
-          // Cache for bug report diagnostics
-          cachedAutopilotVersion = {
-            flight_sw_version: flightSwVersion,
-            board_version: view.getUint32(28, true),
-            capabilities: view.getUint32(0, true), // lower 32 bits of capabilities u64
-          };
         }
       } catch (err) {
         sendLog(mainWindow, 'debug', 'Failed to parse AUTOPILOT_VERSION', String(err));
@@ -5668,6 +5799,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   });
 
   // Port watcher for detecting new devices (with safety measures)
+  let usbForwarding = false;
+  let portWatchUnsub: (() => void) | null = null;
   let portWatchInterval: ReturnType<typeof setInterval> | null = null;
   let lastKnownPorts: string[] = [];
   let portWatchErrorCount = 0;
@@ -5675,6 +5808,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   const PORT_WATCH_MAX_ERRORS = 3; // Stop watching after 3 consecutive errors
 
   const stopPortWatcher = () => {
+    portWatchUnsub?.();
+    portWatchUnsub = null;
     if (portWatchInterval) {
       clearInterval(portWatchInterval);
       portWatchInterval = null;
@@ -5700,8 +5835,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       lastKnownPorts = [];
     }
 
-    // Poll for new ports every 5 seconds (safer interval)
-    portWatchInterval = setInterval(async () => {
+    // On USB plug events when libusb loads; otherwise poll every 5 seconds (safer interval)
+    const checkPorts = async () => {
       // Safety: Don't poll if we're now connected
       if (currentTransport) {
         stopPortWatcher();
@@ -5738,7 +5873,10 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
           stopPortWatcher();
         }
       }
-    }, PORT_WATCH_INTERVAL);
+    };
+    const { onUsbDevicesChanged, usbEventsAvailable } = await import('./usb-events.js');
+    if (usbEventsAvailable()) portWatchUnsub = onUsbDevicesChanged(() => void checkPorts());
+    else portWatchInterval = setInterval(() => void checkPorts(), PORT_WATCH_INTERVAL);
   });
 
   ipcMain.handle(IPC_CHANNELS.COMMS_STOP_PORT_WATCH, async (): Promise<void> => {
@@ -5811,7 +5949,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     syncVehicleFocus(mainWindow);
   };
 
-  ipcMain.handle(IPC_CHANNELS.LINK_BOND_STATUS, () => (linkBond && linkBond.size > 1 ? linkBond.status() : null));
+  ipcMain.handle(IPC_CHANNELS.LINK_BOND_STATUS, () => currentLinkStatus());
   ipcMain.handle(IPC_CHANNELS.LINK_BOND_PIN, (_, id: string | null) => {
     if (!linkBond) return;
     const event = linkBond.pin(id);
@@ -5819,7 +5957,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     pushBondStatus(mainWindow);
   });
 
-  ipcMain.handle(IPC_CHANNELS.COMMS_ADD_TRANSPORT, async (_, options: ConnectOptions): Promise<string> => {
+  const openBackgroundTransport = async (options: ConnectOptions): Promise<string> => {
     // The registry is MAVLink-only; MSP is mutually exclusive (single, legacy).
     if (connectionState.protocol === 'msp') {
       throw new Error('Cannot add background transports while connected via MSP');
@@ -5835,12 +5973,24 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       connectionRegistry.recordTransportError(transportId, err.message);
     });
     transport.on('close', () => {
+      // A link the pilot removed has already left the bond, so only a dropped one is retried.
+      const relink = bondedTransportIds.has(transportId);
       void removeBackgroundTransport(transportId);
+      if (relink) scheduleBondRelink(options);
     });
 
-    await transport.open();
+    try {
+      await transport.open();
+    } catch (err) {
+      await removeBackgroundTransport(transportId);
+      throw err;
+    }
     return transportId;
-  });
+  };
+  bondRelinkOpen = (options) => openBackgroundTransport(options).catch(() => null);
+  bondRelinkDrop = removeBackgroundTransport;
+
+  ipcMain.handle(IPC_CHANNELS.COMMS_ADD_TRANSPORT, (_, options: ConnectOptions): Promise<string> => openBackgroundTransport(options));
 
   ipcMain.handle(IPC_CHANNELS.COMMS_REMOVE_TRANSPORT, async (_, transportId: string): Promise<void> => {
     if (transportId === primaryTransportId) {
@@ -6099,6 +6249,31 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
           }
           return await sendCommandLongToVehicle(vehicleKey, 300, {});
         }
+        case 'set-servo': {
+          // pwm 0 hands the output back to the autopilot (a momentary button let go with no known previous value).
+          const ok = Number.isInteger(cmd.channel) && cmd.channel >= 1 && cmd.channel <= 32
+            && Number.isInteger(cmd.pwm) && (cmd.pwm === 0 || (cmd.pwm >= 500 && cmd.pwm <= 2500));
+          if (!ok) return false;
+          sendLog(mainWindow, 'info', `Action: servo ${cmd.channel} -> ${cmd.pwm}us`);
+          return await sendCommandLongToVehicle(vehicleKey, 183, { param1: cmd.channel, param2: cmd.pwm });
+        }
+        case 'set-relay': {
+          if (!Number.isInteger(cmd.relay) || cmd.relay < 0 || cmd.relay > 15) return false;
+          sendLog(mainWindow, 'info', `Action: relay ${cmd.relay + 1} ${cmd.on ? 'on' : 'off'}`);
+          return await sendCommandLongToVehicle(vehicleKey, 181, { param1: cmd.relay, param2: cmd.on ? 1 : 0 });
+        }
+        case 'command-long': {
+          const p = cmd.params;
+          if (!Number.isInteger(cmd.command) || cmd.command < 0 || cmd.command > 65535 || !Array.isArray(p) || p.length > 7 || !p.every(Number.isFinite)) return false;
+          sendLog(mainWindow, 'info', `Action: command ${cmd.command} (${p.join(', ')})`);
+          return await sendCommandLongToVehicle(vehicleKey, cmd.command, {
+            param1: p[0], param2: p[1], param3: p[2], param4: p[3], param5: p[4], param6: p[5], param7: p[6],
+          });
+        }
+        case 'rc-channel': {
+          sendLog(mainWindow, 'info', `Action: RC${cmd.channel} ${cmd.pwm === null ? 'released' : `-> ${cmd.pwm}us`}`);
+          return await setActionChannel(vehicleKey, cmd.channel, cmd.pwm);
+        }
         default:
           return false;
       }
@@ -6155,6 +6330,10 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.CAMERA_MEDIA_TRASH, async (_, filePath: string) => {
     if (typeof filePath !== 'string' || !isOwnMedia(filePath)) return false;
     try { await shell.trashItem(filePath); return true; } catch { return false; }
+  });
+  ipcMain.handle(IPC_CHANNELS.CAMERA_MEDIA_REPAIR, async (_, filePath: string) => {
+    if (typeof filePath !== 'string' || !filePath.endsWith('.mp4') || !isOwnMedia(filePath)) return { ok: false };
+    return mediaEngine.repairRecording(filePath);
   });
   ipcMain.on(IPC_CHANNELS.CAMERA_MEDIA_DRAG, (event, filePath: string) => {
     if (typeof filePath !== 'string' || !isOwnMedia(filePath)) return;
@@ -6230,6 +6409,22 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.CANVAS_STREAM_STATUS, (_e, path: string) =>
     CANVAS_STREAM_PATHS.includes(path) ? mediaEngine.publishStatus(path) : { publishing: false, readers: 0 });
 
+  ipcMain.handle(IPC_CHANNELS.GUIDES_LOOKUP_RUNWAY, async (_e, a: unknown, b: unknown) => {
+    const pt = (p: unknown) => {
+      const o = p as { lat?: unknown; lon?: unknown } | null;
+      return o && typeof o.lat === 'number' && typeof o.lon === 'number' && Number.isFinite(o.lat) && Number.isFinite(o.lon) ? { lat: o.lat, lon: o.lon } : null;
+    };
+    const pa = pt(a);
+    const pb = pt(b);
+    if (!pa || !pb) return null;
+    try {
+      return await lookupRunway(pa, pb);
+    } catch (err) {
+      console.warn('[runway-lookup]', err);
+      return null;
+    }
+  });
+
   ipcMain.handle(IPC_CHANNELS.CAMERA_GIMBAL_COMMAND, async (_, vehicleKey: string, cmd: GimbalCommand): Promise<boolean> => {
     try {
       switch (cmd.kind) {
@@ -6262,7 +6457,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
           if (!target) return false;
           const payload = serializeCommandInt({
             targetSystem: target.sysid,
-            targetComponent: 1,
+            targetComponent: target.compid,
             frame: 0,        // MAV_FRAME_GLOBAL — z is AMSL metres
             command: 195,
             current: 0,
@@ -6273,9 +6468,15 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
             y: Math.round(cmd.lon * 1e7),
             z: cmd.alt,
           });
+          const ackPromise = awaitCommandAck(195, 3000, target.sysid);
           const packet = await sendMavlinkPacket(COMMAND_INT_ID, payload, COMMAND_INT_CRC_EXTRA, { link: target.transport });
           await target.transport.write(packet);
           connectionState.packetsSent++;
+          const ack = await ackPromise;
+          if (ack !== 0) {
+            sendLog(mainWindow, 'warn', `Set ROI was not accepted by sysid ${target.sysid}`, ack == null ? 'No COMMAND_ACK received' : `MAV_RESULT=${ack}`);
+            return false;
+          }
           return true;
         }
         case 'roi-none':
@@ -6482,9 +6683,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                   const packetDataWithoutSig = packet.buffer.slice(0, packet.buffer.length - MAVLINK_SIGNATURE_BLOCK_LEN);
 
                   const fcSysid = connectionState.systemId ?? packet.sysid;
-                  const currentKeyFingerprint = signingKey
-                    ? Array.from(signingKey.slice(0, 6)).map(b => b.toString(16).padStart(2, '0')).join('')
-                    : null;
+                  const currentKeyFingerprint = signingKey ? signingFingerprint(signingKey) : null;
 
                   // Try current key first
                   let matchedKey: Uint8Array | null = null;
@@ -6542,7 +6741,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                     signingEnabled = true;
                     signingKeyMismatch = false;
                     connectionState.signingEnabled = true;
-                    const fingerprint = Array.from(signingKey!.slice(0, 4)).map(b => b.toString(16).padStart(2, '0')).join('');
+                    const fingerprint = signingFingerprint(signingKey!);
                     sendLog(mainWindow, 'info', `MAVLink signing auto-enabled (key ${fingerprint}... verified against FC sysid=${fcSysid})`);
                     recordSigningEvent({
                       event: 'key-auto-matched',
@@ -6762,23 +6961,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
             // timer is starved by a busy event loop. The payload is COPIED
             // (typed array, one memcpy): the parser may reuse its buffer
             // before the batch flushes.
-            if (packetStreamWindows.size > 0) {
-              packetBatch.push({
-                msgid: packet.msgid,
-                sysid: packet.sysid,
-                compid: packet.compid,
-                seq: packet.seq,
-                payload: new Uint8Array(packet.payload),
-                rxtime: packet.rxtime.getTime(),
-                isMavlink2: packet.isMavlink2,
-                isSigned: packet.isSigned,
-              });
-              if (packetBatch.length >= PACKET_BATCH_MAX) {
-                flushPacketBatch(mainWindow);
-              } else if (!packetBatchTimer) {
-                packetBatchTimer = setTimeout(() => flushPacketBatch(mainWindow), PACKET_BATCH_FLUSH_MS);
-              }
-            }
+            queueRawPacket(mainWindow, packet);
 
             // Log packets (limit to not spam)
             if (connectionState.packetsReceived <= 10 || connectionState.packetsReceived % 100 === 0) {
@@ -6794,6 +6977,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     // A packet the original connection missed: the phone relay never saw it either.
     mavlinkTee.forward(packet.buffer);
     phoneRelay.forward(packet.buffer);
+    forwardPacketToUsbFeeds(packet.buffer);
     void processPrimaryPacket(packet).catch((err) => console.error('[link-bond] packet error:', err));
   };
 
@@ -6806,6 +6990,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       // phone sees exactly what the radio delivered.
       mavlinkTee.forward(data);
       phoneRelay.forward(data);
+      forwardToUsbFeeds(data);
 
       // Link Doctor: keep a raw sample of what arrived while we waited for a
       // heartbeat, so a failed connect can say what the port was speaking.
@@ -6827,6 +7012,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
           for await (const packet of mavlinkParser.parse(chunk)) {
             if (linkBond && !linkBond.accept(BOND_ORIGIN_ID, packet)) continue;
+            if (!linkBond) noteSingleLinkPacket(packet);
             await processPrimaryPacket(packet);
           }
 
@@ -8608,7 +8794,6 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
         return { success: false, error: t('main:ipc.passphraseEmpty') };
       }
       const key = await passphraseToKey(passphrase);
-      const newB64 = Buffer.from(key).toString('base64').slice(0, 12);
       const savedBefore = (signingStore.get('savedKeys') ?? []).length;
       signingKey = key;
       signingLinkId = signingStore.get('linkId') ?? 0;
@@ -8619,7 +8804,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       signingSentToFc = false;
       signingKeyMismatch = false;
       signingStore.set('sentToFc', false);
-      sendLog(mainWindow, 'info', `Signing key set: ${newB64}... (${savedAfter} key${savedAfter > 1 ? 's' : ''} stored)`);
+      sendLog(mainWindow, 'info', `Signing key set, fingerprint ${signingFingerprint(key)} (${savedAfter} key${savedAfter > 1 ? 's' : ''} stored)`);
       recordSigningEvent({
         event: 'key-set',
         actor: 'user',
@@ -8842,7 +9027,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   // the Compliance view.
   ipcMain.handle(IPC_CHANNELS.MAVLINK_SIGNING_AUDIT_GET, async () => {
     const entries = getAuditLog();
-    return { entries, chain: verifyAuditChain(entries), posture: getSecureLinkPosture() };
+    return { entries: redactLegacyFingerprints(entries), chain: verifyAuditChain(entries), posture: getSecureLinkPosture() };
   });
 
   // Build and save a secure-link compliance evidence pack: machine-readable JSON
@@ -11268,6 +11453,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (isTrainerSessionActive()) {
       return { success: false, error: 'Trainer session active - the Trainer owns the sticks' };
     }
+    if (joystickWatchdog) {
+      return { success: false, error: t('main:ipc.joystickOwnsSticks') };
+    }
     const focus = focusedVehicle();
     if (!focus) {
       return { success: false, error: t('main:ipc.notConnected') };
@@ -11331,16 +11519,27 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
   // Stalled joystick frames must not leave the vehicle holding stale sticks.
   let joystickWatchdog: NodeJS.Timeout | null = null;
+  // Fixed-rate resend from main, so the link rate does not follow a busy renderer.
+  const JOYSTICK_RESEND_MS = 40;
+  let joystickResend: NodeJS.Timeout | null = null;
+  let joystickLastFrame: { focus: FocusedVehicle; payload: Uint8Array } | null = null;
+  const stopJoystickResend = (): void => {
+    if (joystickResend) clearInterval(joystickResend);
+    joystickResend = null;
+    joystickLastFrame = null;
+  };
   const disarmJoystickWatchdog = (): void => {
+    stopJoystickResend();
     if (joystickWatchdog) {
       clearTimeout(joystickWatchdog);
       joystickWatchdog = null;
     }
   };
   const armJoystickWatchdog = (): void => {
-    disarmJoystickWatchdog();
+    if (joystickWatchdog) clearTimeout(joystickWatchdog);
     joystickWatchdog = setTimeout(() => {
       joystickWatchdog = null;
+      stopJoystickResend();
       sendLog(mainWindow, 'warn', 'Joystick override frames stalled - releasing RC override');
       void sendOverrideReleaseFrame();
     }, 700);
@@ -11375,6 +11574,14 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
         chan17Raw: ch(16), chan18Raw: ch(17),
       });
       await sendToFocusedVehicle(focus, RC_CHANNELS_OVERRIDE_ID, payload, RC_CHANNELS_OVERRIDE_CRC_EXTRA);
+      joystickLastFrame = { focus, payload };
+      if (!joystickResend) {
+        joystickResend = setInterval(() => {
+          const f = joystickLastFrame;
+          if (!f || isTrainerSessionActive()) return;
+          void sendToFocusedVehicle(f.focus, RC_CHANNELS_OVERRIDE_ID, f.payload, RC_CHANNELS_OVERRIDE_CRC_EXTRA).catch(() => {});
+        }, JOYSTICK_RESEND_MS);
+      }
       armJoystickWatchdog();
       return { success: true };
     } catch (error) {
@@ -11383,7 +11590,12 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
   });
 
-  ipcMain.handle(IPC_CHANNELS.RC_OVERRIDE_RELEASE, async () => {
+  ipcMain.handle(IPC_CHANNELS.RC_OVERRIDE_RELEASE, async (_, source?: string) => {
+    // Only the joystick may end its own stream; a stray release from another screen would hand the vehicle back mid-flight.
+    if (joystickWatchdog && source !== 'joystick') {
+      sendLog(mainWindow, 'warn', 'RC override release from another screen ignored: the joystick has the sticks');
+      return { success: true };
+    }
     disarmJoystickWatchdog();
     return sendOverrideReleaseFrame();
   });
@@ -13273,6 +13485,59 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
   });
 
+  // ArduPilot Custom Firmware Builder (custom.ardupilot.org)
+  ipcMain.handle(IPC_CHANNELS.CUSTOM_BUILD_VERSIONS, async (_, vehicleId: string) => {
+    return fetchCustomBuildVersions(vehicleId);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CUSTOM_BUILD_BOARDS, async (_, vehicleId: string, versionId: string) => {
+    return fetchCustomBuildBoards(vehicleId, versionId);
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.CUSTOM_BUILD_FEATURES,
+    async (_, vehicleId: string, versionId: string, boardId: string) => {
+      return fetchCustomBuildFeatures(vehicleId, versionId, boardId);
+    }
+  );
+
+  ipcMain.handle(IPC_CHANNELS.CUSTOM_BUILD_SUBMIT, async (_, req: CustomBuildSubmitRequest) => {
+    sendLog(
+      mainWindow,
+      'info',
+      `Submitting custom firmware build to custom.ardupilot.org (${req.vehicleId} / ${req.boardId}, ${req.selectedFeatures.length} features)`
+    );
+    const result = await submitCustomBuild(req);
+    if (result.success) {
+      sendLog(mainWindow, 'info', `Custom build submitted: ${result.buildId}`);
+    } else {
+      sendLog(mainWindow, 'error', 'Custom build submission failed', result.error || 'Unknown error');
+    }
+    return result;
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CUSTOM_BUILD_STATUS, async (_, buildId: string) => {
+    return getCustomBuildStatus(buildId);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.CUSTOM_BUILD_LOGS, async (_, buildId: string, tail?: number) => {
+    return getCustomBuildLogs(buildId, tail);
+  });
+
+  ipcMain.handle(
+    IPC_CHANNELS.CUSTOM_BUILD_DOWNLOAD,
+    async (_, buildId: string, boardId: string, vehicleId: string) => {
+      sendLog(mainWindow, 'info', `Downloading custom firmware artifact for build ${buildId}...`);
+      const result = await downloadCustomBuildArtifact(buildId, boardId, vehicleId);
+      if (result.success) {
+        sendLog(mainWindow, 'info', `Custom firmware ready: ${result.fileName}`);
+      } else {
+        sendLog(mainWindow, 'error', 'Custom firmware download failed', result.error || 'Unknown error');
+      }
+      return result;
+    }
+  );
+
   // Enter bootloader mode via MAVLink
   ipcMain.handle(IPC_CHANNELS.FIRMWARE_ENTER_BOOTLOADER, async (): Promise<{ success: boolean; error?: string }> => {
     if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) {
@@ -13838,17 +14103,21 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   });
 
   ipcMain.handle(IPC_CHANNELS.ESP32_DETECT, async (_event, port: string) => {
+    const { hasUsbFeed } = await import('./instrument-display/display-link.js');
+    if (hasUsbFeed(port)) return null;
     const { detectEsp32Chip } = await import('./firmware/esp32-flasher.js');
     return detectEsp32Chip(port);
   });
 
   ipcMain.handle(IPC_CHANNELS.ESP32_FLASH, async (
     _event,
-    options: { port: string; chip: string; firmwarePath: string; flashOffset?: string; baudRate?: number; eraseAll?: boolean },
+    options: { port: string; chip: string; firmwarePath: string; flashOffset?: string; baudRate?: number; eraseAll?: boolean; displaySettings?: 'keep' | 'restore'; mac?: string },
   ) => {
     const { flashEsp32 } = await import('./firmware/esp32-flasher.js');
-    firmwareAbortController = new AbortController();
-    return flashEsp32(options, mainWindow, firmwareAbortController);
+    const { withFeedPaused } = await import('./instrument-display/display-link.js');
+    const abort = new AbortController();
+    firmwareAbortController = abort;
+    return (await withFeedPaused(options.port, () => flashEsp32(options, mainWindow, abort))).result;
   });
 
   ipcMain.handle(IPC_CHANNELS.ESP32_FLASH_TEMPLATE, async (
@@ -13856,9 +14125,77 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     options: { templateId: string; port: string; detectedChip?: string; eraseAll?: boolean },
   ) => {
     const { flashTemplate } = await import('./firmware/esp32-flasher.js');
-    firmwareAbortController = new AbortController();
-    return flashTemplate(options, mainWindow, firmwareAbortController);
+    const { withFeedPaused } = await import('./instrument-display/display-link.js');
+    const abort = new AbortController();
+    firmwareAbortController = abort;
+    return (await withFeedPaused(options.port, () => flashTemplate(options, mainWindow, abort))).result;
   });
+
+  if (displaysEnabled()) {
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_FIRMWARE, async (_event, firmware?: string) => {
+      const { displayFirmwarePath } = await import('./instrument-display/display-link.js');
+      return displayFirmwarePath(firmware);
+    });
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING, async (_event, board: string) => {
+      const { readHousing } = await import('./instrument-display/housings.js');
+      return readHousing(board);
+    });
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING_SAVE, async (event, board: string) => {
+      const { saveHousingStls } = await import('./instrument-display/housings.js');
+      return saveHousingStls(BrowserWindow.fromWebContents(event.sender), board);
+    });
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HELLO, async (_event, target: DisplayTarget) => {
+      const { displayHello } = await import('./instrument-display/display-link.js');
+      return displayHello(target);
+    });
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_SET, async (_event, target: DisplayTarget, config: DisplayConfig) => {
+      const { displaySet } = await import('./instrument-display/display-link.js');
+      return displaySet(target, config);
+    });
+    ipcMain.handle(IPC_CHANNELS.USB_WATCH_START, async () => {
+      const { onUsbDevicesChanged, usbEventsAvailable } = await import('./usb-events.js');
+      if (!usbEventsAvailable()) return false;
+      if (!usbForwarding) {
+        usbForwarding = true;
+        onUsbDevicesChanged(() => safeSend(mainWindow, IPC_CHANNELS.USB_DEVICE_CHANGED, 'changed'));
+      }
+      return true;
+    });
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_SCAN_WIFI, async (_event, target: DisplayTarget) =>
+      (await import('./instrument-display/display-link.js')).displayScanWifi(target));
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_WIFI_TEST, async (_event, target: DisplayTarget, ssid: string, pass: string) =>
+      (await import('./instrument-display/display-link.js')).displayWifiTest(target, ssid, pass));
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_SHOW, async (_event, target: DisplayTarget, page: string) =>
+      (await import('./instrument-display/display-link.js')).displayShow(target, page));
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_TEST, async (_event, target: DisplayTarget) =>
+      (await import('./instrument-display/display-link.js')).displayColourTest(target));
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_IDENTIFY, async (_event, target: DisplayTarget) => {
+      const { displayIdentify } = await import('./instrument-display/display-link.js');
+      return displayIdentify(target);
+    });
+    ipcMain.handle(IPC_CHANNELS.DOOM_FIRMWARE, async () => (await import('./doom/doom.js')).doomFirmwarePath() !== null);
+    ipcMain.handle(IPC_CHANNELS.DOOM_GAME_DATA, async () => (await import('./doom/doom.js')).doomGameData());
+    ipcMain.handle(IPC_CHANNELS.DOOM_PREPARE, async (event, source: 'file' | 'shareware') =>
+      (await import('./doom/doom.js')).doomPrepare(BrowserWindow.fromWebContents(event.sender), source));
+    ipcMain.handle(IPC_CHANNELS.DOOM_FLASH, async (event, port: string, part: 'firmware' | 'data') => {
+      const { doomFlash } = await import('./doom/doom.js');
+      firmwareAbortController = new AbortController();
+      return doomFlash(BrowserWindow.fromWebContents(event.sender), port, part, firmwareAbortController);
+    });
+    ipcMain.handle(IPC_CHANNELS.DOOM_WAD, async () => (await import('./doom/doom.js')).doomWadBytes());
+    ipcMain.handle(IPC_CHANNELS.DOOM_OPEN, async (event, port: string) =>
+      (await import('./doom/doom.js')).doomOpen(BrowserWindow.fromWebContents(event.sender), port));
+    ipcMain.handle(IPC_CHANNELS.DOOM_SEND, async (_event, body: string) => (await import('./doom/doom.js')).doomSend(body));
+    ipcMain.handle(IPC_CHANNELS.DOOM_CLOSE, async () => { await (await import('./doom/doom.js')).doomClose(); });
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_USB_FEED, async (_event, port: string, on: boolean) => {
+      const { setUsbFeed } = await import('./instrument-display/display-link.js');
+      return setUsbFeed(port, on);
+    });
+    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_ALERT, async (_event, target: DisplayTarget, word: string, detail: string) => {
+      const { displayAlert } = await import('./instrument-display/display-link.js');
+      return displayAlert(target, word, detail);
+    });
+  }
 
   // Register MSP handlers for Betaflight/iNav/Cleanflight support
   registerMspHandlers(mainWindow);
@@ -14172,6 +14509,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   // Stop ArduPilot RC sender
   ipcMain.handle(IPC_CHANNELS.ARDUPILOT_SITL_RC_STOP, async (): Promise<{ success: boolean }> => {
     ardupilotRcSender.stop();
+    // A later arm auto-start must not replay the last stick frame, which may be full throttle.
+    ardupilotRcSender.reset();
     return { success: true };
   });
 
@@ -14496,171 +14835,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     resetVirtualRC();
   });
 
-  // =============================================================================
-  // Bug Report / Logging
-  // =============================================================================
-
-  // Initialize unified logger
   initUnifiedLogger(mainWindow);
-
-  // Collect logs from JSONL files
-  ipcMain.handle(IPC_CHANNELS.REPORT_COLLECT_LOGS, async (_event, hours = 24): Promise<FileLogEntry[]> => {
-    return collectLogs(hours);
-  });
-
-  // Get system info
-  ipcMain.handle(IPC_CHANNELS.REPORT_GET_SYSTEM_INFO, async (): Promise<SystemInfo> => {
-    return collectSystemInfo();
-  });
-
-  // Get encryption info
-  ipcMain.handle(IPC_CHANNELS.REPORT_GET_ENCRYPTION_INFO, async (): Promise<{ isPlaceholderKey: boolean; keyVersion: number; formatVersion: number }> => {
-    return getEncryptionInfo();
-  });
-
-  // Collect MSP board dump (CLI commands: status, dump all, diff all)
-  ipcMain.handle(IPC_CHANNELS.REPORT_COLLECT_MSP_DUMP, async (): Promise<{ success: boolean; dump?: BoardDumpMsp; error?: string }> => {
-    try {
-      // Get connection state
-      if (!connectionState.isConnected || connectionState.protocol !== 'msp') {
-        return { success: false, error: t('main:ipc.notConnectedMsp') };
-      }
-
-      // Notify progress
-      safeSend(mainWindow, IPC_CHANNELS.REPORT_PROGRESS, { stage: 'cli_enter', message: t('main:ipc.reportEnteringCli') });
-
-      // Enter CLI mode and collect data via the CLI dump function
-      const { enterCliMode, sendCliCommand, exitCliMode, getCliDump } = await import('./cli/cli-handlers.js');
-
-      await enterCliMode();
-
-      // Collect status
-      safeSend(mainWindow, IPC_CHANNELS.REPORT_PROGRESS, { stage: 'status', message: t('main:ipc.reportCollectingStatus') });
-      let statusOutput = '';
-      await sendCliCommand('status');
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Get dump all
-      safeSend(mainWindow, IPC_CHANNELS.REPORT_PROGRESS, { stage: 'dump', message: t('main:ipc.reportCollectingDump') });
-      const dumpOutput = await getCliDump(false); // false = dump all (not diff)
-
-      // Get diff all
-      safeSend(mainWindow, IPC_CHANNELS.REPORT_PROGRESS, { stage: 'diff', message: t('main:ipc.reportCollectingDiff') });
-      const diffOutput = await getCliDump(true); // true = diff
-
-      // Exit CLI (will reboot board)
-      safeSend(mainWindow, IPC_CHANNELS.REPORT_PROGRESS, { stage: 'cli_exit', message: t('main:ipc.reportExitingCli') });
-      await exitCliMode();
-
-      const dump = createMspBoardDump(
-        statusOutput,
-        dumpOutput || '',
-        diffOutput || '',
-        connectionState.fcVariant || 'Unknown',
-        connectionState.fcVersion || 'Unknown',
-        connectionState.boardId || 'Unknown'
-      );
-
-      return { success: true, dump };
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t('common:unknownError');
-      return { success: false, error: message };
-    }
-  });
-
-  // Collect MAVLink board dump (from cached parameter/telemetry data)
-  ipcMain.handle(IPC_CHANNELS.REPORT_COLLECT_MAVLINK_DUMP, async (): Promise<{ success: boolean; dump?: BoardDumpMavlink; error?: string }> => {
-    try {
-      if (!connectionState.isConnected || connectionState.protocol !== 'mavlink') {
-        return { success: false, error: t('main:ipc.notConnectedMavlink') };
-      }
-
-      safeSend(mainWindow, IPC_CHANNELS.REPORT_PROGRESS, { stage: 'board_dump', message: t('main:ipc.reportCollectingMavlink') });
-
-      const defaultSysStatus: BoardDumpMavlink['sys_status'] = {
-        sensors_present: 0, sensors_enabled: 0, sensors_health: 0, load: 0,
-        voltage_battery: 0, current_battery: 0,
-        errors_count1: 0, errors_count2: 0, errors_count3: 0, errors_count4: 0,
-      };
-      const defaultHeartbeat: BoardDumpMavlink['heartbeat'] = {
-        autopilot: 0, type: 0, base_mode: 0, custom_mode: 0, system_status: 0,
-      };
-
-      // Decode firmware version from flight_sw_version (ArduPilot encoding: major<<24 | minor<<16 | patch<<8 | type)
-      let fcVersion = 'Unknown';
-      if (cachedAutopilotVersion) {
-        const swVer = cachedAutopilotVersion.flight_sw_version;
-        const major = (swVer >> 24) & 0xFF;
-        const minor = (swVer >> 16) & 0xFF;
-        const patch = (swVer >> 8) & 0xFF;
-        if (major > 0 || minor > 0 || patch > 0) {
-          fcVersion = `${major}.${minor}.${patch}`;
-        }
-      }
-
-      return {
-        success: true,
-        dump: {
-          type: 'mavlink',
-          parameters: {}, // Will be filled by renderer from parameter store
-          sys_status: cachedSysStatus ?? defaultSysStatus,
-          heartbeat: cachedHeartbeat ?? defaultHeartbeat,
-          autopilot_version: cachedAutopilotVersion ?? undefined,
-          statustext_history: statustextHistory.map(e => ({ ...e, text: applyPrivacyFilter(e.text) })),
-          board_uid: connectionState.boardUid,
-          board_id: connectionState.boardId,
-          fc_variant: connectionState.autopilot || 'Unknown',
-          fc_version: fcVersion,
-        },
-      };
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t('common:unknownError');
-      return { success: false, error: message };
-    }
-  });
-
-  // Create and save encrypted report
-  ipcMain.handle(IPC_CHANNELS.REPORT_SAVE, async (
-    _event,
-    userDescription: string,
-    boardDump: BoardDump | null,
-    logHours = 24
-  ): Promise<{ success: boolean; filePath?: string; error?: string }> => {
-    try {
-      // Show save dialog
-      const { canceled, filePath } = await dialog.showSaveDialog(mainWindow, {
-        title: t('main:ipc.saveBugReportTitle'),
-        defaultPath: `ardudeck-report-${Date.now()}.deckreport`,
-        filters: [{ name: t('main:fileFilters.deckReport'), extensions: ['deckreport'] }],
-      });
-
-      if (canceled || !filePath) {
-        return { success: false, error: t('main:ipc.saveCanceled') };
-      }
-
-      // Notify progress
-      safeSend(mainWindow, IPC_CHANNELS.REPORT_PROGRESS, { stage: 'collecting', message: t('main:ipc.reportCollectingLogs') });
-
-      const t0 = Date.now();
-      const payload = await createReportPayload(userDescription, boardDump, logHours);
-      sendLog(mainWindow, 'info', `Bug report: ${payload.app_logs.length} log entries collected in ${Date.now() - t0}ms`);
-
-      safeSend(mainWindow, IPC_CHANNELS.REPORT_PROGRESS, { stage: 'encrypting', message: t('main:ipc.reportEncrypting') });
-
-      const t1 = Date.now();
-      const encrypted = encryptReport(payload);
-      sendLog(mainWindow, 'info', `Bug report: encrypted ${encrypted.length} bytes in ${Date.now() - t1}ms, writing ${filePath}`);
-      await writeFile(filePath, encrypted);
-
-      sendLog(mainWindow, 'info', 'Bug report saved', filePath);
-
-      return { success: true, filePath };
-    } catch (error) {
-      const message = error instanceof Error ? error.message : t('common:unknownError');
-      sendLog(mainWindow, 'error', 'Failed to save bug report', message);
-      return { success: false, error: message };
-    }
-  });
 
   // ============================================================================
   // App Version & Updates
@@ -14672,6 +14847,30 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.OS_CONNECT_DISCOVERED, (_e, connection: OsDiscoveredVehicle['connection'], join?: boolean) =>
     connectOsDiscovered(connection, join === true));
   ipcMain.handle(IPC_CHANNELS.OS_OPEN_LINK_SETTINGS, () => openOsLinkSettings());
+
+  ipcMain.handle(IPC_CHANNELS.LOGS_EXPORT_JSON, async (_event, req: LogExportRequest, fileName: string): Promise<{ success: boolean; filePath?: string; error?: string }> => {
+    const picked = await dialog.showSaveDialog(mainWindow, {
+      title: t('main:ipc.exportLogTitle'),
+      defaultPath: typeof fileName === 'string' && /^[\w.-]+\.json$/.test(fileName) ? fileName : 'ardudeck-log.json',
+      filters: [{ name: t('main:fileFilters.json'), extensions: ['json'] }],
+    });
+    if (picked.canceled || !picked.filePath) return { success: false, error: t('main:ipc.saveCanceled') };
+    try {
+      const file = {
+        format: LOG_EXPORT_FORMAT,
+        version: LOG_EXPORT_VERSION,
+        exportedAt: new Date().toISOString(),
+        app: { name: 'ArduDeck', version: app.getVersion(), platform: process.platform },
+        vehicle: req.vehicle ?? null,
+        source: req.source,
+        entries: Array.isArray(req.entries) ? req.entries : [],
+      };
+      await writeFile(picked.filePath, JSON.stringify(file, null, 2), 'utf-8');
+      return { success: true, filePath: picked.filePath };
+    } catch (error) {
+      return { success: false, error: error instanceof Error ? error.message : t('common:unknownError') };
+    }
+  });
 
   ipcMain.handle(IPC_CHANNELS.APP_GET_VERSION, (): string => {
     return app.getVersion();
@@ -14829,6 +15028,15 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     pushPhonePairStatus();
     return phonePairStatus();
   });
+  let guidesSkipped = 0;
+  ipcMain.on(IPC_CHANNELS.PHONE_PAIR_GUIDES, (_e, guides: unknown) => {
+    const snapshot = buildGuideSnapshot(sanitizeGuides(guides));
+    phoneRelay.setGuides(snapshot);
+    if (snapshot.skipped !== guidesSkipped) {
+      guidesSkipped = snapshot.skipped;
+      if (guidesSkipped > 0) sendLog(mainWindow, 'warn', 'Link: the biggest guides are not sent to phones', `${guidesSkipped} left out, the list is too large`);
+    }
+  });
   ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_STOP, async () => {
     linkBeacon.stopAnnouncing();
     await phoneRelay.stop();
@@ -14839,7 +15047,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_STATUS, () => phonePairStatus());
   ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_SET_COMMANDS, (_e, allow: boolean) => {
     phoneRelay.setAllowCommands(allow === true);
-    sendLog(mainWindow, 'info', allow ? 'Paired phones may send commands' : 'Paired phones are read-only');
+    sendLog(mainWindow, 'info', allow ? 'Paired phones may send commands' : 'Paired phones are read-only'); // i18n-exempt: dev log
     pushPhonePairStatus();
     return phonePairStatus();
   });
@@ -15004,6 +15212,57 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     return logManagerFor(focus).requestLogList();
   });
 
+  // A SITL started by ArduDeck writes its logs next to its binary: read the file instead of
+  // streaming it over MAVLink. Same id and same size (or the log still being written) means
+  // the same log; anything else falls back to the MAVLink download.
+  const readLocalSitlLog = async (logId: number, logSize: number): Promise<Uint8Array | null> => {
+    const dir = ardupilotSitlProcess.logsDir;
+    if (!dir || logSize <= 0) return null;
+    try {
+      const file = join(dir, `${String(logId).padStart(8, '0')}.BIN`);
+      const { size } = await stat(file);
+      const last = Number((await readFile(join(dir, 'LASTLOG.TXT'), 'utf8').catch(() => '')).trim());
+      if (size !== logSize && !(logId === last && size > logSize)) return null;
+      const buf = await readFile(file);
+      return new Uint8Array(buf.buffer, buf.byteOffset, logSize);
+    } catch {
+      return null;
+    }
+  };
+
+  const fetchFcLog = async (manager: LogDownloadManager, logId: number, logSize: number): Promise<FcLogDownload> => {
+    const local = await readLocalSitlLog(logId, logSize);
+    if (local) {
+      safeSend(mainWindow, IPC_CHANNELS.LOG_DOWNLOAD_PROGRESS, { logId, received: local.length, total: logSize });
+      return { data: local, source: 'sitl-file' };
+    }
+    // Throttle progress to 4Hz: the manager reports per 90-byte chunk, and at
+    // full USB rate that is thousands of IPC sends + renderer re-renders per
+    // second, enough to starve the renderer for the whole download.
+    let lastProgressSent = 0;
+    const data = await manager.downloadLog(logId, logSize, (received, total) => {
+      const now = Date.now();
+      if (now - lastProgressSent < 250 && received < total) return;
+      lastProgressSent = now;
+      safeSend(mainWindow, IPC_CHANNELS.LOG_DOWNLOAD_PROGRESS, { logId, received, total });
+    });
+    return { data, source: 'mavlink' };
+  };
+
+  setFcLogBridge({
+    list: async () => {
+      const focus = focusedVehicle();
+      if (!focus) throw new Error('No vehicle connected'); // i18n-exempt: MCP tool error
+      logDownloadManager = null;
+      return logManagerFor(focus).requestLogList();
+    },
+    download: async (logId, logSize) => {
+      const focus = focusedVehicle();
+      if (!focus) throw new Error('No vehicle connected'); // i18n-exempt: MCP tool error
+      return fetchFcLog(logManagerFor(focus), logId, logSize);
+    },
+  });
+
   ipcMain.handle(IPC_CHANNELS.LOG_DOWNLOAD, async (_, logId: number, logSize: number, timeUtc?: number): Promise<string | null> => {
     const focus = focusedVehicle();
     if (!focus || !logDownloadManager || !mainWindow) return null;
@@ -15025,16 +15284,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
     if (result.canceled || !result.filePath) return null;
 
-    // Throttle progress to 4Hz: the manager reports per 90-byte chunk, and at
-    // full USB rate that is thousands of IPC sends + renderer re-renders per
-    // second, enough to starve the renderer for the whole download.
-    let lastProgressSent = 0;
-    const data = await logDownloadManager.downloadLog(logId, logSize, (received, total) => {
-      const now = Date.now();
-      if (now - lastProgressSent < 250 && received < total) return;
-      lastProgressSent = now;
-      safeSend(mainWindow!, IPC_CHANNELS.LOG_DOWNLOAD_PROGRESS, { logId, received, total });
-    });
+    const { data } = await fetchFcLog(logDownloadManager, logId, logSize);
 
     if (!data) {
       safeSend(mainWindow, IPC_CHANNELS.LOG_DOWNLOAD_ERROR, { logId, error: t('main:ipc.downloadFailed') });

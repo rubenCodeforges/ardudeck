@@ -127,7 +127,8 @@
     "needsThreePoints": "A fence needs at least three points",
     "agentName": "AI agent",
     "agentArmed": "The vehicle is armed. Plans can only be proposed while it is disarmed.",
-    "lineSensor": "Line sensor"
+    "lineSensor": "Line sensor",
+    "nothingToChange": "Nothing to change"
   },
   "moduleProposalDialog": {
     "addToMission": "Add to mission",
@@ -158,7 +159,12 @@
     "surveyPlan": "{{count}} waypoints, {{lines}} lines, about {{minutes}} min of survey flight",
     "surveyNote": "ArduDeck plans the flight lines. You can tune them in the survey panel. Nothing goes to the aircraft until you upload.",
     "areaHa": "{{value}} ha",
-    "areaM2": "{{value}} m²"
+    "areaM2": "{{value}} m²",
+    "asksToChangeWorkspace": "{{from}} suggests a change to ArduDeck",
+    "workspace_apply": "Apply",
+    "workspace_save": "Save",
+    "workspace_delete": "Delete",
+    "workspaceNote": "Only ArduDeck changes. Nothing is sent to the vehicle."
   },
   "production": {
     "notConnected": "Connect a vehicle first",
@@ -185,5 +191,81 @@
   "moduleDrawer": {
     "open": "Open {{title}}",
     "resize": "Drag to resize"
+  },
+  "workspaceProposal": {
+    "show": "Show",
+    "hide": "Hide",
+    "variant": "Variant {{v}}",
+    "size": "Size {{v}}",
+    "opacity": "Opacity {{v}}",
+    "opacityGlobal": "Opacity follows the global setting",
+    "position": "Position {{ay}} {{ax}}",
+    "instrumentsTitle": "Instruments",
+    "replacesSaved": "Replaces the saved layout",
+    "saveTitle": "Save layout \"{{name}}\"",
+    "saveAndApplyTitle": "Save and switch to \"{{name}}\"",
+    "applyTitle": "Switch to layout \"{{name}}\"",
+    "deleteTitle": "Delete layout \"{{name}}\"",
+    "deleted": "Deleted",
+    "hold": "hold to send",
+    "created": "New",
+    "actionsTitle": "Action buttons",
+    "momentary": "momentary",
+    "undock": "Undock to the map",
+    "dockWith": "Dock with {{name}}",
+    "startAt": "starts at {{p}}"
+  },
+  "cargoSuggestion": {
+    "eyebrow": "Available in Hangar",
+    "dismiss": "Dismiss",
+    "install": "Install Cargo",
+    "retry": "Retry install",
+    "installedOpen": "Installed · Open Cargo Bay",
+    "installFailed": "Install failed. You can also install from Cargo Bay.",
+    "dontSuggest": "Don't suggest Cargos",
+    "dontSuggestDesc": "Silence one-time public Hangar Cargo suggestions (never shown while armed or flying)",
+    "resetDismissed": "Reset dismissed suggestions ({{count}})",
+    "triggers": {
+      "boatFrame": {
+        "title": "Sonar Cargo",
+        "blurb": "Live fish-finder echogram for boats from a Blue Robotics Ping or KOGGER 2D echosounder via BlueOS, UDP, or USB serial, with sounding tracks on the map and CSV export."
+      },
+      "chinaMap": {
+        "title": "Tianditu Maps Cargo",
+        "blurb": "Tianditu satellite imagery, street, and terrain maps with labels for mainland China where Google and OSM tiles do not load."
+      },
+      "weatherBriefing": {
+        "title": "Pre-Flight Weather Briefing",
+        "blurb": "Point GO/CAUTION/NO-GO weather forecast with wind rose, NOAA geomagnetic Kp storm check, and offline World Magnetic Model."
+      },
+      "gridCoords": {
+        "title": "MGRS Coordinates Cargo",
+        "blurb": "Show, enter, and share positions in MGRS and UTM across ArduDeck with a labelled map grid and jump-to-grid-reference."
+      },
+      "luaScripts": {
+        "title": "Lua Graph Editor",
+        "blurb": "Build ArduPilot Lua scripts visually by wiring blocks for telemetry, parameters, RC, and timers, then copy straight to the FC."
+      },
+      "secondMission": {
+        "title": "Mission Library Cargo",
+        "blurb": "Organise saved mission plans with map previews, survey groups intact, attached flight logs, and one-click reload."
+      },
+      "secondVehicle": {
+        "title": "Fleet Vault Cargo",
+        "blurb": "Versioned parameter and mission snapshots across vehicles with history, diff, restore, and optional cloud sync."
+      },
+      "geofenceDrawn": {
+        "title": "Operational Volumes Cargo",
+        "blurb": "Compute flight geography, contingency volume, and ground risk buffer from aircraft specs, with 3D alerts and KML export."
+      },
+      "logAnalyzer": {
+        "title": "Claude Advisor Cargo",
+        "blurb": "Read-only AI advisor on your own API key: answers telemetry and parameter questions and writes post-flight log health reports."
+      },
+      "uavDevCan": {
+        "title": "UAV-DEV Hardware Cargo",
+        "blurb": "Official product names, wiki docs links, and a dedicated DroneCAN Status LED settings card for UAV-DEV hardware."
+      }
+    }
   }
 }

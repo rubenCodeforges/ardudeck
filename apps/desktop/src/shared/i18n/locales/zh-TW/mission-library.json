@@ -89,7 +89,10 @@
     "sortLastModified": "最後修改",
     "tabMissions": "任務",
     "tabProjects": "專案",
-    "tabSurveyAreas": "測繪區域"
+    "tabSurveyAreas": "測繪區域",
+    "noProject": "無專案",
+    "groupCount_one": "{{count}} 個任務",
+    "groupCount_other": "{{count}} 個任務"
   },
   "projectsBrowser": {
     "copyFromBackup": "從備份複製",
@@ -104,7 +107,9 @@
     "summary": "{{areas}} 個區域 · {{missions}} 個任務",
     "surveyAreas": "測繪區域",
     "waypointsOnly": "僅含航點",
-    "wpCount": "{{count}} 個航點"
+    "wpCount": "{{count}} 個航點",
+    "allAreas": "顯示全部 {{count}} 個測繪區域",
+    "fewerAreas": "收起"
   },
   "relativeDate": {
     "daysAgo": "{{n}} 天前",

@@ -3341,10 +3341,10 @@ function WaypointListContent({ readOnly = false }: { readOnly?: boolean }) {
               // Assignments store the vehicle key of the moment; transport ids
               // rotate on engine restart, so resolve to the LIVE vehicle key
               // (sysid fallback) for both display and upload targeting.
-              const liveAssignedKey = group?.assignedVehicleKey
+              const liveVehicleKey = group?.assignedVehicleKey
                 ? fleetVehicles.find((v) => isAssignedToVehicle(group.assignedVehicleKey, v))?.key
-                  ?? group.assignedVehicleKey
                 : undefined;
+              const liveAssignedKey = liveVehicleKey ?? group?.assignedVehicleKey;
               const band = group ? flightEndFor(group) : undefined;
               const banded = !!band && boundaries.length > 1;
               const startsFlight = banded && band!.leg === 1;
@@ -3441,11 +3441,12 @@ function WaypointListContent({ readOnly = false }: { readOnly?: boolean }) {
                       }
                     }}
                     onSync={() => {
-                      if (liveAssignedKey) syncGroup(group.id, () => void uploadGroupToVehicle(group.id, liveAssignedKey));
-                      else if (connectionState.isConnected) syncGroup(group.id, () => void uploadGroup(group.id));
+                      // A group assigned to a vehicle that is not connected never goes to whichever vehicle is.
+                      if (liveVehicleKey) syncGroup(group.id, () => void uploadGroupToVehicle(group.id, liveVehicleKey));
+                      else if (connectionState.isConnected && !group.assignedVehicleKey) syncGroup(group.id, () => void uploadGroup(group.id));
                       else void saveGroupToFile(group.id);
                     }}
-                    connected={connectionState.isConnected || !!liveAssignedKey}
+                    connected={!!liveVehicleKey || (connectionState.isConnected && !group.assignedVehicleKey)}
                     onRename={(name) => renameGroup(group.id, name)}
                     onSetColor={(color) => setGroupColor(group.id, color)}
                     onDelete={() => deleteGroup(group.id)}

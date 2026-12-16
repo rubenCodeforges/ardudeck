@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { CloudUpload, Download } from 'lucide-react';
+import { CloudUpload, Download, FolderOpen } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { MissionSummary, FlightStatus } from '../../../shared/mission-library-types';
 import { useSettingsStore } from '../../stores/settings-store';
@@ -102,6 +102,13 @@ export function MissionCard({ mission, isSelected, confirmDelete, onClick, onLoa
         </div>
         <span className="text-[10px] text-content-secondary shrink-0">{formatRelativeDate(mission.updatedAt, t)}</span>
       </div>
+
+      {mission.site && (
+        <div className="flex items-center gap-1 mb-2 text-[11px] text-purple-400 min-w-0">
+          <FolderOpen className="w-3 h-3 shrink-0" />
+          <span className="truncate">{mission.site}</span>
+        </div>
+      )}
 
       {/* Description (truncated) */}
       {mission.description && (

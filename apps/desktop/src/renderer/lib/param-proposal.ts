@@ -24,7 +24,7 @@ export async function proposeParameterChanges(
   proposals: ParamChangeProposal[],
   timeoutMs = 5 * 60 * 1000,
   /** Pilot-initiated in-flight tuning (e.g. loiter radius). Agents and modules never pass this. */
-  options: { allowArmed?: boolean; allowTopology?: boolean } = {},
+  options: { allowArmed?: boolean; allowTopology?: boolean; source?: string } = {},
 ): Promise<ParamProposalOutcome> {
   if (!Array.isArray(proposals) || proposals.length === 0) throw new Error('proposals array is empty'); // i18n-exempt
 
@@ -77,6 +77,7 @@ export async function proposeParameterChanges(
     fileSkippedCount: 0,
     fileTotalCount: diffs.length,
     fileVehicleType: null,
+    proposalSource: options.source ?? null,
     showCompareModal: true,
     applyProgress: null,
     fileApplyResult: null,

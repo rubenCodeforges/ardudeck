@@ -270,7 +270,8 @@
       "advanced": "Advanced",
       "configuration": "Configuration",
       "maps": "Maps",
-      "vehicle": "Vehicle"
+      "vehicle": "Vehicle",
+      "input": "Input"
     },
     "compat": {
       "body": "Your current profile is configured for <type>{{type}}</type>, but you're connected to a <fw>{{firmware}}</fw> board{{board}}.",
@@ -597,6 +598,23 @@
       "auto": "Connect without asking",
       "autoHint": "Connects as soon as the vehicle is heard, while the connection screen is open. A simulator on this computer always waits for your click.",
       "note": "Listening never sends anything to the vehicle. Anyone on the same network can reach a vehicle that broadcasts this way, so change the adapter’s default WiFi password."
+    },
+    "google3dTiles": {
+      "label": "Google Photorealistic 3D Tiles API key",
+      "freeAt": "- stored in your OS keychain; enable Map Tiles API at",
+      "placeholder": "Paste your Google Maps Platform API key",
+      "configured": "Key saved in keychain: enable Google Photorealistic 3D in Vision layers"
+    },
+    "tiles3d": {
+      "title": "3D Tiles (Synthetic Vision)",
+      "hint": "Stream Google Photorealistic 3D Tiles with your own key, or connect an agency OGC 3D Tiles server. Off by default until switched on in Vision.",
+      "customUrlLabel": "Custom OGC 3D Tiles URL (tileset.json)",
+      "customUrlPlaceholder": "https://example.org/city-3dtiles/tileset.json",
+      "customUrlInvalid": "Enter a valid http:// or https:// tileset URL.",
+      "customUrlHint": "For municipal or agency 3D city models hosted over HTTP/HTTPS. Anchored to the SVT view origin using the EGM96 geoid.",
+      "customAttributionLabel": "Custom attribution (optional)",
+      "customAttributionPlaceholder": "e.g. City 3D Geodata",
+      "heightOffsetLabel": "Height offset (m)"
     }
   },
   "signingSection": {

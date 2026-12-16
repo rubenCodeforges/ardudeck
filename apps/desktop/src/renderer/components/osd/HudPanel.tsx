@@ -12,6 +12,7 @@ import {
   Minus, Rows3, LocateFixed, Crosshair, RotateCw, Compass, Gauge, ArrowUpDown,
   TrendingUp, Activity, Battery, Home, Radio, LayoutGrid, Palette, Bookmark,
   Trash2, RotateCcw, Layers, SlidersHorizontal, Car, Plane, Puzzle, Milestone,
+  Zap, Target, Box, Radar, Shield, Users, Route, MapPin, Spline,
   type LucideIcon,
 } from 'lucide-react';
 import { useHudStore } from '../../stores/hud-store';
@@ -41,7 +42,16 @@ const WIDGET_ICONS: Record<string, LucideIcon> = {
   airspeedTape: Gauge,
   altitudeTape: ArrowUpDown,
   vsi: TrendingUp,
+  energyCues: Zap,
+  wpTargetBox: Target,
   waypoints: Milestone,
+  wpTunnel: Box,
+  traffic: Radar,
+  swarm: Users,
+  fenceHome: Shield,
+  homePath: Route,
+  markers: MapPin,
+  guides: Spline,
   status: Activity,
   battery: Battery,
   home: Home,
@@ -63,6 +73,7 @@ export function HudPanel() {
   const savePreset = useHudStore((s) => s.savePreset);
   const loadPreset = useHudStore((s) => s.loadPreset);
   const deletePreset = useHudStore((s) => s.deletePreset);
+  const applyBuiltinPreset = useHudStore((s) => s.applyBuiltinPreset);
 
   const designGround = useHudStore((s) => s.designGround);
   const setDesignGround = useHudStore((s) => s.setDesignGround);
@@ -136,6 +147,7 @@ export function HudPanel() {
           return (
             <button
               key={wdef.id}
+              data-tour={wdef.id === 'energyCues' ? 'hud-tactical-toggles' : undefined}
               onClick={() => toggleWidget(wdef.id, designGround)}
               className={`group flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left text-[11px] transition-colors hover:bg-surface-raised ${on ? 'text-content' : 'text-content-secondary'}`}
             >
@@ -246,6 +258,30 @@ export function HudPanel() {
 
       {/* Presets */}
       <Section title={t('osd:hudPanel.hudPresets')} icon={Bookmark}>
+        <div data-tour="hud-builtin-presets" className="grid grid-cols-2 gap-1.5 mb-2.5">
+          <button
+            type="button"
+            onClick={() => applyBuiltinPreset('clean')}
+            className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
+              !config.widgets.energyCues && !config.widgets.wpTargetBox && !config.widgets.traffic && !config.widgets.fenceHome
+                ? 'border-blue-500 bg-blue-600/20 text-blue-300'
+                : 'border-subtle bg-surface-input text-content-secondary hover:text-content hover:bg-surface-raised'
+            }`}
+          >
+            {t('osd:hudPanel.presetClean')}
+          </button>
+          <button
+            type="button"
+            onClick={() => applyBuiltinPreset('fighter')}
+            className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
+              config.widgets.energyCues && config.widgets.wpTargetBox && config.widgets.wpTunnel && config.widgets.traffic && config.widgets.fenceHome
+                ? 'border-blue-500 bg-blue-600/20 text-blue-300'
+                : 'border-subtle bg-surface-input text-content-secondary hover:text-content hover:bg-surface-raised'
+            }`}
+          >
+            {t('osd:hudPanel.presetFighter')}
+          </button>
+        </div>
         <div className="flex gap-1.5 mb-2">
           <input {...ui('input')} value={presetName} onChange={(e) => setPresetName(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter' && presetName.trim()) { savePreset(presetName); setPresetName(''); } }}

@@ -658,7 +658,9 @@
       "surfaces": "Ruder-Check starten",
       "motors": "Motortest starten",
       "orientation": "Board-Ausrichtung prüfen"
-    }
+    },
+    "fromLink": "Diese Werte stammen aus einem Link: {{source}}. Geschrieben wird erst, wenn du übernimmst.",
+    "fromLinkUnnamed": "Diese Werte stammen aus einem Link. Geschrieben wird erst, wenn du übernimmst."
   },
   "parametersView": {
     "addToFavourites": "Zu Favoriten hinzufügen",
@@ -1076,5 +1078,19 @@
       "written": "Geschrieben"
     },
     "needsRestart": "ArduDeck einmal neu starten, um Flottenparameter zu nutzen."
+  },
+  "paramLink": {
+    "waitingFrom": "Parameter von {{source}} warten ({{count}}). Verbinde ein Fahrzeug, um sie zu prüfen.",
+    "waiting": "Parameter aus einem Link warten ({{count}}). Verbinde ein Fahrzeug, um sie zu prüfen.",
+    "dismiss": "Verwerfen",
+    "note": "Von {{source}}",
+    "skipped": "Aus dem Link nicht angeboten: {{names}}",
+    "failed": "Der Link konnte nicht geprüft werden: {{reason}}",
+    "whyProtected": "geschützt",
+    "whyUnknown": "nicht auf diesem Fahrzeug",
+    "whyReadOnly": "schreibgeschützt",
+    "whyArmed": "erst entschärfen",
+    "whyNotLoaded": "Parameter nicht geladen",
+    "whyInvalid": "ungültig"
   }
 }

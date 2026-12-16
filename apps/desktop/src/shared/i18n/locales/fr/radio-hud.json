@@ -438,5 +438,19 @@
       "no-mavlink": "<b>NO MAVLINK</b> : la liaison est établie mais aucune trame de télémétrie n'arrive. Vérifiez le réglage passthrough, ou le mode MAVLink d'ELRS.",
       "streams-off": "<b>STREAMS OFF</b> : des trames arrivent mais le contrôleur de vol en envoie trop peu. Connectez ArduDeck une fois pour régler les fréquences de télémétrie."
     }
+  },
+  "android": {
+    "osLabel": "Système de la radio",
+    "title": "ArduDeck Mobile sur votre radio Android",
+    "subtitle": "Pour radios Android, terminaux portables, téléphones et tablettes",
+    "intro": "Les radios Android n'utilisent pas le widget EdgeTX. Elles exécutent à la place l'application complète ArduDeck Mobile : carte, instruments, modes de vol et commandes sur l'écran de la radio.",
+    "step1Title": "Télécharger l'application",
+    "step1Body": "Récupérez le dernier APK sur le site d'ArduDeck.",
+    "step2Title": "L'installer sur l'appareil",
+    "step2Body": "Ouvrez l'APK sur la radio et autorisez l'installation depuis cette source quand Android le demande.",
+    "step3Title": "Se connecter au véhicule",
+    "step3Body": "Connectez-vous comme avec n'importe quelle station sol : le backpack ELRS en WiFi, une radio de télémétrie USB ou ArduDeck Link depuis cet ordinateur.",
+    "download": "Ouvrir la page de téléchargement",
+    "abiHint": "La plupart des appareils utilisent l'APK arm64. Les anciennes radios Android 32 bits ont besoin de l'APK universel, également sur la page de téléchargement."
   }
 }

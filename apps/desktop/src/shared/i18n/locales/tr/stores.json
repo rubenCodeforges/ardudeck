@@ -242,7 +242,8 @@
     "linkLost": "Araç bağlantısı koptu - joystick kontrolü bırakıldı",
     "needsMavlink": "Bağlı bir MAVLink aracı gerekli",
     "noBridge": "Bu pencerede SITL RC köprüsü yok - kareler hiçbir yere gitmiyor",
-    "overrideRejected": "Override bağlantı tarafından reddedildi"
+    "overrideRejected": "Override bağlantı tarafından reddedildi",
+    "takenElsewhere": "Ekran çubukları başka bir ArduDeck penceresinde alındı, bu yüzden bu pencere bıraktı."
   },
   "px4SitlStore": {
     "disconnecting": "Durdurulan SITL'den bağlantı kesiliyor.",

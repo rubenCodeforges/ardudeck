@@ -42,7 +42,9 @@
     "scale": "缩放 {{value}}×",
     "style": "样式",
     "units": "单位",
-    "vehicleProfile": "载具配置文件"
+    "vehicleProfile": "载具配置文件",
+    "presetClean": "简洁",
+    "presetFighter": "战机"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "高度与速度",

@@ -46,6 +46,14 @@ export interface CameraSourceConfig {
   vfovDeg?: number;
   /** Trade buffering for latency (small jitter buffer, drop-late). */
   lowLatency?: boolean;
+  /** Draw guides world-locked over this feed. Off until the optics below are calibrated. */
+  arGuides?: boolean;
+  /** Fixed camera tilt against the airframe, degrees, negative down. Used without a gimbal. */
+  mountPitchDeg?: number;
+  /** Boresight trim added to the camera yaw, degrees. */
+  arYawTrimDeg?: number;
+  /** Glass-to-glass video delay; the overlay pose is held back by this much. */
+  videoLatencyMs?: number;
   /**
    * RTSP pull transport for network sources. Unset means 'tcp': on Windows the firewall drops a
    * hub's inbound UDP while a trickle gets through, so 'automatic' never falls back to TCP.
@@ -182,6 +190,8 @@ export interface GimbalAttitudeIpc {
   rollDeg: number;
   pitchDeg: number;
   yawDeg: number;
+  /** True when yawDeg is a true bearing; false when it is relative to the vehicle nose. */
+  yawEarthFrame?: boolean;
 }
 
 export interface GimbalInfoIpc {
@@ -277,6 +287,8 @@ export const DEFAULT_OSD_LAYERS: OsdLayers = {
 };
 
 export type CameraViewMode = 'follow' | 'grid';
+/** A vehicle with two or more feeds: one at a time, a small second feed inside the first, two side by side, or up to four in a grid. */
+export type CameraFeedLayout = 'single' | 'pip' | 'split' | 'grid';
 
 /**
  * What a view renders:

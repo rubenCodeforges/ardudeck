@@ -270,6 +270,141 @@
         "title": "Switch without disconnecting",
         "body": "Focus another vehicle at any time. The others stay connected and keep streaming in the background."
       }
+    },
+    "sitlEnvironment": {
+      "title": "Weather and battery for SITL",
+      "blurb": "Wind, turbulence and battery change live on whichever physics your SITL runs.",
+      "physics": {
+        "title": "Which physics is running",
+        "body": "The panel follows the running simulation: <b>ArduPilot physics</b> takes SIM_WIND and SIM_BATT parameters, <b>ArduDeck physics</b> takes live commands. Controls that would do nothing are hidden."
+      },
+      "windDial": {
+        "title": "Drag where the wind comes from",
+        "body": "Drag around the ring to set the wind direction. The chevron is your heading, so crosswind reads at a glance; Beaufort and crosswind are shown below."
+      },
+      "presets": {
+        "title": "One-tap weather",
+        "body": "Calm, Breeze, Gusty and Storm set speed and turbulence together. Any other mix shows as Custom."
+      },
+      "readback": {
+        "title": "See it take effect",
+        "body": "This is the wind the flight controller estimates from its own flight, so you can tell the setting reached the vehicle."
+      },
+      "battery": {
+        "title": "Battery under load",
+        "body": "Live voltage with sag, per-cell voltage, current draw and time left. The slider sets the full pack voltage (or pins it on ArduDeck physics)."
+      }
+    },
+    "visionTerrain": {
+      "title": "Terrain warning in Vision",
+      "blurb": "Vision looks ahead along your flight path and warns before you reach rising ground.",
+      "alerts": {
+        "title": "TERRAIN AHEAD and PULL UP",
+        "body": "Vision projects your current track 30 seconds ahead over the terrain. <b>TERRAIN AHEAD</b> (amber) means the path closes on the ground; <b>PULL UP</b> (red, flashing) means impact within 15 seconds.",
+        "body2": "Ground at or above your height is tinted red. Landing modes and hovering stay quiet."
+      }
+    },
+    "markerCard": {
+      "title": "Marker colours and ROI",
+      "blurb": "Colour a marker, and point the vehicle at it.",
+      "colors": {
+        "title": "Pick a colour",
+        "body": "Choose a colour from the row, or <b>+</b> for any colour."
+      },
+      "actions": {
+        "title": "Fly, zoom, ROI",
+        "body": "<b>Fly here</b> sends the vehicle. Actions from cargos such as <b>Set ROI</b> appear here too; the active ROI shows on the card and on the map."
+      }
+    },
+    "vehicleLines": {
+      "blurb": "Lines from the vehicle show where it points, where it really goes and where the autopilot steers. Pick which ones you see and how long they are.",
+      "chip": {
+        "body": "<b>Smart</b> draws a motion line that bends with the turn, a drift wedge when wind pushes you sideways, and a dashed line to the next waypoint with time and distance. <b>Classic MP</b> draws the four Mission Planner lines. Each line can be <b>Short</b>, <b>30 s</b> or run to the <b>Edge</b> of the map.",
+        "title": "Choose your lines"
+      },
+      "title": "Vehicle lines",
+      "vehicle": {
+        "body": "The same switches open from the vehicle itself and from the bottom of <b>Layers</b>. In a fleet, pick <b>Vehicle lines</b> at the bottom of the vehicle menu.",
+        "title": "Right-click the vehicle"
+      }
+    },
+    "actionsInstrument": {
+      "title": "Action buttons on the map",
+      "blurb": "Gripper, lights, bay doors and payload release as buttons on the map.",
+      "use": {
+        "title": "Your payload at a click",
+        "body": "Each button drives a servo, relay, RC channel, flight mode or MAVLink command you set up: tap to switch, hold for anything that can't be undone. The lamp and highlighted position show what the vehicle reached.",
+        "body2": "Hover the instrument and click its gear to pick a look: card, strip, round keys, switches, simple and simple compact. Its settings hold the buttons and their channels."
+      }
+    },
+    "firmwareFlash": {
+      "title": "Redesigned Firmware Flash",
+      "blurb": "Three clear steps on the left, live target summary and 5-stage flash progress on the right.",
+      "hardware": {
+        "title": "01 Hardware and USB auto-detect",
+        "body": "Search for your flight controller or click <b>Auto-detect</b> over USB. Connected warnings only trigger for real USB/serial boards, never SITL links."
+      },
+      "source": {
+        "title": "02 Firmware source and vehicle",
+        "body": "Pick ArduPilot, PX4, Betaflight, iNav or a local file, then choose your airframe from the 7 vehicle tiles. Turn on <b>Advanced</b> in the header for Beta/Dev versions and Custom Build."
+      },
+      "target": {
+        "title": "Live flash target and log",
+        "body": "Review the exact board and version here, follow the <b>5-stage pipeline</b> (Download, Bootloader, Erase, Write, Verify), and watch live output in <b>Flash log</b>."
+      }
+    },
+    "customFirmwareBuilder": {
+      "title": "Experimental Custom Firmware Builder",
+      "blurb": "Build trimmed or feature-packed ArduPilot firmware right inside ArduDeck.",
+      "experimental": {
+        "title": "Experimental, powered by ArduPilot",
+        "body": "This feature is <b>Experimental</b> and compiles remotely on the official <b>ArduPilot Custom Firmware Builder</b> (<code>custom.ardupilot.org</code>). Click the link anytime to inspect builds on their site."
+      },
+      "presets": {
+        "title": "Smart presets and safety warnings",
+        "body": "Start from built-in presets like <b>1 MB / Minimal</b>, save your own presets, or share them as JSON. If a connected vehicle uses a feature you unchecked (such as Lua scripting or QuadPlane), a warning appears so you do not drop it by mistake."
+      },
+      "features": {
+        "title": "Search features and stream live logs",
+        "body": "Filter hundreds of board features by category or search term; dependencies toggle automatically. Click <b>Build Firmware</b> to stream compiler logs into Flash log, check exact flash free KB, and flash the resulting <code>.apj</code>."
+      }
+    },
+    "fighterHudAdditions": {
+      "title": "Tactical SVT and Fighter HUD overlays",
+      "blurb": "Energy cues, next-waypoint target box, 3D tunnel, traffic boxes, and 3D geofence + home glide slope.",
+      "toggles": {
+        "title": "Per-layer tactical switches",
+        "body": "Toggle each aviation cue independently: <b>Energy cues</b> (airspeed trend arrow and acceleration caret by the FPM), <b>Waypoint target box</b> (distance and ETE), <b>Highway-in-the-sky tunnel</b>, <b>Traffic boxes</b> (ADS-B and swarm), and <b>3D fence, home pad & glide slope</b>.",
+        "body2": "All world-locked 3D layers stay aligned to Synthetic Vision terrain automatically."
+      },
+      "presets": {
+        "title": "Clean vs Fighter presets",
+        "body": "Switch between <b>Clean</b> (all tactical overlays off, minimal flight instruments) and <b>Fighter</b> (full tactical SVT/HUD suite on) with one click, or save your own named HUD preset below."
+      }
+    },
+    "radioHudAndroid": {
+      "title": "Android radios too",
+      "blurb": "Running an Android radio or handheld? Switch the Radio page to Android to get ArduDeck Mobile on it.",
+      "os": {
+        "title": "EdgeTX or Android",
+        "body": "<b>EdgeTX</b> radios get the ArduDeck widget designed here. <b>Android</b> radios and handhelds run the full ArduDeck Mobile app instead: pick Android for the download and setup steps."
+      }
+    },
+    "visionSticks": {
+      "title": "Fly from Vision",
+      "blurb": "Show the on-screen sticks over the Vision view and fly by RC override while you watch the scene.",
+      "toggle": {
+        "title": "On-screen sticks",
+        "body": "The <b>gamepad</b> icon shows the sticks over Vision, in Synthetic, Live and pop-out. Turn on <b>Control</b> on the sticks to fly; hide them and the vehicle goes back to its own radio."
+      }
+    },
+    "mapGuidesDraw": {
+      "title": "Draw guides in flight",
+      "blurb": "Draw lines, areas and runways straight on the flight map and see them in Vision.",
+      "draw": {
+        "title": "Draw a guide",
+        "body": "Open the arrow next to <b>Mark</b> and pick <b>Line</b>, <b>Area</b> or <b>Runway</b>. Guides land in the same list as in planning. To see them in Vision, turn on <b>Show map guides on terrain</b> in the HUD instruments: a runway shows as a strip with its approach extended."
+      }
     }
   }
 }

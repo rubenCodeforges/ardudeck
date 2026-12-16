@@ -20,13 +20,13 @@
 
 import { spawn, type ChildProcess, spawnSync } from 'node:child_process';
 import { basename, dirname, join } from 'node:path';
-import { existsSync, mkdirSync, writeFileSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync, statSync, renameSync, rmSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { app } from 'electron';
 import { mediaBinariesDownloader } from './media-binaries-downloader.js';
 import { mediaDir } from './media-library.js';
 import { bridgeFailureReason, buildWfbngSdp, buildWfbngFfmpegArgs, wfbngPort, wfbngShouldTranscode } from './wfbng.js';
-import { needsH264Relay, buildH264RelayArgs, encoderChain } from './h264-relay.js';
+import { needsH264Relay, buildH264RelayArgs, buildRepairArgs, encoderChain } from './h264-relay.js';
 import { wfbngReceiver } from './wfbng-receiver.js';
 import type {
   CameraSourceConfig,
@@ -60,9 +60,6 @@ interface ActiveSession {
   session: CameraStreamSession;
   /** ffmpeg ingest process (rtp-udp / rubyfpv inputs), if any. */
   ingest?: ChildProcess;
-  /** ffmpeg recording process, if recording. */
-  record?: ChildProcess;
-  recordPath?: string;
   /** Hub path registered via the API (pull sources) — must be deleted on stop. */
   configuredPath?: string;
   /** True when this session started the wfb-ng dongle receiver sidecar. */
@@ -78,12 +75,25 @@ interface ActiveSession {
   lastRtpAt?: number;
 }
 
+interface Recording {
+  proc: ChildProcess;
+  filePath: string;
+  hubPath: string;
+  /** Waiting for the stream to come back after it dropped. */
+  retry?: ReturnType<typeof setTimeout>;
+  done?: boolean;
+}
+
+const RECORD_RETRY_MS = 1500;
+
 export class MediaEngine {
   /** Startup progress for the Vision panel; set by the IPC layer. */
   onPhase: ((sourceId: string, phase: CameraStartPhase) => void) | null = null;
 
   private hub: ChildProcess | null = null;
   private sessions = new Map<string, ActiveSession>();
+  /** Per source, not per session: a reconnect replaces the session and recording must outlive it. */
+  private recordings = new Map<string, Recording>();
   /** In-flight start() per source id, so concurrent starts of the same feed
       (Vision panel + OSD backdrop + grid tile all mount at once) run once. */
   private starting = new Map<string, Promise<CameraStartResult>>();
@@ -697,7 +707,7 @@ export class MediaEngine {
     if (!active) return;
     active.session.status = 'stopped';
     if (active.restartTimer) clearTimeout(active.restartTimer);
-    if (active.record) await stopRecording(active.record);
+    await this.endRecording(sourceId);
     // Wait for it to exit: a restart right after would otherwise find the UDP port still bound.
     if (active.ingest) await killProcAndWait(active.ingest);
     if (active.configuredPath) await this.removeHubPath(active.configuredPath);
@@ -745,24 +755,71 @@ export class MediaEngine {
 
   /** Toggle recording for a session. Returns the file when recording starts. */
   async toggleRecord(sourceId: string): Promise<CameraMediaActionResult> {
-    const active = this.sessions.get(sourceId);
-    if (!active?.session.path) return { ok: false, error: t('main:media.noStreamRecord') };
-    if (active.record) {
-      const filePath = active.recordPath;
-      await stopRecording(active.record);
-      delete active.record;
-      delete active.recordPath;
+    if (this.recordings.has(sourceId)) {
+      const filePath = await this.endRecording(sourceId);
       return { ok: true, ...(filePath ? { filePath } : {}) };
     }
+    const active = this.sessions.get(sourceId);
+    if (!active?.session.path) return { ok: false, error: t('main:media.noStreamRecord') };
     if (!this.ffmpegPath) return { ok: false, error: t('main:media.ffmpegRequiredRecord') };
+    const rec = { hubPath: active.session.path } as Recording;
+    this.recordings.set(sourceId, rec);
+    this.spawnRecorder(rec);
+    return { ok: true, filePath: rec.filePath };
+  }
+
+  /** Writes one clip. If the stream drops, ffmpeg ends the clip and a new one starts once it is back. */
+  private spawnRecorder(rec: Recording): void {
+    const previous = rec.filePath;
     const filePath = join(mediaDir('videos'), `recording_${stamp()}.mp4`);
-    const p = spawn(this.ffmpegPath, [
-      '-rtsp_transport', 'tcp', '-i', this.rtspUrl(active.session.path),
+    const p = spawn(this.ffmpegPath as string, [
+      '-rtsp_transport', 'tcp', '-i', this.rtspUrl(rec.hubPath),
       '-c', 'copy', '-f', 'mp4', filePath,
     ], { stdio: ['pipe', 'ignore', 'ignore'] });
-    active.record = p;
-    active.recordPath = filePath;
-    return { ok: true, filePath };
+    rec.proc = p;
+    rec.filePath = filePath;
+    let ended = false;
+    const onEnd = () => {
+      if (ended) return;
+      ended = true;
+      // No stream yet: ffmpeg gave up before creating the file, so the last real clip stays the one to show.
+      if (previous && !existsSync(filePath)) rec.filePath = previous;
+      if (rec.done) return;
+      rec.retry = setTimeout(() => { if (!rec.done) this.spawnRecorder(rec); }, RECORD_RETRY_MS);
+    };
+    p.once('exit', onEnd);
+    p.once('error', onEnd);
+  }
+
+  private async endRecording(sourceId: string): Promise<string | null> {
+    const rec = this.recordings.get(sourceId);
+    if (!rec) return null;
+    rec.done = true;
+    this.recordings.delete(sourceId);
+    if (rec.retry) clearTimeout(rec.retry);
+    await stopRecording(rec.proc);
+    return rec.filePath;
+  }
+
+  /** Re-encodes a recording with lost frames into a clean copy next to it; the original stays. */
+  async repairRecording(filePath: string): Promise<CameraMediaActionResult> {
+    this.resolveBinaries();
+    if (!this.ffmpegPath) return { ok: false, error: t('main:media.ffmpegRequiredRecord') };
+    const out = filePath.replace(/\.mp4$/, '_repaired.mp4');
+    const part = `${out}.part`;
+    for (const encoder of encoderChain(process.platform)) {
+      const ok = await new Promise<boolean>((resolve) => {
+        const p = spawn(this.ffmpegPath as string, buildRepairArgs(filePath, part, encoder), { stdio: 'ignore' });
+        p.on('exit', (code) => resolve(code === 0));
+        p.on('error', () => resolve(false));
+      });
+      if (ok) {
+        renameSync(part, out);
+        return { ok: true, filePath: out };
+      }
+    }
+    rmSync(part, { force: true });
+    return { ok: false, error: t('main:media.repairFailed') };
   }
 
   /**
@@ -883,12 +940,7 @@ export class MediaEngine {
 
   /** Finish open recordings so they stay playable; run before shutdown on quit. */
   async finishRecordings(): Promise<void> {
-    await Promise.all([...this.sessions.values()].map(async (s) => {
-      if (!s.record) return;
-      await stopRecording(s.record);
-      delete s.record;
-      delete s.recordPath;
-    }));
+    await Promise.all([...this.recordings.keys()].map((id) => this.endRecording(id)));
   }
 
   /** Tear everything down — called on app quit. */

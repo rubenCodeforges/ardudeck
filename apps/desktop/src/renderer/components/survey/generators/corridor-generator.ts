@@ -33,7 +33,8 @@
  * QGC, DroneDeploy, Pix4D) - those force the operator to manage disconnected
  * routes by hand instead of keeping the branches in one corridor object.
  */
-import type { LatLng, SurveyConfig, SurveyResult, SurveyStats } from '../survey-types';
+import type { LatLng, SurveyConfig, SurveyResult, SurveyStats, WaypointNav } from '../survey-types';
+import { WAYPOINT_NAV_MAX_M } from '../survey-types';
 import { latLngToLocal, localToLatLng, polygonCentroid, distanceLatLng } from '../geo-math';
 import { getEffectiveFootprint, getEffectiveSpacing } from '../survey-stats';
 import { orderCorridorRuns, splitTrunkAtJunctions } from './corridor-route';
@@ -150,27 +151,33 @@ export function countHairpins(centrelines: (LatLng[] | null | undefined)[], thre
  * outside the mapped line. Only at ends where it turns around: extending at a
  * junction would fly a stub past the fork and back again.
  */
-function extendEnds(strip: XY[], overshoot: number, atStart: boolean, atEnd: boolean): XY[] {
-  if (strip.length < 2 || overshoot <= 0) return strip;
+function extendEnds(strip: XY[], startLen: number, endLen: number): XY[] {
+  if (strip.length < 2) return strip;
   const out = [...strip];
-  if (atStart) {
+  if (startLen > 0) {
     const a = out[0]!;
     const b = out[1]!;
     const d = unit(a.x - b.x, a.y - b.y);
-    out.unshift({ x: a.x + d.x * overshoot, y: a.y + d.y * overshoot });
+    out.unshift({ x: a.x + d.x * startLen, y: a.y + d.y * startLen });
   }
-  if (atEnd) {
+  if (endLen > 0) {
     const z = out[out.length - 1]!;
     const y = out[out.length - 2]!;
     const d = unit(z.x - y.x, z.y - y.y);
-    out.push({ x: z.x + d.x * overshoot, y: z.y + d.y * overshoot });
+    out.push({ x: z.x + d.x * endLen, y: z.y + d.y * endLen });
   }
   return out;
 }
 
-function applyTurnLoops(path: XY[], maxTurnDeg: number, radius: number): XY[] {
+/**
+ * With `useParams` the overshoot is not drawn: the bend itself carries the loop distance as its
+ * pass-by distance (P3), and the re-entry point carries it as its acceptance radius (P2), so the
+ * plane flies past the bend on its own and turns onto the next leg early.
+ */
+function applyTurnLoops(path: XY[], maxTurnDeg: number, radius: number, useParams = false, nav: WaypointNav[] = []): XY[] {
   if (path.length < 3 || radius <= 0) return path;
   const maxTurnRad = (Math.max(maxTurnDeg, 1) * Math.PI) / 180;
+  const navM = Math.min(Math.round(radius), WAYPOINT_NAV_MAX_M);
   const out: XY[] = [path[0]!];
   for (let i = 1; i < path.length - 1; i++) {
     const prev = path[i - 1]!;
@@ -181,7 +188,11 @@ function applyTurnLoops(path: XY[], maxTurnDeg: number, radius: number): XY[] {
     const dot = Math.max(-1, Math.min(1, di.x * dout.x + di.y * dout.y));
     const turn = Math.acos(dot);
     out.push(cur);
-    if (turn > maxTurnRad) {
+    if (turn > maxTurnRad && useParams) {
+      nav.push({ index: out.length - 1, passBy: navM });
+      out.push({ x: cur.x - dout.x * navM, y: cur.y - dout.y * navM });
+      nav.push({ index: out.length - 1, acceptRadius: navM });
+    } else if (turn > maxTurnRad) {
       out.push({ x: cur.x + di.x * radius, y: cur.y + di.y * radius });
       out.push({ x: cur.x - dout.x * radius, y: cur.y - dout.y * radius });
     }
@@ -282,6 +293,7 @@ function generateOneCorridor(
   centerline: LatLng[],
   only?: { stripIdx: number; reverse: boolean },
   freeEnds: { start: boolean; end: boolean } = { start: true, end: true },
+  route: { first: boolean; last: boolean } = { first: true, last: true },
 ): SurveyResult {
   const { camera, altitude, frontOverlap, sideOverlap, speed } = config;
 
@@ -325,7 +337,7 @@ function generateOneCorridor(
   // The loop is sized by the operator's overshoot alone. Feeding the computed
   // radius in here let one vehicle's AIRSPEED_CRUISE of 100 m/s put a 1766 m
   // loop on every bend: 2.9 km of corridor came out as 95 km.
-  const loopRadius = Math.max(config.overshoot, 10);
+  const loopRadius = Math.max(config.turnLoopDistance ?? config.overshoot, 10);
   const stripPlan = stripFlightOrder(
     nStrips,
     gap,
@@ -339,12 +351,13 @@ function generateOneCorridor(
   const legStarts: number[] = [];
   const legEnds: number[] = [];
   const photoSamples: { pt: XY; heading: number }[] = [];
+  const navLocal: WaypointNav[] = [];
 
   const passes: Array<{ stripIdx: number; reverse: boolean }> = only
     ? [only]
     : order.map((stripIdx, k) => ({ stripIdx, reverse: k % 2 === 1 }));
 
-  passes.forEach(({ stripIdx, reverse }) => {
+  passes.forEach(({ stripIdx, reverse }, k) => {
     let strip = offsetPath(centerLocal, normals, offsets[stripIdx] ?? offsets[0]!);
     // Boustrophedon: every other strip is flown in the opposite direction.
     if (reverse) strip = [...strip].reverse();
@@ -356,27 +369,33 @@ function generateOneCorridor(
     // The overshoot points are lining-up room, not corridor: the camera starts and stops at the strip itself.
     let startExt = 0;
     let endExt = 0;
+    const stripNav: WaypointNav[] = [];
     if (planeTurns) {
-      strip = applyTurnLoops(strip, config.maxTurnAngle ?? 15, loopRadius);
+      strip = applyTurnLoops(strip, config.maxTurnAngle ?? 15, loopRadius, !!config.turnLoopUseParams, stripNav);
       // invertPath already reversed the source, so the strip's first point is
       // the centerline's last whenever exactly one of the two flips applied.
       const flipped = !!config.invertPath !== reverse;
       const atStart = flipped ? freeEnds.end : freeEnds.start;
       const atEnd = flipped ? freeEnds.start : freeEnds.end;
-      const extends_ = strip.length >= 2 && config.overshoot > 0;
-      startExt = extends_ && atStart ? 1 : 0;
-      endExt = extends_ && atEnd ? 1 : 0;
-      strip = extendEnds(strip, config.overshoot, atStart, atEnd);
+      // The lead-in already lines the aircraft up for the very first line, and the very last line ends with the exit extension.
+      const firstOfRoute = route.first && k === 0;
+      const lastOfRoute = route.last && k === passes.length - 1;
+      const startLen = !atStart || (firstOfRoute && (config.leadIn ?? 0) > 0) ? 0 : config.overshoot;
+      const endLen = !atEnd ? 0 : lastOfRoute ? config.exitExtension ?? config.overshoot : config.overshoot;
+      const extends_ = strip.length >= 2;
+      startExt = extends_ && startLen > 0 ? 1 : 0;
+      endExt = extends_ && endLen > 0 ? 1 : 0;
+      strip = extendEnds(strip, startLen, endLen);
     }
+    for (const n of stripNav) navLocal.push({ ...n, index: n.index + waypointsLocal.length + startExt });
     legStarts.push(waypointsLocal.length + startExt);
     legEnds.push(waypointsLocal.length + strip.length - 1 - endExt);
     waypointsLocal.push(...strip);
   });
 
   const placed: LatLng[] = waypointsLocal.map((p) => localToLatLng(origin, p.x, p.y));
-  // `only` is one pass of a multi-run plan; the lead-in belongs to the whole
-  // route and is added once, when the parts are merged.
-  const waypoints = only ? placed : withLeadIn(placed, config.leadIn ?? 0);
+  // A part of a multi-run plan gets no lead-in: it belongs to the whole route and is added once, when the parts are merged.
+  const waypoints = route.first && route.last ? withLeadIn(placed, config.leadIn ?? 0) : placed;
   const leadShift = waypoints.length - placed.length;
   const photoPositions: LatLng[] = photoSamples.map((s) => localToLatLng(origin, s.pt.x, s.pt.y));
   const footprints: LatLng[][] = isManual
@@ -426,6 +445,7 @@ function generateOneCorridor(
     stats,
     legStarts: legStarts.map((i) => i + leadShift),
     legEnds: legEnds.map((i) => i + leadShift),
+    ...(navLocal.length > 0 ? { waypointNav: navLocal.map((n) => ({ ...n, index: n.index + leadShift })) } : {}),
   };
 }
 
@@ -518,7 +538,7 @@ export function generateCorridor(config: SurveyConfig): SurveyResult {
     });
   }
 
-  const parts = legs.map((leg) => generateOneCorridor(leg.cfg, leg.line, leg.only, freeEndsOf(leg.line)));
+  const parts = legs.map((leg, i) => generateOneCorridor(leg.cfg, leg.line, leg.only, freeEndsOf(leg.line), { first: i === 0, last: i === legs.length - 1 }));
   if (parts.length === 1) return parts[0]!;
 
   // No arc waypoints here on purpose: ArduPlane's L1/NPFG controller starts
@@ -531,10 +551,12 @@ export function generateCorridor(config: SurveyConfig): SurveyResult {
   // Leg starts and ends are indices, so they have to survive the duplicate merge below.
   const joinedStarts: number[] = [];
   const joinedEnds: number[] = [];
+  const joinedNav: WaypointNav[] = [];
   let offset = 0;
   for (const part of parts) {
     for (const start of part.legStarts ?? []) joinedStarts.push(offset + start);
     for (const end of part.legEnds ?? []) joinedEnds.push(offset + end);
+    for (const n of part.waypointNav ?? []) joinedNav.push({ ...n, index: offset + n.index });
     offset += part.waypoints.length;
   }
 
@@ -556,6 +578,7 @@ export function generateCorridor(config: SurveyConfig): SurveyResult {
   const shift = waypoints.length - merged.length;
   const legStarts = joinedStarts.map((i) => indexMap[i]! + shift);
   const legEnds = joinedEnds.map((i) => indexMap[i]! + shift);
+  const waypointNav = mergeWaypointNav(joinedNav.map((n) => ({ ...n, index: indexMap[n.index]! + shift })));
   const photoPositions = parts.flatMap((p) => p.photoPositions);
   const footprints = parts.flatMap((p) => p.footprints);
 
@@ -583,5 +606,16 @@ export function generateCorridor(config: SurveyConfig): SurveyResult {
     photoSpacing: first.photoSpacing,
   };
 
-  return { waypoints, photoPositions, footprints, stats, legStarts, ...(legEnds.length === legStarts.length ? { legEnds } : {}) };
+  return {
+    waypoints, photoPositions, footprints, stats, legStarts,
+    ...(legEnds.length === legStarts.length ? { legEnds } : {}),
+    ...(waypointNav.length > 0 ? { waypointNav } : {}),
+  };
+}
+
+/** Two entries that landed on one waypoint after a merge become one, keeping both values. */
+export function mergeWaypointNav(nav: WaypointNav[]): WaypointNav[] {
+  const byIndex = new Map<number, WaypointNav>();
+  for (const n of nav) byIndex.set(n.index, { ...byIndex.get(n.index), ...n });
+  return [...byIndex.values()].sort((a, b) => a.index - b.index);
 }

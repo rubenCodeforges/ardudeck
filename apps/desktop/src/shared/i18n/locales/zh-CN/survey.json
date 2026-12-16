@@ -127,7 +127,7 @@
       "plane": "固定翼",
       "planeDesc": "固定翼：条带有超出量，并在急弯处使用跑道式转弯"
     },
-    "corridorOvershootHint": "在每个条带末端往外多飞这么远才转弯，让转弯发生在测绘线之外。交会处不受影响。它也决定下方转弯航点的大小。",
+    "corridorOvershootHint": "在每条航带末端之后继续飞行这一距离再转弯，使转弯发生在测绘线之外。交汇点不受影响。设置了导入段时，第一条航线之前不添加；最后一条航线以出口延伸结束。",
     "corridorWidthM": "廊道宽度 （m）",
     "crosshatchOffsetHint": "垂直方向的扫描以 {{altitude}}(+{{offset}}%）飞行，以获得更好的摄影测量成果。",
     "crosshatchSameAlt": "两次扫描高度相同。调高即可让第二次扫描飞得更高。",
@@ -296,7 +296,13 @@
     "tieLinesOff": "关闭。磁力计测量通常每 5 至 10 条线添加一条。",
     "surveyNamePrefix": "测绘",
     "sectionWord": "分段",
-    "flightWord": "航次"
+    "flightWord": "航次",
+    "exitExtension": "出口延伸",
+    "exitExtensionHint": "飞机在最后一条航线之后继续直飞的距离。0 表示在航线上结束测绘。",
+    "turnLoopDistance": "绕圈距离",
+    "turnLoopUseParams": "使用 P2 和 P3 代替绘制的跑道转弯",
+    "turnLoopUseParamsHint": "拐点以环绕距离作为越点距离 (P3)，下一个航点以其作为接受半径 (P2)，飞机飞过拐点后提前转向。仅限 ArduPlane，最大 {{max}} 米。",
+    "turnLoopDistanceHint": "每个跑道式绕圈在急弯之后延伸多远，飞机再折返。"
   },
   "surveyMapOverlay": {
     "clickToAddControlPoint": "点击以新增控制点",

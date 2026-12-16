@@ -1,0 +1,12 @@
+{
+  "name": "DroneCAN DSDL types",
+  "version": "1.0.0",
+  "description": "Generated DroneCAN v0 decoders used by the ESP32 instrument",
+  "license": "MIT",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "build": {
+    "srcDir": "src",
+    "includeDir": "src"
+  }
+}

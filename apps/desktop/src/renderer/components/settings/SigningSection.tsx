@@ -256,12 +256,8 @@ export function SigningSection() {
             </div>
             <div className="space-y-1">
               {savedKeys.map((k) => {
-                let b64 = k.fingerprint + '...';
-                try {
-                  const bytes = k.fingerprint.match(/.{2}/g)?.map(h => parseInt(h, 16)) ?? [];
-                  b64 = btoa(String.fromCharCode(...bytes)).slice(0, 8) + '...';
-                } catch { /* fallback */ }
-                const isActive = keyBase64?.startsWith(b64.slice(0, 4));
+                const b64 = k.fingerprint.slice(0, 8) + '...';
+                const isActive = !!keyFingerprint && k.fingerprint === keyFingerprint;
                 return (
                   <div key={k.fingerprint} className="flex items-center gap-2 px-2 py-1 rounded bg-surface-raised">
                     <code className={`text-[10px] font-mono flex-1 ${isActive ? 'text-emerald-400' : 'text-content-secondary'}`}>{b64}</code>
