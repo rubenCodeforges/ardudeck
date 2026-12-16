@@ -438,5 +438,19 @@
       "no-mavlink": "<b>NO MAVLINK</b>: 링크는 연결되었지만 Telemetry 프레임이 도착하지 않습니다. 패스스루 설정 또는 ELRS MAVLink 모드를 확인하세요.",
       "streams-off": "<b>STREAMS OFF</b>: 프레임은 도착하지만 FC가 너무 적은 데이터를 보냅니다. Telemetry 전송률을 설정하려면 ArduDeck을 한 번 연결하세요."
     }
+  },
+  "android": {
+    "osLabel": "조종기 시스템",
+    "title": "Android 조종기용 ArduDeck Mobile",
+    "subtitle": "Android 조종기, 휴대용 단말기, 스마트폰 및 태블릿용",
+    "intro": "Android 조종기는 EdgeTX 위젯을 사용하지 않습니다. 대신 전체 ArduDeck Mobile 앱을 실행해 조종기 화면에서 지도, 계기, 비행 모드 및 명령을 직접 사용합니다.",
+    "step1Title": "앱 다운로드",
+    "step1Body": "ArduDeck 웹사이트에서 최신 APK를 받으세요.",
+    "step2Title": "기기에 설치",
+    "step2Body": "조종기에서 APK를 열고, Android가 요청하면 이 출처의 앱 설치를 허용하세요.",
+    "step3Title": "기체에 연결",
+    "step3Body": "일반 지상국과 같은 방식으로 연결합니다: WiFi 기반 ELRS 백팩, USB Telemetry 라디오 또는 이 컴퓨터의 ArduDeck Link.",
+    "download": "다운로드 페이지 열기",
+    "abiHint": "대부분의 기기는 arm64 APK를 사용합니다. 구형 32비트 Android 조종기는 다운로드 페이지에 있는 universal APK가 필요합니다."
   }
 }

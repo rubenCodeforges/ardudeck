@@ -202,6 +202,9 @@
       "aileronsY": "에일러론 (Y-케이블)",
       "aileronLeft": "에일러론, 왼쪽 날개",
       "aileronRight": "에일러론, 오른쪽 날개",
+      "elevatorsY": "엘리베이터 (Y-케이블)",
+      "elevatorLeft": "엘리베이터, 왼쪽",
+      "elevatorRight": "엘리베이터, 오른쪽",
       "elevator": "엘리베이터",
       "rudder": "러더",
       "vtailLeft": "V-테일 왼쪽",
@@ -235,6 +238,8 @@
       "aileronLeft": "Stick 오른쪽: 왼쪽 에일러론 하강",
       "aileronRight": "Stick 오른쪽: 오른쪽 에일러론 상승",
       "elevator": "Stick 당김: 엘리베이터 상승",
+      "elevatorLeft": "Stick 뒤로: 왼쪽 엘리베이터 올라감",
+      "elevatorRight": "Stick 뒤로: 오른쪽 엘리베이터 올라감",
       "rudder": "Yaw 오른쪽: 러더 오른쪽 이동",
       "vtailPitch": "Stick 당김: 양쪽 조종면 상승",
       "vtailYaw": "Yaw 오른쪽: 양쪽 모두 오른쪽으로 이동",
@@ -753,6 +758,16 @@
       "two": {
         "label": "출력 2개",
         "hint": "Servo당 1개: 각각 트림과 반전 설정 가능"
+      }
+    },
+    "elevator": {
+      "y": {
+        "label": "출력 1개, Y-케이블",
+        "hint": "두 Servo가 함께 움직입니다"
+      },
+      "two": {
+        "label": "출력 2개",
+        "hint": "Servo당 1개: 각각 따로 트림 및 반전 설정"
       }
     },
     "outputsNote": "ArduPilot 기본값이 먼저 배치되고 추가 장치는 다음 빈 출력에 배치돼요. 배선이 다른 경우에만 변경하세요. 조종면 확인 단계에서 오류를 잡을 수 있어요.",

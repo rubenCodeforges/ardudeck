@@ -93,7 +93,10 @@
     "selectingArea": "선택 중… 지도에 상자를 그리세요",
     "telemetryRate": "Telemetry 전송률",
     "telemetryRateHint": "기체가 Telemetry를 스트리밍하는 빈도입니다. FC는 FC 자체의 전송률을 그대로 유지합니다.",
-    "cargoPanelMissing": "이 패널은 현재 로드되지 않은 Cargo에서 제공됩니다."
+    "cargoPanelMissing": "이 패널은 현재 로드되지 않은 Cargo에서 제공됩니다.",
+    "searchPlaceholder": "레이아웃, 패널 및 설정 검색",
+    "clearSearch": "검색 지우기",
+    "noMatches": "\"{{query}}\"과(와) 일치하는 항목이 없습니다"
   },
   "replay": {
     "badge": "다시보기",

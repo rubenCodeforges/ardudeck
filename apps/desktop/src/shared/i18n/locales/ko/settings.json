@@ -270,7 +270,8 @@
       "advanced": "고급",
       "configuration": "구성",
       "maps": "지도",
-      "vehicle": "기체"
+      "vehicle": "기체",
+      "input": "입력"
     },
     "compat": {
       "body": "현재 프로필은 <type>{{type}}</type>용으로 구성되어 있지만 <fw>{{firmware}}</fw> 보드{{board}}에 연결되어 있습니다.",
@@ -597,6 +598,23 @@
       "auto": "자동 연결",
       "autoHint": "연결 화면이 열려 있는 동안 기체가 감지되자마자 연결합니다. 이 컴퓨터의 시뮬레이터는 항상 클릭을 기다립니다.",
       "note": "수신 대기는 기체로 아무것도 보내지 않습니다. 이 방식으로 브로드캐스트하는 기체에는 같은 네트워크의 누구나 접근할 수 있으므로 어댑터의 기본 WiFi 비밀번호를 변경하세요."
+    },
+    "google3dTiles": {
+      "label": "Google Photorealistic 3D Tiles API 키",
+      "freeAt": "- OS 키체인에 저장되며, Map Tiles API를 다음 위치에서 활성화하세요:",
+      "placeholder": "Google Maps Platform API 키 붙여넣기",
+      "configured": "키체인에 키가 저장되었습니다: Vision 레이어에서 Google Photorealistic 3D를 활성화하세요"
+    },
+    "tiles3d": {
+      "title": "3D Tiles (Synthetic Vision)",
+      "hint": "자체 키로 Google Photorealistic 3D Tiles를 스트리밍하거나 기관의 OGC 3D Tiles 서버에 연결합니다. Vision에서 켜기 전까지는 기본적으로 꺼져 있습니다.",
+      "customUrlLabel": "사용자 지정 OGC 3D Tiles URL (tileset.json)",
+      "customUrlPlaceholder": "https://example.org/city-3dtiles/tileset.json",
+      "customUrlInvalid": "유효한 http:// 또는 https:// tileset URL을 입력하세요.",
+      "customUrlHint": "HTTP/HTTPS로 호스팅되는 지자체 또는 기관의 3D 도시 모델용입니다. EGM96 지오이드를 사용해 SVT 보기 원점에 정렬됩니다.",
+      "customAttributionLabel": "사용자 지정 저작권 표시 (선택 사항)",
+      "customAttributionPlaceholder": "예: City 3D Geodata",
+      "heightOffsetLabel": "높이 Offset (m)"
     }
   },
   "signingSection": {

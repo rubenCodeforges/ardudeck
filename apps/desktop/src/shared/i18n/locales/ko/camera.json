@@ -69,7 +69,15 @@
     "status": "상태 (모드/위성/Throttle)",
     "swarm": "군집 기체",
     "vsi": "수직 속도",
-    "waypoints": "Waypoint (3D)"
+    "waypoints": "Waypoint (3D)",
+    "energyCues": "에너지 큐 (추세 / 가속)",
+    "fenceHome": "3D Fence, 홈 패드 및 활공각",
+    "traffic": "트래픽 박스 (ADS-B / Swarm)",
+    "wpTargetBox": "Waypoint 목표 박스",
+    "wpTunnel": "공중 경로(HITS) 터널",
+    "homePath": "홈까지의 AR 경로",
+    "markers": "모든 지도 마커 표시 (3D)",
+    "guides": "지형 위 지도 가이드 표시 (3D)"
   },
   "panel": {
     "configureFeeds": "피드 설정",
@@ -133,7 +141,25 @@
     },
     "roofImagery": "영상 기반 지붕",
     "roofImageryNeedsSatellite": "위성 영상을 켜야 합니다.",
-    "facades": "창문 외벽"
+    "facades": "창문 외벽",
+    "layoutSingle": "단일 피드",
+    "layoutPip": "모서리에 두 번째 피드 (PIP)",
+    "layoutSplit": "두 피드 나란히 보기",
+    "secondFeedPick": "여기에 표시할 피드 선택",
+    "swapFeeds": "기본 피드와 전환",
+    "layoutGrid": "격자로 최대 4개 피드 보기",
+    "tiles3dSource": "3D Tiles",
+    "tiles3d": {
+      "off": "끔",
+      "google": "Google Photorealistic 3D",
+      "googleTip": "Google Maps Platform API 키를 사용하여 전 세계 실사 3D 지형과 건물을 표시합니다.",
+      "googleNeedsKey": "사용하려면 설정 > 지도에서 Google Maps Platform API 키를 추가하세요.",
+      "custom": "사용자 지정 3D Tiles URL",
+      "customTip": "구성된 OGC 3D Tiles 도시 또는 기관 모델을 스트리밍합니다.",
+      "customNeedsUrl": "사용하려면 설정 > 지도에서 사용자 지정 tileset.json URL을 설정하세요.",
+      "configure": "구성"
+    },
+    "sticksTip": "화면 Stick: 이 화면에서 RC 오버라이드로 비행합니다"
   },
   "presets": {
     "ardudeckSim": {
@@ -303,7 +329,16 @@
     "rtspTip": "RTSP 전송 방식입니다. TCP(기본값)는 방화벽과 손실 링크를 통과합니다. UDP는 깨끗한 LAN에서 지연 시간이 가장 짧지만 방화벽이 ArduDeck 미디어 허브를 허용해야 합니다. 자동은 UDP를 먼저 시도합니다.",
     "selectVehicle": "카메라 피드를 설정할 기체를 선택하세요.",
     "via": "경로",
-    "viaTip": "동글: ArduDeck이 연결된 동글로 직접 수신합니다. 네트워크: 별도의 지상국이 UDP URL로 비디오를 전달합니다."
+    "viaTip": "동글: ArduDeck이 연결된 동글로 직접 수신합니다. 네트워크: 별도의 지상국이 UDP URL로 비디오를 전달합니다.",
+    "arGuides": "AR 가이드",
+    "arGuidesTip": "이 영상 위에 지형 고정 가이드를 그립니다. 먼저 HFOV, 틸트, Yaw 트림, 지연을 Calibration하세요.",
+    "mountTilt": "틸트",
+    "mountTiltTip": "Gimbal이 없을 때 기체 기준 카메라 틸트 각도입니다(단위: °, 아래쪽이 음수).",
+    "yawTrim": "Yaw 트림",
+    "yawTrimTip": "가이드가 실제 지형지물과 일치할 때까지 Overlay를 좌우로 회전합니다.",
+    "videoLatency": "지연",
+    "videoLatencyTip": "밀리초(ms) 단위의 영상 지연 시간입니다. 선회 시 가이드가 흔들리지 않을 때까지 높이세요.",
+    "arCalibrateHint": "알려진 활주로나 도로 위에서 Calibration하세요: 길이가 맞도록 HFOV를 설정하고, 선이 일치하도록 틸트와 Yaw 트림을 맞춘 뒤, 선회 중에도 고정되도록 지연을 조정하세요."
   },
   "sourceSwitch": {
     "show": "{{label}} 표시"
@@ -348,7 +383,10 @@
     "theVehicle": "기체",
     "osmCredit": "© OpenStreetMap",
     "buildingsUnavailable": "건물 데이터를 사용할 수 없음",
-    "loadingBuildings": "건물 불러오는 중..."
+    "loadingBuildings": "건물 불러오는 중...",
+    "heightUnverified": "지형 미로드: 화면 고도가 검증되지 않았습니다. 계기를 보고 비행하세요",
+    "loading3dTiles": "3D Tiles 불러오는 중...",
+    "tiles3dUnavailable": "3D Tiles를 사용할 수 없습니다 (API 키 또는 URL 확인)"
   },
   "view": {
     "clickToActivate": "클릭하여 활성화",
@@ -407,6 +445,10 @@
     "videoDetectedFrom": "{{sender}}에서 비디오 감지됨 - 추가를 누르고 피드를 선택하세요."
   },
   "gallery": {
+    "damaged": "이 구간에서 영상 링크 프레임이 누락되어 손상된 부분을 건너뛰고 재생합니다.",
+    "repair": "클린 복사본 만들기",
+    "repairing": "클린 복사본 만드는 중...",
+    "repairFailed": "녹화 영상을 복구할 수 없습니다. 원본은 변경되지 않았습니다.",
     "openTip": "녹화 및 스냅샷",
     "menuItem": "녹화 및 스냅샷",
     "toastLink": "갤러리",
@@ -436,5 +478,31 @@
     "confirmTrash": "휴지통으로 이동",
     "emptyTitle": "아직 녹화된 항목이 없습니다",
     "emptyBody": "실시간 피드 위의 녹화 및 스냅샷 버튼을 사용하세요. 녹화 파일은 동영상 폴더(Mac의 경우 Movies) 내 ArduDeck에, 스냅샷은 Pictures/ArduDeck에 저장되며 모두 여기에 표시됩니다."
+  },
+  "guideNav": {
+    "approach": "APPR RWY {{n}}",
+    "threshold": "THR",
+    "glidePath": "GP {{deg}}°",
+    "xtk": "XTK",
+    "dtg": "DTG",
+    "brg": "BRG",
+    "eta": "ETA",
+    "edge": "EDGE",
+    "offApproach": "접근 경로 이탈",
+    "right": "R",
+    "left": "L",
+    "inside": "내부",
+    "outside": "외부",
+    "crossing": "경계 통과 중",
+    "inNofly": "비행 금지 구역 진입",
+    "loc": "LOC",
+    "gp": "GP",
+    "landingSpot": "LAND RWY {{n}}",
+    "hgt": "HGT",
+    "drift": "DRIFT",
+    "vs": "VS",
+    "hover": "HOVER",
+    "roi": "ROI",
+    "dist": "DIST"
   }
 }

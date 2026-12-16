@@ -2247,6 +2247,7 @@
       "portMav": "{{port}}이(가) MAVLink 2를 사용합니다",
       "baudMav": "ELRS 예상 속도인 460800 baud",
       "rssiRadio": "무선 링크에서 오는 신호 강도",
+      "flowOff": "{{port}}의 하드웨어 흐름 제어가 꺼져 있습니다 (ELRS에는 RTS/CTS 없음)",
       "rcOverMav": "MAVLink를 통한 RC 채널",
       "fix": "수정",
       "rates": "ELRS Telemetry 전송률 설정",

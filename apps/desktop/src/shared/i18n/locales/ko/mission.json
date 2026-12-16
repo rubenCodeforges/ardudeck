@@ -319,7 +319,21 @@
     "uploadAnyway": "그래도 업로드",
     "uploadToFc": "FC에 {{mode}} 업로드",
     "waypointsFile": "Waypoints 파일 (.waypoints)",
-    "waypointsFileDetail": "QGC WPL · ArduPilot / Mission Planner"
+    "waypointsFileDetail": "QGC WPL · ArduPilot / Mission Planner",
+    "fleetUploaded": "{{count}}대 기체에 업로드됨",
+    "fleetUploadPartial": "{{total}}대 중 {{ok}}대 기체에 업로드되었습니다. 실패 재시도로 나머지를 다시 전송합니다.",
+    "uploadToFleet": "모두 업로드 ({{count}})",
+    "uploadToFleetTip": "각 기체에 해당 그룹을 차례로 업로드합니다 ({{count}}대)",
+    "uploadingToFleet": "업로드 중 {{done}}/{{total}}",
+    "plannedVehicle": "SYS {{n}}",
+    "splitPlannedTip": "\"{{name}}\"을(를) SYS 1부터 SYS {{count}}까지 {{count}}개 미션으로 분할합니다. 각 파트는 해당 기체가 연결되면 업로드됩니다.",
+    "plannedCountTip": "계획할 기체 수",
+    "plannedFewer": "기체 수 줄이기",
+    "plannedMore": "기체 수 늘리기",
+    "distributedPlanned": "{{name}}을(를) SYS 1부터 SYS {{count}}까지 {{count}}개 파트로 분할했습니다. 각 파트는 해당 기체가 연결되면 업로드됩니다.",
+    "retryFailed": "실패 재시도 ({{count}})",
+    "fleetVehicleOk": "{{label}}: 업로드됨",
+    "fleetVehicleFailed": "{{label}}: 업로드 실패. {{error}}"
   },
   "missionValidationBadge": {
     "connectSurveys": "Survey 연결",

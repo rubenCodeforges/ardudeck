@@ -270,6 +270,141 @@
         "title": "연결 해제 없이 전환",
         "body": "언제든 다른 기체로 포커스를 전환할 수 있어요. 나머지 기체는 연결된 상태로 백그라운드에서 계속 스트리밍돼요."
       }
+    },
+    "sitlEnvironment": {
+      "title": "SITL용 기상 및 배터리",
+      "blurb": "실행 중인 SITL 물리 엔진에 맞춰 바람, 난류, 배터리가 실시간으로 변경돼요.",
+      "physics": {
+        "title": "실행 중인 물리 엔진",
+        "body": "패널은 실행 중인 시뮬레이션을 따릅니다. <b>ArduPilot 물리 엔진</b>은 SIM_WIND 및 SIM_BATT Parameter를 사용하고, <b>ArduDeck 물리 엔진</b>은 실시간 명령을 사용합니다. 작동하지 않는 컨트롤은 숨겨집니다."
+      },
+      "windDial": {
+        "title": "바람이 불어오는 방향 드래그",
+        "body": "링을 따라 드래그하여 풍향을 설정하세요. 화살표(Chevron)는 기체 방위각을 나타내므로 측풍을 한눈에 파악할 수 있으며, 보퍼트 풍력 계급과 측풍이 아래에 표시됩니다."
+      },
+      "presets": {
+        "title": "원탭 기상 설정",
+        "body": "Calm, Breeze, Gusty, Storm 프리셋으로 풍속과 난류를 한 번에 설정할 수 있습니다. 그 외 조합은 사용자 지정으로 표시됩니다."
+      },
+      "readback": {
+        "title": "적용 결과 확인",
+        "body": "FC가 자체 비행에서 추정한 바람이므로, 설정이 기체에 제대로 반영되었는지 확인할 수 있습니다."
+      },
+      "battery": {
+        "title": "부하 상태의 배터리",
+        "body": "전압 강하를 포함한 실시간 전압, 셀당 전압, 소비 전류, 남은 시간이 표시됩니다. 슬라이더로 완충 팩 전압을 설정합니다(ArduDeck 물리 엔진에서는 고정)."
+      }
+    },
+    "visionTerrain": {
+      "title": "Vision의 지형 경고",
+      "blurb": "Vision이 비행 경로 전방을 살피고, 높아지는 지형에 도달하기 전에 미리 경고해요.",
+      "alerts": {
+        "title": "TERRAIN AHEAD 및 PULL UP",
+        "body": "Vision은 지형 위로 현재 경로를 30초 앞까지 투영합니다. <b>TERRAIN AHEAD</b>(황색)는 경로가 지면에 가까워짐을 뜻하며, <b>PULL UP</b>(적색 점멸)은 15초 이내 충돌 위험을 뜻합니다.",
+        "body2": "기체 고도 이상인 지형은 붉은색으로 표시됩니다. 착륙 모드와 호버링 중에는 경고가 울리지 않습니다."
+      }
+    },
+    "markerCard": {
+      "title": "마커 색상 및 ROI",
+      "blurb": "마커에 색상을 지정하고 기체가 그곳을 향하게 해요.",
+      "colors": {
+        "title": "색상 선택",
+        "body": "줄에서 색상을 고르거나 <b>+</b>를 눌러 원하는 색상을 선택하세요."
+      },
+      "actions": {
+        "title": "비행, 확대, ROI",
+        "body": "<b>여기로 비행</b>을 누르면 기체가 이동합니다. 화물 장치의 <b>ROI 설정</b> 같은 동작도 여기에 표시되며, 활성화된 ROI는 카드와 지도 모두에 표시됩니다."
+      }
+    },
+    "vehicleLines": {
+      "blurb": "기체에서 뻗어나오는 선은 기체가 향하는 방향, 실제 이동 경로, 자동 조종 장치가 조향하는 방향을 보여줘요. 표시할 선과 길이를 선택할 수 있어요.",
+      "chip": {
+        "body": "<b>스마트</b>는 선회에 따라 휘어지는 이동 선, 바람에 밀릴 때 나타나는 편류 쐐기, 다음 Waypoint까지의 시간과 거리가 표시된 점선을 그립니다. <b>클래식 MP</b>는 Mission Planner의 4가지 선을 그립니다. 각 선은 <b>짧게</b>, <b>30 s</b> 또는 지도 <b>끝까지</b>로 설정할 수 있습니다.",
+        "title": "표시할 선 선택"
+      },
+      "title": "기체 방향선",
+      "vehicle": {
+        "body": "기체 자체와 <b>레이어</b> 하단에서도 같은 스위치를 열 수 있습니다. Fleet에서는 기체 메뉴 하단의 <b>기체 방향선</b>을 선택하세요.",
+        "title": "기체 우클릭"
+      }
+    },
+    "actionsInstrument": {
+      "title": "지도 위 동작 버튼",
+      "blurb": "그리퍼, 조명, 격납고 문, 페이로드 투하를 지도 위 버튼으로 조작해요.",
+      "use": {
+        "title": "클릭 한 번으로 페이로드 제어",
+        "body": "각 버튼은 설정한 Servo, 릴레이, RC 채널, 비행 모드 또는 MAVLink 명령을 실행합니다. 전환하려면 탭하고, 되돌릴 수 없는 동작은 길게 누르세요. 램프와 강조 표시된 위치로 기체가 도달한 상태를 확인할 수 있습니다.",
+        "body2": "계기 위에 마우스를 올리고 톱니바퀴를 클릭하여 카드, 스트립, 원형 키, 스위치, 심플, 심플 컴팩트 중 원하는 모양을 선택하세요. 설정에서 버튼과 해당 채널을 관리할 수 있습니다."
+      }
+    },
+    "firmwareFlash": {
+      "title": "새롭게 개편된 Firmware Flash",
+      "blurb": "왼쪽의 명확한 3단계, 오른쪽의 실시간 대상 요약과 5단계 Flash 진행 상태를 확인하세요.",
+      "hardware": {
+        "title": "01 하드웨어 및 USB 자동 감지",
+        "body": "FC를 검색하거나 USB 연결 상태에서 <b>자동 감지</b>를 클릭하세요. 연결 경고는 실제 USB/시리얼 보드에서만 작동하며 SITL 링크에서는 표시되지 않습니다."
+      },
+      "source": {
+        "title": "02 Firmware 소스 및 기체",
+        "body": "ArduPilot, PX4, Betaflight, iNav 또는 로컬 파일을 선택한 뒤, 7개 기체 타일에서 기체 유형을 고르세요. Beta/Dev 버전과 커스텀 빌드를 사용하려면 헤더에서 <b>고급</b>을 켜세요."
+      },
+      "target": {
+        "title": "실시간 Flash 대상 및 로그",
+        "body": "여기에서 정확한 보드와 버전을 확인하고, <b>5단계 파이프라인</b>(다운로드, 부트로더, 지우기, 쓰기, 검증)을 따라가며 <b>Flash 로그</b>에서 실시간 출력을 확인하세요."
+      }
+    },
+    "customFirmwareBuilder": {
+      "title": "실험적 커스텀 Firmware 빌더",
+      "blurb": "필요한 기능만 담거나 모든 기능을 갖춘 ArduPilot Firmware를 ArduDeck 안에서 바로 빌드해요.",
+      "experimental": {
+        "title": "실험적 기능, ArduPilot 제공",
+        "body": "이 기능은 <b>실험적</b>이며 공식 <b>ArduPilot Custom Firmware Builder</b>(<code>custom.ardupilot.org</code>)에서 원격으로 컴파일됩니다. 언제든 링크를 클릭해 해당 사이트에서 빌드를 확인할 수 있습니다."
+      },
+      "presets": {
+        "title": "스마트 프리셋 및 안전 경고",
+        "body": "<b>1 MB / 최소</b> 같은 기본 프리셋으로 시작하거나, 나만의 프리셋을 저장하고 JSON으로 공유하세요. 연결된 기체가 사용 중인 기능(예: Lua 스크립팅 또는 QuadPlane)을 선택 해제하면 실수로 빠뜨리지 않도록 경고가 표시됩니다."
+      },
+      "features": {
+        "title": "기능 검색 및 실시간 로그 스트리밍",
+        "body": "수백 개의 보드 기능을 카테고리나 검색어로 필터링하면 의존성이 자동으로 전환됩니다. <b>Firmware 빌드</b>를 클릭해 Flash 로그로 컴파일러 로그를 스트리밍하고, 정확한 남은 Flash 용량(KB)을 확인한 뒤 생성된 <code>.apj</code>를 Flash하세요."
+      }
+    },
+    "fighterHudAdditions": {
+      "title": "전술 SVT 및 Fighter HUD Overlay",
+      "blurb": "에너지 큐, 다음 Waypoint 목표 박스, 3D 터널, 트래픽 박스, 3D Geofence + 홈 활공각을 제공해요.",
+      "toggles": {
+        "title": "레이어별 전술 스위치",
+        "body": "각 항공 큐를 개별적으로 켜고 끄세요: <b>에너지 큐</b>(FPM 옆 대기속도 추세 화살표 및 가속 캐럿), <b>Waypoint 목표 박스</b>(거리 및 ETE), <b>공중 경로(HITS) 터널</b>, <b>트래픽 박스</b>(ADS-B 및 Swarm), <b>3D Fence, 홈 패드 및 활공각</b>.",
+        "body2": "모든 지형 고정 3D 레이어는 Synthetic Vision 지형에 자동으로 정렬됩니다."
+      },
+      "presets": {
+        "title": "Clean 대 Fighter 프리셋",
+        "body": "클릭 한 번으로 <b>Clean</b>(모든 전술 Overlay 끄기, 최소 비행 계기)과 <b>Fighter</b>(전체 전술 SVT/HUD 켜기) 간에 전환하거나, 아래에서 나만의 이름 붙인 HUD 프리셋을 저장하세요."
+      }
+    },
+    "radioHudAndroid": {
+      "title": "Android 조종기도 지원해요",
+      "blurb": "Android 조종기나 핸드헬드를 사용 중이신가요? 조종기 페이지를 Android로 전환해 ArduDeck Mobile을 설치해 보세요.",
+      "os": {
+        "title": "EdgeTX 또는 Android",
+        "body": "<b>EdgeTX</b> 조종기에는 여기에서 만든 ArduDeck 위젯이 설치됩니다. <b>Android</b> 조종기와 핸드헬드에서는 전체 ArduDeck Mobile 앱이 실행되므로, 다운로드 및 설정 단계를 보려면 Android를 선택하세요."
+      }
+    },
+    "visionSticks": {
+      "title": "Vision 화면에서 비행",
+      "blurb": "Vision 화면 위에 화면 Stick을 표시하고 장면을 보면서 RC 오버라이드로 비행해요.",
+      "toggle": {
+        "title": "화면 Stick",
+        "body": "<b>게임패드</b> 아이콘을 누르면 Synthetic, Live 및 팝아웃 화면의 Vision 위에 Stick이 표시됩니다. 비행하려면 Stick에서 <b>제어</b>를 켜고, Stick을 숨기면 기체가 원래 조종기 제어로 돌아갑니다."
+      }
+    },
+    "mapGuidesDraw": {
+      "title": "비행 중 가이드 그리기",
+      "blurb": "비행 지도 위에 직접 선, 영역, 활주로를 그리고 Vision에서 확인해요.",
+      "draw": {
+        "title": "가이드 그리기",
+        "body": "<b>표시</b> 옆의 화살표를 열고 <b>선</b>, <b>영역</b> 또는 <b>활주로</b>를 선택하세요. 가이드는 계획 화면과 같은 목록에 저장됩니다. Vision에서 보려면 HUD 계기에서 <b>지형 위 지도 가이드 표시</b>를 켜세요. 활주로는 접근 경로가 연장된 띠 형태로 표시됩니다."
+      }
     }
   }
 }

@@ -658,7 +658,9 @@
       "surfaces": "조종면 점검 실행",
       "motors": "모터 테스트 실행",
       "orientation": "보드 방향 확인"
-    }
+    },
+    "fromLink": "이 값들은 링크({{source}})에서 가져왔습니다. 적용하기 전까지는 아무것도 쓰이지 않습니다.",
+    "fromLinkUnnamed": "이 값들은 링크에서 가져왔습니다. 적용하기 전까지는 아무것도 쓰이지 않습니다."
   },
   "parametersView": {
     "addToFavourites": "즐겨찾기에 추가",
@@ -1076,5 +1078,19 @@
       "written": "기록됨"
     },
     "needsRestart": "다중 기체 Parameter를 사용하려면 ArduDeck을 한 번 다시 시작하세요."
+  },
+  "paramLink": {
+    "waitingFrom": "{{source}}에서 받은 Parameter({{count}}개)가 대기 중입니다. 검토하려면 기체를 연결하세요.",
+    "waiting": "링크에서 받은 Parameter({{count}}개)가 대기 중입니다. 검토하려면 기체를 연결하세요.",
+    "dismiss": "닫기",
+    "note": "출처: {{source}}",
+    "skipped": "링크에서 제외됨: {{names}}",
+    "failed": "링크를 검토할 수 없습니다: {{reason}}",
+    "whyProtected": "보호됨",
+    "whyUnknown": "이 기체에 없음",
+    "whyReadOnly": "읽기 전용",
+    "whyArmed": "먼저 Disarm 필요",
+    "whyNotLoaded": "Parameter 미로드",
+    "whyInvalid": "유효하지 않음"
   }
 }

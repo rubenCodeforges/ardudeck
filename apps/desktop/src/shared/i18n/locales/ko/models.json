@@ -84,5 +84,14 @@
   },
   "format": {
     "pointCloud": "포인트 클라우드"
+  },
+  "cargo": {
+    "sectionTitle": "Cargo 및 Locus에서 불러옴",
+    "details": "세부 정보 표시",
+    "openSource": "{{source}} 열기",
+    "origin": "원본",
+    "scenes": "3D 보기",
+    "allScenes": "모든 3D 보기",
+    "managedNote": "{{source}}에서 불러왔습니다. 여기에서 표시 여부를 전환하거나 {{source}}을(를) 열어 관리 및 제거할 수 있습니다."
   }
 }

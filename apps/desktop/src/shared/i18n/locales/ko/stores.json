@@ -242,7 +242,8 @@
     "linkLost": "기체 링크 끊김 - 조이스틱 제어 해제됨",
     "needsMavlink": "연결된 MAVLink 기체가 필요해요",
     "noBridge": "이 창에 SITL RC 브리지가 없어요 - 프레임이 어디로도 가지 않아요",
-    "overrideRejected": "링크에서 오버라이드를 거부했어요"
+    "overrideRejected": "링크에서 오버라이드를 거부했어요",
+    "takenElsewhere": "다른 ArduDeck 창에서 화면 Stick을 가져가 이 창의 제어가 해제되었습니다."
   },
   "px4SitlStore": {
     "disconnecting": "중지된 SITL에서 연결 해제 중.",

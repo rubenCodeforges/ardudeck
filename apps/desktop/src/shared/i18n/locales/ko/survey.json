@@ -296,7 +296,13 @@
     "tieLinesOff": "꺼짐. Magnetometer Survey에서는 보통 5~10라인마다 하나씩 추가해요.",
     "surveyNamePrefix": "Survey",
     "sectionWord": "구간",
-    "flightWord": "비행"
+    "flightWord": "비행",
+    "exitExtension": "이탈 연장 거리",
+    "exitExtensionHint": "마지막 선 이후 기체가 직진하는 거리입니다. 0이면 선 끝에서 Survey가 종료됩니다.",
+    "turnLoopDistance": "루프 거리",
+    "turnLoopUseParams": "그려진 레이스트랙 대신 P2 및 P3 사용",
+    "turnLoopUseParamsHint": "꺾이는 지점에 통과 거리(P3)로 루프 거리를, 다음 Waypoint에 허용 반경(P2)으로 설정해 기체가 꺾이는 지점을 지나쳐 일찍 선회합니다. ArduPlane 전용이며 최대 {{max}} m입니다.",
+    "turnLoopDistanceHint": "기체가 되돌아 선회하기 전에 급격한 꺾임 지점을 지나 각 레이스트랙 루프가 뻗어나가는 거리입니다."
   },
   "surveyMapOverlay": {
     "clickToAddControlPoint": "클릭하여 제어점 추가",

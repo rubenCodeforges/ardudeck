@@ -42,7 +42,9 @@
     "scale": "크기 {{value}}×",
     "style": "스타일",
     "units": "단위",
-    "vehicleProfile": "기체 프로필"
+    "vehicleProfile": "기체 프로필",
+    "presetClean": "깔끔함",
+    "presetFighter": "전투기"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "고도 및 속도",

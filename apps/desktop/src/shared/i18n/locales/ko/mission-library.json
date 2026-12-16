@@ -89,7 +89,10 @@
     "sortLastModified": "최근 수정일",
     "tabMissions": "미션",
     "tabProjects": "프로젝트",
-    "tabSurveyAreas": "Survey 영역"
+    "tabSurveyAreas": "Survey 영역",
+    "noProject": "프로젝트 없음",
+    "groupCount_one": "미션 {{count}}개",
+    "groupCount_other": "미션 {{count}}개"
   },
   "projectsBrowser": {
     "copyFromBackup": "백업에서 복사",
@@ -104,7 +107,9 @@
     "summary": "영역 {{areas}}개 · 미션 {{missions}}개",
     "surveyAreas": "Survey 영역",
     "waypointsOnly": "Waypoint만",
-    "wpCount": "{{count}} WP"
+    "wpCount": "{{count}} WP",
+    "allAreas": "Survey 영역 {{count}}개 모두 표시",
+    "fewerAreas": "간략히 표시"
   },
   "relativeDate": {
     "daysAgo": "{{n}}일 전",

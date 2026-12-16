@@ -127,7 +127,8 @@
     "needsThreePoints": "펜스에는 최소 3개의 지점이 필요해요",
     "agentName": "AI 에이전트",
     "agentArmed": "기체가 Armed 상태예요. 계획은 Disarmed 상태에서만 제안할 수 있어요.",
-    "lineSensor": "라인 센서"
+    "lineSensor": "라인 센서",
+    "nothingToChange": "변경할 항목이 없습니다"
   },
   "moduleProposalDialog": {
     "addToMission": "미션에 추가",
@@ -158,7 +159,12 @@
     "surveyPlan": "Waypoint {{count}}개, {{lines}}개 라인, 약 {{minutes}}분 비행",
     "surveyNote": "ArduDeck이 비행 라인을 계획해요. Survey 패널에서 세부 조정할 수 있으며, 업로드하기 전까지는 기체에 전송되지 않아요.",
     "areaHa": "{{value}} ha",
-    "areaM2": "{{value}} m²"
+    "areaM2": "{{value}} m²",
+    "asksToChangeWorkspace": "{{from}}에서 ArduDeck 변경을 제안합니다",
+    "workspace_apply": "적용",
+    "workspace_save": "저장",
+    "workspace_delete": "삭제",
+    "workspaceNote": "ArduDeck 설정만 변경되며, 기체에는 아무것도 전송되지 않습니다."
   },
   "production": {
     "notConnected": "먼저 기체를 연결하세요",
@@ -185,5 +191,81 @@
   "moduleDrawer": {
     "open": "{{title}} 열기",
     "resize": "드래그하여 크기 조절"
+  },
+  "workspaceProposal": {
+    "show": "표시",
+    "hide": "숨기기",
+    "variant": "변형 {{v}}",
+    "size": "크기 {{v}}",
+    "opacity": "불투명도 {{v}}",
+    "opacityGlobal": "불투명도는 전역 설정을 따릅니다",
+    "position": "위치 {{ay}} {{ax}}",
+    "instrumentsTitle": "계기",
+    "replacesSaved": "저장된 레이아웃을 대체합니다",
+    "saveTitle": "레이아웃 \"{{name}}\" 저장",
+    "saveAndApplyTitle": "\"{{name}}\" 저장 후 전환",
+    "applyTitle": "레이아웃 \"{{name}}\"으로 전환",
+    "deleteTitle": "레이아웃 \"{{name}}\" 삭제",
+    "deleted": "삭제됨",
+    "hold": "길게 눌러 전송",
+    "created": "신규",
+    "actionsTitle": "동작 버튼",
+    "momentary": "순간형",
+    "undock": "지도로 도킹 해제",
+    "dockWith": "{{name}}과(와) 도킹",
+    "startAt": "{{p}}에서 시작"
+  },
+  "cargoSuggestion": {
+    "eyebrow": "Hangar에서 사용 가능",
+    "dismiss": "닫기",
+    "install": "Cargo 설치",
+    "retry": "설치 재시도",
+    "installedOpen": "설치됨 · Cargo Bay 열기",
+    "installFailed": "설치에 실패했습니다. Cargo Bay에서도 설치할 수 있습니다.",
+    "dontSuggest": "Cargo 추천 안 함",
+    "dontSuggestDesc": "일회성 공개 Hangar Cargo 추천을 표시하지 않습니다 (Armed 상태나 비행 중에는 표시되지 않음)",
+    "resetDismissed": "숨긴 추천 초기화 ({{count}})",
+    "triggers": {
+      "boatFrame": {
+        "title": "Sonar Cargo",
+        "blurb": "BlueOS, UDP 또는 USB 시리얼을 통해 Blue Robotics Ping 또는 KOGGER 2D 음향측심기에서 보트용 실시간 어군탐지 에코그램을 수신하며, 지도상 수심 측량 궤적과 CSV 내보내기를 지원합니다."
+      },
+      "chinaMap": {
+        "title": "Tianditu 지도 Cargo",
+        "blurb": "Google 및 OSM 타일이 로드되지 않는 중국 본토 지역을 위해 레이블이 포함된 Tianditu 위성 영상, 도로 및 지형 지도를 제공합니다."
+      },
+      "weatherBriefing": {
+        "title": "비행 전 기상 브리핑",
+        "blurb": "풍향도, NOAA 지자기 Kp 폭풍 확인, 오프라인 세계 자기 모델(WMM)을 포함한 지점별 GO/CAUTION/NO-GO 기상 예보를 제공합니다."
+      },
+      "gridCoords": {
+        "title": "MGRS 좌표 Cargo",
+        "blurb": "레이블이 지정된 지도 격자와 격자 참조 이동 기능으로 ArduDeck 전역에서 MGRS 및 UTM 좌표를 표시, 입력 및 공유합니다."
+      },
+      "luaScripts": {
+        "title": "Lua 그래프 편집기",
+        "blurb": "Telemetry, Parameter, RC 및 타이머 블록을 연결해 ArduPilot Lua 스크립트를 시각적으로 작성하고 FC로 바로 복사합니다."
+      },
+      "secondMission": {
+        "title": "미션 라이브러리 Cargo",
+        "blurb": "지도 미리보기, Survey 그룹 유지, 첨부된 비행 로그 및 원클릭 다시 불러오기로 저장된 미션 계획을 체계적으로 관리합니다."
+      },
+      "secondVehicle": {
+        "title": "Fleet Vault Cargo",
+        "blurb": "이력, 비교, 복원 및 선택적 클라우드 동기화를 통해 여러 기체의 버전 관리된 Parameter 및 미션 스냅샷을 관리합니다."
+      },
+      "geofenceDrawn": {
+        "title": "운용 공역 Cargo",
+        "blurb": "기체 사양을 바탕으로 비행 지리 영역, 비상 공역 및 지상 위험 Buffer를 계산하며, 3D 경고 및 KML 내보내기를 지원합니다."
+      },
+      "logAnalyzer": {
+        "title": "Claude 어드바이저 Cargo",
+        "blurb": "자체 API 키로 동작하는 읽기 전용 AI 어드바이저: Telemetry 및 Parameter 질문에 답하고 비행 후 로그 상태 보고서를 작성합니다."
+      },
+      "uavDevCan": {
+        "title": "UAV-DEV 하드웨어 Cargo",
+        "blurb": "UAV-DEV 하드웨어용 공식 제품명, 위키 문서 링크 및 전용 DroneCAN 상태 LED 설정 카드를 제공합니다."
+      }
+    }
   }
 }
