@@ -9,12 +9,12 @@
   },
   "legacyStream": {
     "allow": "스트림을 요청하고 이 기체에 저장",
-    "body": "{{label}}에서 최신 메시지별 요청에 응답이 없었습니다. 구형 요청은 보통 동작하지만, 이 항공기에서는 ArduPilot이<b> 해당 전송률을 SR*_ Parameter에 저장</b>하므로 이번 비행 이후에도 다른 모든 지상국에서 유지됩니다.",
+    "body": "{{label}}에서 최신 메시지별 요청에 응답이 없었습니다. 기존 방식의 요청은 보통 동작하지만, 이 기체에서는 ArduPilot이 <b>해당 전송률을 SR*_ Parameter에 저장</b>하므로 이번 비행 이후에도 다른 모든 지상국에서 유지됩니다.",
     "conservative": "허용하면 선택한 Telemetry 속도가 아닌 보수적인 속도(자세 10 Hz)가 요청되어 느린 무선 링크에서도 사용할 수 있습니다.",
     "decline": "기체 설정 유지",
     "declineHint": "거부하면 기체에 이미 설정된 전송률을 그대로 유지합니다. Parameter 탭에서 SR*_ Parameter를 직접 높일 수 있습니다.",
-    "fleetLink": "함대 링크이므로 연결할 때마다 발생합니다.",
-    "notWithoutAsking": "ArduDeck은 묻지 않고 기체 설정을 변경하지 않습니다.",
+    "fleetLink": "다중 기체 링크이므로 연결할 때마다 발생합니다.",
+    "notWithoutAsking": "ArduDeck은 사용자 확인 없이 기체 설정을 변경하지 않습니다.",
     "title": "{{label}}에서 Telemetry 수신 없음"
   },
   "mismatch": {
@@ -36,7 +36,7 @@
     "monitorMapping": " - 매핑 \"{{mode}}\"",
     "monitorRawHid": " - Raw HID",
     "moveIt": "움직이세요",
-    "overrideTip": "연결된 기체에 RC_CHANNELS_OVERRIDE를 전송합니다. 조이스틱이 항공기를 실제로 제어합니다.",
+    "overrideTip": "연결된 기체에 RC_CHANNELS_OVERRIDE를 전송합니다. 조이스틱이 기체를 실제로 제어합니다.",
     "reversedRestore": "채널이 반전됨 - 클릭하여 복원",
     "source": {
       "axis": "축 {{index}}",
@@ -44,11 +44,11 @@
       "buttons": "버튼 {{low}}/{{high}}",
       "unassigned": "미할당"
     },
-    "standardLayoutWarning": "브라우저가 이 장치에 표준 게임패드 레이아웃을 적용해 4개 축만 유지하고 나머지를 버렸으므로 스위치가 전달되지 않습니다. 조종기를 USB Joystick 모드로 둔 상태에서 다시 연결하거나, 게임 컨트롤러로 인식되지 않는 USB 디스크립터를 가진 모델을 사용하세요.",
+    "standardLayoutWarning": "브라우저가 이 장치에 표준 게임패드 레이아웃을 적용하여 4개 축만 유지하고 나머지 입력은 제외하므로 스위치가 전달되지 않습니다. 조종기를 USB Joystick 모드로 둔 상태에서 다시 연결하거나, USB descriptor가 게임 컨트롤러로 인식되지 않는 모델을 사용하세요.",
     "title": "USB 송신기로 비행",
     "trainerActive": "트레이너 세션 활성 - 트레이너가 Stick을 제어합니다",
     "unavailable": "사용 불가",
-    "vehicleOff": "꺼짐 - 항공기로 아무것도 전송하지 않음"
+    "vehicleOff": "꺼짐 - 기체로 아무것도 전송하지 않음"
   },
   "sidebar": {
     "collapse": "사이드바 접기",
@@ -72,7 +72,7 @@
     "intro": "왼쪽 패널에서 FC에 연결하거나 아래 도구 중 하나로 바로 이동하세요.",
     "missionLibraryDesc": "저장된 계획 찾아보기 및 관리",
     "radioHudDesc": "EdgeTX 조종기의 ArduDeck Telemetry 화면",
-    "simWorldDesc": "영구적인 3D 월드에서 SITL 비행",
+    "simWorldDesc": "Fly SITL in a persistent 3D world",
     "sitlDesc": "하드웨어 없이 Firmware 테스트",
     "title": "ArduDeck에 오신 것을 환영합니다",
     "waypointsSurveysGeofences": "Waypoint, Survey 및 Geofence"

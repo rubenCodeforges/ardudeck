@@ -462,7 +462,7 @@
         "distance_m": "거리 (m)",
         "from": "기준"
       },
-      "label": "위치 오프셋",
+      "label": "위치 Offset",
       "outputs": {
         "location": "위치"
       }
@@ -872,7 +872,7 @@
   },
   "templates": {
     "ad-heartbeat-beacon": {
-      "description": "GCS가 스크립트 생존 여부를 확인할 수 있도록 매초 NAMED_VALUE_FLOAT 하트비트를 발행해요 (AD_HB 패턴과 동일).",
+      "description": "GCS가 스크립트 동작 여부를 확인할 수 있도록 매초 NAMED_VALUE_FLOAT 하트비트를 발행해요 (AD_HB 패턴과 동일).",
       "name": "ArduDeck 하트비트 비콘"
     },
     "aerial-survey": {
@@ -932,7 +932,7 @@
       "name": "GPS 위성 모니터"
     },
     "guided-set-target-rc": {
-      "description": "GUIDED 모드에서 RC AUX 스위치가 HIGH일 때 기체가 홈에서 고정 오프셋 위치(예: 이륙 지점 북쪽 50m)로 비행하도록 명령해요.",
+      "description": "GUIDED 모드에서 RC AUX 스위치가 HIGH일 때 기체가 홈에서 고정 Offset 위치(예: 이륙 지점 북쪽 50m)로 비행하도록 명령해요.",
       "name": "RC 스위치로 GUIDED 목표 설정"
     },
     "landing-gear": {
@@ -956,7 +956,7 @@
       "name": "다중 타이머 작업 스케줄러"
     },
     "patrol-two-anchors": {
-      "description": "30초마다 홈에서 두 개의 고정 오프셋 사이로 GUIDED 목표를 전환해요. 미션 없이 간편하게 순찰할 수 있어요.",
+      "description": "30초마다 홈에서 두 개의 고정 Offset 사이로 GUIDED 목표를 전환해요. 미션 없이 간편하게 순찰할 수 있어요.",
       "name": "두 지점 간 순찰"
     },
     "payload-drop": {

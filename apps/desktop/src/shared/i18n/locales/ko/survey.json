@@ -4,14 +4,14 @@
     "customLabel": "사용자 지정 카메라...",
     "customTitle": "프리셋에 없는 카메라: 풋프린트 계산을 위해 센서/초점 사양을 입력하세요",
     "deleteSaved": "저장된 카메라 삭제",
-    "manualHint": "코리더 폭 직접 설정 (로버/모어)",
+    "manualHint": "선형 경로 폭 직접 설정 (로버/모어)",
     "manualLabel": "카메라 없음 (수동 폭)...",
-    "manualSummary": "코리더 폭 직접 설정됨 (카메라 없음)",
+    "manualSummary": "선형 경로 폭 직접 설정됨 (카메라 없음)",
     "manualTitle": "카메라 없음: 라인 간격을 직접 설정합니다 (예: 로버/잔디깎이 작업 폭)",
     "saved": "저장됨",
     "searchPlaceholder": "카메라 검색...",
     "sensorSummary": "{{sensorWidth}}x{{sensorHeight}}mm 센서, {{focalLength}}mm, {{imageWidth}}x{{imageHeight}}px",
-    "magnetometerLabel": "자력계 (Magnetometer)",
+    "magnetometerLabel": "Magnetometer",
     "magnetometerHint": "포인트 센서: 라인 간격 설정, 사진 촬영 없음",
     "magnetometerSummary": "포인트 센서: 라인 간격 직접 설정, 카메라 트리거 없음"
   },
@@ -20,7 +20,7 @@
     "groupMultispectral": "다중분광 (Multispectral)",
     "groupOther": "기타",
     "manual": "수동",
-    "magnetometer": "자력계"
+    "magnetometer": "Magnetometer"
   },
   "enginePlanLegend": {
     "coveragePlan": "커버리지 계획",
@@ -61,7 +61,7 @@
     },
     "corridor": {
       "description": "중심선(도로, 철도, 송전선, 파이프라인)을 따른 선형 Survey. 고정익기 레이스트랙 선회 또는 콥터 제자리 선회를 사용하는 평행 스트립이에요.",
-      "name": "코리더 (Corridor)"
+      "name": "선형 경로 (Corridor)"
     },
     "crosshatch": {
       "description": "서로 수직인 두 개의 그리드 패스. 단일 그리드보다 사진 밀도가 높고 3D 재구성이 향상돼요.",
@@ -93,8 +93,8 @@
     "title": "프리셋 선택 (또는 현재 설정 유지)"
   },
   "surveyConfigPanel": {
-    "addBranch": "+ 분기 추가",
-    "addBranchTitle": "이 코리더에서 갈라져 나오는 분기 중심선을 그립니다",
+    "addBranch": "+ 분기선 추가",
+    "addBranchTitle": "이 선형 경로에서 갈라져 나오는 분기선 중심선을 그립니다",
     "advancedTitle": "고급 설정 표시/숨기기",
     "altRef": {
       "asl": "ASL",
@@ -108,10 +108,10 @@
     "altitudeDerived": "고도 {{altitude}} (GSD 및 카메라에서 계산됨)",
     "angle": "각도",
     "branchDrawing": "지도를 클릭해 그리고, 더블클릭으로 완료하세요",
-    "branchStrips": "분기 스트립",
+    "branchStrips": "분기선 스트립",
     "branchStripsSame": "메인 동일",
-    "branchStripsTitle": "각 분기에서 비행할 스트립 수. '메인 동일'은 위의 스트립 설정을 따릅니다. 2는 분기점을 왕복합니다.",
-    "branches": "분기",
+    "branchStripsTitle": "각 분기선에서 비행할 스트립 수. '메인 동일'은 위의 스트립 설정을 따릅니다. 2는 분기점을 왕복합니다.",
+    "branches": "분기선",
     "cameraName": "카메라 이름",
     "cameraOffOnTurns": "선회 시 카메라 끄기",
     "cameraOffTitle": "스캔 라인을 따라갈 때만 카메라를 트리거하고, 경계 밖 선회 중에는 끕니다",
@@ -128,7 +128,7 @@
       "planeDesc": "고정익기: 급커브에서 스트립 오버슈트 및 레이스트랙 선회 적용"
     },
     "corridorOvershootHint": "선회 전에 각 스트립 끝을 이 거리만큼 지나쳐 비행하므로 촬영선 밖에서 선회가 이루어져요. 분기점은 그대로 유지되며 아래 선회 Waypoint 크기도 결정해요.",
-    "corridorWidthM": "코리더 폭 (m)",
+    "corridorWidthM": "선형 경로 폭 (m)",
     "crosshatchOffsetHint": "수직 패스는 더 나은 사진측량을 위해 {{altitude}} (+{{offset}}%) 고도로 비행해요.",
     "crosshatchSameAlt": "두 패스 모두 같은 고도예요. 두 번째 패스를 더 높게 비행하려면 값을 올리세요.",
     "defaultPresetName": "내 프리셋 {{n}}",
@@ -155,8 +155,8 @@
     "flipLegsCorridorTitle": "먼 쪽부터 시작해 스트립을 비행합니다",
     "flipLegsGridTitle": "먼 쪽부터 시작해 반대 순서로 라인을 비행합니다",
     "flyOn": "비행 위치",
-    "flyOnLeftTitle": "항공기가 그린 선의 왼쪽에서 비행하고 카메라는 반대쪽을 향합니다",
-    "flyOnRightTitle": "항공기가 그린 선의 오른쪽에서 비행하고 카메라는 반대쪽을 향합니다",
+    "flyOnLeftTitle": "기체가 그린 선의 왼쪽에서 비행하고 카메라는 반대쪽을 향합니다",
+    "flyOnRightTitle": "기체가 그린 선의 오른쪽에서 비행하고 카메라는 반대쪽을 향합니다",
     "focal": "초점 거리 (mm)",
     "fromEndurance": "비행 가능 시간 기준",
     "front": "종중복 (Front)",
@@ -174,7 +174,7 @@
     "importArea": "파일에서 구역 가져오기",
     "importAreaShortTitle": "파일에서 구역 가져오기 (KML/KMZ/GeoJSON/Shapefile)",
     "importAreaTitle": "KML, KMZ, GeoJSON 또는 Shapefile(.shp / zip)에서 경계 가져오기",
-    "importedAsCorridor": "해당 파일에 다각형이 없어 선을 코리더 중심선으로 불러왔어요.",
+    "importedAsCorridor": "해당 파일에 다각형이 없어 선을 선형 경로 중심선으로 불러왔어요.",
     "insertSurvey": "Survey 삽입 ({{count}} WPs)",
     "inserted": "Waypoint {{count}}개 삽입됨",
     "invertPath": "경로 뒤집기",
@@ -208,7 +208,7 @@
     "panoramaCopterWarning": "콥터: 미션 Yaw 명령이 유지되도록 WP_YAW_BEHAVIOR를 0으로 설정하세요. 그렇지 않으면 기체가 다음 Waypoint 방향으로 회전해 버려요.",
     "panoramaEditHelp": "곡선 편집: 점을 <b>클릭</b>해 선택하면 <b>접선 핸들</b>이 나타나요. 사각형 핸들을 드래그해 곡선 모양을 다듬으세요 (핸들 우클릭 시 초기화). 점 자체를 드래그해 이동하고, 우클릭으로 삭제하며, 흐린 점이나 점선을 클릭해 점을 추가할 수 있어요.",
     "panoramaHint": "그린 선이 촬영 대상이에요. 비행 경로는 그 옆에 계산되며, 강조된 띠는 프레임에 들어오는 범위를 보여주고 카메라는 모든 Waypoint에서 선을 향하도록 회전해요.",
-    "panoramaNeedsCamera": "파노라마에는 실제 카메라가 필요해요. 거리에 따른 프레임 크기가 계획을 결정하므로 수동 코리더 대신 카메라 프리셋을 선택하세요.",
+    "panoramaNeedsCamera": "파노라마에는 실제 카메라가 필요해요. 거리에 따른 프레임 크기가 계획을 결정하므로 수동 선형 경로 대신 카메라 프리셋을 선택하세요.",
     "panoramaTypeHint": "피사체를 따라가는 선 기반 촬영이에요. 영역 Survey를 계획하려면 나간 뒤 Survey 메뉴에서 다른 유형을 선택하세요.",
     "panoramaYawHint": "미션이 카메라를 부드럽게 패닝해요. 각 구간에는 구간 전체에 걸쳐 회전 속도를 분산하는 Yaw 명령이 포함돼요.",
     "passes": "패스 수",
@@ -216,7 +216,7 @@
     "pattern": {
       "circular": "원형",
       "circularDesc": "중심점 주위의 동심원",
-      "corridor": "코리더",
+      "corridor": "선형 경로",
       "corridorDesc": "중심선 따라가기 (도로, 철도, 송전선, 파이프라인)",
       "crosshatch": "교차 그리드",
       "crosshatchDesc": "서로 수직인 두 그리드 패스",
@@ -234,7 +234,7 @@
     "presetName": "프리셋 이름",
     "recomputeOnDone": " 완료 시 Waypoint를 다시 계산해요.",
     "redrawPolygon": "다각형 다시 그리기",
-    "removeBranchesTitle": "모든 분기 제거",
+    "removeBranchesTitle": "모든 분기선 제거",
     "reverseHint": "미션이 라인 사이에 DO_SET_REVERSE를 삽입해요. 로버 Firmware가 이를 지원해야 해요.",
     "rightSide": "오른쪽",
     "samplingTerrain": "지형 고도 샘플링 중...",
@@ -290,10 +290,10 @@
     "width": "폭",
     "zigzagHint": "표준 지그재그 패턴이에요. 로버가 각 라인 끝에서 180° 선회해요.",
     "lineSpacingM": "라인 간격 (m)",
-    "sensorSpacingHint": "Survey 라인 사이의 거리예요. 일반적인 자력계 Survey는 10~50 m 간격으로 비행해요.",
+    "sensorSpacingHint": "Survey 라인 사이의 거리예요. 일반적인 Magnetometer Survey는 10~50 m 간격으로 비행해요.",
     "tieLines": "타이 라인 (Tie lines)",
     "tieLinesHint": "Survey 라인 {{every}}개마다 수직 타이 라인 1개를 추가해 이후에 비행해요. 라인 간 수준 보정에 사용돼요.",
-    "tieLinesOff": "꺼짐. 자력계 Survey에서는 보통 5~10라인마다 하나씩 추가해요.",
+    "tieLinesOff": "꺼짐. Magnetometer Survey에서는 보통 5~10라인마다 하나씩 추가해요.",
     "surveyNamePrefix": "Survey",
     "sectionWord": "구간",
     "flightWord": "비행"
@@ -308,12 +308,12 @@
   },
   "surveyPresets": {
     "corridorCopter": {
-      "description": "분기형 코리더. 멀티로터 제자리 선회.",
-      "name": "코리더 (콥터)"
+      "description": "분기형 선형 경로. 멀티로터 제자리 선회.",
+      "name": "선형 경로 (콥터)"
     },
     "corridorPlane": {
       "description": "도로, 철도, 송전선. 레이스트랙 선회를 적용한 고정익기 스트립.",
-      "name": "코리더 (고정익기)"
+      "name": "선형 경로 (고정익기)"
     },
     "inspectionDetail": {
       "description": "소규모 구역, 저고도, 고해상도 GSD.",
@@ -328,12 +328,12 @@
       "name": "3D / 사진측량"
     },
     "roverMower": {
-      "description": "지상 기체. 코리더 폭 직접 설정.",
+      "description": "지상 기체. 선형 경로 폭 직접 설정.",
       "name": "로버 / 모어"
     },
     "savedPreset": "저장된 프리셋",
     "magnetometer": {
-      "name": "자력계 (Magnetometer)",
+      "name": "Magnetometer",
       "description": "저고도, 저속, 일정한 대지 고도 유지. 수준 보정용 타이 라인 포함."
     }
   },
@@ -349,8 +349,8 @@
     "areaEditorDesc": "전체 창 편집기: 다중 구역, 홀(구멍), KML 가져오기",
     "areaSurvey": "구역 Survey",
     "areaSurveyDesc": "다각형을 그리고 왕복 그리드로 채웁니다",
-    "buttonTitle": "Survey 계획: 구역 (다각형 그리드) 또는 코리더 (중심선 스트립)",
-    "corridorSurvey": "코리더 Survey",
+    "buttonTitle": "Survey 계획: 구역 (다각형 그리드) 또는 선형 경로 (중심선 스트립)",
+    "corridorSurvey": "선형 경로 Survey",
     "corridorSurveyDesc": "중심선(도로, 철도, 송전선)을 그리면 스트립이 평행하게 배치됩니다",
     "newBadge": "신규",
     "panoramaCapture": "파노라마 촬영",

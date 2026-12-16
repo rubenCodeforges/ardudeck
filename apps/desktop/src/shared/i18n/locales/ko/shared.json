@@ -21,10 +21,10 @@
     "accelFactoryDefaults": "공장 출고 기본값: 이 Accelerometer는 한 번도 Calibration되지 않았습니다.",
     "accelFactoryDefaultsAdvice": "비행 전에 6점 Accelerometer Calibration을 실행하세요.",
     "accelGood": "양호.",
-    "accelGoodOffsets": "양호: 오프셋 {{offsets}} m/s/s.",
+    "accelGoodOffsets": "양호: Offset {{offsets}} m/s/s.",
     "accelNotRead": "기체에서 Calibration 값을 읽지 못했습니다.",
-    "accelOffsetsHigh": "수락되었으나 높음: 오프셋 {{offsets}} m/s/s.",
-    "accelOffsetsPastLimit": "오프셋 {{offsets}} m/s/s, {{limit}} Arming 제한을 초과했습니다.",
+    "accelOffsetsHigh": "수락되었으나 높음: Offset {{offsets}} m/s/s.",
+    "accelOffsetsPastLimit": "Offset {{offsets}} m/s/s, {{limit}} Arming 제한을 초과했습니다.",
     "accelOffsetsPastLimitAdvice": "기체가 Arm을 거부합니다. 완전히 수평인 바닥에서 다시 Calibration하세요.",
     "accelScaleHigh": "수락되었으나 높음: 스케일 오차 {{percent}}%.",
     "accelScalePastLimit": "스케일 오차 {{percent}}%, Arming 제한을 초과했습니다.",
@@ -32,17 +32,17 @@
     "fitnessGood": "양호: {{value}}.",
     "fitnessRejected": "거부됨: {{value}}, {{limit}} 제한을 초과했습니다.",
     "fitnessRejectedAdvice": "금속, 배터리, 배선에서 멀리 떨어진 곳으로 이동한 뒤 다시 Calibration하세요.",
-    "fitnessValue": "적합도 {{value}} mGauss",
+    "fitnessValue": "Fitness {{value}} mGauss",
     "fitnessWeak": "수락되었으나 약함: {{value}}.",
-    "fitnessWeakAdvice": "FC가 수락했지만 방위 드리프트가 발생할 가능성이 높습니다. 금속과 전원 배선에서 떨어져 모든 축으로 회전시키며 {{good}} 미만의 적합도가 나오도록 다시 Calibration하세요.",
-    "noFitness": "FC에서 적합도 값이 보고되지 않았습니다.",
+    "fitnessWeakAdvice": "FC가 수락했지만 방위 드리프트가 발생할 가능성이 높습니다. 금속과 전원 배선에서 떨어져 모든 축으로 회전시키며 {{good}} 미만의 Fitness가 나오도록 다시 Calibration하세요.",
+    "noFitness": "FC에서 Fitness 값이 보고되지 않았습니다.",
     "notPersisted_one": "Calibration 값 {{count}}개가 재부팅 후 유지되지 않았습니다.",
     "notPersisted_other": "Calibration 값 {{count}}개가 재부팅 후 유지되지 않았습니다.",
     "nothingToVerify": "확인할 항목이 없습니다.",
     "persisted": "재부팅 후 기체에서 Calibration이 확인되었습니다.",
     "readBackConfirmed": "FC에서 Calibration을 다시 읽어 확인했습니다.",
     "readBackFailed": "기체에서 Calibration을 다시 읽어올 수 없습니다.",
-    "noCompassFitness": "Compass 적합도가 보고되지 않았습니다.",
+    "noCompassFitness": "Compass Fitness가 보고되지 않았습니다.",
     "recorded": "기록됨."
   },
   "calibrationTypes": {
@@ -55,7 +55,7 @@
       "name": "Accelerometer (수평)"
     },
     "accelQuick": {
-      "description": "기체를 수평으로 가만히 둔 1자세 Calibration. 기체를 뒤집지 않고도 ArduPilot이 Arm에 필요한 오프셋을 기록합니다.",
+      "description": "기체를 수평으로 가만히 둔 1자세 Calibration. 기체를 뒤집지 않고도 ArduPilot이 Arm에 필요한 Offset을 기록합니다.",
       "name": "Accelerometer (빠른 보정)"
     },
     "compass": {
@@ -67,8 +67,8 @@
       "name": "Gyro"
     },
     "opflow": {
-      "description": "옵티컬 플로우 센서 Calibration. iNav 전용.",
-      "name": "옵티컬 플로우"
+      "description": "Optical Flow 센서 Calibration. iNav 전용.",
+      "name": "Optical Flow"
     },
     "position": {
       "inverted": "뒤집힘 (상단 아래)",
@@ -430,8 +430,8 @@
         "name": "스크립트 시간"
       },
       "NAV_SPLINE_WAYPOINT": {
-        "description": "부드러운 곡선을 위한 스플라인 Waypoint",
-        "name": "스플라인 WP"
+        "description": "부드러운 곡선을 위한 Spline Waypoint",
+        "name": "Spline WP"
       },
       "NAV_TAKEOFF": {
         "description": "지정 고도까지 이륙",
@@ -584,7 +584,7 @@
       "apThrottleHigh": "Throttle이 최소가 아닙니다. Throttle Stick을 끝까지 내리고 송신기의 트림을 확인하세요.",
       "apWaitOrReboot": "FC가 센서가 안정화될 때까지 기다리거나 재부팅할 것을 요청합니다.",
       "px4Accel": "Accelerometer가 Calibration되지 않았거나 일치하지 않습니다.",
-      "px4Attitude": "자세 추정이 안정적이지 않습니다. 기체를 수평으로 놓고 진동을 줄인 뒤 추정기가 안정화될 때까지 기다리세요.",
+      "px4Attitude": "자세 추정이 안정적이지 않습니다. 기체를 수평으로 놓고 진동을 줄인 뒤 추정기(Estimator)가 안정화될 때까지 기다리세요.",
       "px4Battery": "배터리가 부족하거나 비정상입니다. 충전 또는 교체하고, 수치가 잘못 보이면 배터리 설정을 확인하세요.",
       "px4Esc": "ESC 또는 모터 문제가 감지되었습니다. ESC 배선, Telemetry 및 모터 출력을 확인하세요.",
       "px4Generic": "이 체크에 대한 알려진 자동 수정 방법이 없습니다. FC에서 직접 전달된 메시지이며, 비행 전 체크 참조 문서에서 각 항목을 확인할 수 있습니다.",
@@ -594,7 +594,7 @@
       "px4Home": "홈 위치가 아직 설정되지 않았습니다. 홈을 기록할 수 있도록 유효한 위치 수신을 기다리세요.",
       "px4KillSwitch": "킬 스위치가 활성화되어 있습니다. Arm하기 전에 송신기에서 해제하세요.",
       "px4Mag": "지자기 센서가 Calibration되지 않았거나 값이 일치하지 않습니다. 금속과 전원 케이블에서 멀리 떨어져 다시 Calibration하세요.",
-      "px4PositionEstimate": "위치 추정이 준비되지 않았습니다. 탁 트인 하늘 아래에서 GPS 수신을 확보하고 추정기가 안정화될 때까지 기다리세요.",
+      "px4PositionEstimate": "위치 추정이 준비되지 않았습니다. 탁 트인 하늘 아래에서 GPS 수신을 확보하고 추정기(Estimator)가 안정화될 때까지 기다리세요.",
       "px4Radio": "조종기가 Calibration되지 않았거나 신호가 끊겼습니다. 송신기를 켜고 바인딩을 확인한 뒤 Calibration하세요.",
       "px4Vibration": "진동이 높거나 Accelerometer 클리핑이 발생했습니다. FC 장착 및 방진을 개선하고 프로펠러 밸런스를 맞추세요."
     },
@@ -687,7 +687,7 @@
       "controllerFighting": "제어기 자체 충돌",
       "integratorLoad": "적분기 부하",
       "motorSpread": "지상 모터 출력 편차",
-      "restingAttitude": "정지 상태 자세 오프셋",
+      "restingAttitude": "정지 상태 자세 Offset",
       "throttleClimbCoherence": "Throttle 대비 상승률"
     },
     "throttleNotLifting": "Throttle은 올라가지만 기체가 뜨지 않습니다.",
@@ -728,7 +728,7 @@
       "adsb-fi": "adsb.fi (무료, 키 불필요)",
       "adsbexchange": "ADSBExchange (RapidAPI 키)",
       "airplanes-live": "airplanes.live (무료, 키 불필요)",
-      "custom": "사용자 지정 엔드포인트"
+      "custom": "사용자 지정 Endpoint"
     }
   },
   "vehicleProfile": {

@@ -1,6 +1,6 @@
 {
   "useFleet": {
-    "fleetCount": "함대 ({{count}})"
+    "fleetCount": "Fleet ({{count}})"
   },
   "useModeRequest": {
     "noResponse": "응답 없음",

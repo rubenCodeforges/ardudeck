@@ -46,7 +46,7 @@
     "savePersistentFailed": "영구 저장소에 저장 실패",
     "saving": "Calibration 저장 중...",
     "sensorMissing": "{{name}}에는 {{sensor}} 센서가 필요하지만 사용할 수 없어요",
-    "silentFailure": "FC가 성공을 보고했지만 Calibration Parameter가 변경되지 않았어요. Calibration이 조용히 실패했으니 다시 시도해 주세요.",
+    "silentFailure": "FC가 성공을 보고했지만 Calibration Parameter가 변경되지 않았어요. 보통 오류 표시 없이 Calibration이 실패했음을 의미하니 다시 시도해 주세요.",
     "startFailed": "Calibration 시작 실패",
     "unsupportedProtocol": "{{name}}은(는) {{protocol}} 프로토콜에서 지원되지 않아요",
     "verificationFailed": "검증 실패",
@@ -297,8 +297,8 @@
     "saveEepromFailed": "EEPROM에 저장 실패",
     "setServoFailed": "Servo {{index}} 설정 실패",
     "step": {
-      "aircraft": "항공기",
-      "aircraftDesc": "항공기 유형 선택",
+      "aircraft": "기체",
+      "aircraftDesc": "기체 유형 선택",
       "assign": "할당",
       "assignDesc": "조종면에 Servo 매핑",
       "endpoints": "Calibration",
@@ -322,7 +322,7 @@
     "nameExists": "이미 존재하는 프로필 이름이에요",
     "noProfile": "선택된 프로필이 없어요",
     "profileDescription": {
-      "Airplane": "비행기 믹서로 고정익기 테스트를 위해 사전 설정됨.",
+      "Airplane": "고정익기 믹서로 고정익기 테스트를 위해 사전 설정됨.",
       "Default": "공장 기본값으로 새로 설치된 iNav. 일반 테스트용으로 사용하세요.",
       "Quadcopter": "X 믹서로 쿼드 테스트를 위해 사전 설정됨."
     },

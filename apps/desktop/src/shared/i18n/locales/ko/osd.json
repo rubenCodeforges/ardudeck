@@ -9,7 +9,7 @@
     "yourDisplay": "내 디스플레이"
   },
   "hudPanel": {
-    "aircraft": "항공기",
+    "aircraft": "기체",
     "categoryEnvironment": "환경",
     "categoryFlight": "비행",
     "categoryNavigation": "내비게이션",
@@ -20,7 +20,7 @@
     "delete": "삭제",
     "drag": "드래그",
     "drawnBy": "ArduDeck이 영상 피드 위에 그림",
-    "editingAir": "항공기 배치를 편집 중이에요. 각각 독립된 계기를 유지해요.",
+    "editingAir": "기체 배치를 편집 중이에요. 각각 독립된 계기를 유지해요.",
     "editingGround": "지상 기체(로버/보트) 배치를 편집 중이에요. 각각 독립된 계기를 유지해요.",
     "ground": "지상",
     "holographicGlow": "홀로그램 발광",
@@ -32,7 +32,7 @@
     "metric": "미터법",
     "module": "Cargo",
     "noSavedHuds": "저장된 HUD가 아직 없어요.",
-    "profileAir": "항상 항공기",
+    "profileAir": "항상 기체",
     "profileAuto": "자동 (기체 일치)",
     "profileGround": "항상 지상",
     "readouts": "측정값",

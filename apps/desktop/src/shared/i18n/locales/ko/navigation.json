@@ -3,7 +3,7 @@
     "cargo": "화물(Cargo)",
     "cliTerminal": "CLI 터미널",
     "companionComputer": "컴패니언 컴퓨터",
-    "fleetVault": "함대 보관함",
+    "fleetVault": "Fleet Vault",
     "luaGraphEditor": "Lua 그래프 편집기",
     "osdTool": "OSD 도구",
     "parameters": "Parameters",
@@ -38,7 +38,7 @@
     "sitl": "SITL",
     "telemetry": "TELEM",
     "trainer": "트레이너",
-    "vault": "함대",
+    "vault": "FLEET",
     "weather": "기상"
   }
 }

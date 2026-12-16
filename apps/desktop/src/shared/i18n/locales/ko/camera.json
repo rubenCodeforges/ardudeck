@@ -145,7 +145,7 @@
       "note": "WiFi 핫스팟 모드입니다. USB 테더링은 192.168.42.129, 스테이션 모드는 할당된 IP를 사용합니다."
     },
     "mavlink": {
-      "label": "기체 광고 스트림 (MAVLink)",
+      "label": "Advertised by vehicle (MAVLink)",
       "note": "VIDEO_STREAM_INFORMATION에서 스트림 URI를 자동 탐색합니다. 기체가 스트림을 알리지 않으면 수동 설정으로 전환됩니다."
     },
     "rtpUdp": {
@@ -180,7 +180,7 @@
     },
     "webrtc": {
       "label": "사용자 지정 WebRTC (WHEP)",
-      "note": "컴패니언 컴퓨터가 게시한 WHEP 엔드포인트입니다. 지연 시간이 가장 짧고 직접 재생됩니다."
+      "note": "컴패니언 컴퓨터가 게시한 WHEP Endpoint입니다. 지연 시간이 가장 짧고 직접 재생됩니다."
     }
   },
   "settings": {
@@ -279,10 +279,10 @@
     "codec": "코덱",
     "codecTip": "카메라가 전송하는 코덱입니다. WiFiLink 2 기본값은 H.265입니다.",
     "control": "제어",
-    "controlTip": "GCS가 마운트에 명령을 내리는 방식입니다. 자동/매니저는 MAVLink Gimbal 매니저(ArduPilot 4.1+)를 사용합니다. 마운트 제어는 구형 마운트용 DO_MOUNT_CONTROL을 사용합니다. RC 제어 = 송신기로 조종(표시 전용). 끄기는 제어 UI를 숨깁니다.",
+    "controlTip": "GCS가 마운트에 명령을 내리는 방식입니다. 자동/Manager는 MAVLink Gimbal Manager(ArduPilot 4.1+)를 사용합니다. Mount control uses DO_MOUNT_CONTROL for legacy mounts. RC 제어 = 송신기로 조종(표시 전용). 끄기는 제어 UI를 숨깁니다.",
     "convert": "변환",
     "convertTip": "스트림을 렌더링할 수 있도록 H.264로 변환합니다 (H.265에 필요, CPU 사용량 증가)",
-    "detectedManager": "감지된 매니저 · Pitch {{pitchMin}}…{{pitchMax}}°, Yaw {{yawMin}}…{{yawMax}}°",
+    "detectedManager": "Detected manager · pitch {{pitchMin}}…{{pitchMax}}°, yaw {{yawMin}}…{{yawMax}}°",
     "dongle": "동글",
     "feedsForVehicle": "이 기체의 피드",
     "hfovTip": "수평 화각(HFOV), 클릭 지점 조준 정확도에 필요합니다",
@@ -290,8 +290,8 @@
     "lowLatencyTip": "저지연: 작은 지터 버퍼, 늦은 프레임 드롭",
     "makeLive": "이 피드를 실시간 피드로 설정",
     "modeAuto": "자동 (MAVLink)",
-    "modeManager": "MAVLink 매니저",
-    "modeMount": "마운트 제어 (구형)",
+    "modeManager": "MAVLink Manager",
+    "modeMount": "Mount control (legacy)",
     "modeOff": "끄기 / Gimbal 없음",
     "modeRc": "RC 제어 (표시 전용)",
     "mount": "마운트",
@@ -315,7 +315,7 @@
     "hubUnavailable": "미디어 허브를 사용할 수 없음",
     "noVideoArrived": "비디오가 도착하지 않았습니다. 피드가 연결되었으나 프레임을 보내지 않았습니다.",
     "playbackError": "재생 오류",
-    "unexpectedDescriptor": "예기치 않은 재생 디스크립터",
+    "unexpectedDescriptor": "예기치 않은 재생 descriptor",
     "viewHidden": "이 뷰가 숨겨져 있습니다(다른 탭 또는 접힘). 표시한 후 스트림을 시작하세요."
   },
   "streamPopover": {

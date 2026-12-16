@@ -50,7 +50,7 @@
   "connectionFailed": "연결 실패",
   "coordinatedTurns": "협조 선회",
   "copter": "콥터",
-  "corridor": "회랑",
+  "corridor": "선형 경로",
   "cruiseControl": "크루즈 컨트롤",
   "current": "전류",
   "data": "데이터",

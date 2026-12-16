@@ -154,7 +154,7 @@
     "writeToAircraft": "기체에 쓰기",
     "asksToSurvey": "{{from}}이(가) Survey 추가를 요청해요",
     "surveySummary": "{{pattern}}, {{alt}} m, {{area}}, {{extent}}",
-    "surveyCorridor": "{{count}}개 지점을 따라가는 회랑, {{alt}} m, {{extent}}",
+    "surveyCorridor": "{{count}}개 지점을 따라가는 선형 경로, {{alt}} m, {{extent}}",
     "surveyPlan": "Waypoint {{count}}개, {{lines}}개 라인, 약 {{minutes}}분 비행",
     "surveyNote": "ArduDeck이 비행 라인을 계획해요. Survey 패널에서 세부 조정할 수 있으며, 업로드하기 전까지는 기체에 전송되지 않아요.",
     "areaHa": "{{value}} ha",

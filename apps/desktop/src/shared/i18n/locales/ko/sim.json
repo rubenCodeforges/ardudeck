@@ -98,7 +98,7 @@
       "vibration": "진동"
     },
     "glitch": "글리치 {{m}} m",
-    "glitchTip": "수평 위치 오프셋(SIM_GPS1_GLTCH_X/Y)을 주입하여 글리치 거부 / 폭주를 테스트합니다",
+    "glitchTip": "수평 위치 Offset(SIM_GPS1_GLTCH_X/Y)을 주입하여 글리치 거부 / 폭주를 테스트합니다",
     "gpsFix": "GPS 수신",
     "gpsFixTip": "비활성화하여 GPS 손실 Failsafe / EKF 폴백을 테스트합니다 (SIM_GPS1_ENABLE)",
     "gpsJamming": "GPS 재밍",

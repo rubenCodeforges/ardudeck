@@ -214,7 +214,7 @@
       "name": "가동 시간"
     },
     "pitch": {
-      "description": "도(°) 단위 항공기 Pitch 각도",
+      "description": "도(°) 단위 기체 Pitch 각도",
       "name": "Pitch 각도"
     },
     "power_watts": {
@@ -226,7 +226,7 @@
       "name": "남은 시간"
     },
     "roll": {
-      "description": "도(°) 단위 항공기 Roll/뱅크 각도",
+      "description": "도(°) 단위 기체 Roll/뱅크 각도",
       "name": "Roll 각도"
     },
     "rssi": {

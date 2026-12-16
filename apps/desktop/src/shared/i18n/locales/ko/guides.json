@@ -30,11 +30,11 @@
     },
     "sitl": {
       "title": "비행 전 시뮬레이션",
-      "blurb": "왼쪽 레일에서 SITL을 열고 기체를 선택해 단일 시뮬레이터를 실행하거나, 군집 모드로 전환해 함대를 실행하세요. ArduDeck이 처음 실행 시 Firmware를 다운로드하고 자동으로 연결합니다."
+      "blurb": "왼쪽 레일에서 SITL을 열고 기체를 선택해 단일 시뮬레이터를 실행하거나, 군집 모드로 전환해 다중 기체를 실행하세요. ArduDeck이 처음 실행 시 Firmware를 다운로드하고 자동으로 연결합니다."
     },
     "crsf": {
       "title": "ExpressLRS 백팩의 Telemetry",
-      "blurb": "ELRS Telemetry 모드를 WiFi로 설정하고 백팩 네트워크에 연결한 뒤 포트 14550에서 CRSF로 연결하세요. 항공기 설정을 바꾸지 않아도 모든 CRSF 수신기 뒤에서 동작합니다. 양방향 링크가 필요하면 대신 MAVLink 모드를 사용하세요."
+      "blurb": "ELRS Telemetry 모드를 WiFi로 설정하고 백팩 네트워크에 연결한 뒤 포트 14550에서 CRSF로 연결하세요. 기체 설정을 바꾸지 않아도 모든 CRSF 수신기 뒤에서 동작합니다. 양방향 링크가 필요하면 대신 MAVLink 모드를 사용하세요."
     },
     "cargo": {
       "title": "Cargo로 기능 추가",

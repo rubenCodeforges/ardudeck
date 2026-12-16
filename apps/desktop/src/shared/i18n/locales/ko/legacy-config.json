@@ -36,7 +36,7 @@
     "motorMixerTab": "모터 믹서 ({{count}})",
     "motorN": "모터 {{index}}",
     "noMotorRules": "모터 믹서 규칙을 찾을 수 없어요.",
-    "noMotorRulesHint": "고정익 항공기에서는 정상적인 상태예요.",
+    "noMotorRulesHint": "고정익 기체에서는 정상적인 상태예요.",
     "noServoRules": "Servo 믹서 규칙을 찾을 수 없어요.",
     "noServoRulesHint": "FC 출력으로 Servo를 제어하려면 규칙을 추가하세요.",
     "outputChannel": "출력 채널",
@@ -203,7 +203,7 @@
     "noConfigsHint": "구성을 불러오려면 dump 명령을 실행하세요.",
     "resetDefault": "기본값으로 초기화",
     "safeRange": "안전 범위",
-    "title": "Servo 엔드포인트 구성",
+    "title": "Servo Endpoint 구성",
     "travel": "이동 범위: {{range}}μs"
   }
 }

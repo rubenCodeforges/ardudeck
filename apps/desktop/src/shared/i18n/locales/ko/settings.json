@@ -9,7 +9,7 @@
     "connectFirst": "먼저 연결하세요",
     "connectFirstSub": "이 프로필을 적용하려면 기체에 연결하세요",
     "directLink": "적용을 위한 직접 연결 필요",
-    "directLinkSub": "기체 프로필은 직접 연결을 통해 Parameter를 씁니다. 이 프로필을 적용하려면 (함대 링크가 아닌) 단일 기체에 직접 연결하세요.",
+    "directLinkSub": "기체 프로필은 직접 연결을 통해 Parameter를 씁니다. 이 프로필을 적용하려면 (다중 기체 링크가 아닌) 단일 기체에 직접 연결하세요.",
     "disarmFirst": "먼저 Disarm하세요",
     "disarmFirstSub": "Armed 상태에서는 Parameter를 변경할 수 없습니다",
     "inProgress": "적용 진행 중, Parameters 탭을 확인하세요",
@@ -114,9 +114,9 @@
     "targetVehicle": "기체"
   },
   "physicsAdvanced": {
-    "cgX": "무게중심 오프셋 X",
-    "cgY": "무게중심 오프셋 Y",
-    "cgZ": "무게중심 오프셋 Z",
+    "cgX": "무게중심 Offset X",
+    "cgY": "무게중심 Offset Y",
+    "cgZ": "무게중심 Offset Z",
     "drag": "항력 계수",
     "dragHint": "SIM_DRAG_COEF (보통 0.1~1.5)",
     "propDiameter": "프로펠러 직경",
@@ -141,7 +141,7 @@
   },
   "px4Airframes": {
     "description": {
-      "2100": "일반적인 고정익 항공기입니다.",
+      "2100": "일반적인 고정익 기체입니다.",
       "3000": "꼬리날개 없는 전익기 / 델타익입니다.",
       "4001": "X 배치 표준 쿼드콥터입니다.",
       "4002": "+ 배치 표준 쿼드콥터입니다.",
@@ -594,7 +594,7 @@
       "title": "네트워크의 기체",
       "offer": "네트워크에서 감지된 기체에 연결 제안",
       "offerHint": "아무것도 연결되지 않은 동안 ArduDeck은 UDP 포트 14550에서 수신 대기합니다. WiFi Telemetry 어댑터가 그곳으로 기체를 브로드캐스트하면 연결 화면에 한 번의 클릭으로 연결하는 카드가 표시됩니다.",
-      "auto": "묻지 않고 연결",
+      "auto": "자동 연결",
       "autoHint": "연결 화면이 열려 있는 동안 기체가 감지되자마자 연결합니다. 이 컴퓨터의 시뮬레이터는 항상 클릭을 기다립니다.",
       "note": "수신 대기는 기체로 아무것도 보내지 않습니다. 이 방식으로 브로드캐스트하는 기체에는 같은 네트워크의 누구나 접근할 수 있으므로 어댑터의 기본 WiFi 비밀번호를 변경하세요."
     }
@@ -719,7 +719,7 @@
     "ceiling": "상한 (m)",
     "credentials": "자격 증명 (username:password)",
     "deleteZone": "구역 삭제",
-    "endpointUrl": "엔드포인트 URL ({lat} {lon} {radiusNm} 치환됨)",
+    "endpointUrl": "Endpoint URL ({lat} {lon} {radiusNm} 치환됨)",
     "floor": "하한 (m)",
     "gliders": "글라이더 (OGN / APRS-IS)",
     "hardCeiling": "상한 초과 트래픽 숨기기(흐리게 하지 않음)",
@@ -785,9 +785,9 @@
     "noMatch": "현재 필터와 일치하는 템플릿이 없습니다.",
     "params": "Parameter {{count}}개",
     "px4Footer": "SYS_AUTOSTART를 통한 PX4 기체 프레임 · 적용하려면 재부팅",
-    "px4Hint": "항공기에 맞는 기체 프레임을 선택하세요. SYS_AUTOSTART를 쓰며 재부팅이 필요합니다.",
+    "px4Hint": "기체에 맞는 프레임을 선택하세요. SYS_AUTOSTART를 쓰며 재부팅이 필요합니다.",
     "search": "템플릿 검색…",
-    "templateHint": "항공기에 맞는 구성을 선택하세요. 나중에 필드를 조정할 수 있습니다.",
+    "templateHint": "기체에 맞는 구성을 선택하세요. 나중에 필드를 조정할 수 있습니다.",
     "vtol": "VTOL"
   },
   "coordinateFormat": {

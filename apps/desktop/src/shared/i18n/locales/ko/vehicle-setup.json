@@ -474,6 +474,10 @@
       }
     },
     "subframe": {
+      "0": {
+        "label": "BlueROV1",
+        "hint": "추진기 6개"
+      },
       "1": {
         "label": "BlueROV2",
         "hint": "벡터드, 추진기 6개"
@@ -485,10 +489,6 @@
       "3": {
         "label": "Vectored 6DOF 90°",
         "hint": "추진기 8개"
-      },
-      "0": {
-        "label": "BlueROV1",
-        "hint": "추진기 6개"
       },
       "4": {
         "label": "SimpleROV-3",
@@ -583,8 +583,8 @@
       "yes": "열상승 비행에는 대기속도 센서가 필요해요. TECS_SPDWEIGHT = 2가 함께 기록되며, 고도 한계(SOAR_ALT_MIN, SOAR_ALT_CUTOFF, SOAR_ALT_MAX)는 재시작 후 나타나요."
     },
     "airspeed": {
-      "i2c": "MS4525 기준으로 기록돼요. DLVR 등 다른 센서는 해당 ARSPD_TYPE 설정이 필요해요. 지상에서 피토관을 가린 상태로 영점 오프셋 Calibration을 진행하세요.",
-      "can": "지상에서 피토관을 가린 상태로 영점 오프셋 Calibration을 진행하세요."
+      "i2c": "MS4525 기준으로 기록돼요. DLVR 등 다른 센서는 해당 ARSPD_TYPE 설정이 필요해요. 지상에서 피토관을 가린 상태로 영점 Offset Calibration을 진행하세요.",
+      "can": "지상에서 피토관을 가린 상태로 영점 Offset Calibration을 진행하세요."
     },
     "vtype": {
       "quad": "Q_ENABLE = 1 적용을 위해 재시작이 필요해요. Q_ Parameter들은 재시작 후에 생성돼요.",
@@ -850,7 +850,7 @@
       "useEstimate": "추정치 사용",
       "knowIt": "비행으로 알고 계신가요?",
       "fills": "자동으로 채워지는 항목",
-      "note": "Plane 4.5에서 이름이 변경되었어요. 구형 Firmware는 대신 ARSPD_FBW_MIN, TRIM_ARSPD_CM, ARSPD_FBW_MAX를 사용해요. ArduDeck은 보드가 가진 이름에 맞춰 기록해요."
+      "note": "Plane 4.5 renamed these: older firmware gets ARSPD_FBW_MIN, TRIM_ARSPD_CM and ARSPD_FBW_MAX instead. ArduDeck writes whichever names the board has."
     },
     "battery": {
       "chemistry": "배터리 종류",
@@ -862,13 +862,13 @@
       "cells": "셀 수",
       "capacity": "용량",
       "monitor": {
-        "4": {
-          "label": "파워 모듈",
-          "hint": "전압 및 전류"
-        },
         "3": {
           "label": "전압만 측정",
           "hint": "전류 센서 없음"
+        },
+        "4": {
+          "label": "파워 모듈",
+          "hint": "전압 및 전류"
         },
         "8": {
           "label": "스마트 배터리",
