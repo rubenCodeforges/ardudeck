@@ -1,0 +1,133 @@
+{
+  "applyHint": "값을 쓰면 노드에 즉시 적용됩니다. 재시작 후에도 유지하려면 \"노드에 저장\"을 사용하세요.",
+  "applyHintRestart": "일부 변경 사항은 노드를 재시작한 후에만 적용됩니다. 쓰기 후 \"노드에 저장\"을 누르고 재시작하세요.",
+  "busHealth": {
+    "bitrate": "비트레이트",
+    "busOff": "Bus-off 이벤트",
+    "diagnosis": {
+      "bus-off": {
+        "hint": "CAN 컨트롤러가 bus-off 상태가 되었습니다. 버스에 전기적 결함이 있습니다. CAN_H/CAN_L 단락 또는 접촉 불량, 접지 누락, 종단 저항 누락을 확인하세요.",
+        "title": "버스 오류"
+      },
+      "healthy": {
+        "hint": "",
+        "title": "버스 정상"
+      },
+      "idle": {
+        "hint": "이 버스에서 송수신되는 데이터가 없습니다. CAN 포트가 DroneCAN을 사용하는지, 그리고 CAN 설정 변경 후 FC를 재부팅했는지 확인하세요.",
+        "title": "트래픽 없음"
+      },
+      "no-ack": {
+        "hint": "FC가 프레임을 보내지만 응답하는 장치가 없습니다. 케이블(CAN_H와 CAN_L이 바뀌지 않았는지), 장치 전원, 양 끝의 120 Ω 종단 저항(대부분의 자동조종장치에는 내장됨) 및 모든 장치의 비트레이트 일치 여부(DroneCAN 기본값은 1 Mbit/s)를 확인하세요.",
+        "title": "버스에서 응답 없음"
+      },
+      "rx-errors": {
+        "hint": "프레임이 손상되어 도착하거나 드롭되고 있습니다. 종단 저항, 케이블 길이 및 모든 장치의 비트레이트를 확인하세요.",
+        "title": "수신 오류"
+      }
+    },
+    "measuring": "측정 중…",
+    "received": "수신됨",
+    "sent": "전송 성공",
+    "subtitle": "FC에서 확인한 CAN{{port}} 상태 (5초마다 측정)",
+    "timeouts": "응답 없음",
+    "title": "버스 상태",
+    "unavailable": "이 Firmware는 CAN 통계를 보고하지 않습니다 (MAVLink FTP 및 @SYS/can0_stats.txt 필요)."
+  },
+  "col": {
+    "default": "기본값",
+    "name": "이름",
+    "range": "범위",
+    "value": "값"
+  },
+  "confirmRestart": "재시작 확인",
+  "danger": "주의",
+  "dangerTip": "잘못된 값은 이 노드를 CAN 버스에서 떨어뜨리거나 부트로더를 덮어쓸 수 있습니다. 이 경우 노드에 USB 또는 SLCAN으로 연결해 복구해야 합니다.",
+  "discard": "취소",
+  "docsSource": "ArduPilot AP_Periph 문서 기반 설명",
+  "error": {
+    "failed": "FC가 이 포트의 CAN 전달을 거부했습니다.",
+    "noResponse": "FC에서 응답이 없습니다. 포트의 드라이버가 활성화되어 있는지, CAN 설정 변경 후 FC를 재부팅했는지 확인하세요.",
+    "request": "요청 실패: {{error}}",
+    "start": "CAN 전달을 시작할 수 없음: {{error}}",
+    "unsupported": "이 Firmware 빌드에는 MAVLink 기반 CAN 전달 기능이 없어 ArduDeck이 DroneCAN 버스를 볼 수 없습니다."
+  },
+  "fcHint": "이 항목은 FC 자체입니다. FC 설정은 일반 Parameter 테이블에 있습니다.",
+  "filterPlaceholder": "Parameter 필터",
+  "framesTip": "이 탭이 열려 있는 동안 버스에서 수신된 CAN 프레임",
+  "frames_one": "{{count}} 프레임",
+  "frames_other": "{{count}} 프레임",
+  "hardware": "하드웨어",
+  "health": {
+    "critical": "심각",
+    "error": "오류",
+    "ok": "정상",
+    "warning": "경고"
+  },
+  "loadingParams": "Parameter 읽는 중… {{count}}",
+  "mode": {
+    "initialization": "초기화 중",
+    "maintenance": "유지보수",
+    "offline": "오프라인",
+    "operational": "작동 중",
+    "softwareUpdate": "Firmware 업데이트 중"
+  },
+  "noBitsSet": "선택된 항목 없음",
+  "noBus": {
+    "body": "DroneCAN 프로토콜을 사용하는 CAN 포트가 없습니다. CAN_P1_DRIVER를 1로, CAN_D1_PROTOCOL을 DroneCAN으로 설정한 뒤 FC를 재부팅하세요.",
+    "title": "설정된 DroneCAN 버스 없음"
+  },
+  "noParams": "이 노드는 보고된 Parameter가 없습니다.",
+  "nodeFallbackName": "노드 {{id}}",
+  "offline": "오프라인",
+  "paramsSubtitle_one": "노드 {{id}} · Parameter {{count}}개",
+  "paramsSubtitle_other": "노드 {{id}} · Parameter {{count}}개",
+  "port": "CAN{{port}}",
+  "reboot": "재시작",
+  "rebootTip": "노드를 재시작한 후 적용됩니다.",
+  "reload": "다시 불러오기",
+  "requestError": {
+    "not-active": "모니터링이 중지됨",
+    "notConnected": "연결되지 않음",
+    "rejected": "노드가 거부함",
+    "timeout": "노드가 응답하지 않음"
+  },
+  "restart": "노드 재시작",
+  "restarted": "재시작 명령 전송됨. 몇 초 후 노드가 다시 나타납니다.",
+  "review": {
+    "asksToWrite": "{{from}}에서 노드 Parameter 변경을 요청합니다",
+    "saveOnNode": "재시작 후에도 값이 유지되도록 노드에도 저장",
+    "title": "DroneCAN 변경 사항 검토",
+    "write_one": "변경 사항 {{count}}개 쓰기",
+    "write_other": "변경 사항 {{count}}개 쓰기"
+  },
+  "saveToNode": "노드에 저장",
+  "saveToNodeTip": "재시작 후에도 유지되도록 현재 값을 노드의 Flash에 저장합니다",
+  "saved": "노드에 저장되었습니다.",
+  "software": "소프트웨어",
+  "start": "시작",
+  "status": {
+    "active": "모니터링 중",
+    "failed": "거부됨",
+    "idle": "중지됨",
+    "noResponse": "응답 없음",
+    "starting": "연결 중",
+    "unsupported": "지원되지 않음"
+  },
+  "stop": "중지",
+  "stoppedHint": "모니터링이 중지되었습니다. 버스를 읽으려면 시작을 누르세요.",
+  "subtitle": "FC를 통해 읽은 CAN 버스의 장치 목록",
+  "thisFc": "이 FC",
+  "title": "DroneCAN",
+  "uniqueId": "고유 ID",
+  "uptime": "가동 시간",
+  "valueNotListed": "{{value}} (목록에 없음)",
+  "waitingForNodes": "버스 수신 대기 중. 노드가 상태를 전송하면 1초 이내에 나타납니다.",
+  "writeChanges_one": "변경 사항 {{count}}개 쓰기",
+  "writeChanges_other": "변경 사항 {{count}}개 쓰기",
+  "writeFailed": "쓰기 실패: {{names}}",
+  "writtenAndSaved_one": "{{count}}개 값이 기록되고 노드에 저장되었습니다.",
+  "writtenAndSaved_other": "{{count}}개 값이 기록되고 노드에 저장되었습니다.",
+  "written_one": "{{count}}개 값이 기록되었습니다.",
+  "written_other": "{{count}}개 값이 기록되었습니다."
+}
