@@ -620,19 +620,22 @@ local function pushMsg(sev, text)
   end
 end
 
+-- ArduPilot (AP_Frsky_SPort_Passthrough::get_next_msg_chunk) packs the first
+-- character into the most significant byte, so read bytes 3 -> 0. The final
+-- chunk is zero-padded in the low bytes and carries the severity in bit 7
+-- (1), bit 15 (2) and bit 23 (4); a message whose length is a multiple of 4
+-- ends with an extra all-zero chunk that carries only the severity.
 decoders[0x5000] = function (d)
-  local done = false
-  local sev = 0
-  for i = 0, 3 do
-    local b = band(rshift(d, i * 8), 0xFF)
-    local c = band(b, 0x7F)
-    if i < 3 and btest(b, 0x80) then sev = sev + 2 ^ i end
-    if c == 0 then done = true break end
+  local sev = (btest(d, 0x80) and 1 or 0) + (btest(d, 0x8000) and 2 or 0)
+    + (btest(d, 0x800000) and 4 or 0)
+  for i = 3, 0, -1 do
+    local c = band(rshift(d, i * 8), 0x7F)
+    if c == 0 then
+      pushMsg(sev, V.msgBuf)
+      V.msgBuf = ''
+      return
+    end
     V.msgBuf = V.msgBuf .. string.char(c)
-  end
-  if done then
-    pushMsg(band(sev, 0x07), V.msgBuf)
-    V.msgBuf = ''
   end
 end
 
