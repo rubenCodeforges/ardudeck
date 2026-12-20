@@ -46,8 +46,13 @@ async function peer(): Promise<Peer> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-// Ephemeral-range port for the transport itself; nothing else on the box listens here.
-const transportPort = () => 40000 + Math.floor(Math.random() * 20000);
+// Bind once to port 0 so the OS skips reserved and occupied ports.
+// The transport has no public accessor for the port assigned to its socket.
+function boundPort(transport: UdpTransport): number {
+  const socket = transport['socket'];
+  if (!socket) throw new Error('The test transport must be open before reading its port');
+  return socket.address().port;
+}
 
 describe('UdpTransport reply detection', () => {
   const cleanup: (() => unknown)[] = [];
@@ -56,10 +61,10 @@ describe('UdpTransport reply detection', () => {
   });
 
   it('learns the reply target from MAVLink frames only, and keeps re-learning', async () => {
-    const port = transportPort();
-    const transport = new UdpTransport({ localPort: port });
+    const transport = new UdpTransport({ localPort: 0 });
     await transport.open();
     cleanup.push(() => transport.close());
+    const port = boundPort(transport);
     const noise = await peer();
     const vehicle = await peer();
     cleanup.push(() => noise.socket.close(), () => vehicle.socket.close());
@@ -88,10 +93,10 @@ describe('UdpTransport reply detection', () => {
   });
 
   it('keeps every mesh node and routes targeted frames to the sysid behind it', async () => {
-    const port = transportPort();
-    const transport = new UdpTransport({ localPort: port });
+    const transport = new UdpTransport({ localPort: 0 });
     await transport.open();
     cleanup.push(() => transport.close());
+    const port = boundPort(transport);
     const nodeA = await peer();
     const nodeB = await peer();
     cleanup.push(() => nodeA.socket.close(), () => nodeB.socket.close());
@@ -114,17 +119,17 @@ describe('UdpTransport reply detection', () => {
   });
 
   it('never overwrites a configured target', async () => {
-    const port = transportPort();
     const target = await peer();
     const other = await peer();
     cleanup.push(() => target.socket.close(), () => other.socket.close());
     const transport = new UdpTransport({
-      localPort: port,
+      localPort: 0,
       remoteHost: '127.0.0.1',
       remotePort: target.port,
     });
     await transport.open();
     cleanup.push(() => transport.close());
+    const port = boundPort(transport);
 
     other.socket.send(Buffer.from(heartbeat()), port, '127.0.0.1');
     await sleep(50);
@@ -142,10 +147,10 @@ describe('UdpTransport metered uplink', () => {
   });
 
   async function linked(): Promise<{ transport: UdpTransport; vehicle: Peer }> {
-    const port = transportPort();
-    const transport = new UdpTransport({ localPort: port });
+    const transport = new UdpTransport({ localPort: 0 });
     await transport.open();
     cleanup.push(() => transport.close());
+    const port = boundPort(transport);
     const vehicle = await peer();
     cleanup.push(() => vehicle.socket.close());
     vehicle.socket.send(Buffer.from(heartbeat()), port, '127.0.0.1');
