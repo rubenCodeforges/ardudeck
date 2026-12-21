@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="RTK / GPS page">
+  <defs>
+    <clipPath id="clip-rtk"><circle cx="120" cy="120" r="112"/></clipPath>
+    <radialGradient id="rtk-gps-face" cx="50%" cy="28%" r="74%">
+      <stop offset="0%" stop-color="#1c2536"/>
+      <stop offset="56%" stop-color="#101622"/>
+      <stop offset="100%" stop-color="#070a10"/>
+    </radialGradient>
+    <radialGradient id="rtk-gps-glow" cx="32%" cy="48%" r="56%">
+      <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#fbbf24" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rtk-gps-hub" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="55%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </radialGradient>
+    <linearGradient id="rtk-gps-glass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09"/>
+      <stop offset="38%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#clip-rtk)">
+    <circle cx="120" cy="120" r="112" fill="#0f131a"/>
+    
+    <circle cx="120" cy="120" r="110.5" fill="none" stroke="#000000" stroke-opacity="0.58" stroke-width="3"/>
+    <circle cx="120" cy="120" r="108.8" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+    <path data-bind="arc1" d="M 105.67 222.00 A 103.00 103.00 0 0 1 105.67 18.00" fill="none" stroke="#f59e0b" stroke-width="16.0" stroke-linecap="round" opacity="0.25"/>
+    <path data-bind="arc1" d="M 105.67 222.00 A 103.00 103.00 0 0 1 105.67 18.00" fill="none" stroke="#f59e0b" stroke-width="10.0" stroke-linecap="round"/>
+    <path data-bind="arc2" d="M 134.33 18.00 A 103.00 103.00 0 0 1 134.33 222.00" fill="none" stroke="#22c55e" stroke-width="16.0" stroke-linecap="round" opacity="0.25"/>
+    <path data-bind="arc2" d="M 134.33 18.00 A 103.00 103.00 0 0 1 134.33 222.00" fill="none" stroke="#22c55e" stroke-width="10.0" stroke-linecap="round"/>
+    <line x1="120" y1="62" x2="120" y2="150" stroke="#27344a" stroke-width="2"/>
+    <text x="77.0" y="74.0" text-anchor="middle" dominant-baseline="central" font-family="'Inter', -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#94a3b8">GPS 1</text>
+    <text data-bind="sats1" x="77.0" y="108.0" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="38" font-weight="800" fill="#f6f9ff">18</text>
+    <text data-bind="fix1" x="77.0" y="140.0" text-anchor="middle" dominant-baseline="central" font-family="'Inter', -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="800" fill="#fbbf24">RTK</text>
+    <text x="163.0" y="74.0" text-anchor="middle" dominant-baseline="central" font-family="'Inter', -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#94a3b8">GPS 2</text>
+    <text data-bind="sats2" x="163.0" y="108.0" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="38" font-weight="800" fill="#f6f9ff">12</text>
+    <text data-bind="fix2" x="163.0" y="140.0" text-anchor="middle" dominant-baseline="central" font-family="'Inter', -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="800" fill="#34d399">3D</text>
+    <rect x="64.0" y="166.0" width="112.0" height="28.0" rx="14" fill="#080c14" stroke="#2e3c54" stroke-width="1.5"/>
+    <line x1="78.0" y1="167.4" x2="162.0" y2="167.4" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"/>
+    <line x1="82.0" y1="192.6" x2="158.0" y2="192.6" stroke="#10b981" stroke-opacity="0.72" stroke-width="1.6" stroke-linecap="round"/>
+    <text data-bind="hdop" x="120.0" y="180.0" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="700" fill="#f6f9ff">HDOP 0.7</text>
+    
+  </g>
+<circle cx="120" cy="120" r="116.75" fill="none" stroke="#262c37" stroke-width="6.5"/><circle cx="120" cy="120" r="119.25" fill="none" stroke="#05060a" stroke-width="1.5"/><circle data-bind="bezel" cx="120" cy="120" r="112.75" fill="none" stroke="#a07319" stroke-width="1.5"/></svg>

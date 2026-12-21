@@ -365,8 +365,14 @@ const FALLBACK_SEMANTICS: InstrumentSemantics = {
   idealSectors: [],
 };
 
+// Extra windows of an instrument (actions2, mavlink-fields3) place like their first window.
+const INSTANCE_BASES = new Set(['actions', 'mavlink-fields', 'vision']);
+
 export function semanticsOf(id: string): InstrumentSemantics {
-  return INSTRUMENT_SEMANTICS[id] ?? FALLBACK_SEMANTICS;
+  const own = INSTRUMENT_SEMANTICS[id];
+  if (own) return own;
+  const base = id.replace(/\d+$/, '');
+  return (INSTANCE_BASES.has(base) ? INSTRUMENT_SEMANTICS[base] : undefined) ?? FALLBACK_SEMANTICS;
 }
 
 export function sectorsFor(sem: InstrumentSemantics, variant: string): string[] {

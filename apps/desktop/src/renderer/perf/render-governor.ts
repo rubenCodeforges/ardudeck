@@ -197,9 +197,13 @@ export function startRenderGovernor(): void {
 
 /**
  * Coalesce high-rate updates into at most one call per flush interval, always
- * delivering the most recent value. Returns a push function.
+ * delivering the most recent value. With `merge`, a value pushed while another
+ * is held is folded into it instead of replacing it. Returns a push function.
  */
-export function createCoalescer<T>(apply: (value: T) => void): (value: T) => void {
+export function createCoalescer<T>(
+  apply: (value: T) => void,
+  merge?: (held: T, next: T) => T,
+): (value: T) => void {
   let pending: T | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let lastRun = 0;
@@ -218,7 +222,7 @@ export function createCoalescer<T>(apply: (value: T) => void): (value: T) => voi
       apply(value);
       return;
     }
-    pending = value;
+    pending = pending !== null && merge ? merge(pending, value) : value;
     if (timer) return;
     const wait = Math.max(0, gap - (Date.now() - lastRun));
     timer = setTimeout(run, wait);

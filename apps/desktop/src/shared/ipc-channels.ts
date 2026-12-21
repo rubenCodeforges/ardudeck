@@ -424,12 +424,47 @@ export const IPC_CHANNELS = {
   FIRMWARE_QUERY_MSP: 'firmware:query-msp',
   FIRMWARE_AUTO_DETECT: 'firmware:auto-detect',
 
+  // ArduPilot Custom Firmware Builder (custom.ardupilot.org)
+  CUSTOM_BUILD_VERSIONS: 'custom-build:versions',
+  CUSTOM_BUILD_BOARDS: 'custom-build:boards',
+  CUSTOM_BUILD_FEATURES: 'custom-build:features',
+  CUSTOM_BUILD_SUBMIT: 'custom-build:submit',
+  CUSTOM_BUILD_STATUS: 'custom-build:status',
+  CUSTOM_BUILD_LOGS: 'custom-build:logs',
+  CUSTOM_BUILD_DOWNLOAD: 'custom-build:download',
+
   // ESP32 flashing
   ESP32_DETECT: 'esp32:detect',
   ESP32_FLASH: 'esp32:flash',
   ESP32_FLASH_TEMPLATE: 'esp32:flash-template',
   ESP32_CHECK_ESPTOOL: 'esp32:check-esptool',
   ESP32_DOWNLOAD_ESPTOOL: 'esp32:download-esptool',
+
+  // ArduDeck instrument displays (hardware/esp32-display)
+  INSTRUMENT_DISPLAY_HELLO: 'instrument-display:hello',
+  INSTRUMENT_DISPLAY_SET: 'instrument-display:set',
+  INSTRUMENT_DISPLAY_IDENTIFY: 'instrument-display:identify',
+  INSTRUMENT_DISPLAY_TEST: 'instrument-display:test',
+  INSTRUMENT_DISPLAY_SCAN_WIFI: 'instrument-display:scan-wifi',
+  INSTRUMENT_DISPLAY_WIFI_TEST: 'instrument-display:wifi-test',
+  INSTRUMENT_DISPLAY_SHOW: 'instrument-display:show',
+  USB_DEVICE_CHANGED: 'usb:device-changed',
+  USB_WATCH_START: 'usb:watch-start',
+  INSTRUMENT_DISPLAY_ALERT: 'instrument-display:alert',
+  INSTRUMENT_DISPLAY_FIRMWARE: 'instrument-display:firmware',
+  INSTRUMENT_DISPLAY_HOUSING: 'instrument-display:housing',
+  INSTRUMENT_DISPLAY_HOUSING_SAVE: 'instrument-display:housing-save',
+  INSTRUMENT_DISPLAY_USB_FEED: 'instrument-display:usb-feed',
+  DOOM_FIRMWARE: 'doom:firmware',
+  DOOM_GAME_DATA: 'doom:game-data',
+  DOOM_PREPARE: 'doom:prepare',
+  DOOM_PROGRESS: 'doom:progress',
+  DOOM_FLASH: 'doom:flash',
+  DOOM_WAD: 'doom:wad',
+  DOOM_OPEN: 'doom:open',
+  DOOM_SEND: 'doom:send',
+  DOOM_CLOSE: 'doom:close',
+  DOOM_FRAME: 'doom:frame',
 
   // DroneBridge ESP32
   DRONEBRIDGE_DETECT: 'dronebridge:detect',
@@ -461,6 +496,8 @@ export const IPC_CHANNELS = {
   PHONE_PAIR_KICK: 'phone-pair:kick',
   PHONE_PAIR_APPROVE: 'phone-pair:approve',
   PHONE_PAIR_DENY: 'phone-pair:deny',
+  /** Renderer -> main (send): the markers and guides paired phones should show. */
+  PHONE_PAIR_GUIDES: 'phone-pair:guides',
   PHONE_PAIR_STATUS_CHANGED: 'phone-pair:status-changed',
   LINK_NEARBY_WATCH: 'link-nearby:watch',
   LINK_NEARBY_UNWATCH: 'link-nearby:unwatch',
@@ -736,16 +773,6 @@ export const IPC_CHANNELS = {
   VIRTUAL_RC_GET: 'virtual-rc:get',
   VIRTUAL_RC_RESET: 'virtual-rc:reset',
 
-  // Bug Report / Logging
-  REPORT_COLLECT_LOGS: 'report:collect-logs',
-  REPORT_COLLECT_MSP_DUMP: 'report:collect-msp-dump',
-  REPORT_COLLECT_MAVLINK_DUMP: 'report:collect-mavlink-dump',
-  REPORT_GET_SYSTEM_INFO: 'report:get-system-info',
-  REPORT_CREATE: 'report:create',
-  REPORT_SAVE: 'report:save',
-  REPORT_PROGRESS: 'report:progress',
-  REPORT_GET_ENCRYPTION_INFO: 'report:get-encryption-info',
-
   // Calibration
   // Legacy stream-rate consent. ArduPlane SAVES REQUEST_DATA_STREAM rates into
   // its SR*_ parameters (see shared/stream-rates.ts), so when the modern
@@ -846,6 +873,8 @@ export const IPC_CHANNELS = {
   APP_PROGRESS: 'app:progress',
   // ardudeck://open?view=<id> -> navigate the renderer to a built-in view
   NAV_DEEP_LINK_OPEN: 'nav:deep-link-open',
+  // ardudeck://params?set=NAME:VALUE,...&source=<label> -> parameter review dialog (never writes on its own)
+  PARAM_DEEP_LINK: 'param:deep-link',
   NAV_OPEN_VIEW: 'nav:open-view',  // renderer (any window) -> main: focus main window + navigate it to a view
 
   // Module Host (runtime API exposed to loaded modules)
@@ -877,6 +906,7 @@ export const IPC_CHANNELS = {
   TILE_CACHE_DELETE_REGION: 'tile-cache:delete-region',
 
   // App / Updates
+  LOGS_EXPORT_JSON: 'logs:export-json',
   APP_GET_VERSION: 'app:get-version',
   OS_GET_INTEGRATION: 'os:get-integration',
   OS_GET_LINKS: 'os:get-links',
@@ -991,6 +1021,7 @@ export const IPC_CHANNELS = {
   OVERLAY_SET_API_KEY: 'overlay:set-api-key',
   OVERLAY_GET_WIND: 'overlay:get-wind',
   OVERLAY_GEOCODE: 'overlay:geocode',
+  GEOID_UNDULATION: 'geoid:undulation',
 
   // Traffic overlays (ADS-B + glider/OGN)
   TRAFFIC_UPDATE: 'traffic:update', // main -> renderer push of a TrafficBatch
@@ -1107,6 +1138,8 @@ export const IPC_CHANNELS = {
   CAMERA_MEDIA_OPEN: 'camera:media-open',
   /** Renderer -> main: move a gallery file to the trash. */
   CAMERA_MEDIA_TRASH: 'camera:media-trash',
+  /** Renderer -> main: re-encode a recording with lost frames into a clean copy. */
+  CAMERA_MEDIA_REPAIR: 'camera:media-repair',
   /** Renderer -> main (send): start an OS drag of a gallery file, to drop into mail, chat or a folder. */
   CAMERA_MEDIA_DRAG: 'camera:media-drag',
   /** Renderer → main: query MediaEngineStatus. */
@@ -1119,6 +1152,7 @@ export const IPC_CHANNELS = {
   CAMERA_ENGINE_INSTALL_LOG: 'camera:engine-install-log',
   /** Renderer → main: gimbal command (GimbalCommand) for a vehicle. */
   CAMERA_GIMBAL_COMMAND: 'camera:gimbal-command',
+  GUIDES_LOOKUP_RUNWAY: 'guides:lookup-runway',
   /** Renderer → main: camera command (zoom/focus, CameraCommand) for a vehicle. */
   CAMERA_CAMERA_COMMAND: 'camera:camera-command',
   /** Main → renderer: VIDEO_STREAM_INFORMATION discovered for a vehicle. */
@@ -1305,7 +1339,15 @@ export type VehicleCommand =
   | { kind: 'rtl' }
   | { kind: 'takeoff'; altitude: number }
   | { kind: 'setmode'; customMode: number }
-  | { kind: 'mission-start' };
+  | { kind: 'mission-start' }
+  /** MAV_CMD_DO_SET_SERVO: drive one output (1-based) to a PWM value. */
+  | { kind: 'set-servo'; channel: number; pwm: number }
+  /** MAV_CMD_DO_SET_RELAY: switch one relay (0-based, RELAYn is n-1). */
+  | { kind: 'set-relay'; relay: number; on: boolean }
+  /** Any COMMAND_LONG from a pilot-made Action button: params 1-7. */
+  | { kind: 'command-long'; command: number; params: number[] }
+  /** Hold one RC channel (1-18) at a PWM via RC_CHANNELS_OVERRIDE until released (pwm null). Stick channels are refused. */
+  | { kind: 'rc-channel'; channel: number; pwm: number | null };
 
 /** A group intent submitted to an orchestration server (see `COMMS_SUBMIT_INTENT`). */
 export interface OrchestrationIntentIpc {
@@ -1557,6 +1599,8 @@ export interface LinkBondStatus {
   /** The link the pilot chose as primary, kept while it is alive. */
   pinnedId: string | null;
   members: BondMemberStatus[];
+  /** Stats of the only link, no backup joined. */
+  single?: boolean;
 }
 
 export type LinkBondEvent =

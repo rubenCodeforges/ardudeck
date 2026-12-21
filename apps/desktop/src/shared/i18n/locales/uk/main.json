@@ -118,7 +118,10 @@
     "success": "Прошивку записано й перевірено",
     "verified": "Перевірено",
     "writeComplete": "Запис завершено",
-    "writing": "Запис: {{percent}}%"
+    "writing": "Запис: {{percent}}%",
+    "portInUse": "{{port}} використовує {{program}}. Закрийте цю програму та спробуйте ще раз.",
+    "starting": "Запуск інструмента прошивки, це може тривати 20 секунд",
+    "toolDownloadFailed": "Не вдалося завантажити інструмент прошивки. Перевірте з'єднання з інтернетом і спробуйте ще раз."
   },
   "fileFilters": {
     "allFiles": "Усі файли",
@@ -128,7 +131,6 @@
     "ardudeckMission": "Місія ArduDeck",
     "ardudeckSurvey": "Аерозйомка ArduDeck",
     "boundaryFiles": "Файли меж",
-    "deckReport": "Файли DeckReport",
     "evidencePack": "Пакет доказів (JSON)",
     "fenceFiles": "Файли геозон",
     "firmwareFiles": "Файли прошивок",
@@ -151,7 +153,8 @@
     "zipArchive": "Zip-архів",
     "qgcParameterFiles": "Файли параметрів QGroundControl",
     "allParameterFiles": "Файли параметрів (.param, .params)",
-    "guideFiles": "Маркери й орієнтири"
+    "guideFiles": "Маркери й орієнтири",
+    "json": "Файли JSON"
   },
   "firmwareDownloader": {
     "aborted": "Завантаження перервано",
@@ -252,8 +255,6 @@
     "noSigningKeySetPassphrase": "Ключ підпису не налаштовано. Спершу задайте парольну фразу.",
     "notConnected": "Не підключено",
     "notConnectedFc": "Немає підключення до польотного контролера",
-    "notConnectedMavlink": "Немає підключення до MAVLink-плати",
-    "notConnectedMsp": "Немає підключення до MSP-плати",
     "notConnectedToFc": "Немає підключення до польотного контролера",
     "notEdgetxCard": "Це не змонтована SD-картка EdgeTX",
     "notMissionDocument": "Це не документ місії",
@@ -266,16 +267,7 @@
     "portInUse": "Цей порт використовує активне підключення. Спершу відключіться.",
     "portRequired": "Для послідовного підключення потрібен порт",
     "rebootingFc": "Перезавантаження польотного контролера",
-    "reportCollectingDiff": "Збирання diff all...",
-    "reportCollectingDump": "Збирання dump all...",
-    "reportCollectingLogs": "Збирання журналів...",
-    "reportCollectingMavlink": "Збирання діагностики MAVLink...",
-    "reportCollectingStatus": "Збирання стану...",
-    "reportEncrypting": "Шифрування звіту...",
-    "reportEnteringCli": "Вхід у режим CLI...",
-    "reportExitingCli": "Вихід із режиму CLI (плата перезавантажиться)...",
     "restartingSitlApply": "Перезапуск SITL для застосування змін",
-    "saveBugReportTitle": "Зберегти звіт про помилку",
     "saveCanceled": "Збереження скасовано",
     "saveFailed": "Не вдалося зберегти",
     "saveFenceTitle": "Зберегти геозону",
@@ -348,7 +340,9 @@
     "uploadStalled": "Час завантаження вичерпано: польотний контролер перестав запитувати елементи",
     "auxUploadUnconfirmed": "Завантаження не підтверджено: апарат отримав усі елементи, але підтвердження загубилося. Перед польотом завантажте з апарата й перевірте.",
     "auxUploadDiffers": "Завантаження не підтверджено: вміст в апараті відрізняється від надісланого (елемент {{items}}). Перед польотом завантажте ще раз.",
-    "clearUnconfirmed": "Очищення не підтверджено: апарат не відповів. Перед польотом завантажте з апарата й перевірте."
+    "clearUnconfirmed": "Очищення не підтверджено: апарат не відповів. Перед польотом завантажте з апарата й перевірте.",
+    "exportLogTitle": "Експорт журналу",
+    "joystickOwnsSticks": "Керування в джойстика. Спершу віддайте його на сторінці Введення."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Некоректний формат ключа",
@@ -446,6 +440,7 @@
     "waitingVehicleStart": "Очікування початку калібрування апаратом..."
   },
   "media": {
+    "repairFailed": "Не вдалося відновити цей запис. Оригінал не змінено.",
     "downloadFailed": "Помилка завантаження",
     "engineNotInstalled": "Відеорушій не встановлено",
     "engineNotInstalledDetail": "Відеорушій не встановлено. Натисніть «Встановити», щоб завантажити його (~95MB, одноразово).",

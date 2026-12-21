@@ -13,6 +13,7 @@
  * small CompassOverlay, so it ships visible and defaults to the old compass
  * spot beside the attitude ball. Users drag them anywhere from there.
  */
+import { variantGlyph } from './variant-glyphs';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
@@ -44,7 +45,10 @@ const USED_TRACK_R = 33;
 import { InstrumentShell } from './InstrumentShell';
 import { InstrumentStrip } from './InstrumentStrip';
 import { MessagesInstrument } from './MessagesInstrument';
-import { MavlinkFieldInstrument, MavlinkFieldSettings } from './MavlinkFieldInstrument';
+import { makeMavlinkFieldParts } from './MavlinkFieldInstrument';
+import { makeActionButtonsParts, useActionButtonsStore } from './ActionButtonsInstrument';
+import { useFieldPicksStore } from './MavlinkFieldInstrument';
+import { useInstrumentInstancesStore, instanceId } from './instrument-instances';
 import { FlightControlInstrument } from './FlightControlInstrument';
 import { InFlightAdjustInstrument } from './InFlightAdjustInstrument';
 import { SticksInstrument } from './SticksInstrument';
@@ -58,7 +62,7 @@ import { LinkInstrument } from './LinkInstrument';
 import { useTelemetryFresh } from './useTelemetryFresh';
 import { RtkInstrument } from './RtkInstrument';
 import { FleetMatrixInstrument, FleetSeparationInstrument, FleetOpsInstrument, FleetRadarInstrument, FleetMatrixCompact, FleetSeparationCompact, FleetOpsCompact } from './FleetInstruments';
-import { makeVisionComponents } from './VisionInstrument';
+import { makeVisionComponents, forgetVisionWindow, useVisionChipTag } from './VisionInstrument';
 import { useCoordinateFormat } from '../../../utils/coordinate-format';
 import { SurveyInstrument, SurveyDetailedInstrument } from './SurveyInstrument';
 
@@ -107,6 +111,38 @@ export interface MapInstrumentDef {
   /** A cargo's name for its default face; built-ins say "Analog". */
   defaultLabelKey?: string;
   DefaultGlyph?: () => JSX.Element;
+  /** One of several windows of the same instrument. The catalog shows the family as one card
+   * (index 0 carries it) with a chip per window and an Add button, instead of a card each. */
+  family?: InstrumentFamily;
+  /** The pilot can place more windows of this instrument, each with its own settings. */
+  multiInstance?: MultiInstance;
+  /** Set on an extra window: the instrument it is a window of. */
+  instanceOf?: string;
+}
+
+export interface MultiInstance {
+  /** Windows at most, the first included. */
+  max: number;
+  /** What the Add button says. */
+  addKey: string;
+  /** Window n (n >= 2): its own components, default spot and name. */
+  make: (id: string, n: number) => Partial<MapInstrumentDef> & Pick<MapInstrumentDef, 'Component' | 'defaultClassName'>;
+  /** Drops a removed window's own settings. */
+  forget?: (id: string) => void;
+  /** Short tag on the window's chip, such as the feed it shows. */
+  useChipTag?: (id: string) => string | null;
+}
+
+export interface InstrumentFamily {
+  id: string;
+  /** 0-based place in the family; 0 is the card the catalog shows. */
+  index: number;
+  /** Name of the whole family on its catalog card. */
+  labelKey: string;
+  /** Short chip name of this window, e.g. "2" or "B2". */
+  chip: string;
+  /** What the Add button says. */
+  addKey: string;
 }
 
 /** Label and glyph of the default display option, which built-ins call Analog and a cargo names itself. */
@@ -116,18 +152,91 @@ export function defaultDisplayOption(def: MapInstrumentDef): { labelKey: string;
 
 /** Built-ins plus every instrument cargo has registered, in a stable order. */
 export function allMapInstruments(): MapInstrumentDef[] {
-  const extra = useModuleMapInstrumentsStore.getState().defs;
-  return extra.length === 0 ? MAP_INSTRUMENTS : [...MAP_INSTRUMENTS, ...extra];
+  return withInstances(useModuleMapInstrumentsStore.getState().defs, useInstrumentInstancesStore.getState().ids);
 }
 
 /** Reactive variant of allMapInstruments for components. */
 export function useAllMapInstruments(): MapInstrumentDef[] {
   const extra = useModuleMapInstrumentsStore((s) => s.defs);
-  return useMemo(() => (extra.length === 0 ? MAP_INSTRUMENTS : [...MAP_INSTRUMENTS, ...extra]), [extra]);
+  const ids = useInstrumentInstancesStore((s) => s.ids);
+  return useMemo(() => withInstances(extra, ids), [extra, ids]);
 }
 
 export function findMapInstrument(id: string): MapInstrumentDef | undefined {
-  return MAP_INSTRUMENTS.find((i) => i.id === id) ?? useModuleMapInstrumentsStore.getState().defs.find((i) => i.id === id);
+  const direct = MAP_INSTRUMENTS.find((i) => i.id === id) ?? useModuleMapInstrumentsStore.getState().defs.find((i) => i.id === id);
+  if (direct) return direct;
+  const inst = parseInstanceId(id);
+  return inst ? instanceDef(inst.base, inst.n) : undefined;
+}
+
+// Extra windows are built once per id: a fresh Component on every read would remount them.
+const instanceDefs = new Map<string, MapInstrumentDef>();
+
+function instanceDef(base: MapInstrumentDef, n: number): MapInstrumentDef {
+  const id = instanceId(base.id, n);
+  let def = instanceDefs.get(id);
+  if (!def) {
+    const multi = base.multiInstance!;
+    def = {
+      ...base,
+      labelKey: base.labelKey,
+      labelValues: undefined,
+      ...multi.make(id, n),
+      id,
+      instanceOf: base.id,
+      multiInstance: undefined,
+      family: { id: base.id, index: n - 1, labelKey: base.labelKey, chip: String(n), addKey: multi.addKey },
+    };
+    instanceDefs.set(id, def);
+  }
+  return def;
+}
+
+function multiDefs(): MapInstrumentDef[] {
+  return [...MAP_INSTRUMENTS, ...useModuleMapInstrumentsStore.getState().defs].filter((d) => d.multiInstance);
+}
+
+/** The instrument and window number an id names, when it is an extra window. */
+export function parseInstanceId(id: string): { base: MapInstrumentDef; n: number } | null {
+  for (const base of multiDefs()) {
+    if (!id.startsWith(base.id)) continue;
+    const tail = id.slice(base.id.length);
+    if (!/^\d+$/.test(tail)) continue;
+    const n = Number(tail);
+    if (n >= 2 && n <= base.multiInstance!.max) return { base, n };
+  }
+  return null;
+}
+
+/** Every id an extra window can have, for loaders that drop unknown ids. */
+export function possibleInstanceIds(): string[] {
+  return multiDefs().flatMap((d) => Array.from({ length: d.multiInstance!.max - 1 }, (_, k) => instanceId(d.id, k + 2)));
+}
+
+/** The base instrument of a window (itself for a first window or a single instrument). */
+export function instanceBase(def: MapInstrumentDef): MapInstrumentDef {
+  return def.instanceOf ? findMapInstrument(def.instanceOf) ?? def : def;
+}
+
+function withInstances(extra: MapInstrumentDef[], ids: string[]): MapInstrumentDef[] {
+  const defs = extra.length === 0 ? MAP_INSTRUMENTS : [...MAP_INSTRUMENTS, ...extra];
+  if (ids.length === 0) return defs;
+  const out: MapInstrumentDef[] = [];
+  for (const def of defs) {
+    out.push(def);
+    if (!def.multiInstance) continue;
+    for (let n = 2; n <= def.multiInstance.max; n++) {
+      if (ids.includes(instanceId(def.id, n))) out.push(instanceDef(def, n));
+    }
+  }
+  return out;
+}
+
+/** First free window number of a multi-instance instrument, or null at its limit. */
+export function nextInstanceNumber(base: MapInstrumentDef, ids: string[]): number | null {
+  if (!base.multiInstance) return null;
+  for (let n = 2; n <= base.multiInstance.max; n++) if (!ids.includes(instanceId(base.id, n))) return n;
+  return null;
 }
 
 /** Display name of an instrument in the current language. */
@@ -166,9 +275,8 @@ function compactVariants(source: ReadoutSource): MapInstrumentVariant[] {
 }
 
 /**
- * Home position lives in MapPanel's local state (first-fix capture + the Set
- * Home button); it is mirrored here so the flight-data instrument, which is a
- * registry component with no access to that panel, can render Home/Brng.
+ * The app's one home: map marker, instruments, HUD and Vision all read it. The
+ * autopilot's HOME_POSITION wins; the first ground fix only fills in until it arrives.
  */
 export const useMapHomeStore = create<{
   home: [number, number] | null;
@@ -177,6 +285,18 @@ export const useMapHomeStore = create<{
   home: null,
   setHome: (home) => set({ home }),
 }));
+
+/** Autopilot home into the map home; a reset (vehicle switch) drops the old vehicle's. */
+export function syncFcHome(
+  fcHome: { lat: number; lon: number } | null,
+  prev: { lat: number; lon: number } | null,
+): void {
+  if (fcHome === prev) return;
+  const { home, setHome } = useMapHomeStore.getState();
+  if (!fcHome) setHome(null);
+  else if (!home || home[0] !== fcHome.lat || home[1] !== fcHome.lon) setHome([fcHome.lat, fcHome.lon]);
+}
+useTelemetryStore.subscribe((s, p) => syncFcHome(s.fcHome, p.fcHome));
 
 function trimmed(value: number, decimals: number): string {
   return String(Number(value.toFixed(decimals)));
@@ -201,7 +321,7 @@ function batteryScale(lowPct: number, critPct: number): GaugeScale {
   };
 }
 
-interface BatteryLevels {
+export interface BatteryLevels {
   scale: GaugeScale;
   lowPct: number;
   critPct: number;
@@ -229,7 +349,7 @@ function voltageCharge(voltage: number, lowVolt: number, critVolt: number): numb
 }
 
 /** The dial bands follow the vehicle's own failsafe settings: BATT_LOW_MAH / BATT_CRT_MAH against BATT_CAPACITY, and BATT_LOW_VOLT / BATT_CRT_VOLT for the voltage readout. Defaults apply when unset. */
-function useBatteryLevels(monitorId: number): BatteryLevels {
+export function useBatteryLevels(monitorId: number): BatteryLevels {
   const prefix = batteryParamPrefix(monitorId);
   const capacity = useParameterStore((st) => st.parameters.get(`${prefix}_CAPACITY`)?.value ?? 0);
   const lowMah = useParameterStore((st) => st.parameters.get(`${prefix}_LOW_MAH`)?.value ?? 0);
@@ -258,7 +378,7 @@ function useBatteryLevels(monitorId: number): BatteryLevels {
         return 'ok';
       },
       charge: (remaining, voltage) => {
-        const byVoltage = armed ? null : voltageCharge(voltage, lowVolt, critVolt);
+        const byVoltage = armed && remaining >= 0 ? null : voltageCharge(voltage, lowVolt, critVolt);
         if (byVoltage === null) return { pct: remaining, estimated: false };
         if (remaining < 0 || byVoltage < remaining) return { pct: byVoltage, estimated: true };
         return { pct: remaining, estimated: false };
@@ -1458,15 +1578,9 @@ const VISION_DEFAULT_POS = [
   'absolute right-[490px] bottom-[340px] z-[1000]',
 ];
 
-const VISION_INSTRUMENTS: MapInstrumentDef[] = VISION_DEFAULT_POS.map((cls, k) => {
-  const id = k === 0 ? 'vision' : `vision${k + 1}`;
+function visionParts(id: string): Pick<MapInstrumentDef, 'Component' | 'defaultLabelKey' | 'variants'> {
   const c = makeVisionComponents(id);
   return {
-    id,
-    labelKey: k === 0 ? 'map:instrumentRegistry.vision' : 'map:instrumentRegistry.visionN',
-    labelValues: k === 0 ? undefined : { n: k + 1 },
-    defaultClassName: cls,
-    defaultVisible: false,
     Component: c.Medium,
     defaultLabelKey: 'map:instrumentDisplay.medium',
     variants: [
@@ -1474,7 +1588,87 @@ const VISION_INSTRUMENTS: MapInstrumentDef[] = VISION_DEFAULT_POS.map((cls, k) =
       { id: 'large', labelKey: 'map:instrumentDisplay.large', Component: c.Large },
     ],
   };
-});
+}
+
+// Each live window holds a WebGL context; four keeps Chromium from evicting one.
+const VISION_INSTRUMENT: MapInstrumentDef = {
+  id: 'vision',
+  labelKey: 'map:instrumentRegistry.vision',
+  family: { id: 'vision', index: 0, labelKey: 'map:instrumentRegistry.vision', chip: '1', addKey: 'map:instrumentsCatalog.addWindow' },
+  defaultClassName: VISION_DEFAULT_POS[0]!,
+  defaultVisible: false,
+  ...visionParts('vision'),
+  multiInstance: {
+    max: VISION_DEFAULT_POS.length,
+    addKey: 'map:instrumentsCatalog.addWindow',
+    make: (id, n) => ({ ...visionParts(id), defaultClassName: VISION_DEFAULT_POS[n - 1]!, labelKey: 'map:instrumentRegistry.visionN', labelValues: { n } }),
+    forget: forgetVisionWindow,
+    useChipTag: useVisionChipTag,
+  },
+};
+
+const ACTIONS_DEFAULT_POS = [
+  'absolute right-3 top-[440px] z-[1000]',
+  'absolute right-3 top-[540px] z-[1000]',
+  'absolute right-3 top-[640px] z-[1000]',
+  'absolute right-3 top-[740px] z-[1000]',
+];
+
+function actionsParts(id: string): Pick<MapInstrumentDef, 'Component' | 'Settings' | 'variants' | 'defaultLabelKey' | 'DefaultGlyph'> {
+  const p = makeActionButtonsParts(id);
+  return {
+    Component: p.Component,
+    Settings: p.Settings,
+    defaultLabelKey: 'map:instrumentDisplay.card',
+    DefaultGlyph: () => variantGlyph('tiles'),
+    variants: [
+      { id: 'strip', labelKey: 'map:instrumentDisplay.strip', Component: p.strip },
+      { id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: p.compact, Glyph: () => variantGlyph('keys') },
+      { id: 'switches', labelKey: 'map:instrumentDisplay.switches', Component: p.switches },
+      { id: 'simple', labelKey: 'map:instrumentDisplay.simple', Component: p.simple, Glyph: () => variantGlyph('simple') },
+      { id: 'simple-compact', labelKey: 'map:instrumentDisplay.simpleCompact', Component: p.simpleCompact, Glyph: () => variantGlyph('simple-compact') },
+    ],
+  };
+}
+
+const ACTIONS_INSTRUMENT: MapInstrumentDef = {
+  id: 'actions',
+  labelKey: 'map:instrumentRegistry.actions',
+  family: { id: 'actions', index: 0, labelKey: 'map:instrumentRegistry.actions', chip: '1', addKey: 'map:instrumentsCatalog.addSet' },
+  defaultClassName: ACTIONS_DEFAULT_POS[0]!,
+  defaultVisible: false,
+  settingsWidth: 420,
+  ...actionsParts('actions'),
+  multiInstance: {
+    max: ACTIONS_DEFAULT_POS.length,
+    addKey: 'map:instrumentsCatalog.addSet',
+    make: (id, n) => ({ ...actionsParts(id), defaultClassName: ACTIONS_DEFAULT_POS[n - 1]!, labelKey: 'map:instrumentRegistry.actionsN', labelValues: { n } }),
+    forget: (id) => useActionButtonsStore.getState().forget(id),
+  },
+};
+
+const FIELDS_DEFAULT_POS = [
+  'absolute right-3 top-64 z-[1000]',
+  'absolute right-[230px] top-64 z-[1000]',
+  'absolute right-3 top-[420px] z-[1000]',
+  'absolute right-[230px] top-[420px] z-[1000]',
+];
+
+const MAVLINK_FIELDS_INSTRUMENT: MapInstrumentDef = {
+  id: 'mavlink-fields',
+  labelKey: 'map:instrumentRegistry.mavlinkFields',
+  family: { id: 'mavlink-fields', index: 0, labelKey: 'map:instrumentRegistry.mavlinkFields', chip: '1', addKey: 'map:instrumentsCatalog.addWindow' },
+  defaultClassName: FIELDS_DEFAULT_POS[0]!,
+  defaultVisible: false,
+  settingsWidth: 460,
+  ...makeMavlinkFieldParts('mavlink-fields'),
+  multiInstance: {
+    max: FIELDS_DEFAULT_POS.length,
+    addKey: 'map:instrumentsCatalog.addWindow',
+    make: (id, n) => ({ ...makeMavlinkFieldParts(id), defaultClassName: FIELDS_DEFAULT_POS[n - 1]!, labelKey: 'map:instrumentRegistry.mavlinkFieldsN', labelValues: { n } }),
+    forget: (id) => useFieldPicksStore.getState().forget(id),
+  },
+};
 
 export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
   { id: 'attitude', round: true, profiles: ['air'], labelKey: 'map:instrumentRegistry.attitude', defaultClassName: 'absolute bottom-3 left-1/2 -translate-x-1/2 z-[1000]', defaultVisible: true, Component: AttitudeBallInstrument },
@@ -1486,6 +1680,7 @@ export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
   ...BATTERY_INSTANCE_DEFAULT_POS.map((cls, k): MapInstrumentDef => ({
     id: `battery${k + 1}`,
     monitorId: k,
+    family: { id: 'battery-packs', index: k, labelKey: 'map:instrumentRegistry.batteryPacks', chip: `B${k + 1}`, addKey: 'map:instrumentsCatalog.addPack' },
     round: true,
     labelKey: 'map:instrumentRegistry.batteryN',
     labelValues: { n: k + 1 },
@@ -1512,7 +1707,8 @@ export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
   { id: 'survey', labelKey: 'map:instrumentRegistry.survey', defaultClassName: 'absolute right-[160px] top-16 z-[1000]', defaultVisible: false, Component: SurveyInstrument, variants: [{ id: 'detailed', labelKey: 'map:instrumentDisplay.detailed', Component: SurveyDetailedInstrument }] },
   { id: 'annunciator', labelKey: 'map:instrumentRegistry.annunciator', defaultClassName: 'absolute left-[124px] top-[268px] z-[1000]', defaultVisible: false, Component: AnnunciatorInstrument },
   { id: 'rtk', labelKey: 'map:instrumentRegistry.rtk', defaultClassName: 'absolute left-[124px] top-[600px] z-[1000]', defaultVisible: false, Component: RtkInstrument },
-  { id: 'mavlink-fields', labelKey: 'map:instrumentRegistry.mavlinkFields', defaultClassName: 'absolute right-3 top-64 z-[1000]', defaultVisible: false, Component: MavlinkFieldInstrument, Settings: MavlinkFieldSettings, settingsWidth: 460 },
+  MAVLINK_FIELDS_INSTRUMENT,
+  ACTIONS_INSTRUMENT,
   { id: 'messages', labelKey: 'map:instrumentRegistry.messages', defaultClassName: 'absolute right-3 top-28 z-[1000]', defaultVisible: false, Component: MessagesInstrument, variants: [
     { id: 'latest', labelKey: 'map:instrumentDisplay.latest', Component: () => <MessagesInstrument variant="latest" /> },
   ] },
@@ -1534,7 +1730,7 @@ export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
   { id: 'fleet-separation', labelKey: 'map:instrumentRegistry.fleetSeparation', defaultClassName: 'absolute right-3 top-[340px] z-[1000]', defaultVisible: false, Component: FleetSeparationInstrument, variants: [{ id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: FleetSeparationCompact }] },
   { id: 'fleet-ops', labelKey: 'map:instrumentRegistry.fleetOps', defaultClassName: 'absolute right-3 bottom-3 z-[1000]', defaultVisible: false, Component: FleetOpsInstrument, variants: [{ id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: FleetOpsCompact }] },
   { id: 'fleet-radar', labelKey: 'map:instrumentRegistry.fleetRadar', defaultClassName: 'absolute right-[260px] bottom-3 z-[1000]', defaultVisible: false, Component: FleetRadarInstrument },
-  ...VISION_INSTRUMENTS,
+  VISION_INSTRUMENT,
   { id: 'in-flight-adjust', profiles: ['air'], labelKey: 'map:instrumentRegistry.inFlightAdjust', defaultClassName: 'absolute left-[124px] top-[540px] z-[1000]', defaultVisible: false, Component: InFlightAdjustInstrument, variants: [
     { id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: () => <InFlightAdjustInstrument variant="compact" /> },
     { id: 'bar', labelKey: 'map:instrumentDisplay.bar', Component: () => <InFlightAdjustInstrument variant="bar" /> },

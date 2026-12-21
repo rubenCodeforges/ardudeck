@@ -242,7 +242,8 @@
     "linkLost": "Liaison avec le véhicule perdue - contrôle au joystick relâché",
     "needsMavlink": "Nécessite un véhicule MAVLink connecté",
     "noBridge": "Aucun pont RC SITL dans cette fenêtre - les trames ne vont nulle part",
-    "overrideRejected": "Override rejeté par la liaison"
+    "overrideRejected": "Override rejeté par la liaison",
+    "takenElsewhere": "Les manches à l'écran ont été pris dans une autre fenêtre ArduDeck, celle-ci les a donc relâchés."
   },
   "px4SitlStore": {
     "disconnecting": "Déconnexion du SITL arrêté.",

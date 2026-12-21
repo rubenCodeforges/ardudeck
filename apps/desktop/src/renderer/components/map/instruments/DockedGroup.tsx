@@ -25,6 +25,7 @@ import { variantGlyph } from './variant-glyphs';
 import { useGroupShapeStore } from '../../../stores/group-shape-store';
 import { GAUGE_COLORS } from './RoundGauge';
 import { DockedContext } from './dock-context';
+import { SendToDisplayButton } from '../../instrument-displays/SendToDisplay';
 import { useFocusAccent, followsFocus } from './focus-accent';
 import { groupOverlayKey, isCluster, groupDisplayOptions, CLUSTER_ANCHOR, type DockGroup } from './dock-groups';
 import { memberInsertionIndex, isOutsideUndockZone, snapToBallEdge, type DockRect } from './dock-snap';
@@ -1052,6 +1053,7 @@ function MemberCell({
       >
         <UndockIcon />
       </button>
+      {!ghost && <SendToDisplayButton instrumentId={memberId} label={label} round visible={showPill} />}
     </div>
   );
 }

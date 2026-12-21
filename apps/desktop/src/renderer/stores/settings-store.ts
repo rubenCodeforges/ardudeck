@@ -351,6 +351,14 @@ interface SettingsStore {
   tourPromptsEnabled: boolean;
   setTourPromptsEnabled: (enabled: boolean) => void;
 
+  /** Offer one-time contextual public Hangar Cargo suggestions while disarmed. */
+  cargoSuggestionsEnabled: boolean;
+  setCargoSuggestionsEnabled: (enabled: boolean) => void;
+  /** Permanently dismissed or installed Cargo suggestion slugs (once ever). */
+  dismissedCargoSuggestions: Record<string, 'dismissed' | 'installed'>;
+  markCargoSuggestionSeen: (slug: string, status: 'dismissed' | 'installed') => void;
+  resetDismissedCargoSuggestions: () => void;
+
   // Voice announcer
   voiceAlertsMuted: boolean;
   /** Top-bar voice level, like car navigation: every callout, only important ones (alerts, failsafes, arm), or none. 'off' keeps voiceAlertsMuted true. */
@@ -880,6 +888,23 @@ export const useSettingsStore = create<SettingsStore>()(
     set({ tourPromptsEnabled: enabled });
   },
 
+  cargoSuggestionsEnabled: true,
+  setCargoSuggestionsEnabled: (enabled: boolean) => {
+    set({ cargoSuggestionsEnabled: enabled });
+    void get()._saveSettings();
+  },
+  dismissedCargoSuggestions: {},
+  markCargoSuggestionSeen: (slug: string, status: 'dismissed' | 'installed') => {
+    set((s) => ({
+      dismissedCargoSuggestions: { ...s.dismissedCargoSuggestions, [slug]: status },
+    }));
+    void get()._saveSettings();
+  },
+  resetDismissedCargoSuggestions: () => {
+    set({ dismissedCargoSuggestions: {} });
+    void get()._saveSettings();
+  },
+
   voiceAlertLevel: 'all',
   setVoiceAlertLevel: (level) => {
     set({ voiceAlertLevel: level, voiceAlertsMuted: level === 'off' });
@@ -1095,6 +1120,14 @@ export const useSettingsStore = create<SettingsStore>()(
             ? settingsRecord.defaultCommandAltFrame as AltReferenceFrame
             : 'relative'),
           tourPromptsEnabled: settingsRecord.tourPromptsEnabled !== false,
+          cargoSuggestionsEnabled: settingsRecord.cargoSuggestionsEnabled !== false,
+          dismissedCargoSuggestions: (
+            settingsRecord.dismissedCargoSuggestions &&
+            typeof settingsRecord.dismissedCargoSuggestions === 'object' &&
+            !Array.isArray(settingsRecord.dismissedCargoSuggestions)
+              ? settingsRecord.dismissedCargoSuggestions as Record<string, 'dismissed' | 'installed'>
+              : {}
+          ),
           voiceAlertsMuted: !!settingsRecord.voiceAlertsMuted,
           voiceAlertLevel: settingsRecord.voiceAlertsMuted
             ? 'off'
@@ -1168,6 +1201,8 @@ export const useSettingsStore = create<SettingsStore>()(
         advancedCommandsUnlocked: state.advancedCommandsUnlocked,
         defaultCommandAltFrame: state.defaultCommandAltFrame,
         tourPromptsEnabled: state.tourPromptsEnabled,
+        cargoSuggestionsEnabled: state.cargoSuggestionsEnabled,
+        dismissedCargoSuggestions: state.dismissedCargoSuggestions,
         voiceAlertsMuted: state.voiceAlertsMuted,
         voiceAlertLevel: state.voiceAlertLevel,
         showDebugLogs: state.showDebugLogs,

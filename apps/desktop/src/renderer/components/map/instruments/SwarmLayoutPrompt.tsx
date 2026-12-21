@@ -18,7 +18,7 @@ export function SwarmLayoutPrompt(): JSX.Element | null {
   const { t } = useTranslation();
   const fleetCount = useActiveVehicleStore((s) => Object.keys(s.knownVehicles).length);
   const activePreset = useMapInstrumentsStore((s) => s.activePreset);
-  const applyLayout = useMapInstrumentsStore((s) => s.applyLayout);
+  const applyUnsplitLayout = useMapInstrumentsStore((s) => s.applyUnsplitLayout);
   const dismissed = useSwarmPromptStore((s) => s.dismissed);
   const setDismissed = useSwarmPromptStore((s) => s.setDismissed);
 
@@ -38,7 +38,7 @@ export function SwarmLayoutPrompt(): JSX.Element | null {
       </div>
       <button
         type="button"
-        onClick={() => applyLayout(swarm.layout, swarm.name)}
+        onClick={() => applyUnsplitLayout(swarm.layout, swarm.name)}
         className="shrink-0 rounded px-2.5 py-1 text-[11px] font-semibold bg-blue-600 text-white hover:bg-blue-500 transition-colors"
       >
         {t('map:swarmPrompt.apply')}

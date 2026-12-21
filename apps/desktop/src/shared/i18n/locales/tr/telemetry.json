@@ -93,7 +93,10 @@
     "selectingArea": "Seçiliyor… haritada bir kutu çiz",
     "telemetryRate": "Telemetri hızı",
     "telemetryRateHint": "Aracın telemetriyi ne sıklıkla yayınladığı. FC, uçuş kontrolcüsünün kendi hızlarına dokunmaz.",
-    "cargoPanelMissing": "Bu panel şu anda yüklü olmayan bir Cargo'dan geliyor."
+    "cargoPanelMissing": "Bu panel şu anda yüklü olmayan bir Cargo'dan geliyor.",
+    "searchPlaceholder": "Düzen, panel ve ayar ara",
+    "clearSearch": "Aramayı temizle",
+    "noMatches": "\"{{query}}\" ile eşleşen yok"
   },
   "replay": {
     "badge": "TEKRAR",

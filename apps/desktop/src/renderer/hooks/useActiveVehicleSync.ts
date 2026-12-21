@@ -11,6 +11,7 @@
 import { useEffect } from 'react';
 import { useActiveVehicleStore } from '../stores/active-vehicle-store';
 import { useFleetTelemetryStore } from '../stores/fleet-telemetry-store';
+import { useTelemetryStore } from '../stores/telemetry-store';
 import { useOrchestrationStore } from '../stores/orchestration-store';
 import { useMessagesStore } from '../stores/messages-store';
 import { applyActiveSelectionFromBroadcast } from './useFleet';
@@ -35,6 +36,10 @@ export function useActiveVehicleSync(): void {
     });
 
     const offLost = api.onVehicleLost?.((vehicleKey) => {
+      // The lost vehicle's SYS_STATUS must not stay on screen as live sensor health.
+      if (useActiveVehicleStore.getState().activeVehicleKey === vehicleKey) {
+        useTelemetryStore.setState({ sensorHealth: null });
+      }
       recordLost(vehicleKey);
       useFleetTelemetryStore.getState().removeVehicle(vehicleKey);
     });

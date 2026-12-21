@@ -438,5 +438,19 @@
       "no-mavlink": "<b>NO MAVLINK</b>: the link is up but no telemetry frames arrive. Check the passthrough setting, or ELRS MAVLink mode.",
       "streams-off": "<b>STREAMS OFF</b>: frames arrive but the flight controller sends too little. Connect ArduDeck once to set the telemetry rates."
     }
+  },
+  "android": {
+    "osLabel": "遙控器系統",
+    "title": "在 Android 遙控器上使用 ArduDeck Mobile",
+    "subtitle": "適用於 Android 遙控器、手持裝置、手機與平板",
+    "intro": "Android 遙控器不使用 EdgeTX 小工具，而是執行完整的 ArduDeck Mobile 應用程式：地圖、儀表、飛行模式與指令都顯示在遙控器自己的螢幕上。",
+    "step1Title": "下載應用程式",
+    "step1Body": "從 ArduDeck 網站取得最新的 APK。",
+    "step2Title": "安裝到裝置",
+    "step2Body": "在遙控器上開啟 APK，Android 詢問時允許從此來源安裝應用程式。",
+    "step3Title": "連線到載具",
+    "step3Body": "與任何地面站的連線方式相同：透過 WiFi 連接 ELRS 背包、USB 數傳電台，或從這台電腦使用 ArduDeck Link。",
+    "download": "開啟下載頁面",
+    "abiHint": "大多數裝置使用 arm64 APK。較舊的 32 位元 Android 遙控器需要通用 APK，同樣可在下載頁面取得。"
   }
 }

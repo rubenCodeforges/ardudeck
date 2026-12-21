@@ -55,6 +55,8 @@ export const AP_PANEL_BY_ELEMENT: Partial<Record<OsdElementId, string[]>> = {
   speed: ['GSPEED'],
   airspeed: ['ASPEED', 'ASPD1'],
   distance: ['HOMEDIST', 'DIST'],
+  // HOMEDIR is MSP-only (filtered unless OSD_TYPE=3); otherwise this resolves
+  // to HOME, which ArduPilot draws as home icon + arrow + distance.
   home_direction: ['HOMEDIR', 'HOME'],
   // GPS
   gps_sats: ['SATS'],
@@ -74,7 +76,10 @@ export const AP_PANEL_BY_ELEMENT: Partial<Record<OsdElementId, string[]>> = {
   rtc_time: ['CLK'],
   // Radio & control
   rssi: ['RSSI'],
-  rssi_dbm: ['LINK_Q'],
+  // LINK_Q is a link-quality percentage (draw_link_quality: SYM_LQ + "%2d"),
+  // not dBm. RSSIDBM only exists when extended link stats are compiled in.
+  link_quality: ['LINK_Q'],
+  rssi_dbm: ['RSSIDBM'],
   throttle: ['THROTTLE'],
   // Sensors
   baro_temp: ['BTEMP'],
@@ -82,11 +87,36 @@ export const AP_PANEL_BY_ELEMENT: Partial<Record<OsdElementId, string[]>> = {
   esc_temp: ['ESCTEMP'],
   esc_rpm: ['ESCRPM', 'BLHRPM'],
   // Mission
+  waypoint: ['WAYPOINT'],
   vtx_channel: ['VTX_PWR'],
   wind_horizontal: ['WIND'],
 };
 
 const MAV_PARAM_TYPE_REAL32 = 9;
+
+/** OSD_TYPE value for DJI's native MSP OSD (the air unit draws the elements). */
+export const AP_OSD_TYPE_MSP = 3;
+
+/**
+ * Panels that exist only to feed DJI's native MSP OSD (OSD_TYPE=3). ArduPilot's
+ * own renderer (AP_OSD_Screen::draw) never draws them: AP_OSD.h lists them
+ * under "MSP OSD only", and on 4.7 each one defaults to enabled at 1,1. With
+ * any other OSD_TYPE (MAX7456, DisplayPort, SITL...) they're invisible.
+ */
+export const AP_MSP_ONLY_PANELS: ReadonlySet<string> = new Set([
+  'CRSSHAIR',
+  'HOMEDIST',
+  'HOMEDIR',
+  'POWER',
+  'CELLVOLT',
+  'BATTBAR',
+  'ARMING',
+]);
+
+/** True if the board drives DJI's native MSP OSD rather than drawing its own. */
+export function isApMspOsd(params: OsdParamMap): boolean {
+  return Math.round(params.get('OSD_TYPE')?.value ?? -1) === AP_OSD_TYPE_MSP;
+}
 
 /** Build the parameter name for a panel field on a screen. */
 export function apOsdParamName(
@@ -108,7 +138,9 @@ export function resolveApPanel(
 ): string | null {
   const candidates = AP_PANEL_BY_ELEMENT[elementId];
   if (!candidates) return null;
+  const mspOsd = isApMspOsd(params);
   for (const panel of candidates) {
+    if (!mspOsd && AP_MSP_ONLY_PANELS.has(panel)) continue;
     if (params.has(apOsdParamName(screen, panel, 'EN'))) return panel;
   }
   return null;
@@ -219,4 +251,26 @@ export function supportedArdupilotElements(
     if (resolveApPanel(elementId, screen, params)) set.add(elementId);
   }
   return set;
+}
+
+/**
+ * Merge a layout read from an ArduPilot board into the editor's positions.
+ * Every built-in element the board has no (drawable) panel for is disabled:
+ * ArduPilot will never draw it, so leaving a stale default or persisted
+ * placement enabled shows things the goggles don't (e.g. a battery % element
+ * with no ArduPilot panel, or the MSP-only panels at 1,1). Module-contributed
+ * elements are left alone.
+ */
+export function applyArdupilotLayout<P extends ApOsdPosition>(
+  current: Record<string, P>,
+  read: Partial<Record<OsdElementId, ApOsdPosition>>,
+  builtinIds: readonly OsdElementId[],
+): Record<string, P> {
+  const next: Record<string, P> = { ...current };
+  for (const id of builtinIds) {
+    const pos = read[id];
+    if (pos) next[id] = { ...next[id], x: pos.x, y: pos.y, enabled: pos.enabled } as P;
+    else if (next[id]?.enabled) next[id] = { ...next[id]!, enabled: false };
+  }
+  return next;
 }

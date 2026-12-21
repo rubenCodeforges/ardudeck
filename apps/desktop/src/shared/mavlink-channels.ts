@@ -10,8 +10,8 @@ import { t } from './i18n/index.js';
  * instead of being folklore.
  *
  * The rate parameter prefix is likewise resolved against the parameter table
- * the vehicle actually reported (newer firmware carries MAVn_*, older SRn_*),
- * never assumed from a version number.
+ * the vehicle actually reported, never assumed from a version number.
+ * ArduPilot 4.7 renamed SRn_* to MAV(n+1)_*: channel 0 is SR0_ or MAV1_.
  */
 
 /** SERIALn_PROTOCOL values that make a port a MAVLink channel. */
@@ -177,7 +177,7 @@ export function rateGroupLabel(group: Pick<RateGroup, 'id'>): string {
  * a name that would fail to write.
  */
 export function rateParamName(get: ParamLookup, channel: number, suffix: string): string | null {
-  for (const prefix of [`MAV${channel}_`, `SR${channel}_`]) {
+  for (const prefix of [ratePrefix('MAV', channel), ratePrefix('SR', channel)]) {
     const name = `${prefix}${suffix}`;
     if (get(name) !== undefined) return name;
   }
@@ -186,9 +186,14 @@ export function rateParamName(get: ParamLookup, channel: number, suffix: string)
 
 /** Which scheme this vehicle uses, for the label above the sliders. */
 export function rateScheme(get: ParamLookup, channel: number): 'MAV' | 'SR' | null {
-  if (get(`MAV${channel}_EXTRA1`) !== undefined) return 'MAV';
-  if (get(`SR${channel}_EXTRA1`) !== undefined) return 'SR';
+  if (get(`${ratePrefix('MAV', channel)}EXTRA1`) !== undefined) return 'MAV';
+  if (get(`${ratePrefix('SR', channel)}EXTRA1`) !== undefined) return 'SR';
   return null;
+}
+
+/** Parameter prefix for a 0-based MAVLink channel: SR0_ on older firmware, MAV1_ from 4.7. */
+export function ratePrefix(scheme: 'MAV' | 'SR', channel: number): string {
+  return scheme === 'MAV' ? `MAV${channel + 1}_` : `SR${channel}_`;
 }
 
 /** Current rate of every group on a channel, in Hz. */

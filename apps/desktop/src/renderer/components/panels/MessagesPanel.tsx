@@ -5,6 +5,7 @@ import { useConnectionStore } from '../../stores/connection-store';
 import { matchPreArmError } from '../../../shared/prearm-checks';
 import { PreArmParamFix } from '../prearm/PreArmParamFix';
 import { PanelContainer } from './panel-utils';
+import { LogExportButton } from '../debug/LogExportDialog';
 import { MessageRowBody, formatTime, severityBorder } from '../messages/MessageRow';
 
 export function MessagesPanel() {
@@ -39,12 +40,15 @@ export function MessagesPanel() {
           {messages.length > 0 ? t('panels:messagesPanel.count', { count: messages.length }) : t('panels:messagesPanel.none')}
         </span>
         {messages.length > 0 && (
-          <button
-            onClick={clear}
-            className="text-[10px] text-content-secondary hover:text-content transition-colors px-1.5 py-0.5 rounded hover:bg-surface-raised"
-          >
-            {t('common:clear')}
-          </button>
+          <div className="flex items-center gap-1">
+            <LogExportButton source="fc" />
+            <button
+              onClick={clear}
+              className="text-[10px] text-content-secondary hover:text-content transition-colors px-1.5 py-0.5 rounded hover:bg-surface-raised"
+            >
+              {t('common:clear')}
+            </button>
+          </div>
         )}
       </div>
 

@@ -270,7 +270,8 @@
       "advanced": "进阶",
       "configuration": "设置",
       "maps": "地图",
-      "vehicle": "载具"
+      "vehicle": "载具",
+      "input": "输入设备"
     },
     "compat": {
       "body": "你当前的配置文件是为 <type>{{type}}</type> 设置的，但你连接的是 <fw>{{firmware}}</fw> 主板{{board}}。",
@@ -597,6 +598,23 @@
       "auto": "无需确认直接连接",
       "autoHint": "连接界面打开时，一听到飞行器就立即连接。本机上的模拟器始终等待你点击。",
       "note": "监听不会向飞行器发送任何数据。同一网络中的任何人都能访问以这种方式广播的飞行器，因此请修改适配器的默认 WiFi 密码。"
+    },
+    "google3dTiles": {
+      "label": "Google Photorealistic 3D Tiles API 密钥",
+      "freeAt": "- 加密保存于系统钥匙串；请启用 Map Tiles API：",
+      "placeholder": "粘贴您的 Google Maps Platform API 密钥",
+      "configured": "密钥已保存到钥匙串：请在 Vision 图层中启用 Google Photorealistic 3D"
+    },
+    "tiles3d": {
+      "title": "3D Tiles（合成视觉）",
+      "hint": "使用您自己的密钥加载 Google 写实 3D Tiles，或连接城市/机构自建 OGC 3D Tiles 服务。默认关闭，需在 Vision 中手动开启。",
+      "customUrlLabel": "自定义 OGC 3D Tiles 地址 (tileset.json)",
+      "customUrlPlaceholder": "https://example.org/city-3dtiles/tileset.json",
+      "customUrlInvalid": "请输入有效的 http:// 或 https:// 地址。",
+      "customUrlHint": "适用于通过 HTTP/HTTPS 托管的城市或机构 3D 模型，使用 EGM96 大地水准面与 SVT 原点对齐。",
+      "customAttributionLabel": "自定义版权说明（可选）",
+      "customAttributionPlaceholder": "例如：城市三维地理数据",
+      "heightOffsetLabel": "高度偏移 (m)"
     }
   },
   "signingSection": {

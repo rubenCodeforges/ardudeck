@@ -19,7 +19,7 @@ export function LinkBondIndicator(): JSX.Element | null {
     return () => window.removeEventListener('pointerdown', onDown);
   }, [open]);
 
-  if (!status) return null;
+  if (!status || status.single) return null;
   const active = status.members.find((m) => m.active);
   const alive = status.members.filter((m) => m.alive).length;
   const allLost = alive === 0;

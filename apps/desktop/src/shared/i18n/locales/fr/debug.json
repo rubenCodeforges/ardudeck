@@ -18,5 +18,30 @@
     "msgs_other": "{{count}} msgs",
     "noLogEntries": "Aucune entrée de journal",
     "noMessages": "Aucun message de l'autopilote"
+  },
+  "logExport": {
+    "exportJson": "Exporter en JSON",
+    "exportJsonTip": "Enregistrer cette liste en fichier JSON à joindre à un rapport de bug",
+    "titleApp": "Exporter le journal de l'application",
+    "titleFc": "Exporter les messages du FC",
+    "count_one": "{{count}} entrée",
+    "count_other": "{{count}} entrées",
+    "intro": "Avant l'enregistrement, ArduDeck retire les données privées du fichier :",
+    "found": "{{count}} trouvé(s)",
+    "noneFound": "aucun trouvé",
+    "scrub": "Retirer les données privées (recommandé)",
+    "keepWarning": "Le fichier conserve tout ce qui est listé ci-dessus. Partagez-le uniquement en privé, jamais dans une issue publique.",
+    "export": "Exporter",
+    "saved": "Enregistré dans {{path}}",
+    "rules": {
+      "coordinates": "Positions (coordonnées, position de départ)",
+      "homePaths": "Votre nom d'utilisateur dans les chemins de dossiers",
+      "ipAddresses": "Adresses IP",
+      "emails": "Adresses e-mail",
+      "passwords": "Mots de passe, clés et jetons",
+      "serials": "Numéros de série",
+      "hardwareAddresses": "Adresses matérielles (MAC, Bluetooth)"
+    },
+    "kept": "Les paramètres, modes de vol, firmware et messages d'erreur restent dans le fichier. Vérifiez-le avant de le publier."
   }
 }

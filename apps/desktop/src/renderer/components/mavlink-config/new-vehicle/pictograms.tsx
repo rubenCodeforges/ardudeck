@@ -50,6 +50,8 @@ const P: Record<string, () => ReactNode> = {
   'airframe.wing': () => <Svg><path d="M24 8 L44 32 L40 37 L8 37 L4 32 Z" /><A><path d="M9 37 H20 M28 37 H39" /></A></Svg>,
   'airframe.vtail': () => <Svg><Plane tail={false} /><A><path d="M24 36 L15 43 M24 36 L33 43" /></A></Svg>,
   'airframe.invv': () => <Svg><path d="M5 18 L43 18 L43 22 L5 22 Z" /><path d="M16 22 V40 M32 22 V40 M22 10 H26 V18 H22 Z" /><A><path d="M16 40 L24 35 L32 40" /></A></Svg>,
+  'elevator.y': () => <Svg><Plane /><A><path d="M17 40 H31" /></A></Svg>,
+  'elevator.two': () => <Svg><Plane /><A><path d="M17 40 H22 M26 40 H31" /></A></Svg>,
   'airframeTail.wing': () => <Svg><path d="M24 8 L44 32 L40 37 L8 37 L4 32 Z" /><A><path d="M9 37 H20 M28 37 H39" /></A></Svg>,
   'airframeTail.none': () => <Svg><path d="M24 8 L44 32 L40 37 L8 37 L4 32 Z" /><A><path d="M10 16 H20 M28 16 H38" /></A></Svg>,
   // power

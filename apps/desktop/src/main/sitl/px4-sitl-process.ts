@@ -24,6 +24,7 @@ import type {
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
 import { px4SitlBundleDir, px4PathHasSpace } from './px4-paths.js';
 import { t } from '../../shared/i18n/index.js';
+import { bindToAppLifetime } from './child-guard.js';
 
 /**
  * PX4_SIM_MODEL for each airframe class. We use PX4's built-in SIH
@@ -184,6 +185,7 @@ class Px4SitlProcessManager {
       env: { ...process.env },
       stdio: ['pipe', 'pipe', 'pipe'],
     });
+    bindToAppLifetime(sim.pid);
     this.simProcess = sim;
 
     sim.stdout?.on('data', (data: Buffer) => {
@@ -422,6 +424,7 @@ class Px4SitlProcessManager {
         stdio: ['pipe', 'pipe', 'pipe'],
       });
       this.process = child;
+      bindToAppLifetime(child.pid);
       this._isRunning = true;
       const launchedAt = Date.now();
       // Snapshot the active config so the exit handler can attribute a crash to

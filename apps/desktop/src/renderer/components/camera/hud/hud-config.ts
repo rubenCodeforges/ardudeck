@@ -29,12 +29,27 @@ export const FIXED_WIDGETS = [
   'airspeedTape',
   'altitudeTape',
   'vsi',
+  'energyCues',
   'groundSpeed',
-  // Not an SVG instrument — toggles the world-locked 3D waypoint overlay
+  // Fighter target box on the next waypoint with distance and ETE.
+  'wpTargetBox',
+  // Not an SVG instrument - toggles the world-locked 3D waypoint overlay
   // (HudWorldOverlay). Lives here so it appears in the HUD instruments editor.
   'waypoints',
+  // Optional 3D highway-in-the-sky tunnel hoops along upcoming mission legs.
+  'wpTunnel',
+  // ADS-B, OGN, RemoteID, and swarm traffic target boxes.
+  'traffic',
   // Other fleet vehicles rendered as contact markers (fleet mode only).
   'swarm',
+  // World-locked 3D geofence walls, home landing pad, and approach glide slope.
+  'fenceHome',
+  // World-locked AR ribbon on the ground from the vehicle to home.
+  'homePath',
+  // Show all map markers pinned on terrain height in SVT and Live camera.
+  'markers',
+  // Map guides (lines, areas, runways) draped on terrain in SVT and Live camera.
+  'guides',
 ] as const;
 
 /**
@@ -95,8 +110,16 @@ export const HUD_WIDGETS: HudWidgetMeta[] = [
   hudWidget('airspeedTape', 'camera:hudWidgets.airspeedTape', false),
   hudWidget('altitudeTape', 'camera:hudWidgets.altitudeTape', false),
   hudWidget('vsi', 'camera:hudWidgets.vsi', false),
+  hudWidget('energyCues', 'camera:hudWidgets.energyCues', false),
+  hudWidget('wpTargetBox', 'camera:hudWidgets.wpTargetBox', false),
   hudWidget('waypoints', 'camera:hudWidgets.waypoints', false),
+  hudWidget('wpTunnel', 'camera:hudWidgets.wpTunnel', false),
+  hudWidget('traffic', 'camera:hudWidgets.traffic', false),
   hudWidget('swarm', 'camera:hudWidgets.swarm', false),
+  hudWidget('fenceHome', 'camera:hudWidgets.fenceHome', false),
+  hudWidget('homePath', 'camera:hudWidgets.homePath', false),
+  hudWidget('markers', 'camera:hudWidgets.markers', false),
+  hudWidget('guides', 'camera:hudWidgets.guides', false),
   hudWidget('status', 'camera:hudWidgets.status', true),
   hudWidget('battery', 'camera:hudWidgets.battery', true),
   hudWidget('home', 'camera:hudWidgets.home', true),
@@ -151,9 +174,17 @@ export const DEFAULT_GROUND_WIDGETS: Record<HudWidgetId, boolean> = {
   airspeedTape: false,
   altitudeTape: false,
   vsi: false,
+  energyCues: false,
   groundSpeed: true,
+  wpTargetBox: false,
   waypoints: true,
+  wpTunnel: false,
+  traffic: false,
   swarm: true,
+  fenceHome: false,
+  homePath: true,
+  markers: false,
+  guides: false,
   status: true,
   battery: true,
   home: true,
@@ -175,9 +206,17 @@ export const DEFAULT_HUD_CONFIG: HudConfig = {
     airspeedTape: true,
     altitudeTape: true,
     vsi: true,
+    energyCues: false,
     groundSpeed: false,
+    wpTargetBox: false,
     waypoints: true,
+    wpTunnel: false,
+    traffic: false,
     swarm: true,
+    fenceHome: false,
+    homePath: true,
+    markers: false,
+    guides: false,
     status: true,
     battery: true,
     home: true,
@@ -193,6 +232,57 @@ export const DEFAULT_HUD_CONFIG: HudConfig = {
   scale: 1,
   positions: { ...DEFAULT_POSITIONS },
   moduleInstruments: {},
+};
+
+export type BuiltinHudPresetId = 'clean' | 'fighter';
+
+/** Built-in HUD presets: Clean (minimal instruments) vs Fighter (full SVT/HUD tactical suite). */
+export const BUILTIN_HUD_PRESETS: Record<BuiltinHudPresetId, Partial<HudConfig>> = {
+  clean: {
+    widgets: {
+      ...DEFAULT_HUD_CONFIG.widgets,
+      energyCues: false,
+      wpTargetBox: false,
+      waypoints: false,
+      wpTunnel: false,
+      traffic: false,
+      swarm: false,
+      fenceHome: false,
+      homePath: false,
+      markers: false,
+      guides: false,
+      linkGraph: false,
+    },
+    glow: false,
+  },
+  fighter: {
+    widgets: {
+      ...DEFAULT_HUD_CONFIG.widgets,
+      horizon: true,
+      pitchLadder: true,
+      fpm: true,
+      boresight: true,
+      bankArc: true,
+      headingTape: true,
+      airspeedTape: true,
+      altitudeTape: true,
+      vsi: true,
+      energyCues: true,
+      wpTargetBox: true,
+      waypoints: true,
+      wpTunnel: true,
+      traffic: true,
+      swarm: true,
+      fenceHome: true,
+      homePath: true,
+      markers: true,
+      guides: true,
+      status: true,
+      battery: true,
+      home: true,
+    },
+    glow: true,
+  },
 };
 
 // ── unit conversions ────────────────────────────────────────────────────────

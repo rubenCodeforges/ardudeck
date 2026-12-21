@@ -52,6 +52,12 @@ export interface DemoTelemetry {
   windVertical: number;
   homeDirection: number;
   rssiDbm: number;
+  /** Receiver link quality 0-100 %, or -1 when the link doesn't report it. */
+  linkQuality: number;
+  /** Next waypoint: sequence number, distance (m), bearing relative to nose (deg). */
+  wpNumber: number;
+  wpDistance: number;
+  wpRelBearing: number;
   maxSpeed: number;
   mslAltitude: number;
   onTime: number;
@@ -94,6 +100,10 @@ export const DEFAULT_DEMO_VALUES: DemoTelemetry = {
   windVertical: 1.2,
   homeDirection: 45,
   rssiDbm: -62,
+  linkQuality: 100,
+  wpNumber: 1,
+  wpDistance: 250,
+  wpRelBearing: 30,
   maxSpeed: 22,
   mslAltitude: 450,
   onTime: 750,
@@ -242,6 +252,9 @@ export function renderElement(
     case 'rssi_dbm':
       renderRssiDbm(buffer, x, y, values.rssiDbm);
       break;
+    case 'link_quality':
+      renderLinkQuality(buffer, x, y, values.linkQuality);
+      break;
     case 'throttle':
       renderThrottle(buffer, x, y, values.throttle);
       break;
@@ -267,6 +280,9 @@ export function renderElement(
       break;
 
     // Mission
+    case 'waypoint':
+      renderWaypoint(buffer, x, y, values);
+      break;
     case 'vtx_channel':
       renderVtxChannel(buffer, x, y);
       break;
@@ -308,7 +324,7 @@ function renderCraftName(buffer: OsdScreenBuffer, x: number, y: number, name: st
 
 function renderWarnings(buffer: OsdScreenBuffer, x: number, y: number, values: DemoTelemetry): void {
   // Show contextual warnings based on telemetry
-  if (values.batteryPercent < 20) {
+  if (values.batteryPercent >= 0 && values.batteryPercent < 20) {
     buffer.drawString(x, y, '  LOW BATT  ');
   } else if (values.rssi < 30) {
     buffer.drawString(x, y, ' LOW SIGNAL ');
@@ -337,7 +353,7 @@ function renderCellVoltage(buffer: OsdScreenBuffer, x: number, y: number, cellV:
 }
 
 function renderBatteryPercent(buffer: OsdScreenBuffer, x: number, y: number, percent: number): void {
-  const pctStr = Math.round(percent).toString().padStart(3, ' ');
+  const pctStr = percent < 0 ? '---' : Math.round(percent).toString().padStart(3, ' ');
   buffer.setChar(x, y, SYM.BATT);
   buffer.drawString(x + 1, y, pctStr);
   buffer.setChar(x + 4, y, 0x25); // %
@@ -612,7 +628,7 @@ function renderRemainingFlightTime(buffer: OsdScreenBuffer, x: number, y: number
   const usedPct = 100 - values.batteryPercent;
   const elapsedMins = values.flightTime / 60;
   let remainMins = 0;
-  if (usedPct > 0 && elapsedMins > 0) {
+  if (values.batteryPercent >= 0 && usedPct > 0 && elapsedMins > 0) {
     const pctPerMin = usedPct / elapsedMins;
     remainMins = values.batteryPercent / pctPerMin;
   }
@@ -634,6 +650,11 @@ function renderRssiDbm(buffer: OsdScreenBuffer, x: number, y: number, dbm: numbe
   buffer.setChar(x, y, SYM.DBM);
   const str = Math.round(dbm).toString().padStart(4, ' ');
   buffer.drawString(x + 1, y, str);
+}
+
+function renderLinkQuality(buffer: OsdScreenBuffer, x: number, y: number, lq: number): void {
+  buffer.setChar(x, y, SYM.LQ);
+  buffer.drawString(x + 1, y, lq < 0 ? ' --' : Math.round(lq).toString().padStart(3, ' '));
 }
 
 function renderThrottle(buffer: OsdScreenBuffer, x: number, y: number, throttle: number): void {
@@ -679,6 +700,19 @@ function renderEscRpm(buffer: OsdScreenBuffer, x: number, y: number, rpm: number
   buffer.drawString(x + 1, y, str.padStart(6, ' '));
 }
 
+
+/** 8-way arrow glyph (iNav font: SYM.DIRECTION + 0..7, clockwise from up). */
+export function arrowGlyph(relBearingDeg: number): number {
+  const deg = ((relBearingDeg % 360) + 360) % 360;
+  return SYM.DIRECTION + (Math.round(deg / 45) % 8);
+}
+
+function renderWaypoint(buffer: OsdScreenBuffer, x: number, y: number, v: DemoTelemetry): void {
+  buffer.drawString(x, y, `W${Math.round(v.wpNumber).toString().padStart(2, ' ')}`);
+  buffer.setChar(x + 3, y, arrowGlyph(v.wpRelBearing));
+  buffer.drawString(x + 4, y, Math.round(v.wpDistance).toString().padStart(4, ' '));
+  buffer.setChar(x + 8, y, SYM.M);
+}
 
 function renderVtxChannel(buffer: OsdScreenBuffer, x: number, y: number): void {
   buffer.setChar(x, y, SYM.VTX_POWER);

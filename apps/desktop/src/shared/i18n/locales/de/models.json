@@ -84,5 +84,14 @@
   },
   "format": {
     "pointCloud": "Punktwolke"
+  },
+  "cargo": {
+    "sectionTitle": "Aus Cargo & Locus geladen",
+    "details": "Details anzeigen",
+    "openSource": "{{source}} öffnen",
+    "origin": "Ursprung",
+    "scenes": "3D-Ansichten",
+    "allScenes": "Alle 3D-Ansichten",
+    "managedNote": "Von {{source}} geladen. Sichtbarkeit hier umschalten oder {{source}} öffnen, um es zu verwalten oder zu entfernen."
   }
 }

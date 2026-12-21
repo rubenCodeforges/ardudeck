@@ -11,7 +11,6 @@ import { useFleetTelemetryStore } from '../../stores/fleet-telemetry-store';
 import { useParameterStore } from '../../stores/parameter-store';
 import { selectActiveVehicle, deselectActiveVehicle } from '../../hooks/useFleet';
 import { useActiveVehicleSync } from '../../hooks/useActiveVehicleSync';
-import { subscribeSensorHealthSources } from '../../lib/sensor-health-session';
 import SensorsTab from './SensorsTab';
 
 const ALL_SIX_MASK =
@@ -44,7 +43,6 @@ function cardByName(container: HTMLElement, name: string) {
 
 describe('SensorsTab sensor health diagnostics', () => {
   let root: Root;
-  let stopTracking: () => void;
   let container: HTMLDivElement;
 
   function renderTab() {
@@ -73,12 +71,10 @@ describe('SensorsTab sensor health diagnostics', () => {
     container = document.createElement('div');
     document.body.appendChild(container);
     root = createRoot(container);
-    stopTracking = subscribeSensorHealthSources(() => null);
   });
 
   afterEach(async () => {
     act(() => root.unmount());
-    stopTracking();
     container.remove();
     await i18n.changeLanguage('en');
   });
@@ -116,19 +112,6 @@ describe('SensorsTab sensor health diagnostics', () => {
     });
     renderTab();
     expect(readSensorCards(container).map((card) => card.status)).toEqual(Array(6).fill('no-data'));
-  });
-
-  it('continues to display a secondary controller’s fault during a primary reconnect', () => {
-    const secondary = {
-      ...useConnectionStore.getState().connectionState,
-      focus: { vehicleKey: 't2:1.1', viaFleet: true, primaryLink: false },
-    };
-    useActiveVehicleStore.getState().setActive('t2', 't2:1.1');
-    useConnectionStore.getState().setConnectionState(secondary);
-    useTelemetryStore.getState().updateBatch({ sensorHealth: { present: 1, enabled: 1, health: 0 } });
-    renderTab();
-    act(() => useConnectionStore.getState().setConnectionState({ ...secondary, isReconnecting: true }));
-    expect(cardByName(container, 'Gyro').status).toBe('unhealthy');
   });
 
   it('marks gyro, accel, compass, and baro unhealthy and GPS/battery not-present when present=15, enabled=15, health=0', () => {
@@ -241,7 +224,7 @@ describe('SensorsTab sensor health diagnostics', () => {
     );
   });
 
-  it('clears stale healthy status on connection reset, disconnect/reconnect, and board swap without flicker on metadata arrival', () => {
+  it('hides stale health while the link is down or reconnecting, without flicker on metadata arrival', () => {
     useConnectionStore.setState({
       connectionState: {
         isConnected: true,
@@ -269,7 +252,7 @@ describe('SensorsTab sensor health diagnostics', () => {
     });
     expect(readSensorCards(container).every((c) => c.status === 'healthy')).toBe(true);
 
-    // Link drop (e.g. auto-reconnect gap where store was not reset yet) must drop to no-data.
+    // Link drop must show no-data even if the store still holds the last reading.
     act(() => {
       useConnectionStore.setState((s) => ({
         connectionState: { ...s.connectionState, isConnected: false, isReconnecting: true },
@@ -277,40 +260,13 @@ describe('SensorsTab sensor health diagnostics', () => {
     });
     expect(readSensorCards(container).every((c) => c.status === 'no-data')).toBe(true);
 
-    // Reconnecting before a fresh SYS_STATUS arrives must NOT resurrect stale healthy flags.
+    // Planned reboot (isReconnecting=true while isConnected stays true) also hides health.
     act(() => {
-      useConnectionStore.setState({
-        connectionState: {
-          isConnected: true,
-          isReconnecting: false,
-          protocol: 'mavlink',
-          systemId: 1,
-          vehicleType: 'Rover',
-          fcVariant: 'ArduPilot',
-          packetsReceived: 1,
-          packetsSent: 0,
-        },
-      });
-    });
-    expect(readSensorCards(container).every((c) => c.status === 'no-data')).toBe(true);
-
-    // Fresh SYS_STATUS from the new controller replaces the stale snapshot.
-    act(() => {
-      useTelemetryStore.getState().updateBatch({
-        sensorHealth: { present: 15, enabled: 15, health: 0 },
-      });
-    });
-    expect(cardByName(container, 'Gyro').status).toBe('unhealthy');
-    expect(cardByName(container, 'Battery').status).toBe('not-present');
-
-    // Planned reboot (isReconnecting=true while isConnected stays true) must also clear stale health.
-    act(() => {
-      useTelemetryStore.getState().updateBatch({
-        sensorHealth: { present: ALL_SIX_MASK, enabled: ALL_SIX_MASK, health: ALL_SIX_MASK },
-      });
+      useConnectionStore.setState((s) => ({
+        connectionState: { ...s.connectionState, isConnected: true, isReconnecting: false },
+      }));
     });
     expect(readSensorCards(container).every((c) => c.status === 'healthy')).toBe(true);
-
     act(() => {
       useConnectionStore.setState((s) => ({
         connectionState: { ...s.connectionState, isConnected: true, isReconnecting: true },
@@ -318,48 +274,12 @@ describe('SensorsTab sensor health diagnostics', () => {
     });
     expect(readSensorCards(container).every((c) => c.status === 'no-data')).toBe(true);
 
+    // Explicit store reset (manual disconnect) drops every indicator back to no-data.
     act(() => {
       useConnectionStore.setState((s) => ({
         connectionState: { ...s.connectionState, isConnected: true, isReconnecting: false },
       }));
-    });
-    expect(readSensorCards(container).every((c) => c.status === 'no-data')).toBe(true);
-
-    // Explicit store reset (manual disconnect) also drops every indicator back to no-data.
-    act(() => {
       useTelemetryStore.getState().reset();
-    });
-    expect(readSensorCards(container).every((c) => c.status === 'no-data')).toBe(true);
-
-    // Board swap (boardUid changes or disappears on a new controller) must also drop stale health.
-    act(() => {
-      useConnectionStore.setState({
-        connectionState: {
-          isConnected: true,
-          protocol: 'mavlink',
-          systemId: 1,
-          boardUid: 'rover-a',
-          packetsReceived: 2,
-          packetsSent: 0,
-        },
-      });
-      useTelemetryStore.getState().updateBatch({
-        sensorHealth: { present: ALL_SIX_MASK, enabled: ALL_SIX_MASK, health: ALL_SIX_MASK },
-      });
-    });
-    expect(readSensorCards(container).every((c) => c.status === 'healthy')).toBe(true);
-
-    act(() => {
-      useConnectionStore.setState({
-        connectionState: {
-          isConnected: true,
-          protocol: 'mavlink',
-          systemId: 2,
-          boardUid: undefined,
-          packetsReceived: 3,
-          packetsSent: 0,
-        },
-      });
     });
     expect(readSensorCards(container).every((c) => c.status === 'no-data')).toBe(true);
   });
@@ -446,16 +366,6 @@ describe('SensorsTab sensor health diagnostics', () => {
       });
       expect(useTelemetryStore.getState().sensorHealth).toBeNull();
       expect(useTelemetryStore.getState().flight.armed).toBe(true);
-      expect(readSensorCards(container).every((c) => c.status === 'no-data')).toBe(true);
-
-      // Reselecting t1 and switching activeVehicleKey directly (without store reset) still drops stale health.
-      act(() => {
-        selectActiveVehicle('t1:1.1', 't1');
-      });
-      expect(cardByName(container, 'Battery').status).toBe('healthy');
-      act(() => {
-        useActiveVehicleStore.getState().setActive('t5', 't5:5.1');
-      });
       expect(readSensorCards(container).every((c) => c.status === 'no-data')).toBe(true);
 
       // Deselecting active vehicle also clears to no-data.

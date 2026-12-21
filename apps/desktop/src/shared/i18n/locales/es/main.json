@@ -118,7 +118,10 @@
     "success": "Firmware flasheado y verificado",
     "verified": "Verificado",
     "writeComplete": "Escritura completa",
-    "writing": "Escribiendo: {{percent}}%"
+    "writing": "Escribiendo: {{percent}}%",
+    "portInUse": "{{program}} está usando {{port}}. Ciérralo e inténtalo de nuevo.",
+    "starting": "Iniciando la herramienta de grabación, puede tardar 20 segundos",
+    "toolDownloadFailed": "No se pudo descargar la herramienta de grabación. Comprueba la conexión a internet e inténtalo de nuevo."
   },
   "fileFilters": {
     "allFiles": "Todos los archivos",
@@ -128,7 +131,6 @@
     "ardudeckMission": "Misión de ArduDeck",
     "ardudeckSurvey": "Survey de ArduDeck",
     "boundaryFiles": "Archivos de límites",
-    "deckReport": "Archivos DeckReport",
     "evidencePack": "Paquete de evidencias (JSON)",
     "fenceFiles": "Archivos de geocerca",
     "firmwareFiles": "Archivos de firmware",
@@ -151,7 +153,8 @@
     "zipArchive": "Archivo zip",
     "qgcParameterFiles": "Archivos de parámetros de QGroundControl",
     "allParameterFiles": "Archivos de parámetros (.param, .params)",
-    "guideFiles": "Marcadores y guías"
+    "guideFiles": "Marcadores y guías",
+    "json": "Archivos JSON"
   },
   "firmwareDownloader": {
     "aborted": "Descarga abortada",
@@ -252,8 +255,6 @@
     "noSigningKeySetPassphrase": "No hay ninguna clave de firma configurada. Define primero una frase de contraseña.",
     "notConnected": "Sin conexión",
     "notConnectedFc": "Sin conexión con un controlador de vuelo",
-    "notConnectedMavlink": "Sin conexión con una placa MAVLink",
-    "notConnectedMsp": "Sin conexión con una placa MSP",
     "notConnectedToFc": "Sin conexión con el controlador de vuelo",
     "notEdgetxCard": "No es una tarjeta SD de EdgeTX montada",
     "notMissionDocument": "No es un documento de misión",
@@ -266,16 +267,7 @@
     "portInUse": "Este puerto lo usa la conexión activa. Desconéctate primero.",
     "portRequired": "Se requiere un puerto para la conexión serie",
     "rebootingFc": "Reiniciando el controlador de vuelo",
-    "reportCollectingDiff": "Recopilando diff all...",
-    "reportCollectingDump": "Recopilando dump all...",
-    "reportCollectingLogs": "Recopilando registros...",
-    "reportCollectingMavlink": "Recopilando diagnósticos de MAVLink...",
-    "reportCollectingStatus": "Recopilando el estado...",
-    "reportEncrypting": "Cifrando el informe...",
-    "reportEnteringCli": "Entrando en modo CLI...",
-    "reportExitingCli": "Saliendo del modo CLI (la placa se reiniciará)...",
     "restartingSitlApply": "Reiniciando SITL para aplicar los cambios",
-    "saveBugReportTitle": "Guardar informe de error",
     "saveCanceled": "Guardado cancelado",
     "saveFailed": "Falló el guardado",
     "saveFenceTitle": "Guardar geocerca",
@@ -348,7 +340,9 @@
     "uploadStalled": "Tiempo de subida agotado: el controlador de vuelo dejó de pedir elementos",
     "auxUploadUnconfirmed": "Subida no confirmada: el vehículo recibió todos los elementos pero su confirmación se perdió. Descarga para comprobar antes de volar.",
     "auxUploadDiffers": "Subida no confirmada: lo que tiene el vehículo difiere de lo enviado (elemento {{items}}). Vuelve a subirlo antes de volar.",
-    "clearUnconfirmed": "Borrado no confirmado: el vehículo no respondió. Descarga para comprobar antes de volar."
+    "clearUnconfirmed": "Borrado no confirmado: el vehículo no respondió. Descarga para comprobar antes de volar.",
+    "exportLogTitle": "Exportar registro",
+    "joystickOwnsSticks": "El joystick tiene los mandos. Suéltalo primero en la página Entrada."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Formato de clave no válido",
@@ -446,6 +440,7 @@
     "waitingVehicleStart": "Esperando a que el vehículo empiece a calibrar..."
   },
   "media": {
+    "repairFailed": "No se pudo reparar esta grabación. El original no ha cambiado.",
     "downloadFailed": "Falló la descarga",
     "engineNotInstalled": "Motor de vídeo no instalado",
     "engineNotInstalledDetail": "Motor de vídeo no instalado. Haz clic en Instalar para descargarlo (~95 MB, una sola vez).",

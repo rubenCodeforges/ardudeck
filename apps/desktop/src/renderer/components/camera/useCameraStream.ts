@@ -130,6 +130,13 @@ export function useCameraStream(
       lastSample = null;
       if (pc) pc.close();
       pc = null;
+      // A closed WHEP peer can leave its last MediaStream attached to the
+      // element. Detach it before negotiating the replacement peer so the
+      // video element cannot remain parked on an ended stream.
+      if (video && source.kind !== 'uvc' && video.srcObject) {
+        video.pause();
+        video.srcObject = null;
+      }
       tracker = createStallTracker();
     };
 

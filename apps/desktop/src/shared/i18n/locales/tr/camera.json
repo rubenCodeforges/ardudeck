@@ -69,7 +69,15 @@
     "status": "Durum (mod/uydu/gaz)",
     "swarm": "Sürü temasları",
     "vsi": "Dikey hız",
-    "waypoints": "Waypoint'ler (3D)"
+    "waypoints": "Waypoint'ler (3D)",
+    "energyCues": "Enerji gostergeleri (egilim / ivme)",
+    "fenceHome": "3B cit, ev pisti ve suzulme hatti",
+    "traffic": "Trafik kutulari (ADS-B / suru)",
+    "wpTargetBox": "Waypoint hedef kutusu",
+    "wpTunnel": "Gokyuzu otoyol tuneli",
+    "homePath": "Eve AR yolu",
+    "markers": "Tüm harita işaretlerini göster (3B)",
+    "guides": "Kılavuzları arazide göster (3B)"
   },
   "panel": {
     "configureFeeds": "Yayınları yapılandır",
@@ -133,7 +141,25 @@
     },
     "roofImagery": "Görüntüden çatılar",
     "roofImageryNeedsSatellite": "Uydu görüntüsünün açık olması gerekir.",
-    "facades": "Pencereli cepheler"
+    "facades": "Pencereli cepheler",
+    "layoutSingle": "Tek görüntü",
+    "layoutPip": "İkinci görüntü köşede (resim içinde resim)",
+    "layoutSplit": "İki görüntü yan yana",
+    "secondFeedPick": "Burada hangi görüntü gösterilsin",
+    "swapFeeds": "Ana görüntüyle değiştir",
+    "layoutGrid": "Izgarada en fazla dört görüntü",
+    "tiles3dSource": "3D Tiles",
+    "tiles3d": {
+      "off": "Kapalı",
+      "google": "Google Photorealistic 3D",
+      "googleTip": "Google Maps Platform API anahtarınızla küresel fotogerçekçi 3B arazi ve binalar.",
+      "googleNeedsKey": "Etkinleştirmek için Ayarlar > Haritalar bölümünden API anahtarınızı ekleyin.",
+      "custom": "Özel 3D Tiles URL",
+      "customTip": "Yapılandırılan OGC 3D Tiles şehir veya kurum modelini yükle.",
+      "customNeedsUrl": "Etkinleştirmek için Ayarlar > Haritalar bölümünde tileset.json URL girin.",
+      "configure": "Ayarla"
+    },
+    "sticksTip": "Ekran çubukları: bu görünümden RC override ile uçun"
   },
   "presets": {
     "ardudeckSim": {
@@ -303,7 +329,16 @@
     "rtspTip": "RTSP aktarımı. TCP (varsayılan) güvenlik duvarları ve kayıplı bağlantılar üzerinden çalışır. UDP temiz bir LAN'da en düşük gecikmeye sahiptir ama güvenlik duvarının ArduDeck'in medya hub'ına izin vermesi gerekir. Otomatik, önce UDP'yi dener.",
     "selectVehicle": "Kamera yayınlarını yapılandırmak için bir araç seç.",
     "via": "Şunun üzerinden",
-    "viaTip": "Dongle: ArduDeck, takılı dongle ile doğrudan alır. Ağ: ayrı bir yer istasyonu videoyu udp url'sine iletir."
+    "viaTip": "Dongle: ArduDeck, takılı dongle ile doğrudan alır. Ağ: ayrı bir yer istasyonu videoyu udp url'sine iletir.",
+    "arGuides": "AR kılavuzları",
+    "arGuidesTip": "Kılavuzları bu videonun üzerine zemine sabit çizer. Önce kalibre edin: HFOV, eğim, yön düzeltmesi ve gecikme.",
+    "mountTilt": "Eğim",
+    "mountTiltTip": "Gimbal yokken kameranın gövdeye göre eğimi, derece, aşağı negatif.",
+    "yawTrim": "Yön düzeltmesi",
+    "yawTrimTip": "Bir kılavuz gerçek nesneyle hizalanana kadar katmanı sola veya sağa çevirir.",
+    "videoLatency": "Gecikme",
+    "videoLatencyTip": "Milisaniye cinsinden video gecikmesi. Kılavuzlar dönüşlerde kaymayı bırakana kadar artırın.",
+    "arCalibrateHint": "Bilinen bir pist veya yol üzerinde kalibre edin: uzunluğu oturana kadar HFOV, hizalanana kadar eğim ve yön düzeltmesi, sonra dönüşlerde sabit kalana kadar gecikme."
   },
   "sourceSwitch": {
     "show": "{{label}} göster"
@@ -348,7 +383,10 @@
     "theVehicle": "araç",
     "osmCredit": "© OpenStreetMap",
     "buildingsUnavailable": "Binalar kullanılamıyor",
-    "loadingBuildings": "Binalar yükleniyor..."
+    "loadingBuildings": "Binalar yükleniyor...",
+    "heightUnverified": "Arazi yüklenmedi: görüntü yüksekliği doğrulanmadı, göstergelere göre uçun",
+    "loading3dTiles": "3D Tiles yükleniyor...",
+    "tiles3dUnavailable": "3D Tiles kullanılamıyor (API anahtarını veya URL adresini kontrol edin)"
   },
   "view": {
     "clickToActivate": "Aktif yapmak için tıkla",
@@ -407,6 +445,10 @@
     "videoDetectedFrom": "{{sender}} kaynağından video algılandı: Ekle'ye bas ve yayını seç."
   },
   "gallery": {
+    "damaged": "Video bağlantısı burada kare kaybetti, oynatma hasarlı yerleri atlıyor.",
+    "repair": "Temiz kopya oluştur",
+    "repairing": "Temiz kopya oluşturuluyor...",
+    "repairFailed": "Bu kayıt onarılamadı. Orijinali değişmedi.",
     "openTip": "Kayıtlar ve anlık görüntüler",
     "menuItem": "Kayıtlar ve anlık görüntüler",
     "toastLink": "Galeri",
@@ -436,5 +478,31 @@
     "confirmTrash": "Çöpe taşı",
     "emptyTitle": "Henüz kayıt yok",
     "emptyBody": "Canlı yayının üstündeki kayıt ve anlık görüntü düğmelerini kullan. Kayıtlar Videos klasörüne (Mac'te Movies) ArduDeck altında, anlık görüntüler Pictures/ArduDeck klasörüne kaydedilir ve hepsi burada görünür."
+  },
+  "guideNav": {
+    "approach": "APPR RWY {{n}}",
+    "threshold": "THR",
+    "glidePath": "GP {{deg}}°",
+    "xtk": "XTK",
+    "dtg": "DTG",
+    "brg": "BRG",
+    "eta": "ETA",
+    "edge": "EDGE",
+    "offApproach": "Yaklaşmada değil",
+    "right": "Sağ",
+    "left": "Sol",
+    "inside": "İÇERİDE",
+    "outside": "DIŞARIDA",
+    "crossing": "SINIR GEÇİLİYOR",
+    "inNofly": "YASAK BÖLGEDE",
+    "loc": "LOC",
+    "gp": "GP",
+    "landingSpot": "LAND RWY {{n}}",
+    "hgt": "HGT",
+    "drift": "SAPMA",
+    "vs": "VS",
+    "hover": "ASILI",
+    "roi": "ROI",
+    "dist": "MSF"
   }
 }

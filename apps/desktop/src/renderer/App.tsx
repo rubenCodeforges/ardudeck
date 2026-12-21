@@ -25,7 +25,6 @@ import CliView from './components/cli/CliView';
 import { OsdView } from './components/osd/OsdView';
 import { RadioHudView } from './components/radio-hud/RadioHudView';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
-import ReportBugView from './components/report/ReportBugView';
 import SitlView from './components/sitl/SitlView';
 import { CalibrationView } from './components/calibration/CalibrationView';
 import { MissionLibraryView } from './components/mission-library/MissionLibraryView';
@@ -59,10 +58,11 @@ import { openReplayChooser, ReplayChooser } from './components/telemetry/ReplayB
 import { useFleetTelemetryStore } from './stores/fleet-telemetry-store';
 import { createCoalescer, startRenderGovernor } from './perf/render-governor';
 import { shouldMirrorToSharedStore } from './lib/telemetry-routing';
-import { mirrorSensorBatch, subscribeSensorHealthSources } from './lib/sensor-health-session';
 import { useCalibrationStore } from './stores/calibration-store';
 import { useTelemetryStore } from './stores/telemetry-store';
 import { useNavigationStore, isViewId, type ViewId } from './stores/navigation-store';
+import { useParamLinkStore } from './stores/param-link-store';
+import { ParamLinkNotice } from './components/parameters/ParamLinkNotice';
 import { useModuleStore } from './stores/module-store';
 import { isViewAvailable, useEnabledCapabilitySlugs } from './modules/capabilities';
 import { useParameterStore } from './stores/parameter-store';
@@ -779,9 +779,7 @@ function App() {
     };
   }, [connectionState.isConnected, connectionState.protocol, currentView]);
 
-  const firstSeenVehicleKeyRef = useRef<string | null>(null);
   const lastVehicleIdentityRef = useRef<string | null>(null);
-  useEffect(() => subscribeSensorHealthSources(() => firstSeenVehicleKeyRef.current), []);
   // A reloaded renderer would otherwise show disconnected until main next pushes a state change
   useEffect(() => {
     void window.electronAPI?.getConnectionState?.().then((state) => {
@@ -793,15 +791,19 @@ function App() {
   useEffect(() => {
     const unsubscribe = window.electronAPI?.onConnectionState((state) => {
       setConnectionState(state);
+      // SYS_STATUS health is only valid for a live link: drop it on any disconnect or reconnect gap.
+      if ((!state.isConnected || state.isReconnecting) && useTelemetryStore.getState().sensorHealth) {
+        useTelemetryStore.setState({ sensorHealth: null });
+      }
       const resetVehicleStores = (): void => {
-        // The connection subscription has already selected or invalidated this reading.
-        const sensorHealth = useTelemetryStore.getState().sensorHealth;
         reset();
         // Fleet switches land here too: without the reseed the map has no fix and snaps to home.
+        // Sensor health is left out so a swapped board cannot inherit the previous one's flags.
         const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
         const snapshot = activeKey ? useFleetTelemetryStore.getState().byVehicle[activeKey] : undefined;
-        if (snapshot || sensorHealth) {
-          useTelemetryStore.getState().updateBatch({ ...snapshot, sensorHealth: sensorHealth ?? undefined });
+        if (snapshot) {
+          const { sensorHealth: _previousBoard, ...rest } = snapshot;
+          useTelemetryStore.getState().updateBatch(rest);
         }
         resetParameters();
         // Keep mission, fence, and rally data on disconnect - user may be planning offline
@@ -829,17 +831,21 @@ function App() {
     return () => { unsubscribe?.(); };
   }, [setConnectionState, reset, resetParameters, resetMission, resetFence, resetRally, resetLegacyConfig, resetCli, stopOverride, resetFlightControl, resetCalibration, clearMessages]);
 
+  // Batched telemetry handler (preferred - single IPC message, single store update)
+  const firstSeenVehicleKeyRef = useRef<string | null>(null);
+
   // Repainting the shared store is the expensive half of a telemetry batch:
   // the fleet store is a map write, but this one wakes the map, HUD and every
   // instrument. The governor thins it when the machine cannot keep up, and is
-  // a straight pass-through when it can.
+  // a straight pass-through when it can. Held batches of one vehicle are merged
+  // so a sparse field (SYS_STATUS sensor health) survives the thinning.
   const flushShared = useMemo(
     () => createCoalescer<Parameters<typeof updateBatch>[0]>((b) => {
       // A batch held across a vehicle switch belongs to the previous vehicle; applying it would flash that vehicle.
       const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
       if (!shouldMirrorToSharedStore(b.__vehicleKey ?? '__primary__', activeKey, firstSeenVehicleKeyRef.current)) return;
       updateBatch(b);
-    }),
+    }, (held, next) => (held.__vehicleKey === next.__vehicleKey ? { ...held, ...next } : next)),
     [updateBatch],
   );
   useEffect(() => { startRenderGovernor(); }, []);
@@ -865,7 +871,7 @@ function App() {
       }
       const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
       if (shouldMirrorToSharedStore(vehicleKey, activeKey, firstSeenVehicleKeyRef.current)) {
-        mirrorSensorBatch(batch, flushShared);
+        flushShared(batch);
       }
     });
     return () => { unsubscribe?.(); };
@@ -1080,6 +1086,20 @@ function App() {
     void useModuleStore.getState().loadModules();
   }, []);
 
+  // ardudeck://params link: names alone open in Parameters; values wait for the review dialog there.
+  useEffect(() => {
+    const unsub = window.electronAPI.onParamDeepLink?.((link) => {
+      const escaped = link.open.map((n) => n.replace(/[^A-Z0-9_]/g, ''));
+      if (link.changes.length === 0) {
+        if (escaped.length > 0) setView('parameters', `^(${escaped.join('|')})$`);
+        return;
+      }
+      useParamLinkStore.getState().setPending(link);
+      setView('parameters');
+    });
+    return () => { unsub?.(); };
+  }, [setView]);
+
   // ardudeck://open?view=<id> deep link -> navigate, but only to a real view
   // whose capability (if any) is enabled.
   const enabledCapabilitySlugs = useEnabledCapabilitySlugs();
@@ -1198,9 +1218,6 @@ function App() {
       if (currentView === 'library') {
         return <MissionLibraryView />;
       }
-      if (currentView === 'report') {
-        return <ReportBugView />;
-      }
       if (currentView === 'lua-graph') {
         return <LuaGraphView />;
       }
@@ -1315,8 +1332,6 @@ function App() {
         return <OsdView />;
       case 'radio-hud':
         return <RadioHudView />;
-      case 'report':
-        return <ReportBugView />;
       case 'calibration':
         return <CalibrationView />;
       case 'lua-graph':
@@ -1476,6 +1491,7 @@ function App() {
     <div className="pointer-events-none fixed inset-0 z-30 [&>*]:pointer-events-auto">
       <MountPoint name="floatingOverlay" />
     </div>
+    <ParamLinkNotice />
     <ModuleDock />
     <ModuleProposalDialog />
     <MissionFitDialog />

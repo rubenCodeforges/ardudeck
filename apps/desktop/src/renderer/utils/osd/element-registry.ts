@@ -68,6 +68,7 @@ export type OsdElementId =
   // Radio & Control
   | 'rssi'
   | 'rssi_dbm'
+  | 'link_quality'
   | 'throttle'
   | 'throttle_gauge'
   // Sensors
@@ -77,6 +78,7 @@ export type OsdElementId =
   | 'g_force'
   | 'esc_rpm'
   // Mission
+  | 'waypoint'
   | 'vtx_channel'
   | 'wind_horizontal'
   | 'wind_vertical';
@@ -526,6 +528,16 @@ export const ELEMENT_REGISTRY: OsdElementDefinition[] = [
     defaultPosition: { x: 1, y: 2, enabled: false },
   },
   {
+    id: 'link_quality',
+    name: 'Link Quality', // i18n-exempt
+    category: 'radio',
+    description: 'Receiver link quality percentage (CRSF/ELRS LQ)', // i18n-exempt
+    previewSymbol: SYM.LQ,
+    previewText: '100',
+    size: { width: 4, height: 1 },
+    defaultPosition: { x: 1, y: 2, enabled: false },
+  },
+  {
     id: 'throttle',
     name: 'Throttle', // i18n-exempt
     category: 'radio',
@@ -600,6 +612,16 @@ export const ELEMENT_REGISTRY: OsdElementDefinition[] = [
   },
 
   // ── Mission ───────────────────────────────────────────────────────────
+  {
+    id: 'waypoint',
+    name: 'Waypoint', // i18n-exempt
+    category: 'mission',
+    description: 'Next waypoint number, direction and distance', // i18n-exempt
+    previewSymbol: SYM.DIRECTION,
+    previewText: 'W 1 250m',
+    size: { width: 9, height: 1 },
+    defaultPosition: { x: 1, y: 9, enabled: false },
+  },
   {
     id: 'vtx_channel',
     name: 'VTX Channel', // i18n-exempt

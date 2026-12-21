@@ -438,5 +438,19 @@
       "no-mavlink": "<b>NO MAVLINK</b>: bağlantı var ama telemetri çerçeveleri gelmiyor. Passthrough ayarını veya ELRS MAVLink modunu kontrol et.",
       "streams-off": "<b>STREAMS OFF</b>: çerçeveler geliyor ama uçuş kontrolcüsü çok az gönderiyor. Telemetri hızlarını ayarlamak için ArduDeck'i bir kez bağla."
     }
+  },
+  "android": {
+    "osLabel": "Kumanda sistemi",
+    "title": "Android kumandanızda ArduDeck Mobile",
+    "subtitle": "Android kumandalar, el cihazları, telefonlar ve tabletler için",
+    "intro": "Android kumandalar EdgeTX widget'ını kullanmaz. Bunun yerine tam ArduDeck Mobile uygulamasını çalıştırır: harita, göstergeler, uçuş modları ve komutlar doğrudan kumandanın ekranında.",
+    "step1Title": "Uygulamayı indirin",
+    "step1Body": "En son APK'yı ArduDeck web sitesinden alın.",
+    "step2Title": "Cihaza yükleyin",
+    "step2Body": "APK'yı kumandada açın ve Android sorduğunda bu kaynaktan uygulama yüklemeye izin verin.",
+    "step3Title": "Araca bağlanın",
+    "step3Body": "Herhangi bir yer istasyonu gibi bağlanın: WiFi üzerinden ELRS backpack, USB telemetri radyosu veya bu bilgisayardan ArduDeck Link.",
+    "download": "İndirme sayfasını aç",
+    "abiHint": "Çoğu cihaz arm64 APK'yı kullanır. Eski 32 bit Android kumandalar evrensel APK'ya ihtiyaç duyar; o da indirme sayfasında."
   }
 }

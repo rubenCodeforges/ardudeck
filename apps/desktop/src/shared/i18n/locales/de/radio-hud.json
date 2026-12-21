@@ -438,5 +438,19 @@
       "no-mavlink": "<b>NO MAVLINK</b>: Die Verbindung steht, aber es kommen keine Telemetrie-Frames. Passthrough-Einstellung oder ELRS-MAVLink-Modus prüfen.",
       "streams-off": "<b>STREAMS OFF</b>: Frames kommen an, aber der Flugcontroller sendet zu wenig. ArduDeck einmal verbinden, um die Telemetrieraten zu setzen."
     }
+  },
+  "android": {
+    "osLabel": "Funksystem",
+    "title": "ArduDeck Mobile auf deinem Android-Sender",
+    "subtitle": "Für Android-Sender, Handhelds, Smartphones und Tablets",
+    "intro": "Android-Sender nutzen nicht das EdgeTX-Widget. Sie führen stattdessen die vollständige ArduDeck-Mobile-App aus: Karte, Instrumente, Flugmodi und Befehle direkt auf dem Bildschirm des Senders.",
+    "step1Title": "App herunterladen",
+    "step1Body": "Lade die neueste APK von der ArduDeck-Website herunter.",
+    "step2Title": "Auf dem Gerät installieren",
+    "step2Body": "Öffne die APK auf dem Sender und erlaube die Installation aus dieser Quelle, wenn Android danach fragt.",
+    "step3Title": "Mit dem Fahrzeug verbinden",
+    "step3Body": "Verbinde wie bei jeder Bodenstation: über den ELRS-Backpack per WLAN, ein USB-Telemetriemodul oder ArduDeck Link von diesem Computer.",
+    "download": "Downloadseite öffnen",
+    "abiHint": "Die meisten Geräte nutzen die arm64-APK. Ältere 32-Bit-Android-Sender brauchen die Universal-APK, ebenfalls auf der Downloadseite."
   }
 }

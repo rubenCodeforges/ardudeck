@@ -5,6 +5,7 @@ import { useMessagesStore } from '../../stores/messages-store';
 import { useConnectionStore } from '../../stores/connection-store';
 import { matchPreArmError } from '../../../shared/prearm-checks';
 import { PreArmParamFix } from '../prearm/PreArmParamFix';
+import { LogExportButton } from './LogExportDialog';
 
 const LOG_COLORS = {
   info: 'text-blue-400',
@@ -307,7 +308,11 @@ export function DebugConsole() {
 
             <div className="flex-1 min-w-0" />
 
-            {/* Clear button */}
+            <LogExportButton
+              source={activeTab === 'console' ? 'app' : 'fc'}
+              disabled={activeTab === 'console' ? logs.length === 0 : messages.length === 0}
+            />
+
             <button
               onClick={activeTab === 'console' ? clearLogs : clearMessages}
               className="px-2 py-0.5 text-xs text-content-secondary hover:text-content hover:bg-surface-raised rounded transition-colors"

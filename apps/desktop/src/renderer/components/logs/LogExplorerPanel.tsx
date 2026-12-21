@@ -126,6 +126,27 @@ const EVENT_FIELDS_BY_TYPE: Record<string, string[]> = {
   CMD: ['CName'],
 };
 
+
+/**
+ * The field that tells sensor instances apart: `Instance`, or `I` on older messages. Only when
+ * its values are small whole numbers: PIDP/PIDR/PIDY also have an `I` (the integrator term).
+ */
+function instanceFieldOf(num: Record<string, ArrayLike<number> | undefined>, count: number): 'Instance' | 'I' | null {
+  for (const key of ['Instance', 'I'] as const) {
+    const col = num[key];
+    if (!col) continue;
+    const limit = Math.min(count, 1024);
+    let ok = true;
+    for (let i = 0; i < limit; i++) {
+      const v = col[i];
+      if (v === undefined) continue;
+      if (!Number.isInteger(v) || v < 0 || v > 31) { ok = false; break; }
+    }
+    if (ok) return key;
+  }
+  return null;
+}
+
 function getModeTimeline(log: ReturnType<typeof useLogStore.getState>['currentLog']) {
   if (!log) return [];
   const modes = logRows(log, 'MODE');
@@ -345,10 +366,7 @@ function ChartPanel({ chartId }: { chartId: string }) {
       // without splitting by instance produces a single zigzag line that
       // hops between motor 0..3 — useless. Split into one series per
       // instance so a quad shows 4 RPM lines.
-      const instanceKey =
-        cols.num['Instance'] !== undefined ? 'Instance'
-        : cols.num['I'] !== undefined ? 'I'
-        : null;
+      const instanceKey = instanceFieldOf(cols.num, cols.count);
       const instCol = instanceKey ? cols.num[instanceKey] : undefined;
       const distinctInstances = new Set<number>();
       if (instCol) {
@@ -2023,8 +2041,9 @@ function FieldPickerPanel() {
       const cols = currentLog.messages[type];
       if (cols && cols.count > 0) {
         const eventAllow = new Set(EVENT_FIELDS_BY_TYPE[type] ?? []);
+        const inst = instanceFieldOf(cols.num, cols.count);
         result[type] = fieldNames(cols).filter(
-          (f) => f !== 'TimeUS' && f !== 'Instance' && f !== 'I'
+          (f) => f !== 'TimeUS' && f !== inst
             && (cols.num[f] !== undefined || eventAllow.has(f)),
         );
       }
@@ -2053,7 +2072,8 @@ function FieldPickerPanel() {
     for (const type of messageTypes) {
       const cols = currentLog.messages[type];
       if (!cols || cols.count === 0) continue;
-      const instCol = cols.num['Instance'] ?? cols.num['I'];
+      const instKey = instanceFieldOf(cols.num, cols.count);
+      const instCol = instKey ? cols.num[instKey] : undefined;
       if (!instCol) continue;
       const distinct = new Set<number>();
       const limit = Math.min(cols.count, 1024);

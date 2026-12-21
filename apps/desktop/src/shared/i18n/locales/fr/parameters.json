@@ -658,7 +658,9 @@
       "surfaces": "Lancer la vérification des gouvernes",
       "motors": "Lancer le test moteurs",
       "orientation": "Vérifier l'orientation de la carte"
-    }
+    },
+    "fromLink": "Ces valeurs viennent d’un lien : {{source}}. Rien n’est écrit avant que vous appliquiez.",
+    "fromLinkUnnamed": "Ces valeurs viennent d’un lien. Rien n’est écrit avant que vous appliquiez."
   },
   "parametersView": {
     "addToFavourites": "Ajouter aux favoris",
@@ -1076,5 +1078,19 @@
       "written": "Écrit"
     },
     "needsRestart": "Redémarrez ArduDeck une fois pour utiliser les paramètres de flotte."
+  },
+  "paramLink": {
+    "waitingFrom": "Des paramètres de {{source}} attendent ({{count}}). Connectez un véhicule pour les examiner.",
+    "waiting": "Des paramètres d’un lien attendent ({{count}}). Connectez un véhicule pour les examiner.",
+    "dismiss": "Ignorer",
+    "note": "De {{source}}",
+    "skipped": "Non proposés depuis le lien : {{names}}",
+    "failed": "Le lien n’a pas pu être examiné : {{reason}}",
+    "whyProtected": "protégé",
+    "whyUnknown": "absent de ce véhicule",
+    "whyReadOnly": "lecture seule",
+    "whyArmed": "désarmez d’abord",
+    "whyNotLoaded": "paramètres non chargés",
+    "whyInvalid": "invalide"
   }
 }

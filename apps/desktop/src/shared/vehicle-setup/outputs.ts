@@ -74,6 +74,7 @@ export function planeOutputs(vehicle: 'plane' | 'vtol', a: SetupAnswers): Output
   const extras = new Set(a.extras ?? []);
   const flaperons = extras.has('flaperon');
   const yLead = a.aileronY !== false;
+  const elevatorY = a.elevatorY !== false;
   const tail = vehicle === 'vtol' && a.vtolType === 'tail' ? a.tailsitter ?? 'dual' : null;
   const tilt = vehicle === 'vtol' && a.vtolType === 'tilt';
 
@@ -88,7 +89,12 @@ export function planeOutputs(vehicle: 'plane' | 'vtol', a: SetupAnswers): Output
 
   const ailerons = (air === 'normal' || air === 'vtail' || air === 'invv') && !flaperons;
   if (ailerons) put(1, 4, yLead ? 'aileronsY' : 'aileronLeft', yLead ? 'aileron' : 'aileronLeft');
-  if (air === 'normal' || air === 'three') put(2, 19, 'elevator', 'elevator');
+  if (air === 'normal' || air === 'three') {
+    put(2, 19, elevatorY ? 'elevatorsY' : 'elevatorLeft', elevatorY ? 'elevator' : 'elevatorLeft');
+    // ArduPlane uses Elevator (19) on each physical output; each output keeps
+    // its own trim and reverse. ElevatorWithInput (20) is a different function.
+    if (!elevatorY) put(take(), 19, 'elevatorRight', 'elevatorRight');
+  }
   if (air === 'vtail' || air === 'invv') { put(2, 79, 'vtailLeft', 'vtailPitch'); put(4, 80, 'vtailRight', 'vtailYaw'); }
   if (air === 'wing') { put(1, 77, 'elevonLeft', 'elevonRoll'); put(2, 78, 'elevonRight', 'elevonPitch'); }
   if (air === 'normal' || air === 'three') put(4, 21, 'rudder', 'rudder');

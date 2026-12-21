@@ -18,5 +18,30 @@
     "msgs_other": "{{count}} msgs",
     "noLogEntries": "No log entries",
     "noMessages": "No messages from autopilot"
+  },
+  "logExport": {
+    "exportJson": "Export JSON",
+    "exportJsonTip": "Save this list as a JSON file to attach to a bug report",
+    "titleApp": "Export app log",
+    "titleFc": "Export FC messages",
+    "count_one": "{{count}} entry",
+    "count_other": "{{count}} entries",
+    "intro": "Before saving, ArduDeck removes private data from the file:",
+    "found": "{{count}} found",
+    "noneFound": "none found",
+    "scrub": "Remove private data (recommended)",
+    "keepWarning": "The file keeps everything listed above. Share it only privately, never in a public issue.",
+    "export": "Export",
+    "saved": "Saved to {{path}}",
+    "rules": {
+      "coordinates": "Locations (coordinates, home position)",
+      "homePaths": "Your user name in folder paths",
+      "ipAddresses": "IP addresses",
+      "emails": "Email addresses",
+      "passwords": "Passwords, keys and tokens",
+      "serials": "Serial numbers",
+      "hardwareAddresses": "Hardware addresses (MAC, Bluetooth)"
+    },
+    "kept": "Parameters, flight modes, firmware and error messages stay in the file. Check it before posting it publicly."
   }
 }

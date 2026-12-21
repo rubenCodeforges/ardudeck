@@ -1,0 +1,36 @@
+{
+  "activeTour": {
+    "nextFeature": "다음 기능",
+    "nextTitle": "다음: {{title}}"
+  },
+  "tourLaunchGate": {
+    "apNotInstalled": "ArduPilot SITL이 아직 설치되지 않았습니다. SITL 화면에서 바이너리를 다운로드하면 연결 즉시 투어가 자동으로 이어집니다.",
+    "apNotSupported": "이 플랫폼에서는 ArduPilot SITL이 지원되지 않습니다.",
+    "connectOwnFc": "내 FC 직접 연결하기",
+    "connectOwnToContinue": "투어를 계속하려면 FC를 연결하세요.",
+    "failedToStartSitl": "SITL 시작 실패",
+    "goToSitlInstall": "SITL 설치로 이동",
+    "intro": "이 둘러보기는 실시간 FC 연결이 필요한 기능을 시연합니다. 안전한 <b>{{sitl}}</b> 시뮬레이션을 실행하거나 보유한 FC를 직접 연결할 수 있어요.",
+    "launch": "{{sitl}} 실행",
+    "needsVehicle": "투어에 기체가 필요합니다",
+    "notNow": "나중에",
+    "startingSitl": "SITL 시작 중...",
+    "tcpConnectionFailed": "SITL이 시작되었지만 TCP 연결에 실패했습니다"
+  },
+  "tourPanelsGate": {
+    "layoutAdjustment": "레이아웃 조정",
+    "missing": "누락됨: <b>{{panels}}</b>",
+    "panelsNotInLayout": "이 투어는 현재 레이아웃에 없는 패널을 안내합니다:",
+    "recommendedLayout": "권장 레이아웃",
+    "skipTour": "이 투어 건너뛰기",
+    "switchPrompt": "투어를 보려면 <b>{{preset}}</b> 레이아웃으로 전환할까요? 현재 레이아웃은 저장되므로 언제든지 레이아웃 드롭다운에서 다시 돌아올 수 있어요.",
+    "switchTo": "{{preset}}(으)로 전환"
+  },
+  "tourPrompt": {
+    "dontOfferAgain": "다시 표시 안 함",
+    "noThanks": "괜찮아요",
+    "quickTour": "빠른 둘러보기",
+    "remindLater": "나중에 알림",
+    "showMe": "살펴보기"
+  }
+}

@@ -189,6 +189,10 @@
       "description": "Current latitude coordinate",
       "name": "Latitude"
     },
+    "link_quality": {
+      "description": "Receiver link quality percentage (CRSF/ELRS LQ)",
+      "name": "Link Quality"
+    },
     "longitude": {
       "description": "Current longitude coordinate",
       "name": "Longitude"
@@ -264,6 +268,10 @@
     "warnings": {
       "description": "System warnings (low battery, GPS lost, etc.)",
       "name": "Warnings"
+    },
+    "waypoint": {
+      "description": "Next waypoint number, direction and distance",
+      "name": "Waypoint"
     },
     "wind_horizontal": {
       "description": "Horizontal wind speed and direction",

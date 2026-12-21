@@ -1,0 +1,47 @@
+{
+  "debugConsole": {
+    "console": "콘솔",
+    "dockBottom": "하단에 도킹",
+    "dockLeft": "왼쪽에 도킹",
+    "dockRight": "오른쪽에 도킹",
+    "entries_one": "{{count}}개 항목",
+    "entries_other": "{{count}}개 항목",
+    "filter": {
+      "all": "전체",
+      "error": "오류",
+      "info": "정보",
+      "packet": "패킷"
+    },
+    "fix": "수정 ›",
+    "jumpToLatest": "↓ 최신 항목으로 이동(일시정지됨)",
+    "msgs_one": "메시지 {{count}}개",
+    "msgs_other": "메시지 {{count}}개",
+    "noLogEntries": "로그 항목이 없습니다",
+    "noMessages": "자동 조종 장치에서 받은 메시지가 없습니다"
+  },
+  "logExport": {
+    "exportJson": "JSON 내보내기",
+    "exportJsonTip": "버그 리포트에 첨부할 수 있도록 이 목록을 JSON 파일로 저장합니다",
+    "titleApp": "앱 로그 내보내기",
+    "titleFc": "FC 메시지 내보내기",
+    "count_one": "{{count}}개 항목",
+    "count_other": "{{count}}개 항목",
+    "intro": "저장하기 전에 ArduDeck이 파일에서 개인 정보를 제거합니다:",
+    "found": "{{count}}건 발견",
+    "noneFound": "발견되지 않음",
+    "scrub": "개인 정보 제거 (권장)",
+    "keepWarning": "파일에 위에 나열된 모든 항목이 유지됩니다. 비공개로만 공유하고 공개 이슈에는 올리지 마세요.",
+    "export": "내보내기",
+    "saved": "{{path}}에 저장됨",
+    "rules": {
+      "coordinates": "위치 (좌표, 홈 위치)",
+      "homePaths": "폴더 경로의 사용자 이름",
+      "ipAddresses": "IP 주소",
+      "emails": "이메일 주소",
+      "passwords": "비밀번호, 키 및 토큰",
+      "serials": "시리얼 번호",
+      "hardwareAddresses": "하드웨어 주소 (MAC, Bluetooth)"
+    },
+    "kept": "Parameter, 비행 모드, Firmware 및 오류 메시지는 파일에 남습니다. 공개 게시 전에 내용을 확인하세요."
+  }
+}

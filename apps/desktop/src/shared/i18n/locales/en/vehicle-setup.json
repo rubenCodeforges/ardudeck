@@ -202,6 +202,9 @@
       "aileronsY": "Ailerons (Y-cable)",
       "aileronLeft": "Aileron, left wing",
       "aileronRight": "Aileron, right wing",
+      "elevatorsY": "Elevators (Y-cable)",
+      "elevatorLeft": "Elevator, left",
+      "elevatorRight": "Elevator, right",
       "elevator": "Elevator",
       "rudder": "Rudder",
       "vtailLeft": "V-tail left",
@@ -235,6 +238,8 @@
       "aileronLeft": "Stick right: left aileron goes down",
       "aileronRight": "Stick right: right aileron goes up",
       "elevator": "Stick back: elevator goes up",
+      "elevatorLeft": "Stick back: left elevator goes up",
+      "elevatorRight": "Stick back: right elevator goes up",
       "rudder": "Yaw right: rudder goes right",
       "vtailPitch": "Stick back: both surfaces go up",
       "vtailYaw": "Yaw right: both swing right",
@@ -753,6 +758,16 @@
       "two": {
         "label": "Two outputs",
         "hint": "one per servo: each can be trimmed and reversed alone"
+      }
+    },
+    "elevator": {
+      "y": {
+        "label": "One output, Y-cable",
+        "hint": "both servos move together"
+      },
+      "two": {
+        "label": "Two outputs",
+        "hint": "one per servo: trim and reverse each separately"
       }
     },
     "outputsNote": "ArduPilot defaults first, extras on the next free outputs. Change one only if your wiring differs; the surface check catches mistakes.",

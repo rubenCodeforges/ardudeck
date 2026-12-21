@@ -189,6 +189,10 @@
       "description": "Aktueller Breitengrad",
       "name": "Breitengrad"
     },
+    "link_quality": {
+      "description": "Link-Qualität des Empfängers in Prozent (CRSF/ELRS LQ)",
+      "name": "Link-Qualität"
+    },
     "longitude": {
       "description": "Aktueller Längengrad",
       "name": "Längengrad"
@@ -264,6 +268,10 @@
     "warnings": {
       "description": "Systemwarnungen (Akku schwach, GPS verloren usw.)",
       "name": "Warnungen"
+    },
+    "waypoint": {
+      "description": "Nächster Wegpunkt: Nummer, Richtung und Entfernung",
+      "name": "Wegpunkt"
     },
     "wind_horizontal": {
       "description": "Horizontale Windgeschwindigkeit und -richtung",

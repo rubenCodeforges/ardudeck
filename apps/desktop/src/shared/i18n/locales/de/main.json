@@ -118,7 +118,10 @@
     "success": "Firmware geflasht und verifiziert",
     "verified": "Verifiziert",
     "writeComplete": "Schreiben abgeschlossen",
-    "writing": "Schreiben: {{percent}}%"
+    "writing": "Schreiben: {{percent}}%",
+    "portInUse": "{{port}} wird von {{program}} verwendet. Schließen Sie das Programm und versuchen Sie es erneut.",
+    "starting": "Flash-Werkzeug wird gestartet, das kann 20 Sekunden dauern",
+    "toolDownloadFailed": "Das Flash-Werkzeug konnte nicht heruntergeladen werden. Prüfe die Internetverbindung und versuche es erneut."
   },
   "fileFilters": {
     "allFiles": "Alle Dateien",
@@ -128,7 +131,6 @@
     "ardudeckMission": "ArduDeck-Mission",
     "ardudeckSurvey": "ArduDeck-Vermessung",
     "boundaryFiles": "Begrenzungsdateien",
-    "deckReport": "DeckReport-Dateien",
     "evidencePack": "Nachweispaket (JSON)",
     "fenceFiles": "Geofence-Dateien",
     "firmwareFiles": "Firmware-Dateien",
@@ -151,7 +153,8 @@
     "zipArchive": "Zip-Archiv",
     "qgcParameterFiles": "QGroundControl-Parameterdateien",
     "allParameterFiles": "Parameterdateien (.param, .params)",
-    "guideFiles": "Markierungen und Hilfslinien"
+    "guideFiles": "Markierungen und Hilfslinien",
+    "json": "JSON-Dateien"
   },
   "firmwareDownloader": {
     "aborted": "Download abgebrochen",
@@ -252,8 +255,6 @@
     "noSigningKeySetPassphrase": "Kein Signaturschlüssel konfiguriert. Legen Sie zuerst eine Passphrase fest.",
     "notConnected": "Nicht verbunden",
     "notConnectedFc": "Nicht mit einem Flugcontroller verbunden",
-    "notConnectedMavlink": "Nicht mit einem MAVLink-Board verbunden",
-    "notConnectedMsp": "Nicht mit einem MSP-Board verbunden",
     "notConnectedToFc": "Nicht mit dem Flugcontroller verbunden",
     "notEdgetxCard": "Keine eingebundene EdgeTX-SD-Karte",
     "notMissionDocument": "Kein Missionsdokument",
@@ -266,16 +267,7 @@
     "portInUse": "Dieser Port wird von der aktiven Verbindung verwendet. Trennen Sie zuerst.",
     "portRequired": "Port für serielle Verbindung erforderlich",
     "rebootingFc": "Flugcontroller wird neu gestartet",
-    "reportCollectingDiff": "diff all wird erfasst...",
-    "reportCollectingDump": "dump all wird erfasst...",
-    "reportCollectingLogs": "Logs werden erfasst...",
-    "reportCollectingMavlink": "MAVLink-Diagnosedaten werden erfasst...",
-    "reportCollectingStatus": "Status wird erfasst...",
-    "reportEncrypting": "Bericht wird verschlüsselt...",
-    "reportEnteringCli": "CLI-Modus wird aktiviert...",
-    "reportExitingCli": "CLI-Modus wird beendet (Board startet neu)...",
     "restartingSitlApply": "SITL wird neu gestartet, um Änderungen zu übernehmen",
-    "saveBugReportTitle": "Fehlerbericht speichern",
     "saveCanceled": "Speichern abgebrochen",
     "saveFailed": "Speichern fehlgeschlagen",
     "saveFenceTitle": "Geofence speichern",
@@ -348,7 +340,9 @@
     "uploadStalled": "Upload-Zeitüberschreitung: der Flugcontroller fordert keine Elemente mehr an",
     "auxUploadUnconfirmed": "Upload nicht bestätigt: das Fahrzeug hat alle Elemente erhalten, aber die Bestätigung ging verloren. Vor dem Flug herunterladen und prüfen.",
     "auxUploadDiffers": "Upload nicht bestätigt: der Inhalt im Fahrzeug weicht vom Gesendeten ab (Element {{items}}). Vor dem Flug erneut hochladen.",
-    "clearUnconfirmed": "Löschen nicht bestätigt: das Fahrzeug hat nicht geantwortet. Vor dem Flug herunterladen und prüfen."
+    "clearUnconfirmed": "Löschen nicht bestätigt: das Fahrzeug hat nicht geantwortet. Vor dem Flug herunterladen und prüfen.",
+    "exportLogTitle": "Protokoll exportieren",
+    "joystickOwnsSticks": "Der Joystick hat die Steuerung. Zuerst auf der Eingabe-Seite abgeben."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Ungültiges Schlüsselformat",
@@ -446,6 +440,7 @@
     "waitingVehicleStart": "Warten, bis das Fahrzeug mit der Kalibrierung beginnt..."
   },
   "media": {
+    "repairFailed": "Diese Aufnahme konnte nicht repariert werden. Das Original ist unverändert.",
     "downloadFailed": "Download fehlgeschlagen",
     "engineNotInstalled": "Video-Engine nicht installiert",
     "engineNotInstalledDetail": "Video-Engine nicht installiert. Klicken Sie auf Installieren, um sie herunterzuladen (~95MB, einmalig).",

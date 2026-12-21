@@ -1,0 +1,19 @@
+{
+  "warbird": {
+    "asi": { "unit": "mph", "perMs": 2.23694, "min": 0, "max": 120, "from": -140, "to": 140, "major": 20, "minor": 5 },
+    "power": { "min": 0, "max": 100, "from": -130, "to": 130, "major": 20, "minor": 5 },
+    "fuel": { "min": 0, "max": 100, "from": -110, "to": 110, "major": 25, "minor": 12.5 }
+  },
+  "sixpack": {
+    "asi": { "unit": "kt", "perMs": 1.94384, "min": 0, "max": 80, "from": 0, "to": 320, "major": 10, "minor": 2 },
+    "power": { "min": 0, "max": 100, "from": -130, "to": 130, "major": 20, "minor": 5 },
+    "fuel": { "min": 0, "max": 100, "from": -110, "to": 110, "major": 25, "minor": 12.5 }
+  },
+  "jet": {
+    "asi": { "unit": "kt", "perMs": 1.94384, "min": 0, "max": 200, "from": -140, "to": 140, "major": 50, "minor": 10 },
+    "power": { "min": 0, "max": 100, "from": -140, "to": 140, "major": 20, "minor": 5 },
+    "fuel": { "min": 0, "max": 100, "from": -140, "to": 140, "major": 25, "minor": 5 }
+  },
+  "vsi": { "unit": "ft/min x100", "perMs": 1.9685, "max": 20, "degPerUnit": 8 },
+  "pitchPxPerDeg": 3
+}

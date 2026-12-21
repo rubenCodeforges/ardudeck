@@ -1,0 +1,34 @@
+{
+  "fenceListPanel": {
+    "aboveMaxAlt": "최대 고도 초과",
+    "alt": "고도: {{value}}",
+    "belowMinAlt": "최소 고도 미만",
+    "breachCount_one": "이탈 {{count}}회",
+    "breachCount_other": "이탈 {{count}}회",
+    "circleCount_one": "원 {{count}}개",
+    "circleCount_other": "원 {{count}}개",
+    "circleRadius": "원 ({{radius}}m)",
+    "editHint": "구역을 클릭(목록 또는 지도에서)하여 이동, 모양 변경 또는 삭제할 수 있습니다.",
+    "exclusionZones": "제외 구역 ({{count}})",
+    "fenceBreached": "Fence 이탈됨",
+    "inclusionZones": "포함 구역 ({{count}})",
+    "mspUnsupported": "iNav/Betaflight 보드에서는 Geofencing이 지원되지 않습니다. 참조용으로 Fence를 계획하고 파일로 저장할 수는 있습니다.",
+    "noExclusionZones": "제외 구역 없음",
+    "noInclusionZones": "포함 구역 없음",
+    "noReturnPoint": "설정된 복귀 지점 없음",
+    "outsideBoundary": "경계 외부",
+    "polygonCount_one": "다각형 {{count}}개",
+    "polygonCount_other": "다각형 {{count}}개",
+    "polygonPts": "다각형 ({{count}}점)",
+    "returnPoint": "복귀 지점",
+    "radiusLabel": "반경"
+  },
+  "fenceMapOverlay": {
+    "clickToEdit": "클릭하여 이 구역 편집 또는 삭제",
+    "delete": "삭제",
+    "deleteZone": "이 구역 삭제 (Del)",
+    "dragToMove": "드래그하여 구역 전체 이동",
+    "rightClickDelete": "우클릭하여 삭제",
+    "radiusHandle": "반경 {{radius}} m\n이 점을 드래그하거나 스크롤하여 크기 조절"
+  }
+}

@@ -28,9 +28,7 @@ import {
 } from 'lucide-react';
 import { useTelemetryStore } from '../../stores/telemetry-store';
 import { useConnectionStore } from '../../stores/connection-store';
-import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
 import { SENSOR_BITS } from '../../../shared/telemetry-types';
-import { isSensorLinkReconnecting } from '../../lib/sensor-health-session';
 import { GpsOffsetSection } from './sensors/GpsOffsetSection';
 import { resolveSensorHealthStatus, type SensorHealthStatus } from './sensors/sensor-health';
 
@@ -145,13 +143,13 @@ const SensorsTab: React.FC = () => {
   const lastGps = useTelemetryStore((s) => s.lastGps);
   const lastBattery = useTelemetryStore((s) => s.lastBattery);
   const isConnected = useConnectionStore((s) => s.connectionState.isConnected);
-  const isReconnecting = useConnectionStore((s) => isSensorLinkReconnecting(s.connectionState));
-  const activeVehicleKey = useActiveVehicleStore((s) => s.activeVehicleKey);
+  const isReconnecting = useConnectionStore((s) => Boolean(s.connectionState.isReconnecting));
   const heartbeat = null as { autopilot?: string } | null;
   const [lastUpdate, setLastUpdate] = useState<Date | null>(null);
   const lastUpdateRef = useRef(0);
 
-  const sensorHealth = !isReconnecting && (isConnected || activeVehicleKey !== null) ? rawSensorHealth : null;
+  // SYS_STATUS describes the live link only; offline or mid-reconnect it would be stale.
+  const sensorHealth = isConnected && !isReconnecting ? rawSensorHealth : null;
   const hasTelemetry =
     lastAttitude > 0 || lastGps > 0 || lastBattery > 0 || sensorHealth !== null;
 

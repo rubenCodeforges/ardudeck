@@ -230,8 +230,16 @@ export interface TelemetryState {
   /** Proximity sectors by MAV_SENSOR_ORIENTATION (0-7 around, 24 up); stale ones age out by receivedAt. */
   proximity: Record<number, DistanceSensorData>;
   ekf: EkfStatusData | null;
+  /** The autopilot's own home (HOME_POSITION). null until it reports one. */
+  fcHome: FcHomeData | null;
   /** When the vehicle armed this session, for the flight timer; null while disarmed. */
   armedAt: number | null;
+}
+
+export interface FcHomeData {
+  lat: number;
+  lon: number;
+  altMsl: number;
 }
 
 /** MAV_VTOL_STATE. A quadplane's mode name never says it is mid-transition. */

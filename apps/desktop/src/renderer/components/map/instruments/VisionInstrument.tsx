@@ -21,6 +21,8 @@ interface VisionWindowConfig {
   pinnedSysid: number | null;
   /** Unset follows the Camera panel's Flight HUD setting at the large size, off otherwise. */
   hud?: boolean;
+  /** The feed this window shows; unset (or a feed of another vehicle) follows the vehicle's selected one. */
+  cameraId?: string;
 }
 
 const DEFAULT_CONFIG: VisionWindowConfig = { source: 'auto', pinnedSysid: null };
@@ -39,6 +41,25 @@ const useVisionInstrumentStore = create<VisionInstrumentState>()(
     { name: 'ardudeck-vision-instrument', storage: createJSONStorage(() => localStorage) },
   ),
 );
+
+/** A removed window's settings go with it, so a new window in its place starts fresh. */
+export function forgetVisionWindow(id: string): void {
+  useVisionInstrumentStore.setState((s) => {
+    const windows = { ...s.windows };
+    delete windows[id];
+    return { windows };
+  });
+}
+
+/** What a window shows when the pilot chose it: SVT or the picked feed's name. Null on Auto. */
+export function useVisionChipTag(id: string): string | null {
+  const { t } = useTranslation();
+  const cfg = useVisionInstrumentStore((s) => s.windows[id]);
+  const feed = useCameraStore((s) => (cfg?.cameraId ? s.sources[cfg.cameraId] : undefined));
+  if (cfg?.source === 'synthetic') return t('map:visionInstrument.synthetic');
+  if (cfg?.source === 'camera') return feed?.label ?? t('map:visionInstrument.camera');
+  return null;
+}
 
 const SMALL_OSD: OsdLayers = {
   cornerTelemetry: false,
@@ -156,8 +177,18 @@ function VisionBody({ id, size, inDock, inPreview }: { id: string; size: VisionS
   const globalOsd = useCameraStore((s) => s.osd);
   const pinned = pinnedSysid !== null ? vehicles.find((v) => v.sysid === pinnedSysid) ?? null : null;
   const vehicle = pinnedSysid !== null ? pinned : vehicles.find((v) => v.isActive) ?? (vehicles.length === 1 ? vehicles[0]! : null);
-  const camId = useCameraStore((s) => (vehicle ? s.selectedByVehicle[vehicle.key] : undefined));
-  const camera = useCameraStore((s) => (camId ? s.sources[camId] : undefined));
+  const pickedCam = useVisionInstrumentStore((s) => s.windows[id]?.cameraId);
+  const allSources = useCameraStore((s) => s.sources);
+  const selectedCam = useCameraStore((s) => (vehicle ? s.selectedByVehicle[vehicle.key] : undefined));
+  const feeds = useMemo(() => (vehicle ? Object.values(allSources).filter((f) => f.vehicleKey === vehicle.key) : []), [allSources, vehicle]);
+  const camId = pickedCam && feeds.some((f) => f.id === pickedCam) ? pickedCam : selectedCam;
+  const camera = camId ? allSources[camId] : undefined;
+  // The camera button picks camera mode; pressed again it steps through the vehicle's feeds.
+  const pickCamera = () => {
+    if (source !== 'camera' || feeds.length < 2) { setSource('camera'); return; }
+    const at = feeds.findIndex((f) => f.id === camera?.id);
+    useVisionInstrumentStore.getState().patch(id, { cameraId: feeds[(at + 1) % feeds.length]!.id });
+  };
   const color = useVehicleColor(vehicle?.key ?? '', vehicle?.sysid ?? 0);
   const [failedId, setFailedId] = useState<string | null>(null);
   useEffect(() => setFailedId(null), [camera?.id, source]);
@@ -192,7 +223,7 @@ function VisionBody({ id, size, inDock, inPreview }: { id: string; size: VisionS
       />
     );
   } else {
-    body = <SyntheticVisionView vehicle={vehicle} isPrimary={primary} osd={osd} />;
+    body = <SyntheticVisionView vehicle={vehicle} isPrimary={primary} osd={osd} moduleOverlays={false} />;
   }
 
   const frame = inPreview
@@ -207,13 +238,13 @@ function VisionBody({ id, size, inDock, inPreview }: { id: string; size: VisionS
           {vehicle ? vehicle.label : t('map:visionInstrument.title')}
         </span>
         <span className="font-mono text-[9px] text-white/60 truncate">
-          {showCamera ? t('map:visionInstrument.camera') : vehicle ? t('map:visionInstrument.synthetic') : ''}
+          {showCamera ? (feeds.length > 1 ? camera!.label : t('map:visionInstrument.camera')) : vehicle ? t('map:visionInstrument.synthetic') : ''}
         </span>
         <span className="ml-auto flex items-center gap-0.5">
           <SourceButton on={source === 'auto'} onClick={() => setSource('auto')} tip={t('map:visionInstrument.autoTip')}>
             <Sparkles className="h-3 w-3" />
           </SourceButton>
-          <SourceButton on={source === 'camera'} onClick={() => setSource('camera')} tip={t('map:visionInstrument.cameraTip')}>
+          <SourceButton on={source === 'camera'} onClick={pickCamera} tip={source === 'camera' && feeds.length > 1 ? t('map:visionInstrument.nextFeedTip', { label: camera?.label ?? '' }) : t('map:visionInstrument.cameraTip')}>
             <Video className="h-3 w-3" />
           </SourceButton>
           <SourceButton on={source === 'synthetic'} onClick={() => setSource('synthetic')} tip={t('map:visionInstrument.syntheticTip')}>

@@ -127,7 +127,7 @@
       "plane": "Avion",
       "planeDesc": "Aile fixe : les bandes reçoivent un dépassement et des virages en hippodrome aux coudes serrés"
     },
-    "corridorOvershootHint": "Vole jusqu'à cette distance au-delà de chaque bout de bande avant de tourner, pour que le virage se fasse hors de la ligne cartographiée. Les jonctions ne sont pas touchées. Cela fixe aussi la taille des waypoints de virage ci-dessous.",
+    "corridorOvershootHint": "Vole cette distance au-delà de la fin de chaque bande avant de virer, pour que le virage se fasse hors de la ligne cartographiée. Les jonctions ne sont pas touchées. Avec une approche, il n'est pas ajouté avant la première ligne, et la dernière ligne se termine par le prolongement de sortie.",
     "corridorWidthM": "Largeur du corridor (m)",
     "crosshatchOffsetHint": "La passe perpendiculaire vole à {{altitude}} (+{{offset}} %) pour une meilleure photogrammétrie.",
     "crosshatchSameAlt": "Les deux passes à la même altitude. Augmentez pour voler la seconde passe plus haut.",
@@ -296,7 +296,13 @@
     "tieLinesOff": "Désactivé. Les surveys magnétométriques en ajoutent généralement une toutes les 5 à 10 lignes.",
     "surveyNamePrefix": "Survey",
     "sectionWord": "Section",
-    "flightWord": "Vol"
+    "flightWord": "Vol",
+    "exitExtension": "Prolongement de sortie",
+    "exitExtensionHint": "Distance que l'avion parcourt tout droit après la dernière ligne. 0 termine le relevé sur la ligne.",
+    "turnLoopDistance": "Longueur de boucle",
+    "turnLoopUseParams": "Utiliser P2 et P3 au lieu d'un hippodrome dessiné",
+    "turnLoopUseParamsHint": "Le coude reçoit la distance de boucle comme distance de dépassement (P3) et le point suivant comme rayon d'acceptation (P2) : l'avion dépasse le coude et vire plus tôt. ArduPlane uniquement, {{max}} m au maximum.",
+    "turnLoopDistanceHint": "Distance que chaque boucle de virage parcourt au-delà d'un virage serré avant que l'avion ne revienne."
   },
   "surveyMapOverlay": {
     "clickToAddControlPoint": "Cliquez pour ajouter un point de contrôle",

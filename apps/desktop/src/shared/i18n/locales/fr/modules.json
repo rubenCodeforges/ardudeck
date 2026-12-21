@@ -127,7 +127,8 @@
     "needsThreePoints": "Une géofence nécessite au moins trois points",
     "agentName": "Agent IA",
     "agentArmed": "Le véhicule est armé. Les plans ne peuvent être proposés que lorsqu'il est désarmé.",
-    "lineSensor": "Capteur de ligne"
+    "lineSensor": "Capteur de ligne",
+    "nothingToChange": "Rien à changer"
   },
   "moduleProposalDialog": {
     "addToMission": "Ajouter à la mission",
@@ -158,7 +159,12 @@
     "surveyPlan": "{{count}} waypoints, {{lines}} lignes, environ {{minutes}} min de vol de survey",
     "surveyNote": "ArduDeck planifie les lignes de vol. Vous pouvez les ajuster dans le panneau survey. Rien n'est envoyé à l'aéronef avant le téléversement.",
     "areaHa": "{{value}} ha",
-    "areaM2": "{{value}} m²"
+    "areaM2": "{{value}} m²",
+    "asksToChangeWorkspace": "{{from}} propose une modification d'ArduDeck",
+    "workspace_apply": "Appliquer",
+    "workspace_save": "Enregistrer",
+    "workspace_delete": "Supprimer",
+    "workspaceNote": "Seul ArduDeck change. Rien n'est envoyé au véhicule."
   },
   "production": {
     "notConnected": "Connectez d'abord un véhicule",
@@ -185,5 +191,81 @@
   "moduleDrawer": {
     "open": "Ouvrir {{title}}",
     "resize": "Glisser pour redimensionner"
+  },
+  "workspaceProposal": {
+    "show": "Afficher",
+    "hide": "Masquer",
+    "variant": "Variante {{v}}",
+    "size": "Taille {{v}}",
+    "opacity": "Opacité {{v}}",
+    "opacityGlobal": "L'opacité suit le réglage global",
+    "position": "Position {{ay}} {{ax}}",
+    "instrumentsTitle": "Instruments",
+    "replacesSaved": "Remplace la disposition enregistrée",
+    "saveTitle": "Enregistrer la disposition « {{name}} »",
+    "saveAndApplyTitle": "Enregistrer et passer à « {{name}} »",
+    "applyTitle": "Passer à la disposition « {{name}} »",
+    "deleteTitle": "Supprimer la disposition « {{name}} »",
+    "deleted": "Supprimé",
+    "hold": "maintenir pour envoyer",
+    "created": "Nouveau",
+    "actionsTitle": "Boutons d'action",
+    "momentary": "momentané",
+    "undock": "Détacher sur la carte",
+    "dockWith": "Ancrer avec {{name}}",
+    "startAt": "démarre à {{p}}"
+  },
+  "cargoSuggestion": {
+    "eyebrow": "Disponible dans le Hangar",
+    "dismiss": "Ignorer",
+    "install": "Installer le Cargo",
+    "retry": "Réessayer",
+    "installedOpen": "Installé · Ouvrir Cargo Bay",
+    "installFailed": "Échec de l'installation. Vous pouvez aussi l'installer depuis Cargo Bay.",
+    "dontSuggest": "Ne plus suggérer de Cargos",
+    "dontSuggestDesc": "Masque les suggestions uniques de Cargos publics du Hangar (jamais armé ni en vol)",
+    "resetDismissed": "Réinitialiser les suggestions ignorées ({{count}})",
+    "triggers": {
+      "boatFrame": {
+        "title": "Cargo Sonar",
+        "blurb": "Echogramme en direct pour bateaux depuis un sondeur Blue Robotics Ping ou KOGGER 2D via BlueOS, UDP ou USB serie, avec traces sur la carte et export CSV."
+      },
+      "chinaMap": {
+        "title": "Cargo Cartes Tianditu",
+        "blurb": "Imagerie satellite, routes et relief Tianditu avec etiquettes pour la Chine continentale ou les tuiles Google et OSM ne chargent pas."
+      },
+      "weatherBriefing": {
+        "title": "Briefing Meteo Prevol",
+        "blurb": "Prevision GO/CAUTION/NO-GO avec rose des vents, verification geomagnetique NOAA Kp et World Magnetic Model hors ligne."
+      },
+      "gridCoords": {
+        "title": "Cargo Coordonnees MGRS",
+        "blurb": "Affichez, saisissez et partagez des positions en MGRS et UTM dans ArduDeck avec grille etiquetee et saut vers une reference."
+      },
+      "luaScripts": {
+        "title": "Editeur Graphique Lua",
+        "blurb": "Construisez des scripts Lua ArduPilot visuellement par blocs pour telemetrie, parametres, RC et minuteries, puis copiez vers le FC."
+      },
+      "secondMission": {
+        "title": "Cargo Bibliotheque de Missions",
+        "blurb": "Organisez vos plans de mission avec apercus carte, groupes de leve intacts, journaux de vol associes et rechargement en un clic."
+      },
+      "secondVehicle": {
+        "title": "Cargo Fleet Vault",
+        "blurb": "Instantanés versionnes de parametres et missions multi-vehicules avec historique, diff, restauration et synchro cloud optionnelle."
+      },
+      "geofenceDrawn": {
+        "title": "Cargo Volumes Operationnels",
+        "blurb": "Calculez geographie de vol, volume de contingence et tampon de risque au sol avec alertes 3D et export KML."
+      },
+      "logAnalyzer": {
+        "title": "Cargo Claude Advisor",
+        "blurb": "Conseiller IA en lecture seule avec votre cle API : repond aux questions telemetrie et parametres et redige des bilans de logs."
+      },
+      "uavDevCan": {
+        "title": "Cargo Materiel UAV-DEV",
+        "blurb": "Noms officiels des produits, liens wiki et carte dediee aux reglages LED de statut DroneCAN pour le materiel UAV-DEV."
+      }
+    }
   }
 }
