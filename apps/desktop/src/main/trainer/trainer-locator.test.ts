@@ -1,20 +1,21 @@
+import { normalize } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { locateTrainer, TRAINER_PATH_ENV, type LocateOptions } from './trainer-locator';
 
 const HOME = '/Users/pilot';
 
 function opts(present: string[], over: Partial<LocateOptions> = {}): LocateOptions {
-  const set = new Set(present);
+  const set = new Set(present.map(normalize));
   return {
-    exists: (p) => set.has(p),
+    exists: (p) => set.has(normalize(p)),
     platform: 'darwin',
     homeDir: HOME,
     ...over,
   };
 }
 
-const APP_EXEC = '/Applications/ArduDeck Trainer.app/Contents/MacOS/ArduDeck Trainer';
-const CHECKOUT = `${HOME}/work/ardudeck-game/apps/launcher`;
+const APP_EXEC = normalize('/Applications/ArduDeck Trainer.app/Contents/MacOS/ArduDeck Trainer');
+const CHECKOUT = normalize(`${HOME}/work/ardudeck-game/apps/launcher`);
 const CHECKOUT_ENTRY = `${CHECKOUT}/out/main/index.js`;
 const CHECKOUT_ELECTRON = `${CHECKOUT}/node_modules/electron/dist/Electron.app/Contents/MacOS/Electron`;
 
@@ -53,7 +54,7 @@ describe('finding the Trainer', () => {
         installedPath: installed,
       }),
     );
-    expect(target?.path).toBe(`${installed}/ArduDeck Trainer.app`);
+    expect(target?.path).toBe(normalize(`${installed}/ArduDeck Trainer.app`));
   });
 
   it('reports every place it looked when it finds nothing', () => {
@@ -79,12 +80,12 @@ describe('finding the Trainer', () => {
     const dir = `${HOME}/AppData/Local/Programs/ArduDeck Trainer`;
     const exe = `${dir}/ArduDeck Trainer.exe`;
     const { target } = locateTrainer(opts([exe], { platform: 'win32' }));
-    expect(target).toEqual({ kind: 'binary', path: exe, exec: exe });
+    expect(target).toEqual({ kind: 'binary', path: normalize(exe), exec: normalize(exe) });
   });
 
   it('finds a Linux build', () => {
     const bin = `${HOME}/.local/share/ardudeck-trainer/ardudeck-trainer`;
     const { target } = locateTrainer(opts([bin], { platform: 'linux' }));
-    expect(target).toMatchObject({ kind: 'binary', exec: bin });
+    expect(target).toMatchObject({ kind: 'binary', exec: normalize(bin) });
   });
 });
