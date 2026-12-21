@@ -1,12 +1,11 @@
 name: CLA PR Check
 
-# Runs on a schedule, not on pull_request_target: GitHub blocks pull_request_target
-# on public repositories by default, and a fork's pull_request run only gets a
-# read-only token, so neither could comment on or close the PRs this is for.
-# The job never checks out or runs PR code.
+# pull_request_target, not pull_request: fork PRs get a read-only token on
+# pull_request, so the bot could never comment on or close exactly the PRs this is
+# for. Safe here because the workflow never checks out or runs PR code.
 on:
-  schedule:
-    - cron: "*/15 * * * *"
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
 
 permissions:
   contents: read
@@ -17,20 +16,19 @@ jobs:
   cla-check:
     runs-on: ubuntu-latest
     steps:
-      - name: Check contributors accepted the CLA
+      - name: Check the contributor accepted the CLA
         uses: actions/github-script@v7
         with:
           script: |
             const required = "I have read and agree to the ArduDeck Contributor License Agreement (CLA.md).";
             const normalize = (s) => (s || "").toLowerCase().replace(/\s+/g, " ").replace(/[.`*_>]/g, "");
             const needle = normalize(required);
+            const pr = context.payload.pull_request;
             const { owner, repo } = context.repo;
+            const issue_number = pr.number;
             const marker = "<!-- cla-check-comment -->";
 
-            async function check(pr) {
-            const issue_number = pr.number;
-
-            if (["OWNER", "MEMBER", "COLLABORATOR"].includes(pr.author_association) || pr.user?.type === "Bot") return;
+            if (pr.author_association === "OWNER" || pr.user?.type === "Bot") return;
 
             let agreed = normalize(pr.body).includes(needle);
             // Agreeing once covers later PRs from the same account.
@@ -42,14 +40,12 @@ jobs:
 
             const { data: comments } = await github.rest.issues.listComments({ owner, repo, issue_number, per_page: 100 });
             const existing = comments.find((c) => c.user?.type === "Bot" && c.body?.includes(marker));
-            // A closed PR is only ours to touch if this check closed it
-            if (pr.state === "closed" && !existing) return;
 
             if (agreed) {
               if (existing) {
                 await github.rest.issues.deleteComment({ owner, repo, comment_id: existing.id });
                 // Only reopen what this check closed.
-                if (pr.state === "closed" && !pr.merged_at) {
+                if (pr.state === "closed" && !pr.merged) {
                   await github.rest.pulls.update({ owner, repo, pull_number: issue_number, state: "open" });
                   await github.rest.issues.createComment({ owner, repo, issue_number,
                     body: "Thank you for accepting the Contributor License Agreement. This pull request is open again and will be reviewed." });
@@ -67,24 +63,14 @@ jobs:
             ${required}
             \`\`\`
 
-            It reopens automatically within 15 minutes of saving the description.`;
+            It reopens automatically within a minute of saving the description.`;
 
             if (existing) {
-              if (existing.body !== message) await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body: message });
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body: message });
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body: message });
             }
             if (pr.state === "open") {
               await github.rest.pulls.update({ owner, repo, pull_number: issue_number, state: "closed" });
             }
-            core.info(`#${issue_number}: CLA line missing, closed with a note`);
-            }
-
-            const open = await github.paginate(github.rest.pulls.list, { owner, repo, state: "open", per_page: 100 });
-            // PRs this check closed earlier, so an edited description reopens them
-            const since = Date.now() - 14 * 24 * 3600 * 1000;
-            const closed = (await github.rest.pulls.list({ owner, repo, state: "closed", sort: "updated", direction: "desc", per_page: 50 })).data
-              .filter((pr) => !pr.merged_at && Date.parse(pr.updated_at) > since);
-            for (const pr of [...open, ...closed]) {
-              try { await check(pr); } catch (e) { core.warning(`#${pr.number}: ${e.message}`); }
-            }
+            core.setFailed("The CLA agreement line is missing from the PR description.");
