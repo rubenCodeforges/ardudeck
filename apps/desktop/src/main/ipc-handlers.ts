@@ -2913,9 +2913,10 @@ let missionDownloadState: {
 } | null = null;
 
 // Mission upload state
-let missionUploadState: {
+interface MissionUploadState {
   items: MissionItem[];
   currentSeq: number;
+  controller: AbortController;
   timeout: NodeJS.Timeout | null;
   retries: number;
   /** The FC has asked for an item: MISSION_COUNT got through, never send it again (that restarts the FC). */
@@ -2928,7 +2929,8 @@ let missionUploadState: {
   // instead of the legacy MISSION_UPLOAD_COMPLETE / MISSION_ERROR events.
   target?: { transport: Transport; sysid: number };
   onComplete?: (ok: boolean, error?: string) => void;
-} | null = null;
+}
+let missionUploadState: MissionUploadState | null = null;
 
 const MISSION_RETRY_MS = 1500;
 const MISSION_MAX_RETRIES = 5;
@@ -3150,6 +3152,7 @@ function settleMissionUpload(mainWindow: BrowserWindow, ok: boolean, error?: str
   // The renderer offers ways to make a mission fit (split, SD storage, FC terrain following).
   if (noSpace && !state.onComplete) safeSend(mainWindow, IPC_CHANNELS.MISSION_NO_SPACE, state.items.length);
   if (state.timeout) clearTimeout(state.timeout);
+  state.controller.abort();
   missionUploadState = null;
   if (state.onComplete) {
     state.onComplete(ok, error);
@@ -5542,7 +5545,9 @@ async function requestMissionItem(mainWindow: BrowserWindow, seq: number, missio
 async function sendMissionItem(mainWindow: BrowserWindow, item: MissionItem): Promise<void> {
   // Honor a per-vehicle upload target (survey / multi-vehicle); fall back to the
   // legacy primary connection for single-vehicle uploads.
-  const override = missionUploadState?.target;
+  const upload = missionUploadState;
+  if (!upload) return;
+  const override = upload.target;
   const transport = override?.transport ?? currentTransport;
   // A per-vehicle upload (fleet / orchestrator) carries its own open transport, and
   // in pure multi-vehicle mode the primary connectionState is idle (isConnected
@@ -5601,9 +5606,13 @@ async function sendMissionItem(mainWindow: BrowserWindow, item: MissionItem): Pr
     packet = serializeV1(MISSION_ITEM_ID, payload, MISSION_ITEM_CRC_EXTRA_V1, { sysid: gcsSysid, compid: 190, sequence: nextTxSeq(transport) });
   }
 
+  if (upload.controller.signal.aborted) return;
   sendLog(mainWindow, 'debug', `Sending mission item ${item.seq} (MAVLink v${detectedMavlinkVersion})`);
 
-  transport.write(packet).catch(err => {
+  const write = transport instanceof UdpTransport
+    ? transport.write(packet, { upload: upload.controller.signal, seq: item.seq })
+    : transport.write(packet);
+  write.catch(err => {
     sendLog(mainWindow, 'error', `Failed to send mission item ${item.seq}`, String(err));
   });
 }
@@ -12375,13 +12384,17 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
 
     cancelClear(MAV_MISSION_TYPE.MISSION);
-    missionUploadState = {
+    // An upload this one replaces must not keep sending its queued items.
+    missionUploadState?.controller.abort();
+    const upload: MissionUploadState = {
       items,
       currentSeq: 0,
+      controller: new AbortController(),
       timeout: null,
       retries: 0,
       started: false,
     };
+    missionUploadState = upload;
 
     try {
       const sendCount = async (): Promise<void> => {
@@ -12409,18 +12422,22 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
         await tx.write(packet);
         connectionState.packetsSent++;
       };
-      missionUploadState.resendCount = sendCount;
+      upload.resendCount = sendCount;
       await sendCount();
 
       sendLog(mainWindow, 'info', `Uploading ${items.length} mission items (MAVLink v${detectedMavlinkVersion})...`);
 
-      armUploadRetry(mainWindow);
+      if (missionUploadState === upload) armUploadRetry(mainWindow);
 
       return { success: true };
     } catch (error) {
       const message = error instanceof Error ? error.message : t('common:unknownError');
       sendLog(mainWindow, 'error', 'Failed to upload mission', message);
-      missionUploadState = null;
+      if (missionUploadState === upload) {
+        if (upload.timeout) clearTimeout(upload.timeout);
+        upload.controller.abort();
+        missionUploadState = null;
+      }
       return { success: false, error: message };
     }
   });
@@ -12448,9 +12465,10 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
     cancelClear(MAV_MISSION_TYPE.MISSION);
     const result = await new Promise<{ success: boolean; error?: string }>((resolve) => {
-      missionUploadState = {
+      const upload: MissionUploadState = {
         items,
         currentSeq: 0,
+        controller: new AbortController(),
         timeout: null,
         retries: 0,
         started: false,
@@ -12478,15 +12496,16 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
         await target.transport.write(packet);
         connectionState.packetsSent++;
       };
-      missionUploadState.resendCount = sendCount;
+      upload.resendCount = sendCount;
+      missionUploadState = upload;
 
       void (async () => {
         try {
           await sendCount();
-          armUploadRetry(mainWindow);
+          if (missionUploadState === upload) armUploadRetry(mainWindow);
         } catch (error) {
           const message = error instanceof Error ? error.message : t('common:unknownError');
-          settleMissionUpload(mainWindow, false, message);
+          if (missionUploadState === upload) settleMissionUpload(mainWindow, false, message);
         }
       })();
     });

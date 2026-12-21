@@ -35,6 +35,12 @@ const CMD_SET_MESSAGE_INTERVAL = 511;
 // COMMAND_LONG and COMMAND_INT: uint16 command after the seven floats.
 const COMMAND_FIELD_OFFSET = 28;
 
+interface MissionReply {
+  // Unique to an upload, which owns the target, mission type and item contents.
+  upload: AbortSignal;
+  seq: number;
+}
+
 // A mesh delivers every aircraft from its own node address; a sender quiet this long is gone.
 const PEER_TTL_MS = 10_000;
 
@@ -78,6 +84,7 @@ interface QueuedFrame {
   msgid: number;
   packet: Uint8Array;
   pilot: boolean;
+  missionReply?: MissionReply;
   resolve: () => void;
 }
 
@@ -365,7 +372,9 @@ export class UdpTransport extends BaseTransport {
     return read > 0 ? buffer[0]! : -1;
   }
 
-  async write(data: Uint8Array): Promise<void> {
+  /** Pass missionReply only for item responses owned by a single mission upload. */
+  async write(data: Uint8Array, missionReply?: MissionReply): Promise<void> {
+    if (missionReply?.upload.aborted) return;
     if (!this.socket || !this.isOpen) {
       throw new Error('Socket is not bound');
     }
@@ -374,11 +383,19 @@ export class UdpTransport extends BaseTransport {
       throw new Error('Remote endpoint not set. Use setRemoteEndpoint() or wait for incoming message.');
     }
 
+    if (missionReply) {
+      const pending = this._queue.find((q) => q.missionReply?.upload === missionReply.upload);
+      // A repeated request changes the packet sequence and CRC, not the item.
+      // Check even on a newly wide link: its old paced queue may still be draining.
+      if (pending?.missionReply?.seq === missionReply.seq) return;
+      if (pending) this._removeQueuedFrame(pending);
+    }
+
     const msgid = frameMsgid(data);
     if (msgid === MSG_HEARTBEAT || this._provenWide) {
       return this._send(data);
     }
-    return this._enqueue(msgid, data);
+    return this._enqueue(msgid, data, missionReply);
   }
 
   private _learnPeer(host: string, port: number, data: Uint8Array): void {
@@ -440,7 +457,7 @@ export class UdpTransport extends BaseTransport {
     }))).then(() => undefined);
   }
 
-  private _enqueue(msgid: number, packet: Uint8Array): Promise<void> {
+  private _enqueue(msgid: number, packet: Uint8Array, missionReply?: MissionReply): Promise<void> {
     const pilot = isPilotTraffic(msgid, packet);
     if (msgid === MSG_MANUAL_CONTROL || msgid === MSG_RC_CHANNELS_OVERRIDE) {
       // Only the newest stick frame is worth the air time.
@@ -449,8 +466,8 @@ export class UdpTransport extends BaseTransport {
       }
       this._queue = this._queue.filter((q) => q.msgid !== msgid);
     } else if (!pilot) {
-      // A retry of something still waiting to go out adds nothing.
-      if (this._queue.some((q) => q.msgid === msgid && sameBytes(q.packet, packet))) {
+      if (!missionReply && this._queue.some((q) => !q.missionReply && q.msgid === msgid && sameBytes(q.packet, packet))) {
+        // Keep byte-level deduplication for other bulk traffic.
         return Promise.resolve();
       }
       if (this._queue.filter((q) => !q.pilot).length >= MAX_QUEUED_BULK) {
@@ -458,7 +475,15 @@ export class UdpTransport extends BaseTransport {
       }
     }
     return new Promise<void>((resolve) => {
-      const frame: QueuedFrame = { msgid, packet, pilot, resolve };
+      const cancel = () => this._removeQueuedFrame(frame);
+      const frame: QueuedFrame = {
+        msgid, packet, pilot, missionReply,
+        resolve: () => {
+          missionReply?.upload.removeEventListener('abort', cancel);
+          resolve();
+        },
+      };
+      missionReply?.upload.addEventListener('abort', cancel, { once: true });
       const firstBulk = pilot ? this._queue.findIndex((q) => !q.pilot) : -1;
       if (firstBulk < 0) {
         this._queue.push(frame);
@@ -467,6 +492,13 @@ export class UdpTransport extends BaseTransport {
       }
       this._scheduleDrain();
     });
+  }
+
+  private _removeQueuedFrame(frame: QueuedFrame): void {
+    const index = this._queue.indexOf(frame);
+    if (index < 0) return;
+    this._queue.splice(index, 1);
+    frame.resolve();
   }
 
   private _scheduleDrain(): void {
