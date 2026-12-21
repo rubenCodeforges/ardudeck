@@ -84,7 +84,8 @@ const TILES_UPDATE_INTERVAL_MS = 100;
 
 const GIB = 1024 ** 3;
 /** Loaded ground kept for looking back. Browsers report at most 8 GB of memory. */
-const TILE_KEEP_BYTES = ((navigator as { deviceMemory?: number }).deviceMemory ?? 4) >= 8 ? 1.6 * GIB : 0.6 * GIB;
+const deviceMemory = typeof navigator === 'undefined' ? undefined : (navigator as { deviceMemory?: number }).deviceMemory;
+const TILE_KEEP_BYTES = (deviceMemory ?? 4) >= 8 ? 1.6 * GIB : 0.6 * GIB;
 const TILE_GPU_KEEP_BYTES = TILE_KEEP_BYTES * 0.6;
 
 const GOOGLE_3D_TILES_ROOT_URL = 'https://tile.googleapis.com/v1/3dtiles/root.json';

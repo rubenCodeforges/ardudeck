@@ -153,7 +153,10 @@ export function startDoomInput(send: Send, opts: DoomInputOptions): () => void {
         const on = b.pressed || b.value > 0.5;
         if (on === (padButtons[i] ?? false)) return;
         padButtons[i] = on;
-        for (const key of PAD_BUTTONS[i] ?? []) (on ? keys.down(key) : keys.up(key));
+        for (const key of PAD_BUTTONS[i] ?? []) {
+          if (on) keys.down(key);
+          else keys.up(key);
+        }
       });
     } else if (padButtons.length) {
       padButtons = [];
