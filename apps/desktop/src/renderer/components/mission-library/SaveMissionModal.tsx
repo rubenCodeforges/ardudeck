@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMissionStore } from '../../stores/mission-store';
 import { useMissionLibraryStore } from '../../stores/mission-library-store';
 import { useSettingsStore } from '../../stores/settings-store';
@@ -10,6 +10,8 @@ import { TagInput } from '../ui/TagInput';
 import { useSurveyAreaStore } from '../../stores/survey-area-store';
 import { isSurveyGroup } from '../../../shared/mission-group-types';
 import { useCargoEnabled, VAULT_CARGO_SLUG } from '../../modules/capabilities';
+import { useGuideStore } from '../../stores/guide-store';
+import { guidesForProjectFile } from '../../../shared/guide-types';
 
 interface SaveMissionModalProps {
   onClose: () => void;
@@ -36,6 +38,8 @@ export function SaveMissionModal({ onClose, onSaved, importedItems, importedHome
   // unstructured; the provider's migrateSavePayload wraps them in a default
   // Manual group on write.
   const groups = importedItems ? undefined : missionStore.groups;
+  const allGuides = useGuideStore((s) => s.guides);
+  const projectGuides = useMemo(() => (importedItems ? [] : guidesForProjectFile(allGuides)), [importedItems, allGuides]);
 
   // The surveys in this plan can be kept as reusable areas at the same time:
   // pressing Save with three surveys on the map and finding none of them in the
@@ -53,10 +57,13 @@ export function SaveMissionModal({ onClose, onSaved, importedItems, importedHome
 
   useEffect(() => { void loadVault(); }, []);
 
-  const [name, setName] = useState('');
-  const [description, setDescription] = useState('');
-  const [site, setSite] = useState('');
-  const [tags, setTags] = useState<string[]>([]);
+  // Saving the same plan again starts from the name, folder and tags it was saved under.
+  const projectRef = useMissionStore((s) => s.projectRef);
+  const setProjectRef = useMissionStore((s) => s.setProjectRef);
+  const [name, setName] = useState(() => projectRef?.name ?? '');
+  const [description, setDescription] = useState(() => projectRef?.description ?? '');
+  const [site, setSite] = useState(() => projectRef?.site ?? '');
+  const [tags, setTags] = useState<string[]>(() => projectRef?.tags ?? []);
   const [saving, setSaving] = useState(false);
   const [saveAreas, setSaveAreas] = useState(true);
   const [backup, setBackup] = useState(false);
@@ -92,8 +99,10 @@ export function SaveMissionModal({ onClose, onSaved, importedItems, importedHome
       groups,
       items,
       homePosition,
+      ...(importedItems ? {} : { guides: projectGuides }),
       ...(replacing && existing ? { existingId: existing.id } : {}),
     });
+    if (result && !importedItems) useGuideStore.getState().markProjectSaved();
 
     const project = site.trim();
     const savedAreaIds: string[] = [];
@@ -122,6 +131,13 @@ export function SaveMissionModal({ onClose, onSaved, importedItems, importedHome
     setSaving(false);
 
     if (result) {
+      setProjectRef({
+        id: result.id,
+        name: name.trim(),
+        description: description.trim(),
+        ...(project ? { site: project } : {}),
+        tags,
+      });
       onSaved?.();
       onClose();
     } else {
@@ -246,24 +262,21 @@ export function SaveMissionModal({ onClose, onSaved, importedItems, importedHome
             <span>{t('mission-library:saveMissionModal.waypointCount', { count: items.length })}</span>
             <span>{formatDistanceFromMeters(distance, distanceUnit)}</span>
             {homePosition && <span>{t('mission-library:saveMissionModal.homeSet')}</span>}
+            {projectGuides.length > 0 && <span>{t('mission-library:saveMissionModal.guideCount', { count: projectGuides.length })}</span>}
           </div>
 
           {existing && (
             <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm">
               <p className="text-amber-700 dark:text-amber-300">{t('mission-library:saveMissionModal.exists', { name: existing.name })}</p>
-              <div className="mt-2 flex gap-2">
-                {[false, true].map((both) => (
-                  <button
-                    key={String(both)}
-                    type="button"
-                    onClick={() => setKeepBoth(both)}
-                    aria-pressed={keepBoth === both}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${keepBoth === both ? 'border-amber-500/60 bg-amber-500/20 text-content' : 'border-subtle text-content-secondary hover:text-content'}`}
-                  >
-                    {both ? t('mission-library:saveMissionModal.saveCopy') : t('mission-library:saveMissionModal.replace')}
-                  </button>
-                ))}
-              </div>
+              <label className="mt-2 flex items-center gap-2 text-xs text-content-secondary cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={keepBoth}
+                  onChange={(e) => setKeepBoth(e.target.checked)}
+                  className="w-3.5 h-3.5 rounded border-subtle text-amber-500 focus:ring-amber-500"
+                />
+                {t('mission-library:saveMissionModal.saveCopy')}
+              </label>
             </div>
           )}
 
@@ -292,7 +305,7 @@ export function SaveMissionModal({ onClose, onSaved, importedItems, importedHome
                 : 'bg-blue-600 hover:bg-blue-500 text-white'
             }`}
           >
-            {saving ? t('common:saving') : replacing ? t('mission-library:saveMissionModal.replace') : isImport ? t('mission-library:saveMissionModal.import') : t('common:save')}
+            {saving ? t('common:saving') : replacing ? t('mission-library:saveMissionModal.replace') : existing ? t('mission-library:saveMissionModal.saveCopy') : isImport ? t('mission-library:saveMissionModal.import') : t('common:save')}
           </button>
         </div>
       </div>

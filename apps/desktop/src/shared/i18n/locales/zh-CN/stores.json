@@ -242,7 +242,8 @@
     "linkLost": "载具链接中断，摇杆控制已释放",
     "needsMavlink": "需要已连接的 MAVLink 载具",
     "noBridge": "此窗口中没有 SITL RC 桥接，帧无处可去",
-    "overrideRejected": "覆盖被链接拒绝"
+    "overrideRejected": "覆盖被链接拒绝",
+    "takenElsewhere": "屏幕摇杆已在另一个 ArduDeck 窗口中被接管，因此此窗口已释放。"
   },
   "px4SitlStore": {
     "disconnecting": "正在中断与已停止的 SITL 的连接。",

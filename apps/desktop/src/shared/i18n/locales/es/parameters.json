@@ -658,7 +658,9 @@
       "surfaces": "Ejecutar la comprobación de superficies",
       "motors": "Ejecutar la prueba de motores",
       "orientation": "Comprobar la orientación de la placa"
-    }
+    },
+    "fromLink": "Estos valores vienen de un enlace: {{source}}. No se escribe nada hasta que apliques.",
+    "fromLinkUnnamed": "Estos valores vienen de un enlace. No se escribe nada hasta que apliques."
   },
   "parametersView": {
     "addToFavourites": "Añadir a favoritos",
@@ -1029,5 +1031,66 @@
   "defaultColumn": {
     "header": "Predeterminado",
     "reset": "Restablecer al valor predeterminado ({{value}}). Escribe en flash para conservarlo."
+  },
+  "fleetParams": {
+    "button": "Flota",
+    "buttonTip": "Escribir parámetros en varios vehículos tras comparar los valores actuales de cada uno",
+    "title": "Parámetros en toda la flota",
+    "body": "Primero se lee cada vehículo, así cada celda muestra su propio valor actual junto al nuevo. Solo se escriben las celdas marcadas, y cada escritura la confirma el vehículo.",
+    "vehicles": "Vehículos",
+    "inFocus": "en foco",
+    "armed": "ARMADO",
+    "otherTypesHint": "Los vehículos de otro tipo no están marcados. Márcalos solo si los valores también les sirven.",
+    "otherType": "Otro tipo",
+    "noRows": "Aún no hay parámetros. Cambia valores en la tabla y vuelve, o añade un parámetro abajo para compararlo en la flota.",
+    "colParam": "Parámetro",
+    "revert": "Revertir",
+    "revertTip": "Volver a escribir los valores que tenía este vehículo",
+    "removeRow": "Quitar de la lista",
+    "newValue": "Nuevo",
+    "addPlaceholder": "Nombre del parámetro, p. ej. WPNAV_SPEED",
+    "add": "Añadir",
+    "addHint": "Añade una fila para comparar o cambiar",
+    "writing": "Escribiendo",
+    "reading": "Leyendo valores actuales",
+    "summary_one": "Se escribirá {{count}} valor en {{vehicles}} vehículo(s)",
+    "summary_other": "Se escribirán {{count}} valores en {{vehicles}} vehículo(s)",
+    "rebootSummary_one": "{{count}} vehículo necesita reiniciarse después",
+    "rebootSummary_other": "{{count}} vehículos necesitan reiniciarse después",
+    "retry": "Reintentar {{count}} fallidos",
+    "write_one": "Escribir {{count}} valor",
+    "write_other": "Escribir {{count}} valores",
+    "unreachable": "Sin respuesta de este vehículo",
+    "missing": "No existe en este vehículo",
+    "invalid": "No es un número",
+    "same": "igual",
+    "outOfRange": "Fuera del rango permitido de este vehículo",
+    "bigChange": "Gran cambio respecto al valor actual",
+    "armedBlocked": "Armado: no escrito",
+    "reboot": "Necesita reinicio",
+    "status": {
+      "writtenFrom": "Escrito (era {{from}})",
+      "rejected": "El vehículo mantuvo {{kept}}",
+      "noEcho": "Sin confirmación",
+      "armed": "Armado: no escrito",
+      "notConnected": "No conectado",
+      "failed": "Error al enviar",
+      "written": "Escrito"
+    },
+    "needsRestart": "Reinicia ArduDeck una vez para usar los parámetros de flota."
+  },
+  "paramLink": {
+    "waitingFrom": "Parámetros de {{source}} en espera ({{count}}). Conecta un vehículo para revisarlos.",
+    "waiting": "Parámetros de un enlace en espera ({{count}}). Conecta un vehículo para revisarlos.",
+    "dismiss": "Descartar",
+    "note": "De {{source}}",
+    "skipped": "No ofrecidos desde el enlace: {{names}}",
+    "failed": "No se pudo revisar el enlace: {{reason}}",
+    "whyProtected": "protegido",
+    "whyUnknown": "no existe en este vehículo",
+    "whyReadOnly": "solo lectura",
+    "whyArmed": "desarma primero",
+    "whyNotLoaded": "parámetros no cargados",
+    "whyInvalid": "no válido"
   }
 }

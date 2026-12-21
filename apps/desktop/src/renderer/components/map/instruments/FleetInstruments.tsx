@@ -17,6 +17,7 @@ import { GAUGE_COLORS } from './RoundGauge';
 import { FillBehind, gaugeTint } from './ReadoutPrimitives';
 import { Card, mono, useNow } from './SensorInstruments';
 import { HEARTBEAT_STALE_MS } from './useLinkUp';
+import { useInDock } from './dock-context';
 import { separationPairs, separationTone, nearestNeighbour, type SeparationTone } from './fleet-separation';
 
 const LINK_LOST_MS = 10_000;
@@ -198,30 +199,6 @@ function BatteryRow({ v }: { v: FleetVehicle }): JSX.Element {
       <span className={`${mono} w-7 text-right text-[10px] font-semibold`} style={{ color: tone }}>{pct === null ? '--' : Math.round(pct)}</span>
       <span className={`${mono} w-9 text-right text-[9px]`} style={{ color: GAUGE_COLORS.textDim }}>{voltage ? `${voltage.toFixed(1)}V` : ''}</span>
     </div>
-  );
-}
-
-export function FleetBatteryInstrument(): JSX.Element {
-  const { t } = useTranslation();
-  const vehicles = useFleetVehicles();
-  const label = t('map:fleetInstruments.battery');
-  if (vehicles.length < 2) return <NoFleet label={label} width={200} />;
-  // Weakest first: the lowest pack decides when the fleet comes home.
-  const sorted = [...vehicles].sort((a, b) => (knownPct(a) ?? 101) - (knownPct(b) ?? 101));
-  const weakest = sorted[0]!;
-  const weakestPct = knownPct(weakest);
-  return (
-    <Card
-      label={label}
-      width={200}
-      right={weakestPct !== null
-        ? <span className={`${mono} text-[8.5px] font-bold`} style={{ color: batteryTone(weakestPct) }}>{t('map:fleetInstruments.lowest', { label: weakest.label })}</span>
-        : undefined}
-    >
-      <div className="flex flex-col gap-1">
-        {sorted.map((v) => <BatteryRow key={v.key} v={v} />)}
-      </div>
-    </Card>
   );
 }
 
@@ -423,39 +400,6 @@ export function FleetMatrixCompact(): JSX.Element {
   );
 }
 
-export function FleetBatteryCompact(): JSX.Element {
-  const { t } = useTranslation();
-  const vehicles = useFleetVehicles();
-  const label = t('map:fleetInstruments.battery');
-  if (vehicles.length < 2) return <NoFleet label={label} width={170} />;
-  const sorted = [...vehicles].sort((a, b) => a.sysid - b.sysid);
-  const weakest = [...vehicles].sort((a, b) => (knownPct(a) ?? 101) - (knownPct(b) ?? 101))[0]!;
-  const weakestPct = knownPct(weakest);
-  return (
-    <Card
-      label={label}
-      width={170}
-      right={weakestPct !== null
-        ? <span className={`${mono} text-[8.5px] font-bold`} style={{ color: batteryTone(weakestPct) }}>{t('map:fleetInstruments.lowestPct', { label: weakest.label, pct: Math.round(weakestPct) })}</span>
-        : undefined}
-    >
-      <div className="flex items-end gap-[3px]" style={{ height: 34 }}>
-        {sorted.map((v) => {
-          const pct = knownPct(v);
-          return (
-            <div key={v.key} className="flex-1 flex flex-col items-center gap-0.5" data-tip={`${v.label} ${pct === null ? '--' : Math.round(pct)}%`}>
-              <div className="w-full rounded-sm" style={{ height: 24, background: GAUGE_COLORS.bezel, position: 'relative', overflow: 'hidden' }}>
-                <div className="absolute bottom-0 left-0 right-0" style={{ height: `${pct ?? 0}%`, background: batteryTone(pct) }} />
-              </div>
-              <span className={`${mono} text-[7.5px]`} style={{ color: GAUGE_COLORS.textDim }}>{v.sysid}</span>
-            </div>
-          );
-        })}
-      </div>
-    </Card>
-  );
-}
-
 export function FleetSeparationCompact(): JSX.Element {
   const { t } = useTranslation();
   const { vehicles, minM, mine, worstAlert, unit, fmt } = useSeparationState();
@@ -482,13 +426,19 @@ export function FleetOpsCompact(): JSX.Element {
   const { t } = useTranslation();
   const { vehicles } = useFormationControl();
   const label = t('fleet:draggableFleetActions.title');
+  const inDock = useInDock();
   if (vehicles.length < 2) return <NoFleet label={label} width={210} />;
   return (
-    <Card label={label} width={210}>
-      <div className="-mx-3 -mb-2.5">
-        <FleetCoordination compact />
-        <FleetGroupActions />
+    <div
+      className={`flex flex-col select-none overflow-hidden ${inDock ? '' : 'rounded-lg shadow-xl'}`}
+      style={inDock ? { width: '100%', minWidth: 230 } : { width: 260, background: GAUGE_COLORS.face, border: `1.5px solid ${GAUGE_COLORS.bezelEdge}` }}
+    >
+      <div className={`flex items-center h-6 pl-3 pt-1 ${inDock ? 'pr-7' : 'pr-3'}`}>
+        <span className={`${mono} text-[9px] font-semibold uppercase tracking-[0.12em]`} style={{ color: GAUGE_COLORS.textDim }}>{label}</span>
       </div>
-    </Card>
+      <FleetCoordination compact />
+      <FleetGroupActions />
+    </div>
   );
 }
+

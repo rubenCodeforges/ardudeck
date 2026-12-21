@@ -186,10 +186,10 @@ describe('surveyToMissionItems', () => {
       expect(disarmBefore).toBe(true);
     });
 
-    it('on but corridor pattern: not bracketed (single trigger)', () => {
+    it('on with corridor pattern: bracketed per strip, like grid', () => {
       const items = surveyToMissionItems(twoLineResult(), { ...makeConfig('relative'), pattern: 'corridor', cameraOffOutside: true });
       const on = items.filter((i) => i.command === MAV_CMD.DO_SET_CAM_TRIGG_DIST && i.param1 > 0);
-      expect(on).toHaveLength(1);
+      expect(on).toHaveLength(2);
     });
   });
 });

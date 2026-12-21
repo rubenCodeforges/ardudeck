@@ -80,6 +80,8 @@ interface ParameterStore {
   fileSkippedParams: Array<{ id: string; value: number }>;
   fileTotalCount: number;
   fileVehicleType: string | null;
+  /** Where a proposal came from (e.g. a web page's "Apply in ArduDeck" link), shown in the review dialog. */
+  proposalSource: string | null;
   isApplyingFileParams: boolean;
   applyProgress: { applied: number; total: number } | null;
 
@@ -265,6 +267,7 @@ export const useParameterStore = create<ParameterStore>((set, get) => ({
   fileSkippedParams: [],
   fileTotalCount: 0,
   fileVehicleType: null,
+  proposalSource: null,
   isApplyingFileParams: false,
   applyProgress: null,
   fileApplyResult: null,

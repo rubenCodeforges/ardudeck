@@ -13,10 +13,11 @@ import { describe, it, expect, vi, beforeAll, beforeEach, afterAll } from 'vites
 import { mkdtemp, writeFile, readFile, chmod, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import type { ChildProcess, SpawnOptions } from 'node:child_process';
 
 const tmp = await mkdtemp(path.join(tmpdir(), 'sitl-relaunch-'));
 const ARGV_LOG = path.join(tmp, 'argv.log');
-const FAKE_BIN = path.join(tmp, 'arducopter');
+const FAKE_BIN = path.join(tmp, process.platform === 'win32' ? 'arducopter.cjs' : 'arducopter');
 
 vi.mock('electron', () => ({
   app: { getPath: () => tmp },
@@ -51,10 +52,30 @@ vi.mock('../sim/sim-engine-process.js', () => ({
 // this machine, which during development is the developer's own live SITL.
 vi.mock('node:child_process', async (importOriginal) => {
   const actual = await importOriginal<typeof import('node:child_process')>();
+  const fixtures = new Map<string, ChildProcess>();
   return {
     ...actual,
     default: actual,
-    execFile: (_file: unknown, _args: unknown, cb: (e: Error) => void) => {
+    // On Windows run just the stand-in via Node, preserving the real
+    // child lifecycle and every simulator argument without a POSIX shell.
+    spawn: (cmd: string, args: string[], opts: SpawnOptions) => {
+      if (process.platform !== 'win32' || cmd !== FAKE_BIN) return actual.spawn(cmd, args, opts);
+      const child = actual.spawn(process.execPath, [cmd, ...args], opts);
+      if (child.pid === undefined) return child;
+      const pid = String(child.pid);
+      fixtures.set(pid, child);
+      child.once('exit', () => fixtures.delete(pid));
+      return child;
+    },
+    execFile: (file: string, args: string[], cb: (e: Error | null) => void) => {
+      // Never inspect ports or kill unrelated processes. Permit Windows
+      // termination only for an active child created by the fixture above.
+      const child = file === 'taskkill' && args[0] === '/PID' && args[1] && fixtures.get(args[1]);
+      if (child) {
+        child.kill();
+        cb(null);
+        return;
+      }
       cb(new Error('lsof disabled in test'));
     },
   };
@@ -112,7 +133,17 @@ const FAKE_BIN_SCRIPT = `#!/bin/sh
 exec sleep 300
 `;
 
+const WINDOWS_FAKE_BIN_SCRIPT = `
+const lines = ['--- PID ' + process.pid, ...process.argv.slice(2).map(a => 'ARG ' + a), ''];
+require('node:fs').appendFileSync(${JSON.stringify(ARGV_LOG)}, lines.join('\\n'));
+setTimeout(() => {}, 300000);
+`;
+
 async function installFakeBin(): Promise<void> {
+  if (process.platform === 'win32') {
+    await writeFile(FAKE_BIN, WINDOWS_FAKE_BIN_SCRIPT, 'utf-8');
+    return;
+  }
   await writeFile(FAKE_BIN, FAKE_BIN_SCRIPT, 'utf-8');
   await chmod(FAKE_BIN, 0o755);
 }

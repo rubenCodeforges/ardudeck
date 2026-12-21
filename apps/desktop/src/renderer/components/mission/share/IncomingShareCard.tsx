@@ -139,7 +139,7 @@ export function IncomingShareCard(): JSX.Element | null {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
+          <div className={`grid gap-2.5 ${pkg.guides?.length ? 'grid-cols-4' : 'grid-cols-3'}`}>
             <div className="p-3 rounded-lg border border-subtle">
               <div className="text-[11px] text-content-tertiary">{t('mission:missionShare.waypoints')}</div>
               <div className="text-lg font-semibold text-content">{pkg.mission.items.length}</div>
@@ -155,6 +155,13 @@ export function IncomingShareCard(): JSX.Element | null {
               <div className="text-lg font-semibold text-content">{formatDurationSec(times.theirs)}</div>
               <div className="text-xs text-content-secondary">{t('mission:missionShare.wasTime', { time: formatDurationSec(times.mine) })}</div>
             </div>
+            {pkg.guides && pkg.guides.length > 0 && (
+              <div className="p-3 rounded-lg border border-subtle">
+                <div className="text-[11px] text-content-tertiary">{t('mission:missionShare.guides')}</div>
+                <div className="text-lg font-semibold text-content">{pkg.guides.length}</div>
+                <div className="text-xs text-content-secondary">{t('mission:missionShare.guidesReplace')}</div>
+              </div>
+            )}
           </div>
 
           <RoutePreview mine={mine} theirs={pkg.mission.items} />

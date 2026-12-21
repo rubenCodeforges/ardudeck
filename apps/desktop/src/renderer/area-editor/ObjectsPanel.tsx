@@ -108,8 +108,7 @@ export function ObjectsPanel(): JSX.Element {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <div className="flex-shrink-0 px-4 py-3 border-b border-subtle flex items-center justify-between">
-        <p className="text-xs font-semibold text-content">{t('area-editor:objectsPanel.title')}</p>
+      <div className="flex-shrink-0 px-4 py-2 border-b border-subtle flex items-center justify-end">
         <div className="flex items-center gap-2">
           {objects.length > 0 && (
             // Ticked objects go first; with nothing ticked it clears the lot.
@@ -138,7 +137,7 @@ export function ObjectsPanel(): JSX.Element {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto py-1">
+      <div className="flex-1 min-h-[76px] overflow-y-auto py-1">
         {objects.length === 0 ? (
           <p className="text-xs text-content-tertiary px-4 py-2">{t('area-editor:objectsPanel.empty')}</p>
         ) : (
@@ -291,6 +290,7 @@ export function ObjectsPanel(): JSX.Element {
         )}
       </div>
 
+      <div className="min-h-0 overflow-y-auto">
       <HazardsSection />
 
       {(() => {
@@ -413,6 +413,7 @@ export function ObjectsPanel(): JSX.Element {
           </div>
         );
       })()}
+      </div>
 
       {colorId && colorPos &&
         createPortal(

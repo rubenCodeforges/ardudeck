@@ -5,6 +5,7 @@
 
 import type { MissionItem } from './mission-types';
 import type { Group } from './mission-group-types';
+import type { MapGuide } from './guide-types';
 
 /**
  * Current mission file format version.
@@ -66,6 +67,8 @@ export interface StoredMission extends MissionSummary {
   groups: Group[];
   items: MissionItem[];
   homePosition: { lat: number; lon: number; alt: number } | null;
+  /** Guides and markers that belong to this plan. Absent in files saved before guides were. */
+  guides?: MapGuide[];
 }
 
 // =============================================================================
@@ -115,6 +118,7 @@ export interface SaveMissionPayload {
   groups?: Group[];
   items: MissionItem[];
   homePosition: { lat: number; lon: number; alt: number } | null;
+  guides?: MapGuide[];
   existingId?: string; // If set, update existing mission
 }
 

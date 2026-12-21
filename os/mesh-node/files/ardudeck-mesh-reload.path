@@ -1,0 +1,9 @@
+[Unit]
+Description=ArduDeck Mesh: watch mesh.txt edited through ArduDeck
+
+[Path]
+PathChanged=/home/ardudeck/.ardudeck-agent/mesh.txt
+Unit=ardudeck-mesh-reload.service
+
+[Install]
+WantedBy=multi-user.target

@@ -127,7 +127,8 @@
     "needsThreePoints": "Bir geofence için en az üç nokta gerekir",
     "agentName": "AI ajanı",
     "agentArmed": "Araç arm durumda. Planlar yalnızca disarm iken önerilebilir.",
-    "lineSensor": "Çizgi sensörü"
+    "lineSensor": "Çizgi sensörü",
+    "nothingToChange": "Değişecek bir şey yok"
   },
   "moduleProposalDialog": {
     "addToMission": "Göreve ekle",
@@ -158,7 +159,12 @@
     "surveyPlan": "{{count}} waypoint, {{lines}} hat, yaklaşık {{minutes}} dk tarama uçuşu",
     "surveyNote": "ArduDeck uçuş hatlarını planlar. Bunları tarama panelinde ayarlayabilirsin. Sen yükleyene kadar hava aracına hiçbir şey gitmez.",
     "areaHa": "{{value}} ha",
-    "areaM2": "{{value}} m²"
+    "areaM2": "{{value}} m²",
+    "asksToChangeWorkspace": "{{from}} ArduDeck için bir değişiklik öneriyor",
+    "workspace_apply": "Uygula",
+    "workspace_save": "Kaydet",
+    "workspace_delete": "Sil",
+    "workspaceNote": "Yalnızca ArduDeck değişir. Araca hiçbir şey gönderilmez."
   },
   "production": {
     "notConnected": "Önce bir araca bağlan",
@@ -185,5 +191,81 @@
   "moduleDrawer": {
     "open": "{{title}} aç",
     "resize": "Yeniden boyutlandırmak için sürükle"
+  },
+  "workspaceProposal": {
+    "show": "Göster",
+    "hide": "Gizle",
+    "variant": "Varyant {{v}}",
+    "size": "Boyut {{v}}",
+    "opacity": "Opaklık {{v}}",
+    "opacityGlobal": "Opaklık genel ayarı izler",
+    "position": "Konum {{ay}} {{ax}}",
+    "instrumentsTitle": "Göstergeler",
+    "replacesSaved": "Kayıtlı düzenin yerine geçer",
+    "saveTitle": "\"{{name}}\" düzenini kaydet",
+    "saveAndApplyTitle": "Kaydet ve \"{{name}}\" düzenine geç",
+    "applyTitle": "\"{{name}}\" düzenine geç",
+    "deleteTitle": "\"{{name}}\" düzenini sil",
+    "deleted": "Silindi",
+    "hold": "göndermek için basılı tut",
+    "created": "Yeni",
+    "actionsTitle": "Eylem düğmeleri",
+    "momentary": "anlık",
+    "undock": "Haritaya ayır",
+    "dockWith": "{{name}} ile birleştir",
+    "startAt": "{{p}} ile başlar"
+  },
+  "cargoSuggestion": {
+    "eyebrow": "Hangar'da Mevcut",
+    "dismiss": "Kapat",
+    "install": "Cargo Yükle",
+    "retry": "Tekrar dene",
+    "installedOpen": "Yüklendi · Cargo Bay'i Aç",
+    "installFailed": "Yükleme başarısız. Cargo Bay üzerinden de yükleyebilirsiniz.",
+    "dontSuggest": "Cargo önerme",
+    "dontSuggestDesc": "Tek seferlik genel Hangar Cargo önerilerini kapat (arm veya uçuş sırasında asla gösterilmez)",
+    "resetDismissed": "Kapatılan önerileri sıfırla ({{count}})",
+    "triggers": {
+      "boatFrame": {
+        "title": "Sonar Kargo",
+        "blurb": "BlueOS, UDP veya USB seri uzerinden Blue Robotics Ping ya da KOGGER 2D iskandil ile tekneler icin canli ekogram, harita derinlik izi ve CSV disa aktarimi."
+      },
+      "chinaMap": {
+        "title": "Tianditu Haritalari Kargo",
+        "blurb": "Google ve OSM karolarinin yuklenmedigi Cin anakarasi icin etiketli Tianditu uydu, sokak ve arazi haritalari."
+      },
+      "weatherBriefing": {
+        "title": "Ucus Oncesi Hava Durumu Brifingi",
+        "blurb": "Ruzgar gulu, NOAA jeomanyetik Kp firtina kontrolu ve cevrimdisi World Magnetic Model ile GO/CAUTION/NO-GO tahmini."
+      },
+      "gridCoords": {
+        "title": "MGRS Koordinat Kargo",
+        "blurb": "ArduDeck genelinde MGRS ve UTM konumlari gosterin, girin ve paylasin; etiketli harita izgarasi ve referansa atlama ile."
+      },
+      "luaScripts": {
+        "title": "Lua Grafik Duzenleyici",
+        "blurb": "Telemetri, parametreler, RC ve zamanlayicilar icin bloklari baglayarak ArduPilot Lua betikleri olusturun ve dogrudan FCye kopyalayin."
+      },
+      "secondMission": {
+        "title": "Gorev Kutuphanesi Kargo",
+        "blurb": "Kayitli gorev planlarini harita onizlemeleri, bozulmayan tarama gruplari, ekli ucus kayitlari ve tek tikla yukleme ile duzenleyin."
+      },
+      "secondVehicle": {
+        "title": "Fleet Vault Kargo",
+        "blurb": "Birden fazla arac icin gecmis, fark karsilastirma, geri yukleme ve istege bagli bulut esitleme ile surumlu parametre ve gorev anlik goruntuleri."
+      },
+      "geofenceDrawn": {
+        "title": "Operasyonel Hacimler Kargo",
+        "blurb": "Hava araci degerlerinden ucus cografyasi, acil durum hacmi ve yer risk tamponunu 3B uyarilar ve KML disa aktarimiyla hesaplayin."
+      },
+      "logAnalyzer": {
+        "title": "Claude Advisor Kargo",
+        "blurb": "Kendi API anahtarinizla salt okunur yapay zeka danismani: telemetri ve parametre sorularini yanitlar, ucus sonrasi log saglik raporu yazar."
+      },
+      "uavDevCan": {
+        "title": "UAV-DEV Donanim Kargo",
+        "blurb": "UAV-DEV donanimlari icin resmi urun adlari, belge baglantilari ve ozel DroneCAN Durum LED ayar karti."
+      }
+    }
   }
 }

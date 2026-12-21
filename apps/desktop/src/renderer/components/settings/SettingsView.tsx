@@ -13,7 +13,9 @@ import { TrafficSettingsCard } from './TrafficSettingsCard';
 import { GroupShapeCard } from './GroupShapeCard';
 import { useSettingsStore, type VehicleProfile, type VehicleType, type ExperienceLevel, type UiVisibility } from '../../stores/settings-store';
 import { useMapKeysStore } from '../../stores/map-keys-store';
-import { CARTO_KEY_SERVICE } from '../../../shared/map-layers';
+import { useCameraStore } from '../../stores/camera-store';
+import { CARTO_KEY_SERVICE, GOOGLE_3D_TILES_KEY_SERVICE } from '../../../shared/map-layers';
+import { isValidCustomTilesUrl } from '../camera/svt/svt-3d-tiles-sources';
 import { useTerrainStatusStore } from '../../stores/terrain-status-store';
 import { useRenderGovernor } from '../../perf/render-governor';
 import { useParameterStore } from '../../stores/parameter-store';
@@ -38,7 +40,8 @@ import { inferProfileFromParams } from '../../lib/vehicle-templates/import';
 import { saveParmToFile } from '../../lib/vehicle-templates/export-parm';
 import { getTemplate, defaultTemplateForType } from '../../lib/vehicle-templates/registry';
 import { SupportedBy } from './SupportedBy';
-import { Download, ArrowRight, Gauge, SlidersHorizontal, Map as MapIcon, FlaskConical, Info, type LucideIcon } from 'lucide-react';
+import { Download, ArrowRight, Gauge, SlidersHorizontal, Map as MapIcon, FlaskConical, Info, Gamepad2, type LucideIcon } from 'lucide-react';
+import { InputView } from '../input/InputView';
 import { isWeatherBriefingAvailable, ADVISOR_CARGO_SLUG, useCargoEnabled } from '../../modules/capabilities';
 import type { VehicleTemplate } from '../../lib/vehicle-templates/types';
 import {
@@ -1130,12 +1133,13 @@ function ArduPilotFlightStats() {
 /**
  * Settings View - App-level configuration with cool visualizations
  */
-type SettingsCategoryId = 'vehicle' | 'configuration' | 'maps' | 'advanced' | 'about';
+type SettingsCategoryId = 'vehicle' | 'configuration' | 'maps' | 'input' | 'advanced' | 'about';
 
 const SETTINGS_CATEGORIES: { id: SettingsCategoryId; labelKey: string; icon: LucideIcon }[] = [
   { id: 'vehicle', labelKey: 'settings:settingsView.category.vehicle', icon: Gauge },
   { id: 'configuration', labelKey: 'settings:settingsView.category.configuration', icon: SlidersHorizontal },
   { id: 'maps', labelKey: 'settings:settingsView.category.maps', icon: MapIcon },
+  { id: 'input', labelKey: 'settings:settingsView.category.input', icon: Gamepad2 },
   { id: 'advanced', labelKey: 'settings:settingsView.category.advanced', icon: FlaskConical },
   { id: 'about', labelKey: 'settings:settingsView.category.about', icon: Info },
 ];
@@ -1147,6 +1151,7 @@ const CATEGORY_COLORS: Record<SettingsCategoryId, { active: string; icon: string
   vehicle:       { active: 'bg-blue-500/20 text-blue-400 border-blue-500/30',        icon: 'text-blue-400' },
   configuration: { active: 'bg-purple-500/20 text-purple-400 border-purple-500/30',  icon: 'text-purple-400' },
   maps:          { active: 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30', icon: 'text-emerald-400' },
+  input:         { active: 'bg-amber-500/20 text-amber-400 border-amber-500/30',     icon: 'text-amber-400' },
   advanced:      { active: 'bg-orange-500/20 text-orange-400 border-orange-500/30',   icon: 'text-orange-400' },
   about:         { active: 'bg-cyan-500/20 text-cyan-400 border-cyan-500/30',         icon: 'text-cyan-400' },
 };
@@ -1180,12 +1185,35 @@ export function SettingsView() {
   const [selectedCategory, setSelectedCategory] = useState<SettingsCategoryId>('vehicle');
   useEffect(() => {
     if (!scrollTarget) return;
-    // A caller can deep-link straight to a settings tab by passing its category
-    // id as the scroll target (the header version label jumps to About).
-    if (SETTINGS_CATEGORIES.some((c) => c.id === scrollTarget)) {
-      setSelectedCategory(scrollTarget as SettingsCategoryId);
-      useNavigationStore.getState().clearScrollTarget();
-      return;
+    // Supports either a plain tab id ("maps"), a tab + element id ("maps:svt-3d-tiles"),
+    // or a plain element id in the current tab.
+    const colon = scrollTarget.indexOf(':');
+    const tabPart = colon > 0 ? scrollTarget.slice(0, colon) : scrollTarget;
+    const elemId = colon > 0 ? scrollTarget.slice(colon + 1) : scrollTarget;
+    if (SETTINGS_CATEGORIES.some((c) => c.id === tabPart)) {
+      setSelectedCategory(tabPart as SettingsCategoryId);
+      if (colon < 0) {
+        useNavigationStore.getState().clearScrollTarget();
+        return;
+      }
+      let highlightTimer: ReturnType<typeof setTimeout> | undefined;
+      let raf2 = 0;
+      const raf1 = requestAnimationFrame(() => {
+        raf2 = requestAnimationFrame(() => {
+          const el = document.getElementById(elemId);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('ring-2', 'ring-blue-500/60');
+            highlightTimer = setTimeout(() => el.classList.remove('ring-2', 'ring-blue-500/60'), 1800);
+          }
+          useNavigationStore.getState().clearScrollTarget();
+        });
+      });
+      return () => {
+        cancelAnimationFrame(raf1);
+        cancelAnimationFrame(raf2);
+        if (highlightTimer) clearTimeout(highlightTimer);
+      };
     }
     const el = document.getElementById(scrollTarget);
     if (el) {
@@ -1368,11 +1396,14 @@ export function SettingsView() {
     setMissionErrors(prev => ({ ...prev, [field]: null }));
   };
 
+  // The controller drawing needs the room.
+  const pageWidth = selectedCategory === 'input' ? 'max-w-[1560px]' : 'max-w-6xl';
+
   return (
     <div className="h-full flex flex-col bg-surface-input">
       {/* Header */}
       <div className="shrink-0 px-6 pt-6 pb-4">
-        <div className="max-w-6xl mx-auto">
+        <div className={`${pageWidth} mx-auto`}>
           <h1 className="text-2xl font-semibold text-content">{t('settings:settingsView.header.title')}</h1>
           <p className="text-content-secondary text-sm mt-1">
             {t('settings:settingsView.header.subtitle')}
@@ -1382,7 +1413,7 @@ export function SettingsView() {
 
       {/* Category tabs */}
       <div className="shrink-0 px-4 py-2 border-b border-subtle bg-surface-overlay-subtle overflow-x-auto">
-        <div {...ui('tabs')} className="max-w-6xl mx-auto flex gap-1">
+        <div {...ui('tabs')} className={`${pageWidth} mx-auto flex gap-1`}>
           {SETTINGS_CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id;
             const Icon = cat.icon;
@@ -1408,7 +1439,7 @@ export function SettingsView() {
 
       {/* Scrollable content */}
       <div className="flex-1 overflow-auto">
-        <div className="max-w-6xl mx-auto p-6">
+        <div className={`${pageWidth} mx-auto p-6`}>
         {/* Profile Compatibility Warning */}
         {connectionState.isConnected && !profileCompatibility.compatible && activeVehicle && connectionState.fcVariant && (
           <ProfileCompatibilityBanner
@@ -2040,6 +2071,8 @@ export function SettingsView() {
             </div>
           </div>
 
+          <Svt3dTilesSettingsCard />
+
           <TrafficSettingsCard />
         </div>
         </>
@@ -2054,6 +2087,7 @@ export function SettingsView() {
             <VoiceVolumeSection />
             <TelemetryLogSection />
             <TrainerDetectSection />
+            <WifiVehicleSection />
             {/* SECTION: Console */}
             <ConsoleSettingsSection />
             {/* SECTION: Experimental Features (AI Flight Analysis lives here). */}
@@ -2062,6 +2096,7 @@ export function SettingsView() {
           </>
         )}
 
+        {selectedCategory === 'input' && <InputView embedded />}
         {selectedCategory === 'about' && <AboutSection />}
         </div>
       </div>
@@ -2072,7 +2107,7 @@ export function SettingsView() {
 function ApiKeyInput({ service, ns, href, linkLabel, onSaved }: {
   service: string;
   /** i18n group under settings:settingsView with label, freeAt, placeholder and configured. */
-  ns: 'openAip' | 'carto';
+  ns: 'openAip' | 'carto' | 'google3dTiles';
   href: string;
   linkLabel: string;
   onSaved?: () => void;
@@ -2127,6 +2162,124 @@ function ApiKeyInput({ service, ns, href, linkLabel, onSaved }: {
       {hasKey && !saved && (
         <p className="text-xs text-emerald-400 mt-1">{t(`settings:settingsView.${ns}.configured`)}</p>
       )}
+    </div>
+  );
+}
+
+function Svt3dTilesSettingsCard() {
+  const { t } = useTranslation();
+  const customUrl = useCameraStore((s) => s.svtCustomTilesUrl);
+  const setCustomUrl = useCameraStore((s) => s.setSvtCustomTilesUrl);
+  const customAttribution = useCameraStore((s) => s.svtCustomTilesAttribution);
+  const setCustomAttribution = useCameraStore((s) => s.setSvtCustomTilesAttribution);
+  const heightOffsetM = useCameraStore((s) => s.svt3dTilesHeightOffsetM);
+  const setHeightOffsetM = useCameraStore((s) => s.setSvt3dTilesHeightOffsetM);
+  const [urlDraft, setUrlDraft] = useState(customUrl);
+  const [attrDraft, setAttrDraft] = useState(customAttribution);
+  const [offsetDraft, setOffsetDraft] = useState(String(heightOffsetM));
+  const [savedUrl, setSavedUrl] = useState(false);
+
+  useEffect(() => setUrlDraft(customUrl), [customUrl]);
+  useEffect(() => setAttrDraft(customAttribution), [customAttribution]);
+  useEffect(() => setOffsetDraft(String(heightOffsetM)), [heightOffsetM]);
+
+  const trimmedUrl = urlDraft.trim();
+  const urlInvalid = trimmedUrl.length > 0 && !isValidCustomTilesUrl(trimmedUrl);
+
+  const handleSaveCustom = () => {
+    if (urlInvalid) return;
+    setCustomUrl(trimmedUrl);
+    setCustomAttribution(attrDraft.trim());
+    const parsedOffset = parseFloat(offsetDraft);
+    setHeightOffsetM(Number.isFinite(parsedOffset) ? parsedOffset : 0);
+    setSavedUrl(true);
+    setTimeout(() => setSavedUrl(false), 2000);
+  };
+
+  return (
+    <div id="svt-3d-tiles" className="bg-surface rounded-xl border border-subtle p-5 mt-4 transition-shadow">
+      <div className="flex items-center gap-3 mb-4">
+        <div className="w-8 h-8 rounded-lg bg-sky-500/10 flex items-center justify-center">
+          <svg className="w-4 h-4 text-sky-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z" />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+          </svg>
+        </div>
+        <div>
+          <h3 className="text-sm font-medium text-content">{t('settings:settingsView.tiles3d.title')}</h3>
+          <p className="text-xs text-content-secondary">{t('settings:settingsView.tiles3d.hint')}</p>
+        </div>
+      </div>
+
+      <ApiKeyInput
+        service={GOOGLE_3D_TILES_KEY_SERVICE}
+        ns="google3dTiles"
+        href="https://developers.google.com/maps/documentation/tile/3d-tiles"
+        linkLabel="developers.google.com"
+        onSaved={() => void useMapKeysStore.getState().refresh()}
+      />
+
+      <div className="mt-4 pt-4 border-t border-subtle space-y-3">
+        <div>
+          <label className="block text-xs text-content-secondary mb-1.5">
+            {t('settings:settingsView.tiles3d.customUrlLabel')}
+          </label>
+          <div className="flex gap-2">
+            <input
+              type="url"
+              value={urlDraft}
+              onChange={(e) => { setUrlDraft(e.target.value); setSavedUrl(false); }}
+              placeholder={t('settings:settingsView.tiles3d.customUrlPlaceholder')}
+              className={`flex-1 px-3 py-1.5 bg-surface-input border rounded-lg text-sm text-content placeholder-content-tertiary focus:outline-none ${
+                urlInvalid ? 'border-red-500/70 focus:border-red-500' : 'border-border focus:border-blue-500'
+              }`}
+            />
+            <button
+              {...ui('button', { variant: 'primary' })}
+              onClick={handleSaveCustom}
+              disabled={urlInvalid}
+              className="px-3 py-1.5 text-xs bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-lg transition-colors"
+            >
+              {savedUrl ? t('common:saved') : t('common:save')}
+            </button>
+          </div>
+          {urlInvalid && (
+            <p className="text-xs text-red-400 mt-1">{t('settings:settingsView.tiles3d.customUrlInvalid')}</p>
+          )}
+          <p className="text-[11px] text-content-tertiary mt-1">{t('settings:settingsView.tiles3d.customUrlHint')}</p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-[1fr_140px] gap-3">
+          <div>
+            <label className="block text-xs text-content-secondary mb-1">
+              {t('settings:settingsView.tiles3d.customAttributionLabel')}
+            </label>
+            <input
+              type="text"
+              value={attrDraft}
+              onChange={(e) => { setAttrDraft(e.target.value); setSavedUrl(false); }}
+              onBlur={handleSaveCustom}
+              placeholder={t('settings:settingsView.tiles3d.customAttributionPlaceholder')}
+              className="w-full px-3 py-1.5 bg-surface-input border border-border rounded-lg text-sm text-content placeholder-content-tertiary focus:outline-none focus:border-blue-500"
+            />
+          </div>
+          <div>
+            <label className="block text-xs text-content-secondary mb-1">
+              {t('settings:settingsView.tiles3d.heightOffsetLabel')}
+            </label>
+            <input
+              type="number"
+              min={-200}
+              max={200}
+              step={0.5}
+              value={offsetDraft}
+              onChange={(e) => { setOffsetDraft(e.target.value); setSavedUrl(false); }}
+              onBlur={handleSaveCustom}
+              className="w-full px-3 py-1.5 bg-surface-input border border-border rounded-lg text-sm font-mono text-content focus:outline-none focus:border-blue-500"
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -2317,6 +2470,46 @@ function TelemetryLogSection() {
   );
 }
 
+function WifiVehicleSection() {
+  const { t } = useTranslation();
+  const offer = useSettingsStore((s) => s.offerWifiVehicle);
+  const setOffer = useSettingsStore((s) => s.setOfferWifiVehicle);
+  const auto = useSettingsStore((s) => s.autoConnectWifiVehicle);
+  const setAuto = useSettingsStore((s) => s.setAutoConnectWifiVehicle);
+  const rows = [
+    { key: 'offer', on: offer, set: setOffer, disabled: false },
+    { key: 'auto', on: auto && offer, set: setAuto, disabled: !offer },
+  ] as const;
+
+  return (
+    <div className="mt-8">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="w-1.5 h-5 bg-sky-500 rounded-full" />
+        <h2 className="text-sm font-medium text-content uppercase tracking-wider">{t('settings:settingsView.wifiVehicle.title')}</h2>
+      </div>
+      <section className="bg-gradient-to-br from-surface to-surface-base rounded-xl border border-subtle p-5 space-y-2">
+        {rows.map((row) => (
+          <div key={row.key} className={`flex items-center justify-between bg-surface-input rounded-lg p-3 ${row.disabled ? 'opacity-50' : ''}`}>
+            <div className="flex-1 mr-3">
+              <div className="text-sm text-content font-medium">{t(`settings:settingsView.wifiVehicle.${row.key}`)}</div>
+              <div className="text-xs text-content-secondary mt-0.5">{t(`settings:settingsView.wifiVehicle.${row.key}Hint`)}</div>
+            </div>
+            <button
+              onClick={() => row.set(!row.on)}
+              disabled={row.disabled}
+              data-testid={`settings-wifi-vehicle-${row.key}`}
+              className={`w-9 h-5 rounded-full transition-colors relative flex-shrink-0 ${row.on ? 'bg-blue-600' : 'bg-surface-inset'}`}
+            >
+              <div className={`w-4 h-4 rounded-full bg-white border border-strong shadow-sm absolute top-0.5 transition-all ${row.on ? 'left-[18px]' : 'left-0.5'}`} />
+            </button>
+          </div>
+        ))}
+        <div className="text-xs text-content-tertiary px-1">{t('settings:settingsView.wifiVehicle.note')}</div>
+      </section>
+    </div>
+  );
+}
+
 function TrainerDetectSection() {
   const { t } = useTranslation();
   const offer = useSettingsStore((s) => s.offerTrainerConnect);
@@ -2434,7 +2627,7 @@ function AiAnalysisSection() {
   if (!advisorEnabled) return null;
 
   return (
-    <div className="mt-8">
+    <div id="settings-ai-analysis" className="mt-8">
       <div className="flex items-center gap-2 mb-4">
         <div className="w-1.5 h-5 bg-purple-500 rounded-full" />
         <h2 className="text-sm font-medium text-content uppercase tracking-wider">{t('settings:settingsView.ai.title')}</h2>

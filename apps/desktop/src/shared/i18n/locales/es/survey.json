@@ -127,7 +127,7 @@
       "plane": "Avión",
       "planeDesc": "Ala fija: las franjas llevan sobrepaso y giros tipo hipódromo en las curvas cerradas"
     },
-    "corridorOvershootHint": "Vuela esta distancia más allá del final de cada franja antes de girar, para que el giro ocurra fuera de la línea cartografiada. Los cruces se dejan como están. También fija el tamaño de los waypoints de giro de abajo.",
+    "corridorOvershootHint": "Vuela esta distancia más allá del final de cada franja antes de girar, para que el giro quede fuera de la línea cartografiada. Las uniones no se tocan. Con aproximación no se añade antes de la primera línea, y la última línea termina con la extensión de salida.",
     "corridorWidthM": "Ancho del corredor (m)",
     "crosshatchOffsetHint": "La pasada perpendicular vuela a {{altitude}} (+{{offset}}%) para mejor fotogrametría.",
     "crosshatchSameAlt": "Ambas pasadas a la misma altitud. Súbela para volar la segunda pasada más alto.",
@@ -296,7 +296,13 @@
     "tieLinesOff": "Desactivado. Los surveys con magnetómetro suelen añadir una cada 5 a 10 líneas.",
     "surveyNamePrefix": "Survey",
     "sectionWord": "Sección",
-    "flightWord": "Vuelo"
+    "flightWord": "Vuelo",
+    "exitExtension": "Extensión de salida",
+    "exitExtensionHint": "Cuánto sigue recto el avión después de la última línea. 0 termina el levantamiento en la línea.",
+    "turnLoopDistance": "Distancia del bucle",
+    "turnLoopUseParams": "Usar P2 y P3 en lugar de un circuito dibujado",
+    "turnLoopUseParamsHint": "El codo recibe la distancia del bucle como distancia de paso (P3) y el siguiente punto como radio de aceptación (P2): el avión sobrepasa el codo y gira antes. Solo ArduPlane, máximo {{max}} m.",
+    "turnLoopDistanceHint": "Cuánto se extiende cada bucle de giro más allá de una curva cerrada antes de que el avión vuelva."
   },
   "surveyMapOverlay": {
     "clickToAddControlPoint": "Haz clic para añadir un punto de control",

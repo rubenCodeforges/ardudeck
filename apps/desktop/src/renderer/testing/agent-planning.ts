@@ -10,7 +10,7 @@ import { summariseFence } from '../modules/module-fence-write';
 import { ALL_CAMERA_PRESETS } from '../components/survey/camera-presets';
 import { polygonArea } from '../components/survey/geo-math';
 import { calculateAltitudeForGSD, estimateBatteryCount } from '../components/survey/survey-stats';
-import type { SurveyConfig, SurveyPattern } from '../components/survey/survey-types';
+import { WAYPOINT_NAV_MAX_M, type SurveyConfig, type SurveyPattern } from '../components/survey/survey-types';
 import { listSurveyGenerators, generatorDisplayName, generatorDescription, getSurveyGenerator } from '../components/survey/generator-registry';
 import { splitLargestSurveyIntoFlights, switchSurveysToFcTerrain, enableSdMissionStorage } from '../components/mission/mission-fit-actions';
 import { MAV_CMD, commandHasLocation, hasValidCoordinates, mavFrameToAltFrame } from '../../shared/mission-types';
@@ -35,7 +35,7 @@ const ADVANCED_KEYS = [
   'altitudeReference', 'margin', 'overshoot', 'leadIn', 'cameraOffOutside', 'tieLineEvery', 'gridMode',
   'groundPattern', 'spiralDirection', 'perimeterPasses', 'crossGridAltitudeOffset', 'corridorStrips',
   'corridorSectionLengthM', 'corridorMode', 'corridorSideOffset', 'corridorMargin', 'corridorBranchStrips',
-  'maxTurnAngle', 'airframe', 'launch', 'start', 'finish', 'stripOrder', 'flipLegs', 'invertPath',
+  'maxTurnAngle', 'turnLoopDistance', 'turnLoopUseParams', 'exitExtension', 'airframe', 'launch', 'start', 'finish', 'stripOrder', 'flipLegs', 'invertPath',
   'panoramaSide', 'panoramaStandoff',
 ] as const;
 
@@ -229,6 +229,19 @@ export async function agentProposeSurvey(params: {
   for (const [k, v] of Object.entries(params.advanced ?? {})) {
     if (!(ADVANCED_KEYS as readonly string[]).includes(k)) return { ok: false, reason: `unknown advanced setting ${k}`, advancedKeys: ADVANCED_KEYS };
     (override as Record<string, unknown>)[k] = v;
+  }
+  for (const k of ['turnLoopDistance', 'exitExtension'] as const) {
+    if (override[k] !== undefined && !Number.isFinite(override[k])) return { ok: false, reason: `${k} must be a number of metres` };
+  }
+  if (override.turnLoopUseParams !== undefined && typeof override.turnLoopUseParams !== 'boolean') {
+    return { ok: false, reason: 'turnLoopUseParams must be true or false' };
+  }
+  // Same limits as the survey panel.
+  if (override.exitExtension !== undefined) override.exitExtension = Math.max(0, Math.round(override.exitExtension));
+  if (override.turnLoopDistance !== undefined || override.turnLoopUseParams) {
+    const loop = override.turnLoopDistance ?? base.turnLoopDistance ?? override.overshoot ?? base.overshoot;
+    const max = override.turnLoopUseParams ?? base.turnLoopUseParams ? WAYPOINT_NAV_MAX_M : Infinity;
+    override.turnLoopDistance = Math.min(max, Math.max(10, Math.round(loop)));
   }
   if (params.camera) {
     const cam = ALL_CAMERA_PRESETS.find((c) => c.name.toLowerCase() === params.camera!.toLowerCase());

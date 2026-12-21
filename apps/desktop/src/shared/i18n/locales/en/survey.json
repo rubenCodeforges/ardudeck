@@ -127,7 +127,7 @@
       "plane": "Plane",
       "planeDesc": "Fixed wing: strips get overshoot and racetrack turns at sharp bends"
     },
-    "corridorOvershootHint": "Flies this far past each strip end before turning, so the turn happens off the mapped line. Junctions are left alone. It also sets the size of the turn waypoints below.",
+    "corridorOvershootHint": "Flies this far past each strip end before turning, so the turn happens off the mapped line. Junctions are left alone. With a lead-in it is not added before the first line, and the last line ends with the exit extension.",
     "corridorWidthM": "Corridor width (m)",
     "crosshatchOffsetHint": "Perpendicular pass flies {{altitude}} (+{{offset}}%) for better photogrammetry.",
     "crosshatchSameAlt": "Both passes at the same altitude. Raise to fly the second pass higher.",
@@ -296,7 +296,13 @@
     "tieLinesOff": "Off. Magnetometer surveys usually add one every 5 to 10 lines.",
     "surveyNamePrefix": "Survey",
     "sectionWord": "Section",
-    "flightWord": "Flight"
+    "flightWord": "Flight",
+    "exitExtension": "Exit extension",
+    "exitExtensionHint": "How far the aircraft flies straight on after the last line. 0 ends the survey on the line.",
+    "turnLoopDistance": "Loop distance",
+    "turnLoopUseParams": "Use P2 & P3 instead of a drawn racetrack",
+    "turnLoopUseParamsHint": "The bend gets the loop distance as pass-by distance (P3) and the next waypoint as acceptance radius (P2), so the plane flies past the bend and turns early. ArduPlane only, at most {{max}} m.",
+    "turnLoopDistanceHint": "How far each racetrack loop runs past a sharp bend before the plane turns back."
   },
   "surveyMapOverlay": {
     "clickToAddControlPoint": "Click to add a control point",

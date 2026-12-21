@@ -228,7 +228,10 @@
       "steering": "Steering",
       "throttleLeft": "Throttle left",
       "throttleRight": "Throttle right",
-      "omniMotor": "Motor {{n}}"
+      "omniMotor": "Motor {{n}}",
+      "elevatorsY": "升降舵（Y 線）",
+      "elevatorLeft": "升降舵，左",
+      "elevatorRight": "升降舵，右"
     },
     "test": {
       "aileron": "Stick right: right aileron goes up, left goes down",
@@ -247,7 +250,9 @@
       "spoilerLeft": "Stick right: left spoiler moves",
       "spoilerRight": "Stick right: right spoiler moves",
       "groundSteering": "Yaw right: wheel steers right",
-      "landingGear": "Gear switch: gear moves"
+      "landingGear": "Gear switch: gear moves",
+      "elevatorLeft": "拉桿：左升降舵向上",
+      "elevatorRight": "拉桿：右升降舵向上"
     }
   },
   "vehicle": {
@@ -474,6 +479,10 @@
       }
     },
     "subframe": {
+      "0": {
+        "label": "BlueROV1",
+        "hint": "6 thrusters"
+      },
       "1": {
         "label": "BlueROV2",
         "hint": "vectored, 6 thrusters"
@@ -485,10 +494,6 @@
       "3": {
         "label": "Vectored 6DOF 90°",
         "hint": "8 thrusters"
-      },
-      "0": {
-        "label": "BlueROV1",
-        "hint": "6 thrusters"
       },
       "4": {
         "label": "SimpleROV-3",
@@ -862,13 +867,13 @@
       "cells": "Cells",
       "capacity": "Capacity",
       "monitor": {
-        "4": {
-          "label": "Power module",
-          "hint": "voltage and current"
-        },
         "3": {
           "label": "Voltage only",
           "hint": "no current sensor"
+        },
+        "4": {
+          "label": "Power module",
+          "hint": "voltage and current"
         },
         "8": {
           "label": "Smart battery",
@@ -914,6 +919,16 @@
       "recommended": "recommended",
       "unverified": "unverified",
       "caution": "caution"
+    },
+    "elevator": {
+      "y": {
+        "label": "一個輸出，Y 線",
+        "hint": "兩個伺服機一起動作"
+      },
+      "two": {
+        "label": "兩個輸出",
+        "hint": "每個伺服機一個：微調和反向分別設定"
+      }
     }
   }
 }

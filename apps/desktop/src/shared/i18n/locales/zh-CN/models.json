@@ -84,5 +84,14 @@
   },
   "format": {
     "pointCloud": "点云"
+  },
+  "cargo": {
+    "sectionTitle": "来自 Cargo 和 Locus",
+    "details": "显示详情",
+    "openSource": "打开 {{source}}",
+    "origin": "原点",
+    "scenes": "3D 视图",
+    "allScenes": "所有 3D 视图",
+    "managedNote": "由 {{source}} 加载。可在此切换显示状态，或打开 {{source}} 进行管理或移除。"
   }
 }

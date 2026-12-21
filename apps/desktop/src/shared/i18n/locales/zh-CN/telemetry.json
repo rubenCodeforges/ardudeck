@@ -93,7 +93,10 @@
     "selectingArea": "选择中… 请在地图上框选范围",
     "telemetryRate": "遥测速率",
     "telemetryRateHint": "载具视频流遥测的频率。选择 FC 时不会更动飞控本身的速率。",
-    "cargoPanelMissing": "此面板来自当前未加载的 Cargo。"
+    "cargoPanelMissing": "此面板来自当前未加载的 Cargo。",
+    "searchPlaceholder": "搜索布局、面板和设置",
+    "clearSearch": "清除搜索",
+    "noMatches": "没有与“{{query}}”匹配的内容"
   },
   "replay": {
     "badge": "回放",

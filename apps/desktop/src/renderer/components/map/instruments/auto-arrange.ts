@@ -153,10 +153,25 @@ export const INSTRUMENT_SEMANTICS: Record<string, InstrumentSemantics> = {
     priority: 74,
     idealSectors: ['E4', 'F3'],
   },
-  'fleet-battery': {
-    role: 'power',
-    priority: 76,
-    idealSectors: ['F3', 'E4'],
+  vision: {
+    role: 'video',
+    priority: 60,
+    idealSectors: ['E3', 'F3'],
+  },
+  vision2: {
+    role: 'video',
+    priority: 59,
+    idealSectors: ['E3', 'F3'],
+  },
+  vision3: {
+    role: 'video',
+    priority: 58,
+    idealSectors: ['E3', 'F3'],
+  },
+  vision4: {
+    role: 'video',
+    priority: 57,
+    idealSectors: ['E3', 'F3'],
   },
   'flight-timer': {
     role: 'power',
@@ -299,6 +314,12 @@ export const INSTRUMENT_SEMANTICS: Record<string, InstrumentSemantics> = {
     idealSectors: ['B1', 'C1'],
     idealAlign: { x: 0, y: -0.7 },
   },
+  survey: {
+    role: 'status',
+    priority: 58,
+    idealSectors: ['D1', 'C1', 'B2'],
+    idealAlign: { x: 0, y: -0.7 },
+  },
   home: {
     role: 'navigation',
     priority: 55,
@@ -326,9 +347,9 @@ export const INSTRUMENT_SEMANTICS: Record<string, InstrumentSemantics> = {
   },
 };
 
-// Fixed-monitor battery gauges (battery2..battery9) stack up the right power
+// Fixed-monitor battery gauges (battery1..battery9) stack up the right power
 // column beside the primary battery gauge; generated, same dataset spirit.
-for (let i = 2; i <= 9; i++) {
+for (let i = 1; i <= 9; i++) {
   INSTRUMENT_SEMANTICS[`battery${i}`] = {
     role: 'power',
     priority: 86 - i,
@@ -344,8 +365,14 @@ const FALLBACK_SEMANTICS: InstrumentSemantics = {
   idealSectors: [],
 };
 
+// Extra windows of an instrument (actions2, mavlink-fields3) place like their first window.
+const INSTANCE_BASES = new Set(['actions', 'mavlink-fields', 'vision']);
+
 export function semanticsOf(id: string): InstrumentSemantics {
-  return INSTRUMENT_SEMANTICS[id] ?? FALLBACK_SEMANTICS;
+  const own = INSTRUMENT_SEMANTICS[id];
+  if (own) return own;
+  const base = id.replace(/\d+$/, '');
+  return (INSTANCE_BASES.has(base) ? INSTRUMENT_SEMANTICS[base] : undefined) ?? FALLBACK_SEMANTICS;
 }
 
 export function sectorsFor(sem: InstrumentSemantics, variant: string): string[] {

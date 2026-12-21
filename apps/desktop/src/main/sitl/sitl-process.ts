@@ -7,6 +7,7 @@ import { spawn, ChildProcess } from 'node:child_process';
 import { app, BrowserWindow } from 'electron';
 import { access, chmod } from 'node:fs/promises';
 import path from 'node:path';
+import { bindToAppLifetime } from './child-guard.js';
 
 export interface SitlConfig {
   /** Profile name (e.g., "Airplane", "Quadcopter") */
@@ -195,6 +196,7 @@ class SitlProcessManager {
 
     try {
       this.process = spawn(sitlPath, args, spawnOptions);
+      bindToAppLifetime(this.process.pid);
       this._isRunning = true;
 
 

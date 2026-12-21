@@ -228,7 +228,10 @@
       "steering": "Direksiyon",
       "throttleLeft": "Gaz sol",
       "throttleRight": "Gaz sağ",
-      "omniMotor": "Motor {{n}}"
+      "omniMotor": "Motor {{n}}",
+      "elevatorsY": "İrtifa dümenleri (Y kablo)",
+      "elevatorLeft": "İrtifa dümeni, sol",
+      "elevatorRight": "İrtifa dümeni, sağ"
     },
     "test": {
       "aileron": "Çubuk sağa: sağ eleron yukarı, sol aşağı gider",
@@ -247,7 +250,9 @@
       "spoilerLeft": "Çubuk sağa: sol spoiler hareket eder",
       "spoilerRight": "Çubuk sağa: sağ spoiler hareket eder",
       "groundSteering": "Yaw sağa: tekerlek sağa döner",
-      "landingGear": "Gear anahtarı: iniş takımı hareket eder"
+      "landingGear": "Gear anahtarı: iniş takımı hareket eder",
+      "elevatorLeft": "Çubuk geri: sol irtifa dümeni yukarı kalkar",
+      "elevatorRight": "Çubuk geri: sağ irtifa dümeni yukarı kalkar"
     }
   },
   "vehicle": {
@@ -474,6 +479,10 @@
       }
     },
     "subframe": {
+      "0": {
+        "label": "BlueROV1",
+        "hint": "6 thruster"
+      },
       "1": {
         "label": "BlueROV2",
         "hint": "vektörlü, 6 thruster"
@@ -485,10 +494,6 @@
       "3": {
         "label": "Vektörlü 6DOF 90°",
         "hint": "8 thruster"
-      },
-      "0": {
-        "label": "BlueROV1",
-        "hint": "6 thruster"
       },
       "4": {
         "label": "SimpleROV-3",
@@ -862,13 +867,13 @@
       "cells": "Hücreler",
       "capacity": "Kapasite",
       "monitor": {
-        "4": {
-          "label": "Güç modülü",
-          "hint": "voltaj ve akım"
-        },
         "3": {
           "label": "Yalnızca voltaj",
           "hint": "akım sensörü yok"
+        },
+        "4": {
+          "label": "Güç modülü",
+          "hint": "voltaj ve akım"
         },
         "8": {
           "label": "Akıllı batarya",
@@ -914,6 +919,16 @@
       "recommended": "önerilen",
       "unverified": "doğrulanmamış",
       "caution": "dikkat"
+    },
+    "elevator": {
+      "y": {
+        "label": "Tek çıkış, Y kablo",
+        "hint": "iki servo birlikte hareket eder"
+      },
+      "two": {
+        "label": "İki çıkış",
+        "hint": "her servo için bir tane: trim ve ters çevirme ayrı ayrı"
+      }
     }
   }
 }

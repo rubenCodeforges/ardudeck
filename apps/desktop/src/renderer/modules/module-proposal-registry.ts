@@ -73,7 +73,21 @@ export interface PendingSurvey extends PendingBase {
   proposal: SurveyProposal;
 }
 
-export type PendingProposal = PendingFence | PendingMission | PendingLanding | PendingSurvey;
+/** A change to ArduDeck itself (instruments, layouts, Action buttons): nothing reaches the vehicle. */
+export interface WorkspaceProposal {
+  name: string;
+  reason: string;
+  /** One line per change, already in the pilot's language. */
+  lines: { label: string; detail: string; danger?: boolean }[];
+  action: 'apply' | 'save' | 'delete';
+}
+
+export interface PendingWorkspace extends PendingBase {
+  kind: 'workspace';
+  proposal: WorkspaceProposal;
+}
+
+export type PendingProposal = PendingFence | PendingMission | PendingLanding | PendingSurvey | PendingWorkspace;
 
 let pending: PendingProposal | null = null;
 const listeners = new Set<() => void>();
@@ -115,7 +129,7 @@ export function proposeFence(
   return queue({ kind: 'fence', slug, from, proposal, existing });
 }
 
-function queue(p: Omit<PendingFence, 'key' | 'resolve'> | Omit<PendingMission, 'key' | 'resolve'> | Omit<PendingLanding, 'key' | 'resolve'> | Omit<PendingSurvey, 'key' | 'resolve'>): Promise<ProposalResult> {
+function queue(p: Omit<PendingFence, 'key' | 'resolve'> | Omit<PendingMission, 'key' | 'resolve'> | Omit<PendingLanding, 'key' | 'resolve'> | Omit<PendingSurvey, 'key' | 'resolve'> | Omit<PendingWorkspace, 'key' | 'resolve'>): Promise<ProposalResult> {
   return new Promise<ProposalResult>((resolve) => {
     pending = {
       ...p,
@@ -149,6 +163,12 @@ export function proposeSurvey(slug: string, from: string, proposal: SurveyPropos
   const ok = Array.isArray(proposal?.polygon) && proposal.polygon.length >= min && proposal.polygon.every((p) => Number.isFinite(p?.lat) && Number.isFinite(p?.lng));
   if (!ok) return Promise.resolve({ accepted: false, error: t('modules:moduleProposal.needsThreePoints') });
   return queue({ kind: 'survey', slug, from, proposal });
+}
+
+export function proposeWorkspace(slug: string, from: string, proposal: WorkspaceProposal): Promise<ProposalResult> {
+  if (pending) return Promise.resolve({ accepted: false, error: t('modules:moduleProposal.alreadyOpen') });
+  if (!Array.isArray(proposal?.lines) || proposal.lines.length === 0) return Promise.resolve({ accepted: false, error: t('modules:moduleProposal.nothingToChange') });
+  return queue({ kind: 'workspace', slug, from, proposal });
 }
 
 /** Withdraw anything a module has waiting, for unload. */

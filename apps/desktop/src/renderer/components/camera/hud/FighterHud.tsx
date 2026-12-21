@@ -11,7 +11,7 @@
  * they're static.
  */
 
-import { memo, useRef } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { headingTicks, verticalTapeTicks, pitchLadderRungs, wrap180 } from './hud-geometry';
 import {
   type HudConfig,
@@ -27,21 +27,48 @@ import {
   HUD_CENTER_X,
   HUD_CENTER_Y,
   HUD_PX_PER_DEG,
+  conformalPxPerDeg,
 } from './hud-projection';
+import { observeSettledResize } from '../../../utils/observe-settled-resize';
 import type { VtolState } from '../../../../shared/telemetry-types';
+import type { FramePoseBus } from '../hud3d/frame-pose-bus';
 
-/** Another fleet vehicle rendered as a HUD contact marker. */
+/** Another fleet vehicle or ADS-B/OGN/RemoteID aircraft rendered as a HUD contact. */
 export interface HudContact {
   key: string;
-  /** Short designation, e.g. "SYS 3". */
+  /** Short designation, e.g. "SYS 3" or "DLH402". */
   label: string;
   /** Bearing relative to own heading, wrapped to -180..180. */
   bearingRel: number;
   /** Elevation angle above own horizontal plane, degrees. */
   elevation: number;
   distanceM: number;
+  /** Relative altitude (contact - own) in metres, when known. */
+  altDeltaM?: number;
+  /** Vertical speed of contact (m/s), for climb/descent arrow. */
+  verticalRateMps?: number;
+  /** Contact source: swarm (fleet vehicle) vs external air traffic. */
+  kind?: 'swarm' | 'adsb' | 'ogn' | 'remoteid';
+  /** Proximity severity for traffic boxes. */
+  threat?: 'normal' | 'warn' | 'danger';
   /** Formation leader gets the emphasized symbol. */
   leader?: boolean;
+}
+
+/** Next/active mission waypoint projected as a fighter Target Designator (TD) box. */
+export interface HudWaypointTarget {
+  /** Display label, e.g. "WP 4". */
+  label: string;
+  /** Bearing relative to own heading, wrapped to -180..180. */
+  bearingRel: number;
+  /** Elevation angle above own horizontal plane, degrees. */
+  elevation: number;
+  /** Slant or horizontal distance in metres. */
+  distanceM: number;
+  /** Estimated time en route in seconds (null if stationary). */
+  eteSec: number | null;
+  /** Altitude delta (waypoint - own) in metres. */
+  altDeltaM?: number;
 }
 
 export interface FighterHudValues {
@@ -76,7 +103,13 @@ export interface FighterHudValues {
   steer?: number;
   wpDistance?: number;
   xtrackError?: number;
-  /** Other fleet vehicles as HUD contacts (fleet mode; empty/absent = none). */
+  /** Longitudinal acceleration along flight path (m/s^2) for energy caret + speed trend. */
+  accelMs2?: number;
+  /** Predicted speed change over next 6 seconds (m/s) for airspeed trend arrow. */
+  speedTrendMs?: number;
+  /** Next/active waypoint projected as a fighter TD box. */
+  wpTarget?: HudWaypointTarget | null;
+  /** Other fleet vehicles and ADS-B/OGN/RemoteID traffic as HUD contacts. */
   contacts?: HudContact[];
   /** MAV_VTOL_STATE, when the airframe reports one. */
   vtolState?: VtolState | null;
@@ -87,16 +120,39 @@ const VB_H = HUD_VIEWBOX_H;
 const CX = HUD_CENTER_X;
 const CY = HUD_CENTER_Y;
 const WARN = '#ff5a5a';
+const AMBER = '#fbbf24';
+const CYAN = '#3df0ff';
 
-const PITCH_HALF_SPAN = 18;
 const PITCH_BAND = 250;
-const PX_PER_DEG = HUD_PX_PER_DEG;
 /** Below this ground speed the flight path marker cages to the boresight. */
 const FPM_CAGE_MS = 2;
 const HDG_HALF = 45;
 const HDG_BAND = 360;
 const TAPE_BAND = 200;
 const DEG = Math.PI / 180;
+
+/**
+ * Flight Path Marker offset from boresight. Below FPM_CAGE_MS the horizontal track is noise
+ * (a hovering copter drifts a few tenths of a m/s) and the climb angle swings to vertical, so
+ * the marker cages to the boresight. Climb angle is asin against full speed: atan against the
+ * horizontal component divides by ~zero at low speed and throws the marker to its clamp.
+ */
+export function fpmOffset(
+  vN: number | null | undefined, vE: number | null | undefined, vD: number,
+  groundspeed: number, headingDeg: number, pitchDeg: number, pxPerDeg: number,
+): { dx: number; dy: number; caged: boolean } {
+  const haveH = vN != null && vE != null;
+  const gsH = haveH ? Math.hypot(vN, vE) : groundspeed;
+  if (gsH < FPM_CAGE_MS) return { dx: 0, dy: 0, caged: true };
+  const speed3d = Math.hypot(gsH, vD);
+  const fpa = speed3d > 0.1 ? Math.asin(Math.max(-1, Math.min(1, -vD / speed3d))) / DEG : 0;
+  const course = haveH ? (Math.atan2(vE, vN) / DEG + 360) % 360 : headingDeg;
+  return {
+    dx: Math.max(-26, Math.min(26, wrap180(course - headingDeg))) * pxPerDeg,
+    dy: Math.max(-16, Math.min(16, pitchDeg - fpa)) * pxPerDeg,
+    caged: false,
+  };
+}
 
 interface HudProps {
   v: FighterHudValues;
@@ -105,9 +161,15 @@ interface HudProps {
   profile?: 'air' | 'ground';
   editable?: boolean;
   onMovePosition?: (id: string, x: number, y: number) => void;
+  /** Vertical FOV of the view behind the HUD; makes the ladder and markers conformal with it. */
+  vfovDeg?: number;
+  /** Horizontal FOV of an object-contain video behind the HUD. */
+  hfovDeg?: number;
+  /** Synthetic Vision's per-render-frame interpolated vehicle pose. */
+  framePoses?: FramePoseBus;
 }
 
-export const FighterHud = memo(function FighterHud({ v: raw, config, profile = 'air', editable, onMovePosition }: HudProps) {
+export const FighterHud = memo(function FighterHud({ v: raw, config, profile = 'air', editable, onMovePosition, vfovDeg, hfovDeg, framePoses }: HudProps) {
   // Telemetry values are typed complete but partial frames leak undefined at
   // runtime (untyped IPC/MSP boundaries, sim state before first report). A HUD
   // must degrade to zeros, never crash the whole camera view on .toFixed.
@@ -128,38 +190,50 @@ export const FighterHud = memo(function FighterHud({ v: raw, config, profile = '
     mode: raw.mode ?? 'Unknown',
   };
   const svgRef = useRef<SVGSVGElement>(null);
+  const [viewSize, setViewSize] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg || vfovDeg == null) return;
+    const measure = () => setViewSize({ w: svg.clientWidth, h: svg.clientHeight });
+    measure();
+    return observeSettledResize(svg, measure);
+  }, [vfovDeg != null]);
+  const conformal = vfovDeg != null && viewSize ? conformalPxPerDeg(viewSize.w, viewSize.h, vfovDeg, hfovDeg) : null;
+  const PX_PER_DEG = conformal != null && config.scale > 0 ? conformal / config.scale : HUD_PX_PER_DEG;
   const C = HUD_COLORS[config.color];
   const lw = config.lineWeight;
   const u = unitProfile(config.units);
   const w = profile === 'ground' ? config.widgetsGround : config.widgets;
   const pos = (id: string) => config.positions[id] ?? DEFAULT_POSITIONS[id] ?? { x: 0, y: 0 };
 
-  const ladder = pitchLadderRungs(v.pitch, PITCH_HALF_SPAN, 5);
+  const ladder = pitchLadderRungs(v.pitch, PITCH_BAND / PX_PER_DEG, 5);
   const hdg = headingTicks(v.heading, HDG_HALF, 5, 15);
   const spdDisp = u.speed(v.airspeed > 0.2 ? v.airspeed : v.groundspeed);
   const altDisp = u.dist(v.altitude);
   const spd = verticalTapeTicks(spdDisp, u.spdHalf, u.spdStepMinor, u.spdStepMajor);
   const alt = verticalTapeTicks(altDisp, u.altHalf, u.altStepMinor, u.altStepMajor);
 
-  // Flight Path Marker geometry. Below FPM_CAGE_MS the horizontal track is
-  // noise (a hovering copter drifts a few tenths of a m/s in any direction) and
-  // the climb angle swings to vertical on any vertical speed, so the marker is
-  // caged to the boresight instead of thrashing.
-  const vN = v.vx ?? 0;
-  const vE = v.vy ?? 0;
-  const vD = v.vz ?? -v.vario;
-  const gsH = v.vx != null && v.vy != null ? Math.hypot(vN, vE) : v.groundspeed;
-  const fpmCaged = gsH < FPM_CAGE_MS;
-  // asin against the full speed, not atan against the horizontal component:
-  // the horizontal form divides by ~zero at low speed and throws the marker to
-  // its clamp, which is what made it read wrong in slow flight.
-  const speed3d = Math.hypot(gsH, vD);
-  const fpa = speed3d > 0.1 ? (Math.asin(Math.max(-1, Math.min(1, -vD / speed3d))) / DEG) : 0;
-  const course = fpmCaged || v.vx == null || v.vy == null
-    ? v.heading
-    : (Math.atan2(vE, vN) / DEG + 360) % 360;
-  const fpmDX = fpmCaged ? 0 : Math.max(-26, Math.min(26, wrap180(course - v.heading))) * PX_PER_DEG;
-  const fpmDY = fpmCaged ? 0 : Math.max(-16, Math.min(16, v.pitch - fpa)) * PX_PER_DEG;
+  const fpmRaw = fpmOffset(v.vx, v.vy, v.vz ?? -v.vario, v.groundspeed, v.heading, v.pitch, PX_PER_DEG);
+  const fpmCaged = fpmRaw.caged;
+  const fpmDX = fpmRaw.dx;
+  const fpmDY = fpmRaw.dy;
+  // Telemetry velocity arrives at packet rate; the background view's per-frame pose carries
+  // interpolated attitude and velocity, so the marker moves with the ladder instead of stepping.
+  const fpmRef = useRef<SVGGElement | null>(null);
+  const pxRef = useRef(PX_PER_DEG);
+  pxRef.current = PX_PER_DEG;
+  useEffect(() => {
+    if (!framePoses) return;
+    return framePoses.subscribe((p) => {
+      const g = fpmRef.current;
+      if (!g || p.vN == null || p.vE == null) return;
+      const o = fpmOffset(p.vN, p.vE, p.vD ?? 0, Math.hypot(p.vN, p.vE), p.yawDeg, p.pitchDeg, pxRef.current);
+      g.setAttribute('transform', `translate(${CX + o.dx} ${CY + o.dy})`);
+      g.setAttribute('opacity', o.caged ? '0.45' : '1');
+      if (o.caged) g.setAttribute('stroke-dasharray', '6 5');
+      else g.removeAttribute('stroke-dasharray');
+    });
+  }, [framePoses]);
 
   // Drag handling for movable widgets (designer only).
   const toViewBox = (clientX: number, clientY: number) => {
@@ -269,6 +343,14 @@ export const FighterHud = memo(function FighterHud({ v: raw, config, profile = '
 
           {w.fpm && (
             <g
+              ref={(el) => {
+                fpmRef.current = el;
+                const p = framePoses?.last();
+                if (el && p?.vN != null && p.vE != null) {
+                  const o = fpmOffset(p.vN, p.vE, p.vD ?? 0, Math.hypot(p.vN, p.vE), p.yawDeg, p.pitchDeg, PX_PER_DEG);
+                  el.setAttribute('transform', `translate(${CX + o.dx} ${CY + o.dy})`);
+                }
+              }}
               transform={`translate(${CX + fpmDX} ${CY + fpmDY})`}
               strokeWidth={3 * lw}
               fill="none"
@@ -279,14 +361,98 @@ export const FighterHud = memo(function FighterHud({ v: raw, config, profile = '
               <line x1={17} y1={0} x2={45} y2={0} />
               <line x1={-17} y1={0} x2={-45} y2={0} />
               <line x1={0} y1={-17} x2={0} y2={-34} />
+              {/* Acceleration caret (F-16 / F/A-18 energy bracket beside left FPM wingtip):
+                  floats above wingline when accelerating, below when decelerating. */}
+              {w.energyCues && !fpmCaged && (() => {
+                const accel = v.accelMs2 ?? 0;
+                const caretY = -Math.max(-34, Math.min(34, accel * 11));
+                return (
+                  <g
+                    transform={`translate(-56 ${caretY})`}
+                    stroke={Math.abs(accel) > 0.25 ? CYAN : C}
+                    strokeDasharray="none"
+                    strokeWidth={2.6 * lw}
+                  >
+                    <path d="M -12 -8 L 0 0 L -12 8" />
+                  </g>
+                );
+              })()}
             </g>
           )}
 
-          {/* Swarm contacts: other fleet vehicles projected like the FPM
-              (azimuth/elevation relative to own nose). Clamped into the HUD
-              area; a clamped (off-boresight) contact dims and gains a chevron
-              pointing where it really is. */}
-          {w.swarm && v.contacts?.map((ct) => {
+          {/* Target box on next/active waypoint with distance, ETE, and off-boresight cue */}
+          {w.wpTargetBox && v.wpTarget && (() => {
+            const wt = v.wpTarget;
+            const rawDX = wrap180(wt.bearingRel) * PX_PER_DEG;
+            const rawDY = (v.pitch - wt.elevation) * PX_PER_DEG;
+            const dx = Math.max(-30 * PX_PER_DEG, Math.min(30 * PX_PER_DEG, rawDX));
+            const dy = Math.max(-15 * PX_PER_DEG, Math.min(15 * PX_PER_DEG, rawDY));
+            const clamped = dx !== rawDX || dy !== rawDY;
+            const distDisp = u.dist(wt.distanceM);
+            const distTxt =
+              config.units === 'imperial'
+                ? distDisp >= 5280
+                  ? `${(distDisp / 5280).toFixed(1)}mi`
+                  : `${Math.round(distDisp)}ft`
+                : wt.distanceM >= 1000
+                  ? `${(wt.distanceM / 1000).toFixed(2)}km`
+                  : `${Math.round(wt.distanceM)}m`;
+            const eteTxt = formatEte(wt.eteSec);
+            const altDeltaDisp = wt.altDeltaM != null ? Math.round(u.dist(wt.altDeltaM)) : null;
+            const chevronAngle = (Math.atan2(rawDY - dy, rawDX - dx) * 180) / Math.PI;
+            const bx = 20;
+            const arm = 9;
+            return (
+              <g>
+                {/* Subtle dashed steering line from FPM to off-boresight or distant TD box */}
+                {w.fpm && Math.hypot(dx - fpmDX, dy - fpmDY) > 55 && (
+                  <line
+                    x1={CX + fpmDX}
+                    y1={CY + fpmDY}
+                    x2={CX + dx}
+                    y2={CY + dy}
+                    stroke={AMBER}
+                    strokeOpacity={0.35}
+                    strokeWidth={1.6 * lw}
+                    strokeDasharray="8 8"
+                  />
+                )}
+                <g transform={`translate(${CX + dx} ${CY + dy})`} opacity={clamped ? 0.78 : 0.98}>
+                  {/* Corner-bracketed fighter Target Designator box + center pip */}
+                  <g stroke={AMBER} fill="none" strokeWidth={2.6 * lw}>
+                    <path d={`M ${-bx} ${-bx + arm} L ${-bx} ${-bx} L ${-bx + arm} ${-bx}`} />
+                    <path d={`M ${bx - arm} ${-bx} L ${bx} ${-bx} L ${bx} ${-bx + arm}`} />
+                    <path d={`M ${-bx} ${bx - arm} L ${-bx} ${bx} L ${-bx + arm} ${bx}`} />
+                    <path d={`M ${bx - arm} ${bx} L ${bx} ${bx} L ${bx} ${bx - arm}`} />
+                    <circle cx={0} cy={0} r={2.5} fill={AMBER} stroke="none" />
+                  </g>
+                  {clamped && (
+                    <g transform={`rotate(${chevronAngle})`} stroke={AMBER} strokeWidth={2.6 * lw} fill="none">
+                      <path d="M 24 -7 L 33 0 L 24 7" />
+                    </g>
+                  )}
+                  <text x={0} y={bx + 20} textAnchor="middle" fontSize={18} fontWeight="bold" stroke="none" fill={AMBER}>
+                    {wt.label} · {distTxt}
+                  </text>
+                  <text x={0} y={bx + 39} textAnchor="middle" fontSize={16} stroke="none" fill={AMBER} opacity={0.9}>
+                    {eteTxt}
+                    {altDeltaDisp != null && Math.abs(altDeltaDisp) >= 3
+                      ? ` · ${altDeltaDisp > 0 ? '+' : ''}${altDeltaDisp}${u.distUnit}`
+                      : ''}
+                  </text>
+                </g>
+              </g>
+            );
+          })()}
+
+          {/* Traffic & Swarm contacts: ADS-B / OGN / RemoteID target boxes (gated by w.traffic)
+              and fleet swarm vehicles (gated by w.swarm || w.traffic). Clamped cleanly into the
+              HUD viewport with off-boresight pointer arrow. */}
+          {(w.swarm || w.traffic) && v.contacts?.map((ct) => {
+            const isSwarm = !ct.kind || ct.kind === 'swarm';
+            if (isSwarm && !w.swarm && !w.traffic) return null;
+            if (!isSwarm && !w.traffic) return null;
+
             const rawDX = wrap180(ct.bearingRel) * PX_PER_DEG;
             const rawDY = (v.pitch - ct.elevation) * PX_PER_DEG;
             const dx = Math.max(-30 * PX_PER_DEG, Math.min(30 * PX_PER_DEG, rawDX));
@@ -294,27 +460,71 @@ export const FighterHud = memo(function FighterHud({ v: raw, config, profile = '
             const clamped = dx !== rawDX || dy !== rawDY;
             const distTxt = ct.distanceM >= 1000 ? `${(ct.distanceM / 1000).toFixed(1)}km` : `${Math.round(ct.distanceM)}m`;
             const chevronAngle = (Math.atan2(rawDY - dy, rawDX - dx) * 180) / Math.PI;
+            const contactColor = isSwarm
+              ? C
+              : ct.threat === 'danger'
+                ? WARN
+                : ct.threat === 'warn'
+                  ? AMBER
+                  : CYAN;
+            const altDeltaDisp = ct.altDeltaM != null ? Math.round(u.dist(ct.altDeltaM)) : null;
+            const vArrow =
+              ct.verticalRateMps != null && ct.verticalRateMps > 1.5
+                ? ' ↑'
+                : ct.verticalRateMps != null && ct.verticalRateMps < -1.5
+                  ? ' ↓'
+                  : '';
             return (
-              <g key={ct.key} transform={`translate(${CX + dx} ${CY + dy})`} opacity={clamped ? 0.55 : 0.95}>
-                <g strokeWidth={2.5 * lw} fill={ct.leader ? C : 'none'}>
-                  <polygon points="0,-11 11,0 0,11 -11,0" fillOpacity={ct.leader ? 0.35 : 0} />
-                  {ct.leader && <polygon points="0,-17 17,0 0,17 -17,0" fill="none" />}
-                </g>
-                {clamped && (
-                  <g transform={`rotate(${chevronAngle})`} strokeWidth={2.5 * lw} fill="none">
-                    <path d="M 16 -7 L 24 0 L 16 7" />
+              <g key={ct.key} transform={`translate(${CX + dx} ${CY + dy})`} opacity={clamped ? 0.62 : 0.96}>
+                {isSwarm ? (
+                  <g stroke={contactColor} strokeWidth={2.5 * lw} fill={ct.leader ? contactColor : 'none'}>
+                    <polygon points="0,-12 12,0 0,12 -12,0" fillOpacity={ct.leader ? 0.35 : 0} />
+                    {ct.leader && <polygon points="0,-18 18,0 0,18 -18,0" fill="none" />}
+                  </g>
+                ) : (
+                  <g stroke={contactColor} strokeWidth={2.4 * lw} fill="none">
+                    <rect x={-13} y={-13} width={26} height={26} fill={contactColor} fillOpacity={ct.threat === 'danger' ? 0.18 : 0.06} />
+                    <line x1={-18} y1={0} x2={-13} y2={0} />
+                    <line x1={13} y1={0} x2={18} y2={0} />
+                    <line x1={0} y1={-18} x2={0} y2={-13} />
+                    <line x1={0} y1={13} x2={0} y2={18} />
                   </g>
                 )}
-                <text x={0} y={ct.leader ? 36 : 30} textAnchor="middle" fontSize={18} stroke="none" fill={C}>
+                {clamped && (
+                  <g transform={`rotate(${chevronAngle})`} stroke={contactColor} strokeWidth={2.4 * lw} fill="none">
+                    <path d="M 20 -6 L 28 0 L 20 6" />
+                  </g>
+                )}
+                <text x={0} y={ct.leader ? 35 : 31} textAnchor="middle" fontSize={17} fontWeight={isSwarm ? 'normal' : 'bold'} stroke="none" fill={contactColor}>
                   {ct.label} · {distTxt}
                 </text>
+                {altDeltaDisp != null && (
+                  <text x={0} y={ct.leader ? 53 : 49} textAnchor="middle" fontSize={15} stroke="none" fill={contactColor} opacity={0.85}>
+                    {altDeltaDisp >= 0 ? '+' : ''}{altDeltaDisp}{u.distUnit}{vArrow}
+                  </text>
+                )}
               </g>
             );
           })}
 
           {w.bankArc && <BankArc roll={v.roll} c={C} lw={lw} />}
           {w.headingTape && <HeadingTape ticks={hdg} heading={v.heading} homeRel={v.homeDirection} c={C} lw={lw} />}
-          {w.airspeedTape && <VTape x={300} ticks={spd} value={spdDisp} label={`AS ${u.speedUnit}`} side="left" c={C} lw={lw} />}
+          {w.airspeedTape && (
+            <VTape
+              x={300}
+              ticks={spd}
+              value={spdDisp}
+              label={`AS ${u.speedUnit}`}
+              side="left"
+              c={C}
+              lw={lw}
+              trendPx={
+                w.energyCues && v.speedTrendMs != null
+                  ? Math.max(-TAPE_BAND, Math.min(TAPE_BAND, (u.speed(v.speedTrendMs) / u.spdHalf) * TAPE_BAND))
+                  : undefined
+              }
+            />
+          )}
           {w.altitudeTape && <VTape x={VB_W - 300} ticks={alt} value={altDisp} label={`ALT ${u.distUnit}`} side="right" c={C} lw={lw} />}
           {w.vsi && <VertSpeed climb={v.vario} c={C} lw={lw} />}
 
@@ -349,9 +559,9 @@ export const FighterHud = memo(function FighterHud({ v: raw, config, profile = '
 
         {w.battery && (
           <Movable id="battery" width={260} height={80} anchorRight>
-            <g stroke="none" fill={v.batteryPercent < 20 ? WARN : C} textAnchor="end">
+            <g stroke="none" fill={v.batteryPercent >= 0 && v.batteryPercent < 20 ? WARN : C} textAnchor="end">
               <text x={0} y={0} fontSize={32} fontWeight="bold">{v.batteryVoltage.toFixed(1)}V</text>
-              <text x={0} y={32} fontSize={24}>{v.batteryPercent.toFixed(0)}%</text>
+              {v.batteryPercent >= 0 && <text x={0} y={32} fontSize={24}>{v.batteryPercent.toFixed(0)}%</text>}
             </g>
           </Movable>
         )}
@@ -394,7 +604,7 @@ export const FighterHud = memo(function FighterHud({ v: raw, config, profile = '
 
       {/* Module-contributed instruments (e.g. a cargo's CCRP/CCIP reticle),
           drawn in the same viewBox so they line up with the built-ins. */}
-      <ModuleHudInstruments v={v} config={config} />
+      <ModuleHudInstruments v={v} config={config} pxPerDeg={PX_PER_DEG} framePoses={framePoses} />
     </svg>
   );
 });
@@ -440,8 +650,20 @@ function HeadingTape({ ticks, heading, homeRel, c, lw }: { ticks: ReturnType<typ
   );
 }
 
-function VTape({ x, ticks, value, label, side, c, lw }: { x: number; ticks: ReturnType<typeof verticalTapeTicks>; value: number; label: string; side: 'left' | 'right'; c: string; lw: number }) {
+function formatEte(sec: number | null): string {
+  if (sec == null || !Number.isFinite(sec) || sec < 0 || sec > 35999) return '--:--';
+  const total = Math.round(sec);
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function VTape({ x, ticks, value, label, side, c, lw, trendPx }: { x: number; ticks: ReturnType<typeof verticalTapeTicks>; value: number; label: string; side: 'left' | 'right'; c: string; lw: number; trendPx?: number }) {
   const dir = side === 'left' ? -1 : 1;
+  const showTrend = trendPx != null && Math.abs(trendPx) >= 6;
+  const trendX = side === 'left' ? x + 8 : x - 8;
+  const trendEndY = showTrend ? CY - trendPx : CY;
+  const trendUp = (trendPx ?? 0) > 0;
   return (
     <g>
       <line x1={x} y1={CY - TAPE_BAND} x2={x} y2={CY + TAPE_BAND} strokeWidth={1.5 * lw} opacity={0.55} />
@@ -455,6 +677,20 @@ function VTape({ x, ticks, value, label, side, c, lw }: { x: number; ticks: Retu
           </g>
         );
       })}
+      {/* Garmin G1000 / fighter speed trend vector (6-second predicted speed delta) */}
+      {showTrend && (
+        <g stroke={CYAN} fill={CYAN} strokeWidth={3 * lw}>
+          <line x1={trendX} y1={CY} x2={trendX} y2={trendEndY} />
+          <polygon
+            points={
+              trendUp
+                ? `${trendX},${trendEndY - 6} ${trendX - 5},${trendEndY + 4} ${trendX + 5},${trendEndY + 4}`
+                : `${trendX},${trendEndY + 6} ${trendX - 5},${trendEndY - 4} ${trendX + 5},${trendEndY - 4}`
+            }
+            stroke="none"
+          />
+        </g>
+      )}
       <rect x={side === 'left' ? x - 102 : x + 8} y={CY - 19} width={94} height={38} fill="rgba(0,0,0,0.5)" stroke={c} strokeWidth={2 * lw} />
       <text x={side === 'left' ? x - 55 : x + 55} y={CY + 8} textAnchor="middle" fontSize={26} stroke="none" fill={c}>{value.toFixed(0)}</text>
       <text x={x} y={CY - TAPE_BAND - 14} textAnchor="middle" fontSize={18} stroke="none" fill={c} opacity={0.8}>{label}</text>

@@ -177,6 +177,8 @@ pub struct CopterVehicle {
     noise: SensorNoiseConfig,
     battery_cfg: Option<BatteryConfig>,
     battery_state: Option<BatteryState>,
+    /// Live pinned pack voltage from `set_battery`; None follows the model.
+    battery_override: Option<f64>,
     /// Most recent pack current draw (A), reported to SITL alongside voltage.
     last_battery_current: f64,
     /// Most recent normalized average motor output 0..1, for prop animation.
@@ -274,6 +276,7 @@ impl CopterVehicle {
             noise,
             battery_cfg,
             battery_state,
+            battery_override: None,
             last_battery_current: 0.0,
             last_throttle: 0.0,
             last_diag: None,
@@ -417,6 +420,17 @@ impl CopterVehicle {
                     }
                     self.set_wind_field(wf);
                 }
+                ControlCommand::SetBattery { voltage, soc } => {
+                    if let Some(v) = voltage {
+                        self.battery_override = if v > 0.0 { Some(v) } else { None };
+                    }
+                    if let (Some(f), Some(cfg)) = (soc, self.battery_cfg.as_ref()) {
+                        self.battery_state = Some(crate::battery::init_battery_soc(cfg, f.clamp(0.0, 1.0)));
+                    }
+                    if let (Some(v), Some(b)) = (self.battery_override, self.battery_state.as_mut()) {
+                        b.voltage = v;
+                    }
+                }
             }
         }
     }
@@ -506,7 +520,10 @@ impl CopterVehicle {
         // the final sub-step's state. Nearly free; never touches the SITL wire.
         self.last_diag = Some(diag);
         if let (Some(cfg), Some(bstate)) = (self.battery_cfg.clone(), self.battery_state) {
-            let r = update_battery(&cfg, &bstate, new_state.current, dt);
+            let mut r = update_battery(&cfg, &bstate, new_state.current, dt);
+            if let Some(v) = self.battery_override {
+                r.state.voltage = v;
+            }
             self.battery_state = Some(r.state);
             self.last_battery_current = new_state.current;
         }

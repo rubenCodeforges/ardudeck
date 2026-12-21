@@ -8,6 +8,7 @@
  */
 
 import { ui } from '../ui/ui-hooks';
+import { MeshHopBadge } from './MeshLinks';
 import { useTranslation } from 'react-i18next';
 import { useState, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -130,6 +131,7 @@ function FleetCard({ v, role, count = 0 }: { v: FleetVehicle; role?: 'leader' | 
         <div className="min-w-0 flex-1 flex items-center gap-1.5">
           <span className="font-mono text-[10px] font-semibold text-content truncate">{v.label}</span>
           <BatteryPip pct={v.batteryPct} />
+          <MeshHopBadge sysid={v.sysid} />
           <span className="ml-auto font-mono text-[10px] font-semibold truncate" style={{ color: getModeCategoryVar(v.mode) }}>{v.mode}</span>
           <HeartbeatDot lastUpdate={v.lastUpdate} className="scale-75 origin-right" />
         </div>
@@ -148,6 +150,7 @@ function FleetCard({ v, role, count = 0 }: { v: FleetVehicle; role?: 'leader' | 
         <div className="flex items-center gap-1.5 mt-0.5">
           <BatteryPip pct={v.batteryPct} />
           <span className="text-[9px] uppercase tracking-wide text-content-tertiary">{airframeLabel(v.mavType)}</span>
+          <MeshHopBadge sysid={v.sysid} />
           <HeartbeatDot lastUpdate={v.lastUpdate} className="ml-auto scale-75 origin-right" />
         </div>
       </div>

@@ -78,6 +78,12 @@ export class ConnectionRegistry {
     return id;
   }
 
+  /** Swap the transport behind an entry, keeping its id and vehicle keys (a vehicle gaining more links). */
+  replaceTransport(transportId: TransportId, transport: Transport): void {
+    const entry = this.transports.get(transportId);
+    if (entry) (entry as { transport: Transport }).transport = transport;
+  }
+
   /**
    * Remove a transport from the registry.
    *

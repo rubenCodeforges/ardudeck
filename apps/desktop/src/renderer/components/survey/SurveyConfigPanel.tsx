@@ -61,7 +61,7 @@ import {
   type SurveyPreset,
 } from './survey-presets';
 import type { SurveyPattern, CameraPreset, AltitudeReference, GroundPattern, CorridorMode } from './survey-types';
-import { asOwnFlight, FLEET_SLOTS_MAX, fleetSlotIndex } from './survey-types';
+import { asOwnFlight, FLEET_SLOTS_MAX, fleetSlotIndex, WAYPOINT_NAV_MAX_M } from './survey-types';
 import { DraftNumberField } from '../ui/DraftNumberField';
 import type { PersistedSurveyPreset } from '../../../shared/ipc-channels';
 import {
@@ -204,6 +204,9 @@ export function SurveyConfigPanel() {
   const setGridAngle = useSurveyStore((s) => s.setGridAngle);
   const setOvershoot = useSurveyStore((s) => s.setOvershoot);
   const setLeadIn = useSurveyStore((s) => s.setLeadIn);
+  const setTurnLoopDistance = useSurveyStore((s) => s.setTurnLoopDistance);
+  const setTurnLoopUseParams = useSurveyStore((s) => s.setTurnLoopUseParams);
+  const setExitExtension = useSurveyStore((s) => s.setExitExtension);
   const setMargin = useSurveyStore((s) => s.setMargin);
   const setCameraOffOutside = useSurveyStore((s) => s.setCameraOffOutside);
   const setGridMode = useSurveyStore((s) => s.setGridMode);
@@ -354,7 +357,7 @@ export function SurveyConfigPanel() {
   const simplifyToleranceM = useSettingsStore((s) => s.surveyPerformance.importSimplifyToleranceM);
   const updateSurveyPerformance = useSettingsStore((s) => s.updateSurveyPerformance);
   const goToPerformanceSettings = useCallback(() => {
-    useNavigationStore.getState().setView('settings', 'settings-survey-performance');
+    useNavigationStore.getState().setView('settings', 'configuration:settings-survey-performance');
   }, []);
 
   const handleImportArea = useCallback(async () => {
@@ -1395,6 +1398,10 @@ export function SurveyConfigPanel() {
                   <p className="text-[10px] text-content-tertiary leading-snug -mt-1">
                     {t('survey:surveyConfigPanel.leadInHint')}
                   </p>
+                  <SliderInput label={t('survey:surveyConfigPanel.exitExtension')} value={config.exitExtension ?? config.overshoot} onChange={setExitExtension} min={0} max={300} step={5} unit="m" />
+                  <p className="text-[10px] text-content-tertiary leading-snug -mt-1">
+                    {t('survey:surveyConfigPanel.exitExtensionHint')}
+                  </p>
                   <SliderInput
                     data-tour="survey-turns"
                     label={t('survey:surveyConfigPanel.maxTurn')}
@@ -1411,6 +1418,28 @@ export function SurveyConfigPanel() {
                       ? t('survey:surveyConfigPanel.noHairpins')
                       : t('survey:surveyConfigPanel.hairpinsQualify', { count: hairpinCount })}
                   </p>
+                  {hairpinCount > 0 && (
+                    <>
+                      <SliderInput label={t('survey:surveyConfigPanel.turnLoopDistance')} value={config.turnLoopDistance ?? Math.max(config.overshoot, 10)} onChange={setTurnLoopDistance} min={10} max={config.turnLoopUseParams ? WAYPOINT_NAV_MAX_M : 300} step={5} unit="m" />
+                      <p className="text-[10px] text-content-tertiary leading-snug -mt-1">
+                        {t('survey:surveyConfigPanel.turnLoopDistanceHint')}
+                      </p>
+                      <label className="flex items-start gap-2 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={!!config.turnLoopUseParams}
+                          onChange={(e) => setTurnLoopUseParams(e.target.checked)}
+                          className="mt-0.5 w-3.5 h-3.5 rounded border-subtle bg-surface-input accent-purple-600 cursor-pointer"
+                        />
+                        <span className="text-[11px] text-content-secondary leading-snug">
+                          {t('survey:surveyConfigPanel.turnLoopUseParams')}
+                          <span className="block text-[10px] text-content-tertiary">
+                            {t('survey:surveyConfigPanel.turnLoopUseParamsHint', { max: WAYPOINT_NAV_MAX_M })}
+                          </span>
+                        </span>
+                      </label>
+                    </>
+                  )}
                   {(config.maxTurnAngle ?? 15) < TURN_LOOP_MIN_DEG && hairpinCount > 0 && (
                     <p className="text-[10px] text-amber-400/90 leading-snug -mt-1">
                       {t('survey:surveyConfigPanel.turnLoopWarning', { min: TURN_LOOP_MIN_DEG, angle: config.maxTurnAngle ?? 15, turn: Math.round(180 - (config.maxTurnAngle ?? 15) / 2) })}
@@ -1637,7 +1666,7 @@ export function SurveyConfigPanel() {
                 </Section>
               )}
 
-              {!externalEngine && !isManualCamera && !isSensor && (config.pattern === 'grid' || config.pattern === 'crosshatch') && (
+              {!externalEngine && !isManualCamera && !isSensor && (config.pattern === 'grid' || config.pattern === 'crosshatch' || config.pattern === 'corridor') && (
                 <div className="flex items-center justify-between px-1">
                   <span className="text-xs text-content-secondary" title={t('survey:surveyConfigPanel.cameraOffTitle')}>{t('survey:surveyConfigPanel.cameraOffOnTurns')}</span>
                   <button

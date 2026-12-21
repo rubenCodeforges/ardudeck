@@ -30,6 +30,7 @@ import { loadHeightfield, pickZoom, sampleHeightfield, type Heightfield } from '
 import { formatAltitudeFromMeters } from '../../../shared/user-units.js';
 import { MapLayersControl } from '../map/overlays/MapLayersControl';
 import { UserModelsMapLibreDrop } from '../models/UserModelsMapLibreDrop';
+import { Guides3DLayer } from '../guides/Guides3DLayer';
 import { ElevationLegend } from '../map/ElevationLegend';
 import type { ElevationRange } from '../map/TerrainOverlayLayer';
 import { terrainColorStops, WATER_THRESHOLD } from '../../utils/terrain-colors';
@@ -1140,6 +1141,7 @@ export function Mission3DPanel({
       )}
       <ModulePolygonPickBar />
       <UserModelsMapLibreDrop map={mapReady ? mapRef.current : null} />
+      {!isTelemetryMode && <Guides3DLayer map={mapReady ? mapRef.current : null} visible />}
 
       {/* Bottom-left controls: the 2D map's row */}
       <div className="absolute bottom-3 left-3 z-[1000] flex items-center gap-2">

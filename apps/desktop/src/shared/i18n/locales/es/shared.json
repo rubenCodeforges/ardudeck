@@ -323,11 +323,11 @@
         "name": "Fijar marcha atrás"
       },
       "DO_SET_ROI": {
-        "description": "Establecer una región de interés para la cámara",
+        "description": "Fijar región de interés (ROI): el vehículo y el gimbal miran a este lugar",
         "name": "Fijar ROI"
       },
       "DO_SET_ROI_LOCATION": {
-        "description": "Apuntar la cámara a una ubicación",
+        "description": "Fijar región de interés (ROI): el vehículo y el gimbal miran a este lugar",
         "name": "Ubicación ROI"
       },
       "DO_SET_ROI_NONE": {
@@ -339,7 +339,7 @@
         "name": "ROI de sistema"
       },
       "DO_SET_ROI_WPNEXT_OFFSET": {
-        "description": "Apuntar la cámara al siguiente waypoint",
+        "description": "Mirar al siguiente waypoint",
         "name": "ROI siguiente WP"
       },
       "DO_SET_SERVO": {

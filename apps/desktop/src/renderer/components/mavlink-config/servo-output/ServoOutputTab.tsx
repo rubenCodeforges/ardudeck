@@ -25,6 +25,9 @@ import OutputCards from './OutputCards';
 const PWM_MIN = 500;
 const PWM_MAX = 2200;
 
+// GPIO, flap, flap auto, aileron, elevator, rudder: one servo per side is a normal build, not a mistake.
+const PAIRED_FUNCTIONS = new Set([-1, 2, 3, 4, 19, 21]);
+
 const ServoOutputTab: React.FC = () => {
   const { t } = useTranslation();
   const parameters = useParameterStore((s) => s.parameters);
@@ -46,7 +49,7 @@ const ServoOutputTab: React.FC = () => {
     const byFunction = new Map<number, number[]>();
     for (let ch = 1; ch <= 16; ch++) {
       const fn = parameters.get(`SERVO${ch}_FUNCTION`)?.value as number | undefined;
-      if (fn === undefined || fn === 0 || fn === 1) continue; // disabled and RC passthrough
+      if (fn === undefined || fn === 0 || fn === 1 || PAIRED_FUNCTIONS.has(fn)) continue; // 0 disabled, 1 RC passthrough
       byFunction.set(fn, [...(byFunction.get(fn) ?? []), ch]);
     }
     return [...byFunction.entries()]

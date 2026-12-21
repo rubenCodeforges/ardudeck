@@ -93,7 +93,10 @@
     "selectingArea": "Auswahl… ziehen Sie einen Rahmen auf der Karte",
     "telemetryRate": "Telemetrierate",
     "telemetryRateHint": "Wie oft das Fahrzeug Telemetrie sendet. FC lässt die Raten des Flugcontrollers unverändert.",
-    "cargoPanelMissing": "Dieses Panel kommt von einem Cargo, das gerade nicht geladen ist."
+    "cargoPanelMissing": "Dieses Panel kommt von einem Cargo, das gerade nicht geladen ist.",
+    "searchPlaceholder": "Layouts, Panels und Einstellungen suchen",
+    "clearSearch": "Suche löschen",
+    "noMatches": "Keine Treffer für „{{query}}“"
   },
   "replay": {
     "badge": "WIEDERGABE",

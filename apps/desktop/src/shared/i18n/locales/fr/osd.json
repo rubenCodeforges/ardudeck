@@ -42,7 +42,9 @@
     "scale": "Échelle {{value}}×",
     "style": "Style",
     "units": "Unités",
-    "vehicleProfile": "Profil du véhicule"
+    "vehicleProfile": "Profil du véhicule",
+    "presetClean": "Epure",
+    "presetFighter": "Chasseur"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "Altitude et vitesse",

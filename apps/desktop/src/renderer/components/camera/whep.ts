@@ -13,6 +13,7 @@ export async function playWhep(video: HTMLVideoElement, whepUrl: string): Promis
 
   const stream = new MediaStream();
   pc.ontrack = (e) => {
+    if (pc.connectionState === 'closed') return;
     // Minimize the receiver's jitter buffer — the default targets a conservative
     // ~hundreds of ms, which is the bulk of the perceived delay on a clean link.
     // jitterBufferTarget is the modern API; playoutDelayHint is the fallback.
@@ -21,7 +22,25 @@ export async function playWhep(video: HTMLVideoElement, whepUrl: string): Promis
     try { r.playoutDelayHint = 0; } catch {/* unsupported */}
     stream.addTrack(e.track);
     video.srcObject = stream;
-    void video.play().catch(() => {/* autoplay policy — user gesture will retry */});
+    const resumeVideo = () => {
+      // A source can disappear and return within the same negotiated session.
+      // Browsers may leave the element paused after the track was muted or its
+      // previous stream ended, so kick playback again as soon as media resumes.
+      if (pc.connectionState !== 'closed' && video.srcObject === stream && video.paused) {
+        void video.play().catch(() => {/* retried on the next media-ready event */});
+      }
+    };
+    const onConnectionStateChange = () => {
+      if (pc.connectionState === 'closed') {
+        e.track.removeEventListener('unmute', resumeVideo);
+        video.removeEventListener('canplay', resumeVideo);
+        pc.removeEventListener('connectionstatechange', onConnectionStateChange);
+      }
+    };
+    e.track.addEventListener('unmute', resumeVideo);
+    video.addEventListener('canplay', resumeVideo, { once: true });
+    pc.addEventListener('connectionstatechange', onConnectionStateChange);
+    void video.play().catch(() => {/* retried when the track unmutes or video can play */});
   };
 
   const offer = await pc.createOffer();

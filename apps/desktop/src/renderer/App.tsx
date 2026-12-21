@@ -1,11 +1,14 @@
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { startMapOverlaysMirror } from './utils/map-overlays-mirror';
+import { startLinkBondFeed } from './stores/link-bond-store';
 import { t as i18nT } from '../shared/i18n/index.js';
 import {
   shouldResetStoresOnDisconnect,
   vehicleIdentityOf,
   isNewVehicleIdentity,
 } from './utils/connection-reset';
+import { startViewSettingsMirrorPublisher } from './utils/view-settings-mirror';
 import { AppShell } from './components/layout/AppShell';
 import { ConnectionPanel } from './components/connection/ConnectionPanel';
 import { OsLinkPanel } from './components/connection/OsLinkPanel';
@@ -22,7 +25,6 @@ import CliView from './components/cli/CliView';
 import { OsdView } from './components/osd/OsdView';
 import { RadioHudView } from './components/radio-hud/RadioHudView';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
-import ReportBugView from './components/report/ReportBugView';
 import SitlView from './components/sitl/SitlView';
 import { CalibrationView } from './components/calibration/CalibrationView';
 import { MissionLibraryView } from './components/mission-library/MissionLibraryView';
@@ -59,6 +61,8 @@ import { shouldMirrorToSharedStore } from './lib/telemetry-routing';
 import { useCalibrationStore } from './stores/calibration-store';
 import { useTelemetryStore } from './stores/telemetry-store';
 import { useNavigationStore, isViewId, type ViewId } from './stores/navigation-store';
+import { useParamLinkStore } from './stores/param-link-store';
+import { ParamLinkNotice } from './components/parameters/ParamLinkNotice';
 import { useModuleStore } from './stores/module-store';
 import { isViewAvailable, useEnabledCapabilitySlugs } from './modules/capabilities';
 import { useParameterStore } from './stores/parameter-store';
@@ -91,11 +95,13 @@ import { ProfileApplyOverlay } from './components/settings/vehicle-profile/Profi
 import { ParameterCompareModalRoot } from './components/parameters/ParameterCompareModalRoot';
 import { WiringCheckPrompt } from './components/parameters/WiringCheckPrompt';
 import { GlobalTooltip } from './components/GlobalTooltip';
+import { GuideImportChoice } from './components/guides/GuideImportChoice';
 import { ActivityIndicator } from './components/ui/ActivityIndicator';
 import type { ElectronAPI } from '../main/preload';
 import type { LegacyStreamConsentRequest } from '../shared/ipc-channels';
 import logoImage from './assets/logo.png';
 import { isPrimaryLinkUp } from './lib/primary-link';
+import { useCameraFeedbackFeed } from './hooks/useCameraFeedbackFeed';
 
 // Welcome-screen quick-link cards. Every entry works WITHOUT a connected
 // vehicle - the welcome screen only shows while disconnected. Add a card by
@@ -877,6 +883,11 @@ function App() {
     return () => { unsubscribe?.(); };
   }, [updateAttitude, updatePosition, updateGps, updateBattery, updateVfrHud, updateFlight]);
 
+  // CAMERA_FEEDBACK photos and missed-photo watch for the telemetry map
+  useCameraFeedbackFeed();
+  useEffect(() => startMapOverlaysMirror(), []);
+  useEffect(() => startLinkBondFeed(), []);
+
   // MAVLink STATUSTEXT handler
   useEffect(() => {
     const unsubscribe = window.electronAPI?.onStatusText((msg) => {
@@ -1003,6 +1014,9 @@ function App() {
     return () => { offPlanner(); offVehicle(); };
   }, []);
 
+  // Mirror live SVT/HUD/instrument/display settings to Remote Deck clients.
+  useEffect(() => startViewSettingsMirrorPublisher(), []);
+
   // Fence events
   useEffect(() => {
     const unsubComplete = window.electronAPI?.onFenceComplete(setFenceItems);
@@ -1062,6 +1076,20 @@ function App() {
   useEffect(() => {
     void useModuleStore.getState().loadModules();
   }, []);
+
+  // ardudeck://params link: names alone open in Parameters; values wait for the review dialog there.
+  useEffect(() => {
+    const unsub = window.electronAPI.onParamDeepLink?.((link) => {
+      const escaped = link.open.map((n) => n.replace(/[^A-Z0-9_]/g, ''));
+      if (link.changes.length === 0) {
+        if (escaped.length > 0) setView('parameters', `^(${escaped.join('|')})$`);
+        return;
+      }
+      useParamLinkStore.getState().setPending(link);
+      setView('parameters');
+    });
+    return () => { unsub?.(); };
+  }, [setView]);
 
   // ardudeck://open?view=<id> deep link -> navigate, but only to a real view
   // whose capability (if any) is enabled.
@@ -1181,9 +1209,6 @@ function App() {
       if (currentView === 'library') {
         return <MissionLibraryView />;
       }
-      if (currentView === 'report') {
-        return <ReportBugView />;
-      }
       if (currentView === 'lua-graph') {
         return <LuaGraphView />;
       }
@@ -1298,8 +1323,6 @@ function App() {
         return <OsdView />;
       case 'radio-hud':
         return <RadioHudView />;
-      case 'report':
-        return <ReportBugView />;
       case 'calibration':
         return <CalibrationView />;
       case 'lua-graph':
@@ -1333,6 +1356,7 @@ function App() {
     <AppTourProvider>
     <AppShell>
       <GlobalTooltip />
+      <GuideImportChoice />
       <ReplayChooser />
       <ActivityIndicator />
       <SitlAutoApplyWatcher />
@@ -1458,6 +1482,7 @@ function App() {
     <div className="pointer-events-none fixed inset-0 z-30 [&>*]:pointer-events-auto">
       <MountPoint name="floatingOverlay" />
     </div>
+    <ParamLinkNotice />
     <ModuleDock />
     <ModuleProposalDialog />
     <MissionFitDialog />

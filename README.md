@@ -223,7 +223,7 @@ More screenshots and full documentation live on the website: [ardudeck.com/docs]
 - **Unit preferences** - metric or imperial per quantity (distance, altitude, speed, wind, weight, area, capacity)
 - **Feature tours** - short guided walkthroughs of new and existing screens
 - **Vehicle profiles** - per-vehicle configurations with type-specific properties and live weather at the launch site
-- **Built-in bug reporting** - one screen collects sanitized logs into an encrypted report you choose to share
+- **Log export for bug reports** - save the app log or the flight controller messages as JSON, with locations, addresses and secrets removed
 
 ---
 
@@ -307,7 +307,7 @@ The repository is a pnpm workspace: the Electron app lives in `apps/desktop`, wi
 
 ## Bug Reporting
 
-ArduDeck includes a built-in bug reporting tool (bug icon in the sidebar). It collects recent app logs (paths sanitized), system info, and optionally a board configuration dump, shows you exactly what will be included, and produces an encrypted `.deckreport` file that only the ArduDeck team can read. Attach it to a [GitHub issue](https://github.com/rubenCodeforges/ardudeck/issues) or share it on [Discord](https://discord.gg/JX2JdVXPPC). Nothing is uploaded automatically; you decide when and how to share.
+Open a [GitHub issue](https://github.com/rubenCodeforges/ardudeck/issues) or post on [Discord](https://discord.gg/JX2JdVXPPC). To attach logs, open the console at the bottom of the window and press **Export JSON** on the app log or the FC messages tab (the Messages panel has the same button). Before saving, ArduDeck shows what private data it found and removes it: coordinates, IP and hardware addresses, emails, passwords and tokens, serial numbers and your user folder name. Parameters, flight modes and error messages stay in the file. Nothing is uploaded automatically.
 
 ---
 

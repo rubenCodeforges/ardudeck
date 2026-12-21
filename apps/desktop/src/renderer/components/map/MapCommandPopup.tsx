@@ -6,7 +6,7 @@ import {
   Navigation, Crosshair, RotateCw, Tornado, Eye, Film, MoveHorizontal,
   ArrowUpFromLine, ArrowDownToLine,
 } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { MapPin, type LucideIcon } from 'lucide-react';
 import type { MapCommand } from './map-command-types';
 import { useScriptHealth } from '../script-installer/useScriptHealth';
 import { useSettingsStore } from '../../stores/settings-store';
@@ -54,6 +54,7 @@ interface MapCommandPopupProps {
   onClearRoi?: () => void;
   /** True when an ROI is currently active (enables the Clear button). */
   hasRoi?: boolean;
+  onDropMarker?: (lat: number, lon: number) => void;
 }
 
 /**
@@ -172,6 +173,7 @@ export const MapCommandPopup: React.FC<MapCommandPopupProps> = ({
   onSetRoi,
   onClearRoi,
   hasRoi,
+  onDropMarker,
 }) => {
   const { t } = useTranslation();
   const { format: formatPos } = useCoordinateFormat();
@@ -460,6 +462,17 @@ export const MapCommandPopup: React.FC<MapCommandPopupProps> = ({
           )}
           <span className="font-mono text-[11px] text-content truncate">{formatPos(lat, lon)}</span>
         </span>
+        {onDropMarker && (
+          <button
+            type="button"
+            onClick={() => onDropMarker(lat, lon)}
+            className="shrink-0 self-center inline-flex items-center gap-1 h-5 px-1.5 rounded border border-subtle text-[10px] text-content-secondary hover:text-content hover:bg-surface-raised"
+            data-tip={t('map:markers.dropHereTip')}
+          >
+            <MapPin className="w-3 h-3 text-orange-500" />
+            {t('map:markers.mark')}
+          </button>
+        )}
         <span className="text-[10px] text-content-tertiary shrink-0">
           <Trans i18nKey="map:mapCommand.away" values={{ distance: formatDistanceFromMeters(distanceMeters, distanceUnit) }} components={{ d: <span className="font-mono text-content-secondary" /> }} />
         </span>

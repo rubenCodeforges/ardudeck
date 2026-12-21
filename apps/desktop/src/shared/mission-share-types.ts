@@ -2,6 +2,7 @@ import type { MissionItem } from './mission-types.js';
 import type { Group } from './mission-group-types.js';
 import type { FenceItem } from './fence-types.js';
 import type { RallyPoint } from './rally-types.js';
+import type { MapGuide } from './guide-types.js';
 
 export const MISSION_PACKAGE_FORMAT = 'ardudeck-mission';
 export const MISSION_PACKAGE_VERSION = 1;
@@ -29,6 +30,7 @@ export interface MissionPackage {
   };
   fence?: FenceItem[] | null;
   rally?: RallyPoint[] | null;
+  guides?: MapGuide[] | null;
   vehicleProfile?: { name: string; cruiseSpeedMs: number; enduranceSec: number } | null;
 }
 

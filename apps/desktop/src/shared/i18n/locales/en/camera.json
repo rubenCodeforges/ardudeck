@@ -69,7 +69,15 @@
     "status": "Status (mode/sat/thr)",
     "swarm": "Swarm contacts",
     "vsi": "Vertical speed",
-    "waypoints": "Waypoints (3D)"
+    "waypoints": "Waypoints (3D)",
+    "energyCues": "Energy cues (trend / accel)",
+    "fenceHome": "3D fence, home pad & glide slope",
+    "traffic": "Traffic boxes (ADS-B / swarm)",
+    "wpTargetBox": "Waypoint target box",
+    "wpTunnel": "Highway-in-the-sky tunnel",
+    "homePath": "AR path to home",
+    "markers": "Show all map markers (3D)",
+    "guides": "Show map guides on terrain (3D)"
   },
   "panel": {
     "configureFeeds": "Configure feeds",
@@ -133,7 +141,25 @@
     },
     "roofImagery": "Roofs from imagery",
     "roofImageryNeedsSatellite": "Needs satellite imagery on.",
-    "facades": "Window facades"
+    "facades": "Window facades",
+    "layoutSingle": "One feed",
+    "layoutPip": "Second feed in a corner (picture-in-picture)",
+    "layoutSplit": "Two feeds side by side",
+    "secondFeedPick": "Which feed to show here",
+    "swapFeeds": "Swap with the main feed",
+    "layoutGrid": "Up to four feeds in a grid",
+    "tiles3dSource": "3D Tiles",
+    "tiles3d": {
+      "off": "Off",
+      "google": "Google Photorealistic 3D",
+      "googleTip": "Global photorealistic 3D terrain and buildings using your Google Maps Platform API key.",
+      "googleNeedsKey": "Add your Google Maps Platform API key in Settings > Maps to enable.",
+      "custom": "Custom 3D Tiles URL",
+      "customTip": "Stream your configured OGC 3D Tiles city or agency model.",
+      "customNeedsUrl": "Set a custom tileset.json URL in Settings > Maps to enable.",
+      "configure": "Configure"
+    },
+    "sticksTip": "On-screen sticks: fly with RC override from this view"
   },
   "presets": {
     "ardudeckSim": {
@@ -303,7 +329,16 @@
     "rtspTip": "RTSP transport. TCP (default) works through firewalls and lossy links. UDP has the lowest latency on a clean LAN but needs the firewall to let ArduDeck's media hub in. Auto tries UDP first.",
     "selectVehicle": "Select a vehicle to configure its camera feeds.",
     "via": "Via",
-    "viaTip": "Dongle: ArduDeck receives directly with the plugged-in dongle. Network: a separate ground station forwards video to the udp url."
+    "viaTip": "Dongle: ArduDeck receives directly with the plugged-in dongle. Network: a separate ground station forwards video to the udp url.",
+    "arGuides": "AR guides",
+    "arGuidesTip": "Draw guides world-locked over this video. Calibrate first: HFOV, tilt, yaw trim and latency.",
+    "mountTilt": "Tilt",
+    "mountTiltTip": "Camera tilt against the airframe when there is no gimbal, degrees, negative down.",
+    "yawTrim": "Yaw trim",
+    "yawTrimTip": "Turns the overlay left or right until a guide lines up with the real feature.",
+    "videoLatency": "Delay",
+    "videoLatencyTip": "Video delay in milliseconds. Raise it until guides stop swimming in turns.",
+    "arCalibrateHint": "Calibrate over a known runway or road: set HFOV until its length fits, tilt and yaw trim until it lines up, then delay until it holds in turns."
   },
   "sourceSwitch": {
     "show": "Show {{label}}"
@@ -348,7 +383,10 @@
     "theVehicle": "the vehicle",
     "osmCredit": "© OpenStreetMap",
     "buildingsUnavailable": "Buildings unavailable",
-    "loadingBuildings": "Loading buildings..."
+    "loadingBuildings": "Loading buildings...",
+    "heightUnverified": "Terrain not loaded: view height is not verified, fly by the instruments",
+    "loading3dTiles": "Loading 3D Tiles...",
+    "tiles3dUnavailable": "3D Tiles unavailable (check API key or URL)"
   },
   "view": {
     "clickToActivate": "Click to make active",
@@ -407,6 +445,10 @@
     "videoDetectedFrom": "Video detected from {{sender}} - press Add and select the feed."
   },
   "gallery": {
+    "damaged": "The video link dropped frames here, so playback skips the damaged spots.",
+    "repair": "Make a clean copy",
+    "repairing": "Making a clean copy...",
+    "repairFailed": "Could not repair this recording. The original is unchanged.",
     "openTip": "Recordings and snapshots",
     "menuItem": "Recordings and snapshots",
     "toastLink": "Gallery",
@@ -436,5 +478,31 @@
     "confirmTrash": "Move to trash",
     "emptyTitle": "Nothing recorded yet",
     "emptyBody": "Use the record and snapshot buttons above the live feed. Recordings are saved to your Videos folder (Movies on a Mac) under ArduDeck, snapshots to Pictures/ArduDeck, and they all show up here."
+  },
+  "guideNav": {
+    "approach": "APPR RWY {{n}}",
+    "threshold": "THR",
+    "glidePath": "GP {{deg}}°",
+    "xtk": "XTK",
+    "dtg": "DTG",
+    "brg": "BRG",
+    "eta": "ETA",
+    "edge": "EDGE",
+    "offApproach": "Not on approach",
+    "right": "R",
+    "left": "L",
+    "inside": "INSIDE",
+    "outside": "OUTSIDE",
+    "crossing": "CROSSING EDGE",
+    "inNofly": "IN NO-FLY AREA",
+    "loc": "LOC",
+    "gp": "GP",
+    "landingSpot": "LAND RWY {{n}}",
+    "hgt": "HGT",
+    "drift": "DRIFT",
+    "vs": "VS",
+    "hover": "HOVER",
+    "roi": "ROI",
+    "dist": "DIST"
   }
 }

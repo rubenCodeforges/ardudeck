@@ -438,5 +438,19 @@
       "no-mavlink": "<b>NO MAVLINK</b>: the link is up but no telemetry frames arrive. Check the passthrough setting, or ELRS MAVLink mode.",
       "streams-off": "<b>STREAMS OFF</b>: frames arrive but the flight controller sends too little. Connect ArduDeck once to set the telemetry rates."
     }
+  },
+  "android": {
+    "osLabel": "Radio system",
+    "title": "ArduDeck Mobile on your Android radio",
+    "subtitle": "For Android radios, handhelds, phones and tablets",
+    "intro": "Android radios do not use the EdgeTX widget. They run the full ArduDeck Mobile app instead: map, instruments, flight modes and commands on the radio's own screen.",
+    "step1Title": "Download the app",
+    "step1Body": "Get the latest APK from the ArduDeck website.",
+    "step2Title": "Install it on the device",
+    "step2Body": "Open the APK on the radio and allow installing apps from this source when Android asks.",
+    "step3Title": "Connect to the vehicle",
+    "step3Body": "Connect the same way as any ground station: the ELRS backpack over WiFi, a USB telemetry radio, or ArduDeck Link from this computer.",
+    "download": "Open the download page",
+    "abiHint": "Most devices take the arm64 APK. Older 32-bit Android radios need the universal APK, also on the download page."
   }
 }

@@ -43,9 +43,10 @@ describe('MAVLink channel mapping', () => {
 
 describe('rate parameter scheme', () => {
   it('prefers the newer MAVn_ parameters when the vehicle has them', () => {
-    const get = lookup({ MAV0_EXTRA1: 4, SR0_EXTRA1: 4 });
+    // 4.7 renamed SR0_ to MAV1_: channel 0 must never resolve to MAV0_.
+    const get = lookup({ MAV1_EXTRA1: 4, SR0_EXTRA1: 4 });
     expect(rateScheme(get, 0)).toBe('MAV');
-    expect(rateParamName(get, 0, 'EXTRA1')).toBe('MAV0_EXTRA1');
+    expect(rateParamName(get, 0, 'EXTRA1')).toBe('MAV1_EXTRA1');
   });
 
   it('falls back to SRn_ on older firmware', () => {

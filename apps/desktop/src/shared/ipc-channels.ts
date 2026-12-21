@@ -168,6 +168,8 @@ export const IPC_CHANNELS = {
 
   // MAVLink Status Messages (STATUSTEXT)
   MAVLINK_STATUSTEXT: 'mavlink:statustext',
+  // CAMERA_FEEDBACK (180): one push per photo, never merged into a telemetry batch
+  CAMERA_FEEDBACK: 'mavlink:camera-feedback',
   // COMMAND_ACK refusal for an operator-issued nav command (goto/orbit/land):
   // lets the map drop the optimistic target overlay instead of drawing a
   // destination the vehicle refused.
@@ -191,6 +193,9 @@ export const IPC_CHANNELS = {
   PARAM_SET: 'param:set',
   PARAM_SET_BATCH: 'param:set-batch',
   PARAM_SET_BATCH_PROGRESS: 'param:set-batch-progress',
+  FLEET_PARAMS_READ: 'fleet-params:read',
+  FLEET_PARAMS_WRITE: 'fleet-params:write',
+  FLEET_PARAMS_PROGRESS: 'fleet-params:progress',
   PARAM_READ_BATCH: 'param:read-batch',
   PARAM_VALUE: 'param:value',
   PARAM_BULK_LOAD: 'param:bulk-load', // FTP fast path: all params in one event
@@ -310,8 +315,11 @@ export const IPC_CHANNELS = {
   MISSION_SAVE_FILE: 'mission:save-file',
   MISSION_LOAD_FILE: 'mission:load-file',
   MISSION_IMPORT_AREA: 'mission:import-area',
+  GUIDES_IMPORT_FILE: 'guides:import-file',
+  GUIDES_EXPORT_FILE: 'guides:export-file',
   /** Renderer -> main: folder picker for cargos (host.files.pickFolder). */
   DIALOG_PICK_FOLDER: 'dialog:pick-folder',
+  DIALOG_SAVE_HTML_AS_PDF: 'dialog:save-html-as-pdf',
   /**
    * Cross-window mission mirror. The primary (main) window publishes a full
    * snapshot of its mission store (items + groups + home + fcSeqOffset) on this
@@ -322,6 +330,17 @@ export const IPC_CHANNELS = {
   MISSION_MIRROR: 'mission:mirror',
   /** Detached → main invoke: fetch the last cached mission mirror on mount. */
   MISSION_MIRROR_REQUEST: 'mission:mirror-request',
+  /** Markers, guides and camera photos (primary window -> main -> Remote Deck). */
+  MAP_OVERLAYS_MIRROR: 'map-overlays:mirror',
+  MAP_OVERLAYS_MIRROR_REQUEST: 'map-overlays:mirror-request',
+  /**
+   * Live view-settings mirror (primary window → main → remote phones & other windows).
+   * Publishes SVT/HUD camera-store settings, Fighter HUD config, map instrument
+   * display preferences, and theme/unit display preferences whenever they change.
+   */
+  VIEW_SETTINGS_MIRROR: 'view-settings:mirror',
+  /** Pull the latest cached view-settings mirror on mount / reconnect. */
+  VIEW_SETTINGS_MIRROR_REQUEST: 'view-settings:mirror-request',
 
   // Geofencing (mission_type = FENCE)
   FENCE_DOWNLOAD: 'fence:download',
@@ -356,6 +375,13 @@ export const IPC_CHANNELS = {
 
   // Settings/Vehicle profiles
   SETTINGS_GET: 'settings:get',
+  REMOTE_DECK_START: 'remote-deck:start',
+  REMOTE_DECK_STOP: 'remote-deck:stop',
+  REMOTE_DECK_STATUS: 'remote-deck:status',
+  REMOTE_DECK_KICK: 'remote-deck:kick',
+  REMOTE_DECK_STATUS_CHANGED: 'remote-deck:status-changed',
+  REMOTE_DECK_LAYOUT: 'remote-deck:layout',
+  REMOTE_DECK_LAYOUT_GET: 'remote-deck:layout-get',
   SETTINGS_SAVE: 'settings:save',
 
   // Simulator authored obstacles (persisted per test site)
@@ -398,12 +424,47 @@ export const IPC_CHANNELS = {
   FIRMWARE_QUERY_MSP: 'firmware:query-msp',
   FIRMWARE_AUTO_DETECT: 'firmware:auto-detect',
 
+  // ArduPilot Custom Firmware Builder (custom.ardupilot.org)
+  CUSTOM_BUILD_VERSIONS: 'custom-build:versions',
+  CUSTOM_BUILD_BOARDS: 'custom-build:boards',
+  CUSTOM_BUILD_FEATURES: 'custom-build:features',
+  CUSTOM_BUILD_SUBMIT: 'custom-build:submit',
+  CUSTOM_BUILD_STATUS: 'custom-build:status',
+  CUSTOM_BUILD_LOGS: 'custom-build:logs',
+  CUSTOM_BUILD_DOWNLOAD: 'custom-build:download',
+
   // ESP32 flashing
   ESP32_DETECT: 'esp32:detect',
   ESP32_FLASH: 'esp32:flash',
   ESP32_FLASH_TEMPLATE: 'esp32:flash-template',
   ESP32_CHECK_ESPTOOL: 'esp32:check-esptool',
   ESP32_DOWNLOAD_ESPTOOL: 'esp32:download-esptool',
+
+  // ArduDeck instrument displays (hardware/esp32-display)
+  INSTRUMENT_DISPLAY_HELLO: 'instrument-display:hello',
+  INSTRUMENT_DISPLAY_SET: 'instrument-display:set',
+  INSTRUMENT_DISPLAY_IDENTIFY: 'instrument-display:identify',
+  INSTRUMENT_DISPLAY_TEST: 'instrument-display:test',
+  INSTRUMENT_DISPLAY_SCAN_WIFI: 'instrument-display:scan-wifi',
+  INSTRUMENT_DISPLAY_WIFI_TEST: 'instrument-display:wifi-test',
+  INSTRUMENT_DISPLAY_SHOW: 'instrument-display:show',
+  USB_DEVICE_CHANGED: 'usb:device-changed',
+  USB_WATCH_START: 'usb:watch-start',
+  INSTRUMENT_DISPLAY_ALERT: 'instrument-display:alert',
+  INSTRUMENT_DISPLAY_FIRMWARE: 'instrument-display:firmware',
+  INSTRUMENT_DISPLAY_HOUSING: 'instrument-display:housing',
+  INSTRUMENT_DISPLAY_HOUSING_SAVE: 'instrument-display:housing-save',
+  INSTRUMENT_DISPLAY_USB_FEED: 'instrument-display:usb-feed',
+  DOOM_FIRMWARE: 'doom:firmware',
+  DOOM_GAME_DATA: 'doom:game-data',
+  DOOM_PREPARE: 'doom:prepare',
+  DOOM_PROGRESS: 'doom:progress',
+  DOOM_FLASH: 'doom:flash',
+  DOOM_WAD: 'doom:wad',
+  DOOM_OPEN: 'doom:open',
+  DOOM_SEND: 'doom:send',
+  DOOM_CLOSE: 'doom:close',
+  DOOM_FRAME: 'doom:frame',
 
   // DroneBridge ESP32
   DRONEBRIDGE_DETECT: 'dronebridge:detect',
@@ -428,6 +489,28 @@ export const IPC_CHANNELS = {
   MAVLINK_FORWARD_START: 'mavlink-forward:start',
   MAVLINK_FORWARD_STOP: 'mavlink-forward:stop',
   MAVLINK_FORWARD_STATUS: 'mavlink-forward:status',
+  PHONE_PAIR_START: 'phone-pair:start',
+  PHONE_PAIR_STOP: 'phone-pair:stop',
+  PHONE_PAIR_STATUS: 'phone-pair:status',
+  PHONE_PAIR_SET_COMMANDS: 'phone-pair:set-commands',
+  PHONE_PAIR_KICK: 'phone-pair:kick',
+  PHONE_PAIR_APPROVE: 'phone-pair:approve',
+  PHONE_PAIR_DENY: 'phone-pair:deny',
+  /** Renderer -> main (send): the markers and guides paired phones should show. */
+  PHONE_PAIR_GUIDES: 'phone-pair:guides',
+  PHONE_PAIR_STATUS_CHANGED: 'phone-pair:status-changed',
+  LINK_NEARBY_WATCH: 'link-nearby:watch',
+  LINK_NEARBY_UNWATCH: 'link-nearby:unwatch',
+  LINK_NEARBY_CHANGED: 'link-nearby:changed',
+  LINK_JOIN: 'link:join',
+  LINK_JOIN_CANCEL: 'link:join-cancel',
+  LINK_CLIENT_STATUS: 'link:client-status',
+  LINK_CLIENT_CHANGED: 'link:client-changed',
+  // One vehicle over several links (SiK, mLRS, LTE): status pushes, switch events, manual primary
+  LINK_BOND_STATUS: 'link-bond:status',
+  LINK_BOND_CHANGED: 'link-bond:changed',
+  LINK_BOND_EVENT: 'link-bond:event',
+  LINK_BOND_PIN: 'link-bond:pin',
 
   // Rendered 3D views (sim world, synthetic vision) published over RTSP for external readers
   CANVAS_STREAM_START: 'canvas-stream:start',
@@ -690,16 +773,6 @@ export const IPC_CHANNELS = {
   VIRTUAL_RC_GET: 'virtual-rc:get',
   VIRTUAL_RC_RESET: 'virtual-rc:reset',
 
-  // Bug Report / Logging
-  REPORT_COLLECT_LOGS: 'report:collect-logs',
-  REPORT_COLLECT_MSP_DUMP: 'report:collect-msp-dump',
-  REPORT_COLLECT_MAVLINK_DUMP: 'report:collect-mavlink-dump',
-  REPORT_GET_SYSTEM_INFO: 'report:get-system-info',
-  REPORT_CREATE: 'report:create',
-  REPORT_SAVE: 'report:save',
-  REPORT_PROGRESS: 'report:progress',
-  REPORT_GET_ENCRYPTION_INFO: 'report:get-encryption-info',
-
   // Calibration
   // Legacy stream-rate consent. ArduPlane SAVES REQUEST_DATA_STREAM rates into
   // its SR*_ parameters (see shared/stream-rates.ts), so when the modern
@@ -800,6 +873,8 @@ export const IPC_CHANNELS = {
   APP_PROGRESS: 'app:progress',
   // ardudeck://open?view=<id> -> navigate the renderer to a built-in view
   NAV_DEEP_LINK_OPEN: 'nav:deep-link-open',
+  // ardudeck://params?set=NAME:VALUE,...&source=<label> -> parameter review dialog (never writes on its own)
+  PARAM_DEEP_LINK: 'param:deep-link',
   NAV_OPEN_VIEW: 'nav:open-view',  // renderer (any window) -> main: focus main window + navigate it to a view
 
   // Module Host (runtime API exposed to loaded modules)
@@ -831,6 +906,7 @@ export const IPC_CHANNELS = {
   TILE_CACHE_DELETE_REGION: 'tile-cache:delete-region',
 
   // App / Updates
+  LOGS_EXPORT_JSON: 'logs:export-json',
   APP_GET_VERSION: 'app:get-version',
   OS_GET_INTEGRATION: 'os:get-integration',
   OS_GET_LINKS: 'os:get-links',
@@ -858,6 +934,13 @@ export const IPC_CHANNELS = {
   // Discovery
   COMPANION_DISCOVER: 'companion:discover',
   COMPANION_DISCOVER_RESULT: 'companion:discover-result',
+  COMPANION_MESH_SETTINGS: 'companion:mesh-settings',
+  COMPANION_MESH_SCAN: 'companion:mesh-scan',
+  COMPANION_MESH_CONNECT: 'companion:mesh-connect',
+  COMPANION_MESH_INFO: 'companion:mesh-info',
+  COMPANION_MESH_SET_NODE: 'companion:mesh-set-node',
+  COMPANION_MESH_SIGNING_PASSPHRASE: 'companion:mesh-signing-passphrase',
+  COMPANION_MESH_TOPOLOGY: 'companion:mesh-topology',
 
   // Layer 1 (MAVLink heartbeat)
   COMPANION_HEARTBEAT: 'companion:heartbeat',
@@ -926,6 +1009,7 @@ export const IPC_CHANNELS = {
   TRAINER_SESSION_ACTIVE: 'trainer:session-active',
   /** Renderer -> main: a Trainer started on its own, flying its own SITL, or null. */
   TRAINER_LIVE: 'trainer:live',
+  UDP_VEHICLE_SEEN: 'udp-vehicle:seen',
   /** Renderer -> main: Locus surveys on this machine that a region can be baked from. */
   TRAINER_LOCUS_SURVEYS: 'trainer:locus-surveys',
 
@@ -937,6 +1021,7 @@ export const IPC_CHANNELS = {
   OVERLAY_SET_API_KEY: 'overlay:set-api-key',
   OVERLAY_GET_WIND: 'overlay:get-wind',
   OVERLAY_GEOCODE: 'overlay:geocode',
+  GEOID_UNDULATION: 'geoid:undulation',
 
   // Traffic overlays (ADS-B + glider/OGN)
   TRAFFIC_UPDATE: 'traffic:update', // main -> renderer push of a TrafficBatch
@@ -1053,6 +1138,8 @@ export const IPC_CHANNELS = {
   CAMERA_MEDIA_OPEN: 'camera:media-open',
   /** Renderer -> main: move a gallery file to the trash. */
   CAMERA_MEDIA_TRASH: 'camera:media-trash',
+  /** Renderer -> main: re-encode a recording with lost frames into a clean copy. */
+  CAMERA_MEDIA_REPAIR: 'camera:media-repair',
   /** Renderer -> main (send): start an OS drag of a gallery file, to drop into mail, chat or a folder. */
   CAMERA_MEDIA_DRAG: 'camera:media-drag',
   /** Renderer → main: query MediaEngineStatus. */
@@ -1065,6 +1152,7 @@ export const IPC_CHANNELS = {
   CAMERA_ENGINE_INSTALL_LOG: 'camera:engine-install-log',
   /** Renderer → main: gimbal command (GimbalCommand) for a vehicle. */
   CAMERA_GIMBAL_COMMAND: 'camera:gimbal-command',
+  GUIDES_LOOKUP_RUNWAY: 'guides:lookup-runway',
   /** Renderer → main: camera command (zoom/focus, CameraCommand) for a vehicle. */
   CAMERA_CAMERA_COMMAND: 'camera:camera-command',
   /** Main → renderer: VIDEO_STREAM_INFORMATION discovered for a vehicle. */
@@ -1188,6 +1276,8 @@ export interface ConnectOptions {
    * letting the OS pick an ephemeral port (0) breaks reconnect.
    */
   udpClientLocalPort?: number;
+  /** UDP client to another ArduDeck station's relay: keeps the pairing alive while connected. */
+  linkStation?: LinkStationTarget;
   /**
    * Force a specific protocol, skipping auto-detection. 'crsf' is the one-way
    * telemetry an ELRS TX backpack broadcasts over WiFi.
@@ -1249,7 +1339,15 @@ export type VehicleCommand =
   | { kind: 'rtl' }
   | { kind: 'takeoff'; altitude: number }
   | { kind: 'setmode'; customMode: number }
-  | { kind: 'mission-start' };
+  | { kind: 'mission-start' }
+  /** MAV_CMD_DO_SET_SERVO: drive one output (1-based) to a PWM value. */
+  | { kind: 'set-servo'; channel: number; pwm: number }
+  /** MAV_CMD_DO_SET_RELAY: switch one relay (0-based, RELAYn is n-1). */
+  | { kind: 'set-relay'; relay: number; on: boolean }
+  /** Any COMMAND_LONG from a pilot-made Action button: params 1-7. */
+  | { kind: 'command-long'; command: number; params: number[] }
+  /** Hold one RC channel (1-18) at a PWM via RC_CHANNELS_OVERRIDE until released (pwm null). Stick channels are refused. */
+  | { kind: 'rc-channel'; channel: number; pwm: number | null };
 
 /** A group intent submitted to an orchestration server (see `COMMS_SUBMIT_INTENT`). */
 export interface OrchestrationIntentIpc {
@@ -1355,6 +1453,232 @@ export interface CompanionConnectionIpcState {
   protocolVersion: string | null;
   versionMismatch: boolean;
   reconnectAttempt: number;
+}
+
+/** ArduDeck Mesh: find node agents with the fleet key (see os/mesh-node). */
+export interface MeshScanOptions {
+  /** Empty: find the ground node over mDNS. */
+  address: string;
+  /** Omitted: reuse the stored key. */
+  fleetKey?: string;
+}
+
+/** Live view-settings snapshot mirrored from the primary desktop window to Remote Deck clients. */
+export interface ViewSettingsMirrorSnapshot {
+  camera?: {
+    svtSatellite?: boolean;
+    svtImagery?: string;
+    svtBuildings?: string;
+    svtRoofImagery?: boolean;
+    svtFacades?: boolean;
+    svtQuality?: string;
+    osd?: Record<string, boolean>;
+    showStats?: boolean;
+  };
+  hud?: {
+    config?: Record<string, unknown>;
+  };
+  instruments?: {
+    visible?: Record<string, boolean>;
+    scale?: Record<string, number>;
+    opacity?: number;
+    instrumentOpacity?: Record<string, number>;
+    displayMode?: Record<string, string>;
+  };
+  display?: {
+    theme?: string;
+    unitPreferences?: Record<string, unknown>;
+    coordinateFormat?: string;
+    coordinatePrecision?: Record<string, number>;
+  };
+}
+
+/** One phone or tablet currently connected to the Remote Deck server. */
+export interface RemoteDeckClientInfo {
+  id: string;
+  address: string;
+  view: string;
+  connectedAt: number;
+  device: string;
+}
+
+/** A phone running the ArduDeck app, paired to the desktop MAVLink relay. */
+export interface PhonePairDevice {
+  host: string;
+  port: number;
+  name?: string;
+  connectedAt: number;
+  lastSeen: number;
+}
+
+/** ArduDeck app pairing: the desktop relays its vehicle link to paired phones. */
+export interface PhonePairStatus {
+  running: boolean;
+  port: number;
+  /** Per-session pairing token; a new one on every start. Empty while stopped. */
+  token: string;
+  addresses: string[];
+  hostname: string;
+  allowCommands: boolean;
+  devices: PhonePairDevice[];
+  /** Devices that found this station by its beacon and wait for the pilot to allow them. */
+  pending: PhonePairRequest[];
+  /** This station is announcing itself on the local network. */
+  announcing: boolean;
+}
+
+export interface PhonePairRequest {
+  host: string;
+  port: number;
+  name: string;
+  requestedAt: number;
+}
+
+export interface LinkBeaconVehicle {
+  sysid: number;
+  type: string;
+  autopilot: string;
+}
+
+export interface LinkStationTarget {
+  host: string;
+  port: number;
+  name: string;
+}
+
+export type LinkClientState = 'idle' | 'requesting' | 'pending' | 'connecting' | 'connected' | 'denied' | 'timeout' | 'kicked' | 'ended' | 'failed';
+
+/** This desktop joined to another station as a follower. */
+/** One CAMERA_FEEDBACK (180) from the autopilot: a photo it fired or the hotshoe confirmed. */
+export interface CameraFeedbackIpc {
+  vehicleKey: string | null;
+  /** ms, receive time */
+  at: number;
+  lat: number;
+  lng: number;
+  altMsl: number;
+  altRel: number;
+  roll: number;
+  pitch: number;
+  yaw: number;
+  /** Images the autopilot triggered (img_idx). */
+  imgIdx: number;
+  /** Images the hotshoe confirmed (completed_captures); 0 without a feedback pin. */
+  completedCaptures: number;
+  /** CAMERA_FEEDBACK_FLAGS: 0 photo, 1 video, 2 bad photo, 3 open loop, 4 closed loop. */
+  flags: number;
+  camIdx: number;
+}
+
+export type BondLinkKind = 'serial' | 'udp' | 'tcp' | 'other';
+
+export interface BondMemberStatus {
+  id: string;
+  label: string;
+  kind: BondLinkKind;
+  /** The connection the vehicle was first reached on. */
+  isOrigin: boolean;
+  active: boolean;
+  alive: boolean;
+  /** ms since the last packet from the vehicle on this link, null before the first one. */
+  lastRxAgeMs: number | null;
+  /** Vehicle packets per second over the last few seconds. */
+  rxRate: number;
+  /** Share of the vehicle's packets this link lost (sequence gaps), 0..1. */
+  loss: number;
+  /** TIMESYNC round trip on this link, null until measured. */
+  rttMs: number | null;
+  /** RADIO_STATUS rssi and remrssi when the radio reports them. */
+  rssi: number | null;
+  remRssi: number | null;
+}
+
+export interface LinkBondStatus {
+  sysid: number;
+  activeId: string | null;
+  /** The link the pilot chose as primary, kept while it is alive. */
+  pinnedId: string | null;
+  members: BondMemberStatus[];
+  /** Stats of the only link, no backup joined. */
+  single?: boolean;
+}
+
+export type LinkBondEvent =
+  | { type: 'switched'; fromId: string | null; toId: string; reason: 'lost' | 'recovered' | 'manual' }
+  | { type: 'lost'; id: string }
+  | { type: 'regained'; id: string }
+  | { type: 'allLost' };
+
+/** A bond event with the link names resolved, as pushed to the renderer. */
+export interface LinkBondNotice {
+  event: LinkBondEvent;
+  fromLabel: string | null;
+  toLabel: string | null;
+  at: number;
+}
+
+export interface LinkClientStatus {
+  state: LinkClientState;
+  mode: 'ro' | 'rw' | null;
+  station: LinkStationTarget | null;
+}
+
+/** Another ArduDeck station found on the local network by its beacon. */
+export interface LinkStation {
+  id: string;
+  name: string;
+  host: string;
+  port: number;
+  vehicle: LinkBeaconVehicle | null;
+  lastSeen: number;
+}
+
+export type RemoteDeckBackground = 'svt' | 'map' | 'none';
+
+/** The phone screen arranged on the desktop: a background view plus a map instrument layout per orientation. */
+export interface RemoteDeckLayout {
+  v: 1;
+  bg: RemoteDeckBackground;
+  /** Instrument layout snapshots (map-instruments-store format, positions included), kept apart from the desktop map's own. */
+  portrait: unknown;
+  landscape: unknown;
+}
+
+/** Remote Deck: instruments served to phones and tablets on the local network. */
+export interface RemoteDeckStatus {
+  running: boolean;
+  port: number;
+  /** Per-session access token; a new one on every start. Empty while stopped. */
+  token: string;
+  /** This computer's IPv4 addresses on the local network. */
+  addresses: string[];
+  clients: number;
+  maxClients: number;
+  devices: RemoteDeckClientInfo[];
+}
+
+export interface MeshSettings {
+  address: string;
+  hasFleetKey: boolean;
+}
+
+export interface MeshNodeFound {
+  node: number;
+  host: string;
+  port: number;
+  hostname: string;
+  /** False: the agent answered but rejects this fleet key. */
+  paired: boolean;
+  /** Babel route metric from the entry node; null for the entry node itself. */
+  metric: number | null;
+}
+
+/** Mesh links joined from every node's babeld neighbours; per node, the cheapest path from the ground. */
+export interface MeshTopology {
+  ground: number | null;
+  links: Array<{ a: number; b: number; cost: number }>;
+  nodes: Record<number, { metric: number; hops: number; worstCost: number }>;
+  updatedAt: number;
 }
 
 /**

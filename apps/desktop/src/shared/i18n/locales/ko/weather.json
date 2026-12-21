@@ -1,0 +1,100 @@
+{
+  "briefing": {
+    "clouds": "구름",
+    "context": "비행 환경",
+    "fetching": "예보 불러오는 중...",
+    "flightConditions": "비행 기상 조건",
+    "forecastValid": "예보 기준 시각 현지 {{clock}} · Open-Meteo",
+    "launchGates": "이륙 기준",
+    "limits": "제한 기준: 돌풍 {{gustC}} / {{gustN}} m/s, 풍속 {{windC}} / {{windN}} m/s, 강수 확률 {{probC}} / {{probN}}%, 강수량 {{mmC}} / {{mmN}} mm, 시정 {{visC}} / {{visN}} km 미만.",
+    "locationAt": "{{location}} · 현지 {{clock}}",
+    "noPosition": "브리핑할 위치 없음",
+    "noPositionHint": "날씨를 조회할 위치를 알 수 있도록 기체를 연결하거나, 홈 위치를 설정하거나, 미션 지도를 여세요.",
+    "precip": "강수량",
+    "precipChance": "강수 확률",
+    "precipChanceTip": "주의 {{caution}}%, 비행 불가 {{nogo}}%",
+    "precipTip": "주의 {{caution}} mm, 비행 불가 {{nogo}} mm",
+    "pressure": "기압",
+    "refreshTip": "예보 새로 고침",
+    "temp": "기온",
+    "title": "비행 전 기상 브리핑",
+    "unavailable": "예보를 사용할 수 없음",
+    "updated": "{{time}} 업데이트됨",
+    "visibility": "시정",
+    "visibilityTip": "주의 {{caution}} km 미만, 비행 불가 {{nogo}} km 미만",
+    "windLimitTip": "주의 {{caution}}, 비행 불가 {{nogo}} {{unit}}"
+  },
+  "condition": {
+    "clear": "맑음",
+    "fog": "안개",
+    "overcast": "흐림",
+    "partlyCloudy": "구름 조금",
+    "rain": "비"
+  },
+  "geomag": {
+    "activity": "지자기 활동",
+    "calm": "안정",
+    "declination": "편각",
+    "fieldStrength": "자기장 세기",
+    "forecastKp": "Kp 예보 (72시간)",
+    "forecastPeak": "72시간 최대 예보",
+    "inHours": "{{hours}}시간 후",
+    "inclination": "복각",
+    "kpBarTip": "현지 {{clock}} 기준 Kp {{kp}} ({{gScale}})",
+    "kpThresholdTip": "주의 Kp {{caution}}, 비행 불가 Kp {{nogo}} (G1 폭풍)",
+    "noStorm": "72시간 내 폭풍 예보 없음",
+    "peakKp": "최대 Kp {{kp}}",
+    "peakTip": "향후 72시간 내 예상 최고 Kp 지수",
+    "sources": "Kp: NOAA SWPC · 자기장: WMM2025 (오프라인)",
+    "title": "지자기",
+    "unavailable": "우주 기상 정보 사용 불가",
+    "unavailableHint": "NOAA Kp 서비스에 연결할 수 없습니다. 기상 판정에는 영향을 주지 않습니다.",
+    "within72h": "72시간 이내",
+    "wmmInvalid": "WMM2025 유효 기간을 벗어나 편각 및 자기장 값이 근사치로 표시됩니다."
+  },
+  "locationDialog": {
+    "clickToSet": "지도를 클릭해 브리핑 지점을 설정하세요",
+    "enterCoords": "좌표 입력",
+    "noMatches": "일치하는 항목이 없습니다.",
+    "noPoint": "선택된 지점 없음",
+    "resetAuto": "자동으로 초기화",
+    "resetTip": "기체 / 홈 / 지도 위치를 자동으로 추적합니다",
+    "searchPlaceholder": "장소 검색 (도시, 비행장, 랜드마크)...",
+    "subtitle": "지도를 클릭해 지점을 찍고, 핀을 드래그해 미세 조정하거나 장소를 검색하세요.",
+    "title": "브리핑 위치",
+    "typeCoordsTip": "정확한 좌표 입력",
+    "useLocation": "이 위치 사용"
+  },
+  "locationPicker": {
+    "change": "위치 변경",
+    "noPosition": "위치 없음",
+    "pickTip": "지도에서 브리핑 위치 선택",
+    "planned": "계획됨"
+  },
+  "reason": {
+    "gustsCaution": "돌풍 {{value}}이(가) 제한 기준({{limit}})에 근접했습니다. 주의 깊게 관찰하세요.",
+    "gustsNogo": "돌풍 {{value}}이(가) 안전 제한({{limit}})을 초과했습니다. 제어 상실 위험이 있습니다.",
+    "precipCaution": "약한 강수({{value}} mm)가 감지되었습니다. 기체를 보호하세요.",
+    "precipNogo": "강수량 {{value}} mm. 전자 장비 손상 위험이 있으므로 이륙하지 마세요.",
+    "precipProbCaution": "강수 확률({{value}}%)이 높아지고 있습니다. 하늘을 살피세요.",
+    "precipProbNogo": "강수 확률이 높습니다({{value}}%). 1시간 이내에 비가 예상됩니다.",
+    "visibilityCaution": "시정이 {{value}} km로 감소했습니다. 가시권 비행을 유지하세요.",
+    "visibilityNogo": "시정이 {{value}} km로 최소 기준({{limit}} km) 미만입니다.",
+    "windCaution": "지속풍 {{value}}이(가) 제한 기준({{limit}})에 근접했습니다.",
+    "windNogo": "지속풍 {{value}}이(가) 안전 제한({{limit}})을 초과했습니다."
+  },
+  "source": {
+    "home": "홈 위치",
+    "map": "지도 중심",
+    "override": "선택한 위치",
+    "vehicle": "기체 위치"
+  },
+  "status": {
+    "caution": "주의",
+    "cautionSummary": "기상 조건이 경계 수준입니다. 이륙 전에 표시된 항목을 확인하세요.",
+    "go": "비행 가능",
+    "goSummary": "이륙에 적합한 기상 조건입니다.",
+    "nogoPill": "비행 불가",
+    "nogoSummary": "하나 이상의 항목이 안전 기준을 초과했습니다. 이륙하지 마세요."
+  }
+}

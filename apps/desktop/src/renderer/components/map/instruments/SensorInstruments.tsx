@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTelemetryStore } from '../../../stores/telemetry-store';
 import { useSettingsStore } from '../../../stores/settings-store';
 import { useParameterStore } from '../../../stores/parameter-store';
-import { altitudeValueFromMeters, speedValueFromMetersPerSecond, UNIT_LABELS, UNIT_PRECISION } from '../../../../shared/user-units.js';
+import { altitudeValueFromMeters, windSpeedValueFromMetersPerSecond, UNIT_LABELS, UNIT_PRECISION } from '../../../../shared/user-units.js';
 import { ORIENTATION_UP } from '../../../../shared/telemetry-types';
 import { RoundGauge, GAUGE_COLORS, gaugeArcPath, gaugePoint } from './RoundGauge';
 import { NumericReadout } from './NumericReadout';
@@ -55,22 +55,22 @@ function useWind() {
   // ArduPilot reports the direction in -180..180; compass bearings read 0..360
   const wind = { ...raw, direction: ((raw.direction % 360) + 360) % 360 };
   const heading = useTelemetryStore((s) => s.vfrHud.heading);
-  const speedUnit = useSettingsStore((s) => s.unitPreferences.speed);
+  const windUnit = useSettingsStore((s) => s.unitPreferences.windSpeed);
   // relative to the nose: 0 = straight on the nose (headwind), 90 = from the right
   const rel = (((wind.direction - heading) % 360) + 360) % 360;
   const head = wind.speed * Math.cos((rel * Math.PI) / 180);
   const cross = wind.speed * Math.sin((rel * Math.PI) / 180);
-  const fmt = (ms: number) => String(Number(speedValueFromMetersPerSecond(Math.abs(ms), speedUnit).toFixed(UNIT_PRECISION.speed[speedUnit])));
-  return { fresh, wind, rel, head, cross, fmt, unit: UNIT_LABELS.speed[speedUnit] };
+  const fmt = (ms: number) => String(Number(windSpeedValueFromMetersPerSecond(Math.abs(ms), windUnit).toFixed(UNIT_PRECISION.windSpeed[windUnit])));
+  return { fresh, wind, rel, head, cross, fmt, unit: UNIT_LABELS.windSpeed[windUnit] };
 }
 
 export function WindInstrument(): JSX.Element {
   const { t } = useTranslation();
   const w = useWind();
   const calm = w.fresh && w.wind.speed < 0.5;
-  const [tx, ty] = gaugePoint(41, w.rel);
-  const [lx, ly] = gaugePoint(31, w.rel - 9);
-  const [rx, ry] = gaugePoint(31, w.rel + 9);
+  const [tx, ty] = gaugePoint(31, w.rel);
+  const [lx, ly] = gaugePoint(42, w.rel - 7);
+  const [rx, ry] = gaugePoint(42, w.rel + 7);
   return (
     <RoundGauge
       label={t('map:sensorInstruments.wind')}
@@ -106,6 +106,7 @@ export function WindNumeric(): JSX.Element {
     <NumericReadout
       label={t('map:sensorInstruments.wind')}
       value={w.fresh ? w.fmt(w.wind.speed) : '--'}
+      valueCh={4}
       unit={w.fresh ? w.unit : undefined}
       sub={w.fresh ? t('map:sensorInstruments.from', { deg: Math.round(w.wind.direction) }) : ''}
       footer={components ? <div className="mt-1 text-[9px] leading-none text-[var(--gauge-text-dim)] whitespace-nowrap">{components}</div> : undefined}

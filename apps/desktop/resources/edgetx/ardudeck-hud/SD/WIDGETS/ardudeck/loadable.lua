@@ -536,6 +536,9 @@ end
 -- ArduPilot's own remaining-% ("Bat%" sensor); 0x5007 BATT_CAPACITY may
 -- never arrive over ELRS.
 local lastSensorPollT = 0
+-- EdgeTX names the CRSF temperature sensor differently across versions
+local TEMP_SENSORS = { 'Temp', 'Tmp', 'Tmp1', 'TMP' }
+
 local function pollSensors()
   if now() - lastSensorPollT < 50 then return end
   lastSensorPollT = now()
@@ -553,13 +556,18 @@ local function pollSensors()
       V.tSensorPct = now()
     end
   end
-  -- EdgeTX decodes the CRSF temperature frame (0x0D) itself into the "Temp" sensor, so the frame
+  -- EdgeTX decodes the CRSF temperature frame (0x0D) itself into a sensor, so the frame
   -- never reaches crossfireTelemetryPop; read the sensor instead
-  if getFieldInfo and getFieldInfo('Temp') then
-    local tc = getValue('Temp')
-    if type(tc) == 'number' and tc ~= 0 then
-      V.crsfTemp = tc
-      V.tCrsfTemp = now()
+  if getFieldInfo then
+    for _, name in ipairs(TEMP_SENSORS) do
+      if getFieldInfo(name) then
+        local tc = getValue(name)
+        if type(tc) == 'number' and tc ~= 0 then
+          V.crsfTemp = tc
+          V.tCrsfTemp = now()
+          break
+        end
+      end
     end
   end
 end
@@ -612,19 +620,22 @@ local function pushMsg(sev, text)
   end
 end
 
+-- ArduPilot (AP_Frsky_SPort_Passthrough::get_next_msg_chunk) packs the first
+-- character into the most significant byte, so read bytes 3 -> 0. The final
+-- chunk is zero-padded in the low bytes and carries the severity in bit 7
+-- (1), bit 15 (2) and bit 23 (4); a message whose length is a multiple of 4
+-- ends with an extra all-zero chunk that carries only the severity.
 decoders[0x5000] = function (d)
-  local done = false
-  local sev = 0
-  for i = 0, 3 do
-    local b = band(rshift(d, i * 8), 0xFF)
-    local c = band(b, 0x7F)
-    if i < 3 and btest(b, 0x80) then sev = sev + 2 ^ i end
-    if c == 0 then done = true break end
+  local sev = (btest(d, 0x80) and 1 or 0) + (btest(d, 0x8000) and 2 or 0)
+    + (btest(d, 0x800000) and 4 or 0)
+  for i = 3, 0, -1 do
+    local c = band(rshift(d, i * 8), 0x7F)
+    if c == 0 then
+      pushMsg(sev, V.msgBuf)
+      V.msgBuf = ''
+      return
+    end
     V.msgBuf = V.msgBuf .. string.char(c)
-  end
-  if done then
-    pushMsg(band(sev, 0x07), V.msgBuf)
-    V.msgBuf = ''
   end
 end
 
@@ -1341,22 +1352,27 @@ end
 -- ===================== driving and diving instruments =====================
 local function kmh(ms) return ms * 3.6 end
 
--- Arc made of short segments (0 deg = up, clockwise); no arc call on every EdgeTX build.
+-- Ring arc made of filled segments (0 deg = up, clockwise); no arc call on every EdgeTX build.
+-- Two triangles per 6 deg step whatever the thickness: a stack of 1 px arcs costs a line per
+-- pixel of thickness per step and ran the widget into the CPU limit on 800x480 radios.
 local function arc(cx, cy, r, a0, a1, thick, color)
-  if a1 <= a0 then return end
+  if a1 <= a0 or thick < 1 then return end
+  local ri = r - thick + 1
   local step = 6
-  for k = 0, thick - 1 do
-    local rr = r - k
-    local px, py
-    local a = a0
-    while true do
-      local rad = math.rad(a)
-      local qx, qy = cx + math.sin(rad) * rr, cy - math.cos(rad) * rr
-      if px then lcd.drawLine(px, py, qx, qy, SOLID, color) end
-      px, py = qx, qy
-      if a >= a1 then break end
-      a = math.min(a1, a + step)
+  local a = a0
+  local s, c = math.sin(math.rad(a)), math.cos(math.rad(a))
+  local ox, oy, ix, iy = cx + s * r, cy - c * r, cx + s * ri, cy - c * ri
+  while a < a1 do
+    a = math.min(a1, a + step)
+    s, c = math.sin(math.rad(a)), math.cos(math.rad(a))
+    local ox2, oy2, ix2, iy2 = cx + s * r, cy - c * r, cx + s * ri, cy - c * ri
+    if thick == 1 then
+      lcd.drawLine(ox, oy, ox2, oy2, SOLID, color)
+    else
+      lcd.drawFilledTriangle(ox, oy, ox2, oy2, ix2, iy2, color)
+      lcd.drawFilledTriangle(ox, oy, ix2, iy2, ix, iy, color)
     end
+    ox, oy, ix, iy = ox2, oy2, ix2, iy2
   end
 end
 

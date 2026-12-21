@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { t } from '../../shared/i18n/index.js';
 import { subscribeWithSelector } from 'zustand/middleware';
 import type { LatLng, SurveyConfig, SurveyResult, SurveyPattern, AltitudeReference, GroundPattern, CorridorMode, StripOrderMode, SurveyFleetVehicle } from '../components/survey/survey-types';
-import { DEFAULT_SURVEY_CONFIG, asOwnFlight, FLEET_SLOTS_MAX, fleetSlotKey } from '../components/survey/survey-types';
+import { DEFAULT_SURVEY_CONFIG, asOwnFlight, FLEET_SLOTS_MAX, fleetSlotKey, WAYPOINT_NAV_MAX_M } from '../components/survey/survey-types';
 import type { CameraPreset } from '../components/survey/survey-types';
 // Importing the generators barrel triggers self-registration of every
 // built-in generator against the registry. Survey-store then dispatches
@@ -132,6 +132,9 @@ interface SurveyStore {
   setCamera: (camera: CameraPreset) => void;
   setGridAngle: (angle: number) => void;
   setOvershoot: (overshoot: number) => void;
+  setTurnLoopDistance: (meters: number) => void;
+  setTurnLoopUseParams: (on: boolean) => void;
+  setExitExtension: (meters: number) => void;
   /** Straight run onto the first line, metres. */
   setLeadIn: (meters: number) => void;
   setMargin: (margin: number) => void;
@@ -651,6 +654,27 @@ export const useSurveyStore = create<SurveyStore>()(subscribeWithSelector((set, 
 
   setOvershoot: (overshoot) => {
     set({ config: { ...get().config, overshoot } });
+    get().requestRecompute();
+  },
+
+  setTurnLoopDistance: (meters) => {
+    const c = get().config;
+    const max = c.turnLoopUseParams ? WAYPOINT_NAV_MAX_M : Infinity;
+    set({ config: { ...c, turnLoopDistance: Math.min(max, Math.max(10, Math.round(meters))) } });
+    get().requestRecompute();
+  },
+
+  setTurnLoopUseParams: (on) => {
+    const c = get().config;
+    // P2 and P3 hold at most 255 m, so the slider value stays what is flown.
+    const loop = c.turnLoopDistance ?? Math.max(c.overshoot, 10);
+    // Stored outright when on, so a later overshoot change cannot move an unset fallback past the cap.
+    set({ config: { ...c, turnLoopUseParams: on, ...(on ? { turnLoopDistance: Math.min(loop, WAYPOINT_NAV_MAX_M) } : {}) } });
+    get().requestRecompute();
+  },
+
+  setExitExtension: (meters) => {
+    set({ config: { ...get().config, exitExtension: Math.max(0, Math.round(meters)) } });
     get().requestRecompute();
   },
 

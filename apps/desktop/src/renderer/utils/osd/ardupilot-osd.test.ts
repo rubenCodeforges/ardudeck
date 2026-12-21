@@ -7,6 +7,8 @@ import {
   readArdupilotOsd,
   buildArdupilotOsdWrites,
   supportedArdupilotElements,
+  applyArdupilotLayout,
+  AP_MSP_ONLY_PANELS,
   type OsdParamLike,
 } from './ardupilot-osd';
 
@@ -89,5 +91,50 @@ describe('ArduPilot OSD adapter', () => {
     expect(supported.has('battery_voltage')).toBe(true);
     expect(supported.has('speed')).toBe(true);
     expect(supported.has('esc_rpm')).toBe(false);
+  });
+
+  it('skips MSP-only panels unless OSD_TYPE=3', () => {
+    const base = {
+      OSD1_HOMEDIR_EN: 1, OSD1_HOMEDIR_X: 1, OSD1_HOMEDIR_Y: 1,
+      OSD1_HOME_EN: 1, OSD1_HOME_X: 16, OSD1_HOME_Y: 1,
+      OSD1_ARMING_EN: 1, OSD1_ARMING_X: 1, OSD1_ARMING_Y: 1,
+    };
+    const displayPort = paramMap({ OSD_TYPE: 5, ...base });
+    expect(resolveApPanel('home_direction', 1, displayPort)).toBe('HOME');
+    expect(resolveApPanel('armed_status', 1, displayPort)).toBeNull();
+    expect(buildArdupilotOsdWrites({ armed_status: { x: 2, y: 2, enabled: true } }, displayPort, 1)).toEqual([]);
+
+    const djiNative = paramMap({ OSD_TYPE: 3, ...base });
+    expect(resolveApPanel('home_direction', 1, djiNative)).toBe('HOMEDIR');
+    expect(resolveApPanel('armed_status', 1, djiNative)).toBe('ARMING');
+  });
+
+  it('lists exactly the panels AP_OSD.h marks "MSP OSD only"', () => {
+    expect([...AP_MSP_ONLY_PANELS].sort()).toEqual(
+      ['ARMING', 'BATTBAR', 'CELLVOLT', 'CRSSHAIR', 'HOMEDIR', 'HOMEDIST', 'POWER'],
+    );
+  });
+
+  it('maps LINK_Q to link quality and WAYPOINT to the waypoint element', () => {
+    const p = paramMap({
+      OSD1_LINK_Q_EN: 1, OSD1_LINK_Q_X: 54, OSD1_LINK_Q_Y: 10,
+      OSD1_WAYPOINT_EN: 1, OSD1_WAYPOINT_X: 24, OSD1_WAYPOINT_Y: 3,
+    });
+    const { positions } = readArdupilotOsd(p, 1);
+    expect(positions.link_quality).toEqual({ x: 54, y: 10, enabled: true });
+    expect(positions.waypoint).toEqual({ x: 24, y: 3, enabled: true });
+    expect(positions.rssi_dbm).toBeUndefined();
+  });
+
+  it('disables built-in elements the board has no panel for on load', () => {
+    const current = {
+      battery_percent: { x: 47, y: 0, enabled: true },
+      speed: { x: 0, y: 0, enabled: true },
+      'some.module.el': { x: 3, y: 3, enabled: true },
+    };
+    const next = applyArdupilotLayout(current, { speed: { x: 15, y: 10, enabled: true } }, ['battery_percent', 'speed']);
+    expect(next.battery_percent).toEqual({ x: 47, y: 0, enabled: false });
+    expect(next.speed).toEqual({ x: 15, y: 10, enabled: true });
+    expect(next['some.module.el']).toEqual({ x: 3, y: 3, enabled: true });
   });
 });

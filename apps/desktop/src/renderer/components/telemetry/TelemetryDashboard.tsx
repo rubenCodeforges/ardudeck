@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { memo, useEffect, useRef, useState, useCallback, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { ClipboardPaste, Copy, Download, FileUp, Pencil, Share2, Trash2, Upload } from 'lucide-react';
+import { ClipboardPaste, Copy, Download, FileUp, Pencil, Search, Share2, Trash2, Upload, X } from 'lucide-react';
 import {
   DockviewReact,
   DockviewReadyEvent,
@@ -327,9 +327,11 @@ function WsSection({ label, accent, icon, children }: { label: string; accent: s
 
 // White elevated card that lifts on hover; accent border + tint + check when
 // it is the active choice. Shared by the layout tiles and the add-panel grid.
-function WsCard({ accent, active = false, accentIcon = false, icon, label, description, onClick, dataTour }: {
+function WsCard({ accent, active = false, accentIcon = false, icon, label, description, onClick, dataTour, highlight = false }: {
   accent: string;
   active?: boolean;
+  /** Keyboard selection from the search: Enter opens it. */
+  highlight?: boolean;
   accentIcon?: boolean;
   icon: ReactNode;
   label: string;
@@ -341,7 +343,8 @@ function WsCard({ accent, active = false, accentIcon = false, icon, label, descr
     <button
       onClick={onClick}
       data-tour={dataTour}
-      className={'group flex h-full w-full min-w-0 gap-2 rounded-lg px-3 py-2.5 text-left text-xs bg-surface-solid shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 ' + (description ? 'items-start' : 'items-center')}
+      ref={(el) => { if (highlight) el?.scrollIntoView({ block: 'nearest' }); }}
+      className={'group flex h-full w-full min-w-0 gap-2 rounded-lg px-3 py-2.5 text-left text-xs bg-surface-solid shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 ' + (description ? 'items-start' : 'items-center') + (highlight ? ' ring-2 ring-blue-500' : '')}
       style={{
         border: '1px solid',
         borderColor: active ? `color-mix(in srgb, ${accent} 55%, var(--border-default))` : 'var(--border-subtle)',
@@ -459,7 +462,8 @@ const SHARE_ITEM = 'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left
 const LAYOUT_ACTION = 'p-1 rounded text-content-tertiary hover:text-content hover:bg-surface-raised transition-colors';
 
 // A saved layout: loads on click; edit, share and delete on hover.
-function SavedLayoutCard({ name, description, active, icon, onLoad, onEdit, onDelete, onShare }: {
+function SavedLayoutCard({ name, description, active, icon, onLoad, onEdit, onDelete, onShare, highlight }: {
+  highlight?: boolean;
   name: string;
   description?: string;
   active: boolean;
@@ -484,7 +488,7 @@ function SavedLayoutCard({ name, description, active, icon, onLoad, onEdit, onDe
 
   return (
     <div className="group/saved relative min-w-0" onMouseLeave={() => setConfirmDelete(false)}>
-      <WsCard accent={WS_ACCENT.layout} active={active} icon={icon} label={name} description={description} onClick={onLoad} />
+      <WsCard accent={WS_ACCENT.layout} active={active} icon={icon} label={name} description={description} onClick={onLoad} highlight={highlight} />
       {feedback && (
         <div className="pointer-events-none absolute inset-x-1.5 bottom-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-center text-[10px] text-emerald-400">{feedback}</div>
       )}
@@ -604,6 +608,11 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
   const [importError, setImportError] = useState<string | null>(null);
   const [importMenu, setImportMenu] = useState(false);
   const importInputRef = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState('');
+  const queryRef = useRef('');
+  queryRef.current = query;
+  const q = query.trim().toLowerCase();
+  const hit = (...texts: Array<string | undefined>) => !q || texts.some((s) => s?.toLowerCase().includes(q));
 
   const handleSpeedChange = (speed: TelemetrySpeed) => {
     setTelemetrySpeed(speed);
@@ -611,7 +620,12 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
   };
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !detailsOpen.current) onClose(); };
+    // Esc clears a search first, then closes.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || detailsOpen.current) return;
+      if (queryRef.current) setQuery('');
+      else onClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
@@ -626,6 +640,36 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
     return true;
   });
   const cargoPanels = useModuleWorkspacePanelsStore((s) => s.panels);
+  const shownPresets = availablePresets.filter(([, name, description]) => hit(name, description));
+  const shownLayouts = layouts.filter((name) => hit(name, layoutDescriptions[name]));
+  const shownPanels = availablePanels.filter(([, { titleKey }]) => hit(t(titleKey)));
+  const shownCargo = cargoPanels.filter((p) => hit(p.title()));
+  const showRate = isMavlink && hit(t('telemetry:workspaceDialog.telemetryRate'), t('telemetry:workspaceDialog.telemetryRateHint'));
+  const showMapView = import.meta.env.DEV && hit(t('telemetry:workspaceDialog.mapView'));
+  const showOffline = hasMapPanel && hit(t('telemetry:workspaceDialog.offlineMaps'), t('telemetry:workspaceDialog.saveOfflineArea'), t('telemetry:workspaceDialog.offlineHint'));
+  const showLayouts = !q || shownPresets.length > 0 || shownLayouts.length > 0;
+  const showPanels = shownPanels.length > 0 || shownCargo.length > 0;
+  const nothing = !showLayouts && !showRate && !showMapView && !showOffline && !showPanels;
+
+  /** What the keyboard can reach while searching, in screen order: Enter opens the selected one. */
+  const results: Array<{ key: string; run: () => void }> = q ? [
+    ...shownPresets.map(([key]) => ({ key: `preset:${key}`, run: () => { onLoad(key); onClose(); } })),
+    ...shownLayouts.map((name) => ({ key: `saved:${name}`, run: () => { onLoad(name); onClose(); } })),
+    ...shownPanels.map(([id, { component, titleKey }]) => ({ key: `panel:${id}`, run: () => onAddPanel(id, component, t(titleKey)) })),
+    ...shownCargo.map((p) => ({ key: `cargo:${p.id}`, run: () => onAddPanel(p.id, MODULE_WORKSPACE_COMPONENT, p.title(), { cargoPanelId: p.id }) })),
+  ] : [];
+  const [sel, setSel] = useState(0);
+  useEffect(() => setSel(0), [q]);
+  const selectedKey = results[Math.min(sel, results.length - 1)]?.key;
+  const onSearchKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (results.length === 0) return;
+      e.preventDefault();
+      setSel((i) => (i + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length);
+    } else if (e.key === 'Enter') {
+      results.find((r) => r.key === selectedKey)?.run();
+    }
+  };
 
 
   const bookmarkIcon = (<svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-4-7 4V5z" /></svg>);
@@ -647,21 +691,54 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
             </button>
           </div>
 
+          <div className="px-4 py-2.5 border-b border-subtle">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-content-tertiary" />
+              <input
+                autoFocus
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={onSearchKey}
+                placeholder={t('telemetry:workspaceDialog.searchPlaceholder')}
+                aria-label={t('telemetry:workspaceDialog.searchPlaceholder')}
+                className="h-8 w-full rounded-md border border-subtle bg-surface-input pl-8 pr-8 text-sm text-content placeholder:text-content-tertiary focus:border-blue-500 focus:outline-none"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  data-tip={t('telemetry:workspaceDialog.clearSearch')}
+                  aria-label={t('telemetry:workspaceDialog.clearSearch')}
+                  className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-1 text-content-tertiary hover:text-content"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
           <div className="overflow-y-auto p-4 space-y-6 bg-surface-base">
+            {nothing && (
+              <p className="py-6 text-center text-xs text-content-tertiary">{t('telemetry:workspaceDialog.noMatches', { query: query.trim() })}</p>
+            )}
+            {showLayouts && (
             <WsSection label={t('telemetry:workspaceDialog.panelLayout')} accent={WS_ACCENT.layout} icon={WS_ICONS.layout}>
+              {shownPresets.length > 0 && (<>
               <div className="mb-1.5 text-[10px] font-medium uppercase tracking-wide text-content-tertiary">{t('telemetry:workspaceDialog.builtIn')}</div>
               <div className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]">
-                {availablePresets.map(([key, name, description]) => (
-                  <WsCard key={key} accent={WS_ACCENT.layout} active={key === activeLayout} icon={WS_ICONS.layout} label={name} description={description} onClick={() => { onLoad(key); onClose(); }} />
+                {shownPresets.map(([key, name, description]) => (
+                  <WsCard key={key} accent={WS_ACCENT.layout} active={key === activeLayout} icon={WS_ICONS.layout} label={name} description={description} onClick={() => { onLoad(key); onClose(); }} highlight={selectedKey === `preset:${key}`} />
                 ))}
               </div>
-              {layouts.length > 0 && (
+              </>)}
+              {shownLayouts.length > 0 && (
                 <>
-                  <div className="mb-1.5 mt-4 text-[10px] font-medium uppercase tracking-wide text-content-tertiary">{t('telemetry:workspaceDialog.saved')}</div>
+                  <div className={`mb-1.5 text-[10px] font-medium uppercase tracking-wide text-content-tertiary ${shownPresets.length > 0 ? 'mt-4' : ''}`}>{t('telemetry:workspaceDialog.saved')}</div>
                   <div className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(180px,1fr))]">
-                    {layouts.map((name) => (
+                    {shownLayouts.map((name) => (
                       <SavedLayoutCard
                         key={name}
+                        highlight={selectedKey === `saved:${name}`}
                         name={name}
                         description={layoutDescriptions[name]}
                         active={name === activeLayout}
@@ -675,6 +752,7 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
                   </div>
                 </>
               )}
+              {!q && (
               <div className="mt-3 flex items-center gap-2">
                 <button onClick={() => setDetails({ mode: 'save' })} className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-subtle text-xs text-content-secondary hover:text-content hover:border-default transition-colors">
                   {plusIcon}
@@ -729,19 +807,21 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
                   {t('telemetry:workspaceDialog.resetToPreset')}
                 </button>
               </div>
+              )}
               {importError && (
                 <div className="mt-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] text-rose-300">{importError}</div>
               )}
             </WsSection>
+            )}
 
-            {isMavlink && (
+            {showRate && (
               <WsSection label={t('telemetry:workspaceDialog.telemetryRate')} accent={WS_ACCENT.rate} icon={WS_ICONS.rate}>
                 <WsSegment options={SPEED_OPTIONS.map((o) => ({ value: o.value, label: t(o.labelKey), tip: t(o.tipKey) }))} value={telemetrySpeed} accent={WS_ACCENT.rate} onChange={handleSpeedChange} />
                 <p className="mt-1.5 text-[11px] text-content-tertiary">{t('telemetry:workspaceDialog.telemetryRateHint')}</p>
               </WsSection>
             )}
 
-            {import.meta.env.DEV && (
+            {showMapView && (
               <WsSection label={t('telemetry:workspaceDialog.mapView')} accent={WS_ACCENT.view} icon={WS_ICONS.view}>
                 <WsSegment
                   options={[{ value: '2d', label: t('telemetry:workspaceDialog.map2d') }, { value: '3d', label: t('telemetry:workspaceDialog.map3d') }]}
@@ -752,7 +832,7 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
               </WsSection>
             )}
 
-            {hasMapPanel && (
+            {showOffline && (
               <WsSection label={t('telemetry:workspaceDialog.offlineMaps')} accent={WS_ACCENT.offline} icon={WS_ICONS.offline}>
                 <button
                   onClick={() => { setCacheActive(!cacheActive); onClose(); }}
@@ -770,9 +850,10 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
               </WsSection>
             )}
 
+            {showPanels && (
             <WsSection label={t('telemetry:workspaceDialog.addPanel')} accent={WS_ACCENT.panel} icon={WS_ICONS.panel}>
               <div className="grid gap-2 [grid-template-columns:repeat(auto-fill,minmax(150px,1fr))]">
-                {availablePanels.map(([id, { component, titleKey }]) => (
+                {shownPanels.map(([id, { component, titleKey }]) => (
                   <WsCard
                     key={id}
                     accent={WS_ACCENT.panel}
@@ -780,10 +861,11 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
                     icon={panelIcon(id)}
                     label={t(titleKey)}
                     onClick={() => onAddPanel(id, component, t(titleKey))}
+                    highlight={selectedKey === `panel:${id}`}
                     dataTour={id === panelIds[0] ? 'add-panel' : id === 'rtk' ? 'add-panel-rtk' : undefined}
                   />
                 ))}
-                {cargoPanels.map((p) => (
+                {shownCargo.map((p) => (
                   <WsCard
                     key={p.id}
                     accent={WS_ACCENT.panel}
@@ -791,10 +873,12 @@ function WorkspaceDialog(props: WorkspaceProps & { onClose: () => void }): JSX.E
                     icon={p.Icon ? <p.Icon className="w-3.5 h-3.5 shrink-0" /> : panelIcon(p.id)}
                     label={p.title()}
                     onClick={() => onAddPanel(p.id, MODULE_WORKSPACE_COMPONENT, p.title(), { cargoPanelId: p.id })}
+                    highlight={selectedKey === `cargo:${p.id}`}
                   />
                 ))}
               </div>
             </WsSection>
+            )}
           </div>
         </div>
       </div>
@@ -999,6 +1083,15 @@ function TelemetryDashboardImpl() {
 
   const onReady = useCallback(async (event: DockviewReadyEvent) => {
     apiRef.current = event.api;
+
+    // Map and Vision stay mounted behind another tab: a remount reloads tiles, resets layers and,
+    // for Vision, opens a new billed Google 3D Tiles session. Vision stops drawing while hidden.
+    const KEEP_ALIVE = new Set(['CameraPanel', 'MapPanel']);
+    const keepAlive = (panel: { api: { component: string; renderer: string; setRenderer: (r: 'always') => void } }) => {
+      if (KEEP_ALIVE.has(panel.api.component) && panel.api.renderer !== 'always') panel.api.setRenderer('always');
+    };
+    event.api.onDidAddPanel(keepAlive);
+    event.api.onDidLayoutFromJSON(() => event.api.panels.forEach(keepAlive));
 
     // First, try to load auto-saved layout (most recent state). The cockpit, split and
     // render mode persist in their own stores, so only the grid is restored here.

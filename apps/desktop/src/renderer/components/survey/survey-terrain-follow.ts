@@ -159,5 +159,10 @@ export async function densifyTerrainFollow(result: SurveyResult, config: SurveyC
     ...(outYaws ? { waypointYaws: outYaws } : {}),
     ...(outLooks ? { waypointLookAts: outLooks } : {}),
     ...(result.legStarts ? { legStarts: result.legStarts.map((i) => indexMap[i] ?? i) } : {}),
+    ...(result.waypointNav ? { waypointNav: result.waypointNav.map((n) => ({ ...n, index: indexMap[n.index] ?? n.index })) } : {}),
+    // Terrain samples land inside lines, so an end is no longer "start + 1": carry it explicitly.
+    ...(result.legStarts
+      ? { legEnds: (result.legEnds ?? result.legStarts.map((i) => i + 1)).map((i) => indexMap[i] ?? i) }
+      : {}),
   };
 }

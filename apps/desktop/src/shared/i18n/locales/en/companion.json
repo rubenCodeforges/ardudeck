@@ -178,7 +178,8 @@
     "processes": "Processes",
     "services": "Services",
     "status": "Status",
-    "terminal": "Terminal"
+    "terminal": "Terminal",
+    "meshNode": "Mesh node"
   },
   "processes": {
     "count": "{{count}} processes",
@@ -457,5 +458,51 @@
     "unavailable": "Terminal unavailable",
     "unavailableHint": "Connect to companion agent to open a terminal session."
   },
-  "waitingAgent": "Waiting for agent connection..."
+  "waitingAgent": "Waiting for agent connection...",
+  "mesh": {
+    "title": "Mesh fleet",
+    "hint": "Nodes flashed with the ArduDeck Mesh image pair with the fleet key from their mesh.txt.",
+    "fleetKey": "Fleet key",
+    "fleetKeySaved": "Fleet key (saved)",
+    "address": "Ground node address (optional, found automatically)",
+    "scan": "Find nodes",
+    "scanning": "Searching",
+    "none": "No nodes answered.",
+    "node": "Node {{node}}",
+    "wrongKey": "Different fleet key",
+    "connect": "Connect"
+  },
+  "meshNode": {
+    "notMesh": "This agent is not an ArduDeck Mesh node.",
+    "thisNode": "This node",
+    "ground": "Ground",
+    "air": "Aircraft",
+    "links": "Mesh links",
+    "noLinks": "No neighbours heard yet.",
+    "setup": "Node setup",
+    "setupHint": "Sets the aircraft's system id and MAVLink port, turns on fleet signing, and gives this node the same number. Parameter changes open for review first.",
+    "nodeNumber": "Node number",
+    "serialPort": "Pi wired to",
+    "serialN": "SERIAL{{n}}",
+    "apply": "Apply",
+    "applying": "Applying",
+    "reason": "ArduDeck Mesh node {{node}}",
+    "noFc": "No flight controller connected",
+    "sameNode": "Already this number",
+    "nodeRestarts": "The node restarts its mesh with the new number",
+    "state": {
+      "pending": "Waiting",
+      "ok": "Done",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    },
+    "step": {
+      "params": "Flight controller parameters",
+      "signing": "Fleet signing",
+      "node": "Node number"
+    },
+    "signingOptIn": "Turn on fleet signing",
+    "signingWarning": "Once signing is on, only ArduDeck with this fleet key can command this aircraft. Another GCS or a new install is locked out until signing is turned off over USB.",
+    "signingOff": "Turn off signing on this aircraft"
+  }
 }

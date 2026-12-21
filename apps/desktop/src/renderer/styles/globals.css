@@ -589,6 +589,10 @@ select,
 .tvi-dot .tactical-info-label { display: none; }
 .tvi-dot:hover .tactical-info-label { display: block; }
 
+/* No free side for the SYS chip: hidden until hovered. */
+.tvi-label-hidden .tactical-info-label { display: none; }
+.tvi-label-hidden:hover .tactical-info-label { display: block; }
+
 .tactical-selection-ring {
   animation: tactical-ring-spin 2s linear infinite;
 }
@@ -679,6 +683,48 @@ select,
 
 .traffic-popup .maplibregl-popup-close-button {
   color: var(--text-tertiary);
+}
+
+/* Guide and marker cards on Leaflet and MapLibre maps */
+.guide-popup .leaflet-popup-content-wrapper,
+.guide-popup.maplibregl-popup .maplibregl-popup-content {
+  background: var(--bg-overlay);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  color: var(--text-primary);
+  box-shadow: 0 8px 28px var(--shadow-color);
+}
+
+.guide-popup .leaflet-popup-content {
+  margin: 12px 14px;
+}
+
+.guide-popup.maplibregl-popup .maplibregl-popup-content {
+  padding: 12px 14px;
+}
+
+.guide-popup .leaflet-popup-tip {
+  background: var(--bg-overlay);
+  border-right: 1px solid var(--border-default);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.guide-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.guide-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--bg-overlay);
+  border-bottom-color: var(--bg-overlay);
+}
+
+.guide-popup a.leaflet-popup-close-button,
+.guide-popup .maplibregl-popup-close-button {
+  color: var(--text-tertiary);
+  padding: 6px 7px 0 0;
+}
+
+.guide-popup a.leaflet-popup-close-button:hover,
+.guide-popup .maplibregl-popup-close-button:hover {
+  color: var(--text-primary);
 }
 
 /* Waypoint markers - ensure proper drag behavior */

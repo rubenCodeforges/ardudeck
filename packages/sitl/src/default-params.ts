@@ -154,6 +154,7 @@ export function generateDefaultParams(
   lines.push('SIM_WIND_SPD 0');
   lines.push('SIM_WIND_DIR 0');
   lines.push('SIM_WIND_T 0');
+  lines.push('SIM_WIND_TURB 0');
   // Simulated battery: must be set in defaults so SITL initializes the SOC
   // model on every boot. Runtime PARAM_SET on SIM_BATT_VOLTAGE alone does
   // NOT re-initialize the simulated battery; only SIM_BATT_CAP_AH change

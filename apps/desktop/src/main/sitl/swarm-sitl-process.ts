@@ -12,6 +12,7 @@ import type { SwarmSitlConfig, SwarmSitlStatus, ArduPilotVehicleType } from '../
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
 import { ardupilotSitlDownloader } from './ardupilot-sitl-downloader.js';
 import { resolveDefaultsFile } from './frame-config.js';
+import { bindToAppLifetime, reapOwnSitl } from './child-guard.js';
 
 const DEFAULT_MODELS: Record<ArduPilotVehicleType, string> = {
   copter: 'quad',
@@ -46,6 +47,7 @@ class SwarmSitlProcessManager {
     }
 
     const sitlData = path.join(app.getPath('userData'), 'ardupilot-sitl');
+    await reapOwnSitl(sitlData);
     try {
       const instances = await this.swarm.start({
         binaryPath,
@@ -60,6 +62,7 @@ class SwarmSitlProcessManager {
         upstreamDefaultsPath: await resolveDefaultsFile(config.vehicleType, model).catch(() => null),
         env: process.platform === 'win32' ? withPathPrepended(process.env, path.join(sitlData, 'cygwin')) : process.env,
       });
+      for (const inst of instances) bindToAppLifetime(inst.pid);
       return { success: true, instances };
     } catch (err) {
       return { success: false, error: err instanceof Error ? err.message : String(err) };

@@ -6,9 +6,10 @@
 import { ipcMain, safeStorage, BrowserWindow } from 'electron';
 import Store from 'electron-store';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
-import type { CompanionConnectOptions } from '../../shared/ipc-channels.js';
+import type { CompanionConnectOptions, MeshScanOptions } from '../../shared/ipc-channels.js';
 import { companionConnection } from './companion-connection.js';
 import { startDiscovery, stopDiscovery, probeAgent } from './companion-discovery.js';
+import { meshNodeInfo, meshSettings, startMeshMonitor, meshSigningPassphrase, meshTokenForConnect, scanMesh, setMeshNodeNumber } from './mesh-pairing.js';
 import { AGENT_DEFAULT_PORT } from '@ardudeck/companion-types';
 import type {
   SystemInfo,
@@ -84,6 +85,26 @@ export function registerCompanionIpcHandlers(mainWindow: BrowserWindow): void {
     });
     return null;
   });
+
+  startMeshMonitor((topology) => {
+    if (!mainWindow.isDestroyed()) mainWindow.webContents.send(IPC_CHANNELS.COMPANION_MESH_TOPOLOGY, topology);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.COMPANION_MESH_SETTINGS, () => meshSettings());
+
+  ipcMain.handle(IPC_CHANNELS.COMPANION_MESH_SCAN, (_event, options: MeshScanOptions) => scanMesh(options));
+
+  ipcMain.handle(IPC_CHANNELS.COMPANION_MESH_CONNECT, async (_event, host: string, port: number) => {
+    const token = meshTokenForConnect();
+    if (!token) return false;
+    return companionConnection.connect(host, port, token);
+  });
+
+  ipcMain.handle(IPC_CHANNELS.COMPANION_MESH_INFO, () => meshNodeInfo());
+
+  ipcMain.handle(IPC_CHANNELS.COMPANION_MESH_SET_NODE, (_event, node: number) => setMeshNodeNumber(node));
+
+  ipcMain.handle(IPC_CHANNELS.COMPANION_MESH_SIGNING_PASSPHRASE, () => meshSigningPassphrase());
 
   // === Layer 2: REST-based requests ===
 

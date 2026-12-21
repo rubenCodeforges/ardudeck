@@ -270,7 +270,37 @@ function SourceRow({ source, selected, onSelect, onChange, onRemove, onOpenSetti
           {t('camera:sourceMenu.lowLatency')}
         </label>
       </div>
+      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-content-secondary">
+        <label className="flex items-center gap-1" title={t('camera:sourceMenu.arGuidesTip')}>
+          <input type="checkbox" checked={source.arGuides ?? false} onChange={(e) => onChange({ arGuides: e.target.checked || undefined })} className="accent-fuchsia-500" />
+          {t('camera:sourceMenu.arGuides')}
+        </label>
+        {source.arGuides && (
+          <>
+            <NumberField label={t('camera:sourceMenu.mountTilt')} tip={t('camera:sourceMenu.mountTiltTip')} unit="°" step={1} value={source.mountPitchDeg} onChange={(v) => onChange({ mountPitchDeg: v })} />
+            <NumberField label={t('camera:sourceMenu.yawTrim')} tip={t('camera:sourceMenu.yawTrimTip')} unit="°" step={0.5} value={source.arYawTrimDeg} onChange={(v) => onChange({ arYawTrimDeg: v })} />
+            <NumberField label={t('camera:sourceMenu.videoLatency')} tip={t('camera:sourceMenu.videoLatencyTip')} unit="ms" step={10} value={source.videoLatencyMs} onChange={(v) => onChange({ videoLatencyMs: v == null ? undefined : Math.max(0, Math.min(2000, v)) })} />
+          </>
+        )}
+      </div>
+      {source.arGuides && <div className="mt-1 text-[10px] text-content-tertiary">{t('camera:sourceMenu.arCalibrateHint')}</div>}
     </div>
+  );
+}
+
+function NumberField({ label, tip, unit, step, value, onChange }: { label: string; tip: string; unit: string; step: number; value: number | undefined; onChange: (v: number | undefined) => void }) {
+  return (
+    <label className="flex items-center gap-1" title={tip}>
+      {label}
+      <input
+        type="number"
+        step={step}
+        value={value ?? ''}
+        onChange={(e) => onChange(e.target.value === '' || !Number.isFinite(Number(e.target.value)) ? undefined : Number(e.target.value))}
+        placeholder={unit}
+        className="w-12 rounded bg-surface-input px-1 py-0.5 text-content"
+      />
+    </label>
   );
 }
 

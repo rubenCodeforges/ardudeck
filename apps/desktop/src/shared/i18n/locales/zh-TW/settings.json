@@ -270,7 +270,8 @@
       "advanced": "進階",
       "configuration": "設定",
       "maps": "地圖",
-      "vehicle": "載具"
+      "vehicle": "載具",
+      "input": "輸入裝置"
     },
     "compat": {
       "body": "你目前的設定檔是為 <type>{{type}}</type> 設定的,但你連線的是 <fw>{{firmware}}</fw> 機板{{board}}。",
@@ -589,6 +590,31 @@
       "offer": "提示連線到正在執行的 Trainer",
       "offerHint": "當 Trainer 在本機開啟時，連線畫面會顯示一張卡片，一鍵連線到它的模擬無人機。",
       "offerNot": "它不會啟動 Trainer，不會在未點擊時自動連線，也不會變更 Trainer 中的任何內容。它只讀取 Trainer 在本機寫入的一個小狀態檔。不經過網路傳輸任何資料。"
+    },
+    "wifiVehicle": {
+      "title": "網路上的飛行器",
+      "offer": "發現網路上的飛行器時提示連線",
+      "offerHint": "未連線時，ArduDeck 會監聽 UDP 14550 連接埠。當 WiFi 數傳轉接器在該連接埠廣播飛行器時，連線畫面會顯示一張卡片，點一下即可連線。",
+      "auto": "不詢問直接連線",
+      "autoHint": "連線畫面開啟時，一聽到飛行器就立即連線。本機上的模擬器一律等待你點擊。",
+      "note": "監聽不會向飛行器傳送任何資料。同一網路中的任何人都能存取以這種方式廣播的飛行器，因此請修改轉接器的預設 WiFi 密碼。"
+    },
+    "google3dTiles": {
+      "label": "Google Photorealistic 3D Tiles API 金鑰",
+      "freeAt": "- 加密儲存於系統鑰匙圈；請啟用 Map Tiles API：",
+      "placeholder": "貼上您的 Google Maps Platform API 金鑰",
+      "configured": "金鑰已儲存至鑰匙圈：請在 Vision 圖層中啟用 Google Photorealistic 3D"
+    },
+    "tiles3d": {
+      "title": "3D Tiles（合成視覺）",
+      "hint": "使用您自己的金鑰載入 Google 擬真 3D Tiles，或連線城市/機構自建 OGC 3D Tiles 服務。預設關閉，需於 Vision 手動開啟。",
+      "customUrlLabel": "自訂 OGC 3D Tiles 網址 (tileset.json)",
+      "customUrlPlaceholder": "https://example.org/city-3dtiles/tileset.json",
+      "customUrlInvalid": "請輸入有效的 http:// 或 https:// 網址。",
+      "customUrlHint": "適用於透過 HTTP/HTTPS 託管的城市或機構 3D 模型，採用 EGM96 大地水準面與 SVT 原點對齊。",
+      "customAttributionLabel": "自訂版權標示（選填）",
+      "customAttributionPlaceholder": "例如：城市三維地理資料",
+      "heightOffsetLabel": "高度偏移 (m)"
     }
   },
   "signingSection": {

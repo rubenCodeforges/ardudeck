@@ -380,7 +380,7 @@ function chainOrder(points: NamedPoint[]): number[] {
   return sweep(sweep(0)[points.length - 1] ?? 0);
 }
 
-function pointsToLines(points: NamedPoint[]): ImportedLine[] {
+export function pointsToLines(points: NamedPoint[]): ImportedLine[] {
   if (points.length < 2 || points.length > POINT_CHAIN_MAX) return [];
 
   const groups = new Map<string, NamedPoint[]>();

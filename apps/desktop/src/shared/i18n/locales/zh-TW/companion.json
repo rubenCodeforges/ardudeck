@@ -178,7 +178,8 @@
     "processes": "程序",
     "services": "服務",
     "status": "狀態",
-    "terminal": "終端機"
+    "terminal": "終端機",
+    "meshNode": "Mesh 節點"
   },
   "processes": {
     "count": "{{count}} 個程序",
@@ -457,5 +458,51 @@
     "unavailable": "終端機無法使用",
     "unavailableHint": "連線到伴隨電腦 Agent 以開啟終端機工作階段。"
   },
-  "waitingAgent": "正在等待 Agent 連線..."
+  "waitingAgent": "正在等待 Agent 連線...",
+  "mesh": {
+    "title": "Mesh 機隊",
+    "hint": "燒錄 ArduDeck Mesh 映像的節點會使用其 mesh.txt 中的機隊金鑰配對。",
+    "fleetKey": "機隊金鑰",
+    "fleetKeySaved": "機隊金鑰（已儲存）",
+    "address": "地面節點位址（選填，自動尋找）",
+    "scan": "尋找節點",
+    "scanning": "正在尋找",
+    "none": "沒有節點回應。",
+    "node": "節點 {{node}}",
+    "wrongKey": "機隊金鑰不同",
+    "connect": "連線"
+  },
+  "meshNode": {
+    "notMesh": "此代理不是 ArduDeck Mesh 節點。",
+    "thisNode": "本節點",
+    "ground": "地面",
+    "air": "飛行器",
+    "links": "Mesh 連結",
+    "noLinks": "尚未發現鄰居。",
+    "setup": "節點設定",
+    "setupHint": "設定飛行器的系統 ID 與 MAVLink 埠，啟用機隊簽章，並為此節點設定相同編號。參數變更會先開啟供審核。",
+    "nodeNumber": "節點編號",
+    "serialPort": "Pi 連接到",
+    "serialN": "SERIAL{{n}}",
+    "apply": "套用",
+    "applying": "正在套用",
+    "reason": "ArduDeck Mesh 節點 {{node}}",
+    "noFc": "未連接飛控",
+    "sameNode": "已是此編號",
+    "nodeRestarts": "節點將以新編號重新啟動 Mesh",
+    "state": {
+      "pending": "等待",
+      "ok": "完成",
+      "skipped": "已略過",
+      "failed": "失敗"
+    },
+    "step": {
+      "params": "飛控參數",
+      "signing": "機隊簽章",
+      "node": "節點編號"
+    },
+    "signingOptIn": "啟用機隊簽章",
+    "signingWarning": "啟用簽章後，只有持有此機隊金鑰的 ArduDeck 才能控制該飛行器。其他地面站或新安裝將被拒絕，直到透過 USB 關閉簽章。",
+    "signingOff": "關閉此飛行器的簽章"
+  }
 }

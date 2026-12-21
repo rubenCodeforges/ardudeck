@@ -18,5 +18,29 @@
     "msgs_other": "{{count}} 则消息",
     "noLogEntries": "没有记录",
     "noMessages": "没有来自自动驾驶仪的消息"
+  },
+  "logExport": {
+    "exportJson": "导出 JSON",
+    "exportJsonTip": "将此列表保存为 JSON 文件，以附加到错误报告",
+    "titleApp": "导出应用日志",
+    "titleFc": "导出飞控消息",
+    "count_other": "{{count}} 条",
+    "intro": "保存前，ArduDeck 会从文件中移除私人数据：",
+    "found": "找到 {{count}} 处",
+    "noneFound": "未找到",
+    "scrub": "移除私人数据（推荐）",
+    "keepWarning": "文件将保留上面列出的全部内容。请仅私下分享，切勿发到公开的 issue。",
+    "export": "导出",
+    "saved": "已保存到 {{path}}",
+    "rules": {
+      "coordinates": "位置（坐标、家位置）",
+      "homePaths": "文件夹路径中的用户名",
+      "ipAddresses": "IP 地址",
+      "emails": "电子邮件地址",
+      "passwords": "密码、密钥和令牌",
+      "serials": "序列号",
+      "hardwareAddresses": "硬件地址（MAC、蓝牙）"
+    },
+    "kept": "参数、飞行模式、固件和错误消息会保留在文件中。公开发布前请检查文件。"
   }
 }
