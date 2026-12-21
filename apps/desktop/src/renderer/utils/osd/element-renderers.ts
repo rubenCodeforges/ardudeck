@@ -324,7 +324,7 @@ function renderCraftName(buffer: OsdScreenBuffer, x: number, y: number, name: st
 
 function renderWarnings(buffer: OsdScreenBuffer, x: number, y: number, values: DemoTelemetry): void {
   // Show contextual warnings based on telemetry
-  if (values.batteryPercent < 20) {
+  if (values.batteryPercent >= 0 && values.batteryPercent < 20) {
     buffer.drawString(x, y, '  LOW BATT  ');
   } else if (values.rssi < 30) {
     buffer.drawString(x, y, ' LOW SIGNAL ');
@@ -353,7 +353,7 @@ function renderCellVoltage(buffer: OsdScreenBuffer, x: number, y: number, cellV:
 }
 
 function renderBatteryPercent(buffer: OsdScreenBuffer, x: number, y: number, percent: number): void {
-  const pctStr = Math.round(percent).toString().padStart(3, ' ');
+  const pctStr = percent < 0 ? '---' : Math.round(percent).toString().padStart(3, ' ');
   buffer.setChar(x, y, SYM.BATT);
   buffer.drawString(x + 1, y, pctStr);
   buffer.setChar(x + 4, y, 0x25); // %
@@ -628,7 +628,7 @@ function renderRemainingFlightTime(buffer: OsdScreenBuffer, x: number, y: number
   const usedPct = 100 - values.batteryPercent;
   const elapsedMins = values.flightTime / 60;
   let remainMins = 0;
-  if (usedPct > 0 && elapsedMins > 0) {
+  if (values.batteryPercent >= 0 && usedPct > 0 && elapsedMins > 0) {
     const pctPerMin = usedPct / elapsedMins;
     remainMins = values.batteryPercent / pctPerMin;
   }

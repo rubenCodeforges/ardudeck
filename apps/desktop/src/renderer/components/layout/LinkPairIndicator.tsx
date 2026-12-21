@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { PhonePairStatus, RemoteDeckStatus } from '../../../shared/ipc-channels';
 import { ui } from '../ui/ui-hooks';
 import { LinkPopover } from './LinkPopover';
+import { startLinkGuidesSync } from '../../stores/link-guides-sync';
 import { WebDeckPane } from '../map/instruments/RemoteDeckPane';
 
 type LinkTab = 'app' | 'web';
@@ -38,6 +39,8 @@ export function LinkPairIndicator(): JSX.Element {
     };
   }, []);
 
+  useEffect(() => startLinkGuidesSync(), []);
+
   // A device asking to join opens the popover on its own, so the pilot never misses it.
   useEffect(() => {
     if (pendingCount > lastPending.current) {
@@ -58,9 +61,10 @@ export function LinkPairIndicator(): JSX.Element {
 
   const running = (status?.running ?? false) || (deck?.running ?? false);
   const deviceCount = (status?.devices.length ?? 0) + (deck?.devices.length ?? 0);
+  const hasDevices = deviceCount > 0;
   const attention = pendingCount > 0;
-  const border = attention ? 'border-amber-500/70' : running ? 'border-emerald-500/40 hover:border-emerald-400/70' : 'border-subtle hover:border-content-tertiary';
-  const dot = attention ? 'bg-amber-400 animate-pulse' : running ? 'bg-emerald-400 animate-pulse' : 'bg-content-tertiary';
+  const border = attention ? 'border-amber-500/70' : hasDevices ? 'border-emerald-500/40 hover:border-emerald-400/70' : 'border-subtle hover:border-content-tertiary';
+  const dot = attention ? 'bg-amber-400 animate-pulse' : hasDevices ? 'bg-emerald-400 animate-pulse' : running ? 'border border-content-tertiary' : 'bg-content-tertiary';
 
   return (
     <div ref={ref} className="relative">
@@ -76,8 +80,8 @@ export function LinkPairIndicator(): JSX.Element {
           <path d="M11 18h2" strokeLinecap="round" />
         </svg>
         <span className="font-medium">{t('map:phonePair.topBarLabel')}</span>
-        {(deviceCount > 0 || attention) && (
-          <span className={`px-1.5 rounded-full font-semibold text-[10px] ${attention ? 'bg-amber-500/20 text-amber-400' : 'bg-emerald-500/20 text-emerald-400'}`}>
+        {(running || attention) && (
+          <span className={`px-1.5 rounded-full font-semibold text-[10px] ${attention ? 'bg-amber-500/20 text-amber-400' : hasDevices ? 'bg-emerald-500/20 text-emerald-400' : 'bg-surface-raised text-content-tertiary'}`}>
             {attention ? `+${pendingCount}` : deviceCount}
           </span>
         )}
@@ -87,7 +91,7 @@ export function LinkPairIndicator(): JSX.Element {
         <div className="absolute left-0 top-full mt-1.5 z-[2500] w-80 rounded-lg bg-surface-solid border border-subtle shadow-xl p-2 space-y-2">
           <div {...ui('segmented')} className="flex rounded-md border border-subtle bg-surface p-0.5">
             {(['app', 'web'] as const).map((id) => {
-              const live = id === 'app' ? status?.running : deck?.running;
+              const live = ((id === 'app' ? status?.devices.length : deck?.devices.length) ?? 0) > 0;
               return (
                 <button
                   key={id}

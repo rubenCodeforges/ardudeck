@@ -189,6 +189,10 @@
       "description": "目前的緯度座標",
       "name": "緯度"
     },
+    "link_quality": {
+      "description": "接收機鏈路品質百分比 (CRSF/ELRS LQ)",
+      "name": "鏈路品質"
+    },
     "longitude": {
       "description": "目前的經度座標",
       "name": "經度"
@@ -264,6 +268,10 @@
     "warnings": {
       "description": "系統警告(電量低、GPS 遺失等)",
       "name": "警告"
+    },
+    "waypoint": {
+      "description": "下一個航點的編號、方向和距離",
+      "name": "航點"
     },
     "wind_horizontal": {
       "description": "水平風速與風向",

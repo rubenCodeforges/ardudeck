@@ -323,11 +323,11 @@
         "name": "Marche arrière"
       },
       "DO_SET_ROI": {
-        "description": "Définir une région d'intérêt pour la caméra",
+        "description": "Définir la région d'intérêt (ROI) : le véhicule et la nacelle font face à ce lieu",
         "name": "Définir ROI"
       },
       "DO_SET_ROI_LOCATION": {
-        "description": "Pointer la caméra vers un emplacement",
+        "description": "Définir la région d'intérêt (ROI) : le véhicule et la nacelle font face à ce lieu",
         "name": "Position ROI"
       },
       "DO_SET_ROI_NONE": {
@@ -339,7 +339,7 @@
         "name": "ROI système"
       },
       "DO_SET_ROI_WPNEXT_OFFSET": {
-        "description": "Pointer la caméra vers le prochain waypoint",
+        "description": "Faire face au prochain waypoint",
         "name": "ROI WP suivant"
       },
       "DO_SET_SERVO": {

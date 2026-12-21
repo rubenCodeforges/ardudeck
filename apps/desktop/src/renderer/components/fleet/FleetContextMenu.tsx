@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { DraftNumberInput } from '../../hooks/useNumericDraft';
 import { createPortal } from 'react-dom';
+import { useMapLinesStore } from '../../stores/map-lines-store';
 import { useFormationStore } from '../../stores/formation-store';
 import { formationOf } from '../../stores/active-vehicle-store';
 import { useFormationControl } from '../../hooks/useFormationControl';
@@ -209,6 +210,14 @@ export function FleetContextMenu(): JSX.Element | null {
             )}
           </>
         )}
+
+        <button
+          type="button"
+          onClick={() => { const at = { x: pos?.left ?? menu.x, y: pos?.top ?? menu.y }; close(); useMapLinesStore.getState().openMenu(at.x, at.y); }}
+          className={`${item} mt-0.5 border-t border-subtle pt-1.5`}
+        >
+          {t('panels:mapPanel.lines.section')}
+        </button>
       </div>
     </>,
     document.body,

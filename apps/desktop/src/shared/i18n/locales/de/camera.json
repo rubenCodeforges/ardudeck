@@ -69,7 +69,15 @@
     "status": "Status (Modus/Sat/Gas)",
     "swarm": "Schwarmkontakte",
     "vsi": "Vertikalgeschwindigkeit",
-    "waypoints": "Wegpunkte (3D)"
+    "waypoints": "Wegpunkte (3D)",
+    "energyCues": "Energieanzeige (Trend / Beschl.)",
+    "fenceHome": "3D-Zaun, Home-Pad & Gleitpfad",
+    "traffic": "Verkehrsboxen (ADS-B / Schwarm)",
+    "wpTargetBox": "Wegpunkt-Zielbox",
+    "wpTunnel": "3D-Flugkorridor (Tunnel)",
+    "homePath": "AR-Pfad nach Hause",
+    "markers": "Alle Kartenmarker anzeigen (3D)",
+    "guides": "Hilfslinien auf dem Gelände anzeigen (3D)"
   },
   "panel": {
     "configureFeeds": "Feeds konfigurieren",
@@ -133,7 +141,25 @@
     },
     "roofImagery": "Dächer aus Luftbild",
     "roofImageryNeedsSatellite": "Braucht eingeschaltetes Satellitenbild.",
-    "facades": "Fensterfassaden"
+    "facades": "Fensterfassaden",
+    "layoutSingle": "Ein Bild",
+    "layoutPip": "Zweites Bild in der Ecke (Bild-im-Bild)",
+    "layoutSplit": "Zwei Bilder nebeneinander",
+    "secondFeedPick": "Welches Bild hier gezeigt wird",
+    "swapFeeds": "Mit dem Hauptbild tauschen",
+    "layoutGrid": "Bis zu vier Bilder im Raster",
+    "tiles3dSource": "3D Tiles",
+    "tiles3d": {
+      "off": "Aus",
+      "google": "Google Photorealistic 3D",
+      "googleTip": "Weltweites fotorealistisches 3D-Gelände und Gebäude mit Ihrem Google-API-Schlüssel.",
+      "googleNeedsKey": "Google-Maps-Platform-API-Schlüssel unter Einstellungen > Karten hinterlegen.",
+      "custom": "Eigene 3D-Tiles-URL",
+      "customTip": "Eigenes OGC-3D-Tiles-Stadt- oder Behördenmodell streamen.",
+      "customNeedsUrl": "Eigene tileset.json-URL unter Einstellungen > Karten hinterlegen.",
+      "configure": "Einrichten"
+    },
+    "sticksTip": "Bildschirm-Sticks: mit RC-Override aus dieser Ansicht fliegen"
   },
   "presets": {
     "ardudeckSim": {
@@ -303,7 +329,16 @@
     "rtspTip": "RTSP-Transport. TCP (Standard) funktioniert durch Firewalls und auf verlustbehafteten Verbindungen. UDP hat die geringste Latenz in einem sauberen LAN, erfordert aber, dass die Firewall den Media-Hub von ArduDeck durchlässt. Auto versucht zuerst UDP.",
     "selectVehicle": "Wählen Sie ein Fahrzeug, um seine Kamerafeeds zu konfigurieren.",
     "via": "Über",
-    "viaTip": "Dongle: ArduDeck empfängt direkt mit dem eingesteckten Dongle. Netzwerk: Eine separate Bodenstation leitet das Video an die UDP-URL weiter."
+    "viaTip": "Dongle: ArduDeck empfängt direkt mit dem eingesteckten Dongle. Netzwerk: Eine separate Bodenstation leitet das Video an die UDP-URL weiter.",
+    "arGuides": "AR-Hilfslinien",
+    "arGuidesTip": "Hilfslinien weltfest über dieses Video zeichnen. Zuerst kalibrieren: HFOV, Neigung, Gierkorrektur und Latenz.",
+    "mountTilt": "Neigung",
+    "mountTiltTip": "Kameraneigung gegenüber der Zelle ohne Gimbal, Grad, negativ nach unten.",
+    "yawTrim": "Gierkorrektur",
+    "yawTrimTip": "Dreht die Überlagerung nach links oder rechts, bis eine Hilfslinie mit dem echten Objekt fluchtet.",
+    "videoLatency": "Verzögerung",
+    "videoLatencyTip": "Videoverzögerung in Millisekunden. Erhöhen, bis Hilfslinien in Kurven nicht mehr schwimmen.",
+    "arCalibrateHint": "Über einer bekannten Piste oder Straße kalibrieren: HFOV bis die Länge passt, Neigung und Gierkorrektur bis sie fluchtet, dann Verzögerung bis sie in Kurven hält."
   },
   "sourceSwitch": {
     "show": "{{label}} anzeigen"
@@ -348,7 +383,10 @@
     "theVehicle": "dem Fahrzeug",
     "osmCredit": "© OpenStreetMap",
     "buildingsUnavailable": "Gebäude nicht verfügbar",
-    "loadingBuildings": "Gebäude werden geladen..."
+    "loadingBuildings": "Gebäude werden geladen...",
+    "heightUnverified": "Gelände nicht geladen: Sichthöhe nicht geprüft, nach Instrumenten fliegen",
+    "loading3dTiles": "3D Tiles werden geladen...",
+    "tiles3dUnavailable": "3D Tiles nicht verfügbar (Schlüssel oder URL prüfen)"
   },
   "view": {
     "clickToActivate": "Klicken zum Aktivieren",
@@ -407,6 +445,10 @@
     "videoDetectedFrom": "Video von {{sender}} erkannt - Hinzufügen drücken und den Feed auswählen."
   },
   "gallery": {
+    "damaged": "Hier gingen bei der Videoübertragung Bilder verloren, die Wiedergabe überspringt die beschädigten Stellen.",
+    "repair": "Saubere Kopie erstellen",
+    "repairing": "Saubere Kopie wird erstellt...",
+    "repairFailed": "Diese Aufnahme konnte nicht repariert werden. Das Original ist unverändert.",
     "openTip": "Aufnahmen und Schnappschüsse",
     "menuItem": "Aufnahmen und Schnappschüsse",
     "toastLink": "Galerie",
@@ -436,5 +478,31 @@
     "confirmTrash": "In den Papierkorb",
     "emptyTitle": "Noch nichts aufgenommen",
     "emptyBody": "Nutze die Aufnahme- und Schnappschuss-Tasten über dem Livebild. Aufnahmen landen in deinem Videos-Ordner (auf dem Mac: Filme) unter ArduDeck, Schnappschüsse in Bilder/ArduDeck, und alles erscheint hier."
+  },
+  "guideNav": {
+    "approach": "APPR RWY {{n}}",
+    "threshold": "THR",
+    "glidePath": "GP {{deg}}°",
+    "xtk": "XTK",
+    "dtg": "DTG",
+    "brg": "BRG",
+    "eta": "ETA",
+    "edge": "EDGE",
+    "offApproach": "Nicht im Anflug",
+    "right": "R",
+    "left": "L",
+    "inside": "INNEN",
+    "outside": "AUSSEN",
+    "crossing": "GRENZE ÜBERQUERT",
+    "inNofly": "IN FLUGVERBOTSZONE",
+    "loc": "LOC",
+    "gp": "GP",
+    "landingSpot": "LAND RWY {{n}}",
+    "hgt": "HGT",
+    "drift": "DRIFT",
+    "vs": "VS",
+    "hover": "SCHWEBE",
+    "roi": "ROI",
+    "dist": "DIST"
   }
 }

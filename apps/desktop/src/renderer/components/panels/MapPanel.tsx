@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ui } from '../ui/ui-hooks';
 import { useFormationStore } from '../../stores/formation-store';
+import { useRoiTargetStore } from '../../stores/roi-target-store';
 import React, { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { MapContainer, TileLayer, Marker, Polyline, useMap, useMapEvents, Circle } from 'react-leaflet';
 import { useActiveCargoTheme } from '../../hooks/useTheme';
@@ -64,6 +65,7 @@ import { MapPin as MapPinIcon } from 'lucide-react';
 import { GuidesOverlay } from '../mission/GuidesOverlay';
 import { DropMarkerMenu } from '../guides/DropMarkerMenu';
 import { TelemetryMarkersControl } from '../guides/TelemetryMarkersControl';
+import { TelemetryGuideControl } from '../guides/TelemetryGuideControl';
 import { dropMarkerAt, isRemoteDeck } from '../guides/marker-actions';
 import { useMarkHotkey } from '../guides/useMarkHotkey';
 import { PlaceMarkerOnClick, usePlaceMarkerOnClick3D } from '../guides/PlaceMarkerOnClick';
@@ -98,7 +100,7 @@ import { useMapFocusStore, FOCUS_FRESH_MS } from '../../stores/map-focus-store';
 import { MapFocusLayer } from '../map/MapFocusLayer';
 import { useCoordinateFormat } from '../../utils/coordinate-format';
 import { useMapHomeStore } from '../map/instruments/registry';
-import { initialMapHome, seedHome } from './map-home';
+import { seedHome, setMapHome as setHomePosition } from './map-home';
 import { useMapInstrumentsStore, resolveInstrumentVisible } from '../../stores/map-instruments-store';
 import { WindParticleOverlay } from '../map/overlays/WindParticleOverlay';
 import { TrafficOverlay } from '../map/overlays/TrafficOverlay';
@@ -112,6 +114,9 @@ import { ApiKeyDialog } from '../map/overlays/ApiKeyDialog';
 import { useOverlayStore } from '../../stores/overlay-store';
 import { useMapSplitStore, MAP_SPLIT_RATIO_MIN, MAP_SPLIT_RATIO_MAX } from '../../stores/map-split-store';
 import { PANEL_COMPONENTS, PANEL_RENDERERS, type PanelId } from './index';
+import { useMapLinesStore, MAP_LINE_IDS, VECTOR_LINE_IDS, isLineOn } from '../../stores/map-lines-store';
+import { VehicleVectorLines, useTurnRate } from '../map/VehicleVectorLines';
+import { VehicleLinesMenu, VehicleLinesSection } from '../map/VehicleLinesSection';
 
 const TELEMETRY_LAYERS = {
   osm: MAP_LAYERS.osm,
@@ -415,6 +420,21 @@ function MapController({
 }) {
   const map = useMap();
   const lastSetPositionRef = useRef<[number, number] | null>(null);
+  // An open card pans the map to fit itself; following meanwhile would pan it back, forever.
+  const popupOpenRef = useRef(false);
+  useEffect(() => {
+    const onOpen = () => { popupOpenRef.current = true; };
+    const onClose = () => {
+      popupOpenRef.current = false;
+      lastSetPositionRef.current = null;
+    };
+    map.on('popupopen', onOpen);
+    map.on('popupclose', onClose);
+    return () => {
+      map.off('popupopen', onOpen);
+      map.off('popupclose', onClose);
+    };
+  }, [map]);
 
   // Handle container resize
   useEffect(() => {
@@ -466,7 +486,7 @@ function MapController({
 
   // Follow vehicle - only when coordinates actually change
   useEffect(() => {
-    if (!followVehicle) return;
+    if (!followVehicle || popupOpenRef.current) return;
 
     const last = lastSetPositionRef.current;
     if (last && last[0] === position[0] && last[1] === position[1]) return;
@@ -476,45 +496,6 @@ function MapController({
   }, [position, followVehicle, map]);
 
   return null;
-}
-
-// Speed-proportional heading line - length scales with groundspeed (meters on the map).
-// At 0 m/s it vanishes, at speed it shows where the vehicle is going.
-// Multiplier: groundspeed * seconds of lookahead (e.g. 5s = 50m at 10m/s, 250m at 50m/s)
-const HEADING_LINE_LOOKAHEAD_S = 5;
-const HEADING_LINE_MIN_SPEED = 0.5; // m/s - below this, hide the line
-
-function HeadingLine({
-  position,
-  heading,
-  groundspeed,
-  armed,
-}: {
-  position: [number, number];
-  heading: number;
-  groundspeed: number;
-  armed: boolean;
-}) {
-  if (groundspeed < HEADING_LINE_MIN_SPEED) return null;
-
-  const length = groundspeed * HEADING_LINE_LOOKAHEAD_S;
-  // Start line well ahead of vehicle (past the icon arrowhead) so it doesn't overlap
-  const GAP = 30; // meters - clears the icon at typical zoom levels
-  const startPoint = calculateDestination(position[0], position[1], heading, GAP);
-  const endPoint = calculateDestination(position[0], position[1], heading, length + GAP);
-  const lineColor = armed ? '#f97316' : '#4ade80';
-
-  return (
-    <Polyline
-      positions={[startPoint, endPoint]}
-      pathOptions={{
-        color: lineColor,
-        weight: 2,
-        opacity: 0.8,
-        dashArray: '8 5',
-      }}
-    />
-  );
 }
 
 // Home line component (line from vehicle to home)
@@ -1094,6 +1075,41 @@ function LayerSwitcher({
   );
 }
 
+// Vehicle lines menu: one toggle per Mission Planner line, each with its colour.
+function LinesControl() {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  const visible = useMapLinesStore((s) => s.visible);
+  const anyOn = MAP_LINE_IDS.some((id) => isLineOn(visible, id));
+  return (
+    <div className="relative">
+      <button
+        {...ui('chip', { active: anyOn })}
+        onClick={() => setIsOpen(!isOpen)}
+        className={`w-full px-2 py-1 text-xs rounded shadow-lg transition-colors flex items-center gap-1.5 ${
+          anyOn ? 'bg-blue-600 text-white' : 'bg-surface text-content hover:bg-surface-raised'
+        }`}
+        data-tip={t('panels:mapPanel.lines.tip')}
+        data-tour="map-lines"
+      >
+        <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-4 4m4-4l4 4" />
+        </svg>
+        {t('panels:mapPanel.lines.title')}
+      </button>
+
+      {isOpen && (
+        <>
+          <div className="fixed inset-0 z-[999]" onClick={() => setIsOpen(false)} />
+          <div className="absolute right-0 top-full mt-1 bg-surface-solid border border-subtle rounded shadow-xl z-[1000] py-1 w-[280px]">
+            <VehicleLinesSection />
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 // Split control. Sets the in-map split target: the chosen panel shares the map
 // panel's content area (map on the left, panel on the right, draggable divider
 // between) while the floating instruments overlay stays on top of BOTH halves.
@@ -1489,7 +1505,7 @@ const TelemetryMap3D = React.memo(function TelemetryMap3D() {
   const [useRealVehicleSize, setUseRealVehicleSize] = useState(false);
   const [showMoreTools, setShowMoreTools] = useState(false);
   const [trail, setTrail] = useState<[number, number][]>([]);
-  const [homePosition, setHomePosition] = useState<[number, number] | null>(initialMapHome);
+  const homePosition = useMapHomeStore((s) => s.home);
   const [headingLineLength] = useState(100); // meters
 
   const mapInstanceRef = useRef<import('maplibre-gl').Map | null>(null);
@@ -1819,6 +1835,7 @@ const TelemetryMap3D = React.memo(function TelemetryMap3D() {
       {toggleBtn(followVehicle ? t('panels:mapPanel.following') : t('panels:mapPanel.free'), followVehicle, () => setFollowVehicle(f => !f), followVehicle ? t('panels:mapPanel.followingVehicle') : t('panels:mapPanel.freeCamera'), icons.crosshair)}
       {toggleBtn(useRealVehicleSize ? t('panels:mapPanel.realSize') : t('panels:mapPanel.autoSize'), useRealVehicleSize, () => setUseRealVehicleSize(v => !v), useRealVehicleSize ? t('panels:mapPanel.realSizeTip') : t('panels:mapPanel.autoSizeTip'), icons.resize)}
       <TelemetryMarkersControl notify={showNotice3d} onFocus={() => setFollowVehicle(false)} placing={placing3d} onPlace={() => setPlacing3d((v) => !v)} />
+      <TelemetryGuideControl notify={showNotice3d} onFocus={() => setFollowVehicle(false)} onBeforeDraw={() => setPlacing3d(false)} />
       {/* Overflow toggle */}
       <button
         onClick={() => setShowMoreTools(v => !v)}
@@ -2249,9 +2266,8 @@ function useTrailFix(): { key: string | null; lat: number; lon: number; valid: b
 }
 
 // Renderless: appends throttled trail points and seeds home on first fix.
-function TrailAndHomeUpdater({ setTrail, setHomePosition }: {
+function TrailAndHomeUpdater({ setTrail }: {
   setTrail: React.Dispatch<React.SetStateAction<[number, number][]>>;
-  setHomePosition: React.Dispatch<React.SetStateAction<[number, number] | null>>;
 }): null {
   const { key: vehicleKey, lat, lon, valid: hasValidGps } = useTrailFix();
   const lastUpdateRef = useRef<number>(0);
@@ -2269,7 +2285,7 @@ function TrailAndHomeUpdater({ setTrail, setHomePosition }: {
       });
       setHomePosition(prev => seedHome(prev, gpsPosition));
     }
-  }, [lat, lon, hasValidGps, setTrail, setHomePosition]);
+  }, [lat, lon, hasValidGps, setTrail]);
   return null;
 }
 
@@ -2284,15 +2300,37 @@ function LiveHomeLine({ homePosition, defaultPosition }: {
   return <HomeLine vehiclePosition={vehiclePosition} homePosition={homePosition} />;
 }
 
-function LiveHeadingLine({ homePosition, defaultPosition }: {
+function LiveVectorLines({ homePosition, defaultPosition }: {
   homePosition: [number, number] | null;
   defaultPosition: [number, number];
-}): JSX.Element {
+}): JSX.Element | null {
   const position = useLiveVehiclePosition(homePosition, defaultPosition);
   const heading = useTelemetryStore((s) => s.vfrHud.heading);
-  const groundspeed = useTelemetryStore((s) => s.vfrHud.groundspeed);
-  const armed = useTelemetryStore((s) => s.flight.armed);
-  return <HeadingLine position={position} heading={heading} groundspeed={groundspeed} armed={armed} />;
+  const vx = useTelemetryStore((s) => s.position.vx);
+  const vy = useTelemetryStore((s) => s.position.vy);
+  const nav = useTelemetryStore((s) => s.navController);
+  const visible = useMapLinesStore((s) => s.visible);
+  const mode = useMapLinesStore((s) => s.mode);
+  const lengths = useMapLinesStore((s) => s.lengths);
+  const distanceUnit = useSettingsStore((s) => s.unitPreferences.distance);
+  const groundspeed = Math.hypot(vx, vy);
+  const course = ((Math.atan2(vy, vx) * 180) / Math.PI + 360) % 360;
+  const turnRate = useTurnRate(course, groundspeed >= 0.8);
+  if (!VECTOR_LINE_IDS.some((id) => isLineOn(visible, id))) return null;
+  return (
+    <VehicleVectorLines
+      position={position}
+      heading={heading}
+      groundspeed={groundspeed}
+      course={course}
+      turnRate={turnRate}
+      nav={nav ? { navBearing: nav.navBearing, targetBearing: nav.targetBearing, wpDist: nav.wpDist } : null}
+      mode={mode}
+      visible={visible}
+      lengths={lengths}
+      formatDistance={(m) => formatDistance(m, distanceUnit)}
+    />
+  );
 }
 
 function LiveProximityRing({ homePosition, defaultPosition }: {
@@ -2320,6 +2358,7 @@ function LiveVehicleMarker({ tacticalClass, isSelected, activeIsLeader, activeDe
   /** Fleet mode: right-click opens the fleet menu for this vehicle. */
   onFleetMenu?: (x: number, y: number) => void;
 }): JSX.Element {
+  const { t } = useTranslation();
   const vehiclePosition = useLiveVehiclePosition(homePosition, defaultPosition);
   const heading = useTelemetryStore((s) => s.vfrHud.heading);
   const groundspeed = useTelemetryStore((s) => s.vfrHud.groundspeed);
@@ -2383,6 +2422,7 @@ function LiveVehicleMarker({ tacticalClass, isSelected, activeIsLeader, activeDe
   return (
     <Marker
       ref={vehicleMarkerRef}
+      title={t('panels:mapPanel.lines.vehicleMenuHint')}
       position={vehiclePosition}
       zIndexOffset={5000}
       icon={tacticalIcon}
@@ -2392,10 +2432,10 @@ function LiveVehicleMarker({ tacticalClass, isSelected, activeIsLeader, activeDe
           onSelectToggle();
         },
         contextmenu: (e) => {
-          if (!onFleetMenu) return;
           L.DomEvent.stopPropagation(e.originalEvent);
           L.DomEvent.preventDefault(e.originalEvent);
-          onFleetMenu(e.originalEvent.clientX, e.originalEvent.clientY);
+          if (onFleetMenu) onFleetMenu(e.originalEvent.clientX, e.originalEvent.clientY);
+          else useMapLinesStore.getState().openMenu(e.originalEvent.clientX, e.originalEvent.clientY);
         },
       }}
     />
@@ -2429,14 +2469,13 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
   const connectionState = useConnectionStore((s) => s.connectionState);
   const [followVehicle, setFollowVehicle] = useState(true);
   const [trail, setTrail] = useState<[number, number][]>([]);
-  const [homePosition, setHomePosition] = useState<[number, number] | null>(initialMapHome);
+  const homePosition = useMapHomeStore((s) => s.home);
   const sharedMapLayer = useEditModeStore((s) => s.mapLayer);
   const setSharedMapLayer = useEditModeStore((s) => s.setMapLayer);
   // Use shared layer if it's a valid 2D key, otherwise fall back to 'googleSat'
   const currentLayer: TelemetryLayerKey = (sharedMapLayer in TELEMETRY_LAYERS ? sharedMapLayer : 'googleSat') as TelemetryLayerKey;
   const setCurrentLayer = (layer: TelemetryLayerKey) => setSharedMapLayer(layer);
   const moduleBase = findModuleBasemap(useModuleBasemaps(), sharedMapLayer);
-  const [showHeadingLine, setShowHeadingLine] = useState(true);
   // The old small CompassOverlay is gone in 2D; the toolbar Compass button
   // now drives the 'heading' round gauge instrument instead.
   const headingInstrumentVisible = useMapInstrumentsStore((s) => resolveInstrumentVisible(s.visible, 'heading'));
@@ -2444,6 +2483,8 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
   // The nav ball is the 'attitude' registry instrument now.
   const attitudeVisible = useMapInstrumentsStore((s) => resolveInstrumentVisible(s.visible, 'attitude'));
   const [showMission, setShowMission] = useState(true); // Show mission overlays by default
+  const showTrail = useMapLinesStore((s) => isLineOn(s.visible, 'trail'));
+  const showHomeLine = useMapLinesStore((s) => isLineOn(s.visible, 'homeLine'));
   // Clean-screen: collapse the whole right-side control column to a single
   // eye, leaving the map and the flight instruments. Same idea as the mobile
   // HUD's hide-chrome toggle; the instruments are flight data and stay.
@@ -2457,7 +2498,6 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
   // 1 m resolution is plenty for the 25 m-bucketed terrain heatmap and keeps
   // this from re-rendering the tree at telemetry rate.
   const terrainRefAlt = useTelemetryStore((s) => (terrainRelativeMode ? Math.round(s.vfrHud.alt) : null));
-  const [headingLineLength, setHeadingLineLength] = useState(100); // meters
   const handleBoundsChange = useCallback((b: { north: number; south: number; east: number; west: number }) => {
     useTelemMapBoundsStore.getState().setBounds(b);
   }, []);
@@ -2536,12 +2576,6 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
   // in LiveVehicleMarker / LiveHomeLine now.
 
 
-  // Mirror home into the instruments' store: the flight-data instrument is a
-  // registry component with no access to this panel's local state.
-  useEffect(() => {
-    useMapHomeStore.getState().setHome(homePosition);
-  }, [homePosition]);
-
   // a new link may be a different vehicle: its home is learned again, not carried over
   const linkUp = connectionState.isConnected;
   const wasLinked = useRef(linkUp);
@@ -2584,7 +2618,8 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
   // Ground point the camera/gimbal is currently locked onto (ROI). Marks the
   // spot on the map; cleared by "Clear ROI" or on disconnect. Ref mirrors the
   // state so empty-dep callbacks (handleCommandConfirm) read the live value.
-  const [roiTarget, setRoiTarget] = useState<{ lat: number; lon: number } | null>(null);
+  const roiTarget = useRoiTargetStore((st) => st.target);
+  const setRoiTarget = useRoiTargetStore((st) => st.set);
   const roiTargetRef = useRef<{ lat: number; lon: number } | null>(null);
   roiTargetRef.current = roiTarget;
   // Active target lives in a global store so it survives 2D ↔ 3D switches and
@@ -2804,19 +2839,19 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
     const ok = await sendRoiCommand(lat, lon);
     if (ok) setRoiTarget({ lat, lon });
     setCommandPopup(null);
-  }, [sendRoiCommand]);
+  }, [sendRoiCommand, setRoiTarget]);
 
   const handleClearRoi = useCallback(async () => {
     const vehicleKey = useActiveVehicleStore.getState().activeVehicleKey ?? '';
     await window.electronAPI.cameraGimbalCommand(vehicleKey, { kind: 'roi-none' });
     setRoiTarget(null);
     setCommandPopup(null);
-  }, []);
+  }, [setRoiTarget]);
 
   // Drop the ROI marker when the active link goes away (the lock is gone FC-side).
   useEffect(() => {
     if (!connectionState.isConnected && !fleetActive) setRoiTarget(null);
-  }, [connectionState.isConnected, fleetActive]);
+  }, [connectionState.isConnected, fleetActive, setRoiTarget]);
 
   // Clear active target based on command type:
   //  - goto:  mode != GUIDED, OR vehicle within 5m of target (arrived)
@@ -3015,6 +3050,7 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
       {/* Shifted right of its default slot: the Instruments menu owns top-left here */}
       <TrafficAltitudeFilter className="absolute top-3 left-40 z-[1000]" />
       <ZoneAlertBanner />
+      <ModulePolygonPickBar />
       {/* Transient refusal notice (right-click with nothing selected, etc.) */}
       {placingMarker && (
         <div className="absolute top-14 left-1/2 -translate-x-1/2 z-[1101] flex items-center gap-2 px-3 py-1.5 rounded-md bg-blue-600 text-white shadow-lg text-[12px] font-medium pointer-events-none whitespace-nowrap">
@@ -3162,14 +3198,14 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
           onContextMenu={handleMapContextMenu}
           containerRef={containerRef}
         />
-        <TrailAndHomeUpdater setTrail={setTrail} setHomePosition={setHomePosition} />
+        <TrailAndHomeUpdater setTrail={setTrail} />
 
         {/* Module layers first, so nothing a module draws covers the aircraft. */}
         <ModuleMapLayers />
         <ModulePolygonPick />
 
         {/* Flight trail */}
-        {trail.length > 1 && (
+        {showTrail && trail.length > 1 && (
           <>
             {/* Dark outline for contrast */}
             <Polyline
@@ -3193,12 +3229,10 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
         )}
 
         {/* Home to vehicle line */}
-        <LiveHomeLine homePosition={homePosition} defaultPosition={defaultPosition} />
+        {showHomeLine && <LiveHomeLine homePosition={homePosition} defaultPosition={defaultPosition} />}
 
-        {/* Heading line - speed proportional */}
-        {showHeadingLine && (
-          <LiveHeadingLine homePosition={homePosition} defaultPosition={defaultPosition} />
-        )}
+        {/* Heading, GPS track, target and nav bearing */}
+        <LiveVectorLines homePosition={homePosition} defaultPosition={defaultPosition} />
 
         {/* Home marker */}
         {homePosition && (
@@ -3359,7 +3393,7 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
           onToggleTerrain={() => setShowTerrain(!showTerrain)}
           showGuides={telemShowGuides}
           onToggleGuides={() => useSettingsStore.getState().setTelemShowGuides(!telemShowGuides)}
-          extra={<MissionPathsToggle />}
+          extra={<><VehicleLinesSection /><div className="mt-1 border-t border-subtle pt-1"><MissionPathsToggle /></div></>}
         />
         <SplitControl />
         <button
@@ -3381,21 +3415,8 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
           </svg>
           {followVehicle ? t('panels:mapPanel.following') : t('panels:mapPanel.free')}
         </button>
-        <button
-          {...ui('chip', { active: showHeadingLine })}
-          onClick={() => setShowHeadingLine(!showHeadingLine)}
-          className={`px-2 py-1 text-xs rounded shadow-lg transition-colors flex items-center gap-1.5 ${
-            showHeadingLine
-              ? 'bg-blue-600 text-white'
-              : 'bg-surface text-content hover:bg-surface-raised'
-          }`}
-          title={t('panels:mapPanel.toggleHeadingLine')}
-        >
-          <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 19V5m0 0l-4 4m4-4l4 4" />
-          </svg>
-          {t('panels:mapPanel.hdgLine')}
-        </button>
+        <LinesControl />
+        <VehicleLinesMenu />
         <button
           {...ui('chip', { active: headingInstrumentVisible })}
           onClick={() => toggleInstrument('heading')}
@@ -3468,6 +3489,7 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
           {t('panels:mapPanel.mission')}
         </button>
         <TelemetryMarkersControl notify={showMapInfo} onFocus={() => setFollowVehicle(false)} placing={placingMarker} onPlace={() => setPlacingMarker((v) => !v)} />
+        <TelemetryGuideControl notify={showMapInfo} onFocus={() => setFollowVehicle(false)} onBeforeDraw={() => setPlacingMarker(false)} />
         </>)}
       </div>
       )}

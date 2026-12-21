@@ -93,7 +93,10 @@
     "selectingArea": "選取中… 請在地圖上框選範圍",
     "telemetryRate": "遙測速率",
     "telemetryRateHint": "載具串流遙測的頻率。選擇 FC 時不會更動飛控本身的速率。",
-    "cargoPanelMissing": "This panel comes from a cargo that is not loaded right now."
+    "cargoPanelMissing": "This panel comes from a cargo that is not loaded right now.",
+    "searchPlaceholder": "搜尋版面、面板和設定",
+    "clearSearch": "清除搜尋",
+    "noMatches": "沒有與「{{query}}」相符的內容"
   },
   "replay": {
     "badge": "回放",

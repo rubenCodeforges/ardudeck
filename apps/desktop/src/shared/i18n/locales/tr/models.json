@@ -84,5 +84,14 @@
   },
   "format": {
     "pointCloud": "Nokta bulutu"
+  },
+  "cargo": {
+    "sectionTitle": "Cargo ve Locus üzerinden yüklendi",
+    "details": "Ayrıntıları göster",
+    "openSource": "{{source}} aç",
+    "origin": "Köken",
+    "scenes": "3B görünümler",
+    "allScenes": "Tüm 3B görünümler",
+    "managedNote": "{{source}} tarafından yüklendi. Görünürlüğü buradan değiştirin veya yönetmek/kaldırmak için {{source}} uygulamasını açın."
   }
 }

@@ -89,7 +89,10 @@
     "sortLastModified": "Última modificación",
     "tabMissions": "Misiones",
     "tabProjects": "Proyectos",
-    "tabSurveyAreas": "Áreas de survey"
+    "tabSurveyAreas": "Áreas de survey",
+    "noProject": "Sin proyecto",
+    "groupCount_one": "{{count}} misión",
+    "groupCount_other": "{{count}} misiones"
   },
   "projectsBrowser": {
     "copyFromBackup": "copia de la copia de seguridad",
@@ -104,7 +107,9 @@
     "summary": "{{areas}} áreas · {{missions}} misiones",
     "surveyAreas": "Áreas de survey",
     "waypointsOnly": "solo waypoints",
-    "wpCount": "{{count}} WPs"
+    "wpCount": "{{count}} WPs",
+    "allAreas": "Mostrar las {{count}} áreas de levantamiento",
+    "fewerAreas": "Mostrar menos"
   },
   "relativeDate": {
     "daysAgo": "hace {{n}} d",

@@ -228,7 +228,10 @@
       "steering": "Lenkung",
       "throttleLeft": "Gas links",
       "throttleRight": "Gas rechts",
-      "omniMotor": "Motor {{n}}"
+      "omniMotor": "Motor {{n}}",
+      "elevatorsY": "Höhenruder (Y-Kabel)",
+      "elevatorLeft": "Höhenruder, links",
+      "elevatorRight": "Höhenruder, rechts"
     },
     "test": {
       "aileron": "Knüppel rechts: rechtes Querruder geht hoch, linkes runter",
@@ -247,7 +250,9 @@
       "spoilerLeft": "Knüppel rechts: linker Spoiler bewegt sich",
       "spoilerRight": "Knüppel rechts: rechter Spoiler bewegt sich",
       "groundSteering": "Gier rechts: Rad lenkt nach rechts",
-      "landingGear": "Fahrwerksschalter: Fahrwerk bewegt sich"
+      "landingGear": "Fahrwerksschalter: Fahrwerk bewegt sich",
+      "elevatorLeft": "Knüppel zurück: linkes Höhenruder geht hoch",
+      "elevatorRight": "Knüppel zurück: rechtes Höhenruder geht hoch"
     }
   },
   "vehicle": {
@@ -474,6 +479,10 @@
       }
     },
     "subframe": {
+      "0": {
+        "label": "BlueROV1",
+        "hint": "6 Thruster"
+      },
       "1": {
         "label": "BlueROV2",
         "hint": "vektoriert, 6 Thruster"
@@ -485,10 +494,6 @@
       "3": {
         "label": "Vektoriert 6DOF 90°",
         "hint": "8 Thruster"
-      },
-      "0": {
-        "label": "BlueROV1",
-        "hint": "6 Thruster"
       },
       "4": {
         "label": "SimpleROV-3",
@@ -862,13 +867,13 @@
       "cells": "Zellen",
       "capacity": "Kapazität",
       "monitor": {
-        "4": {
-          "label": "Strommodul",
-          "hint": "Spannung und Strom"
-        },
         "3": {
           "label": "Nur Spannung",
           "hint": "kein Stromsensor"
+        },
+        "4": {
+          "label": "Strommodul",
+          "hint": "Spannung und Strom"
         },
         "8": {
           "label": "Smart-Akku",
@@ -914,6 +919,16 @@
       "recommended": "empfohlen",
       "unverified": "ungeprüft",
       "caution": "Vorsicht"
+    },
+    "elevator": {
+      "y": {
+        "label": "Ein Ausgang, Y-Kabel",
+        "hint": "beide Servos bewegen sich zusammen"
+      },
+      "two": {
+        "label": "Zwei Ausgänge",
+        "hint": "einer pro Servo: jeder einzeln trimm- und umkehrbar"
+      }
     }
   }
 }

@@ -323,11 +323,11 @@
         "name": "Set Reverse"
       },
       "DO_SET_ROI": {
-        "description": "Kamera için ilgi bölgesini ayarla",
+        "description": "İlgi bölgesi (ROI) ayarla: araç ve gimbal bu konuma yönelir",
         "name": "Set ROI"
       },
       "DO_SET_ROI_LOCATION": {
-        "description": "Kamerayı bir konuma çevir",
+        "description": "İlgi bölgesi (ROI) ayarla: araç ve gimbal bu konuma yönelir",
         "name": "ROI Location"
       },
       "DO_SET_ROI_NONE": {
@@ -339,7 +339,7 @@
         "name": "ROI System"
       },
       "DO_SET_ROI_WPNEXT_OFFSET": {
-        "description": "Kamerayı sonraki waypoint'e çevir",
+        "description": "Sonraki ara noktaya yönel",
         "name": "ROI Next WP"
       },
       "DO_SET_SERVO": {

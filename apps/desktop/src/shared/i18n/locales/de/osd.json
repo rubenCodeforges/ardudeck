@@ -42,7 +42,9 @@
     "scale": "Skalierung {{value}}×",
     "style": "Stil",
     "units": "Einheiten",
-    "vehicleProfile": "Fahrzeugprofil"
+    "vehicleProfile": "Fahrzeugprofil",
+    "presetClean": "Clean",
+    "presetFighter": "Fighter"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "Höhe & Geschwindigkeit",

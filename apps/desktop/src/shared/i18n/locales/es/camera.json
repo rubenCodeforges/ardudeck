@@ -69,7 +69,15 @@
     "status": "Estado (modo/sat/gas)",
     "swarm": "Contactos del enjambre",
     "vsi": "Velocidad vertical",
-    "waypoints": "Waypoints (3D)"
+    "waypoints": "Waypoints (3D)",
+    "energyCues": "Indicadores de energia (tendencia / acel.)",
+    "fenceHome": "Geocerca 3D, base y senda de planeo",
+    "traffic": "Cajas de trafico (ADS-B / enjambre)",
+    "wpTargetBox": "Caja objetivo de waypoint",
+    "wpTunnel": "Tunel 3D en el cielo",
+    "homePath": "Ruta AR a casa",
+    "markers": "Mostrar todos los marcadores (3D)",
+    "guides": "Mostrar guías sobre el terreno (3D)"
   },
   "panel": {
     "configureFeeds": "Configurar fuentes",
@@ -133,7 +141,25 @@
     },
     "roofImagery": "Tejados desde imágenes",
     "roofImageryNeedsSatellite": "Requiere imágenes de satélite activadas.",
-    "facades": "Fachadas con ventanas"
+    "facades": "Fachadas con ventanas",
+    "layoutSingle": "Una imagen",
+    "layoutPip": "Segunda imagen en una esquina (imagen en imagen)",
+    "layoutSplit": "Dos imágenes lado a lado",
+    "secondFeedPick": "Qué imagen mostrar aquí",
+    "swapFeeds": "Intercambiar con la imagen principal",
+    "layoutGrid": "Hasta cuatro imágenes en cuadrícula",
+    "tiles3dSource": "3D Tiles",
+    "tiles3d": {
+      "off": "Desactivado",
+      "google": "Google Photorealistic 3D",
+      "googleTip": "Terreno y edificios 3D fotorrealistas globales con su clave de Google Maps Platform.",
+      "googleNeedsKey": "Añada su clave API de Google Maps Platform en Ajustes > Mapas.",
+      "custom": "URL personalizada de 3D Tiles",
+      "customTip": "Transmitir su modelo OGC 3D Tiles urbano o institucional configurado.",
+      "customNeedsUrl": "Configure una URL tileset.json en Ajustes > Mapas.",
+      "configure": "Configurar"
+    },
+    "sticksTip": "Sticks en pantalla: vuela con RC override desde esta vista"
   },
   "presets": {
     "ardudeckSim": {
@@ -303,7 +329,16 @@
     "rtspTip": "Transporte RTSP. TCP (por defecto) funciona a través de cortafuegos y enlaces con pérdidas. UDP tiene la latencia más baja en una LAN limpia, pero necesita que el cortafuegos deje entrar al hub multimedia de ArduDeck. Auto prueba UDP primero.",
     "selectVehicle": "Selecciona un vehículo para configurar las fuentes de su cámara.",
     "via": "Vía",
-    "viaTip": "Dongle: ArduDeck recibe directamente con el dongle conectado. Red: una estación de tierra aparte reenvía el vídeo a la URL udp."
+    "viaTip": "Dongle: ArduDeck recibe directamente con el dongle conectado. Red: una estación de tierra aparte reenvía el vídeo a la URL udp.",
+    "arGuides": "Guías AR",
+    "arGuidesTip": "Dibuja las guías fijas al terreno sobre este vídeo. Calibra primero: HFOV, inclinación, corrección de rumbo y latencia.",
+    "mountTilt": "Inclinación",
+    "mountTiltTip": "Inclinación de la cámara respecto al fuselaje sin gimbal, grados, negativo hacia abajo.",
+    "yawTrim": "Corrección de rumbo",
+    "yawTrimTip": "Gira la superposición a izquierda o derecha hasta que una guía coincida con el elemento real.",
+    "videoLatency": "Retardo",
+    "videoLatencyTip": "Retardo del vídeo en milisegundos. Súbelo hasta que las guías dejen de flotar en los virajes.",
+    "arCalibrateHint": "Calibra sobre una pista o carretera conocida: HFOV hasta que encaje su longitud, inclinación y corrección de rumbo hasta alinearla, y luego el retardo hasta que se mantenga en los virajes."
   },
   "sourceSwitch": {
     "show": "Mostrar {{label}}"
@@ -348,7 +383,10 @@
     "theVehicle": "el vehículo",
     "osmCredit": "© OpenStreetMap",
     "buildingsUnavailable": "Edificios no disponibles",
-    "loadingBuildings": "Cargando edificios..."
+    "loadingBuildings": "Cargando edificios...",
+    "heightUnverified": "Terreno no cargado: la altura de la vista no está verificada, vuela por instrumentos",
+    "loading3dTiles": "Cargando 3D Tiles...",
+    "tiles3dUnavailable": "3D Tiles no disponibles (revise la clave API o la URL)"
   },
   "view": {
     "clickToActivate": "Haz clic para activar",
@@ -407,6 +445,10 @@
     "videoDetectedFrom": "Vídeo detectado desde {{sender}}: pulsa Añadir y selecciona la fuente."
   },
   "gallery": {
+    "damaged": "El enlace de vídeo perdió imágenes aquí, la reproducción salta las partes dañadas.",
+    "repair": "Crear una copia limpia",
+    "repairing": "Creando una copia limpia...",
+    "repairFailed": "No se pudo reparar esta grabación. El original no ha cambiado.",
     "openTip": "Grabaciones y capturas",
     "menuItem": "Grabaciones y capturas",
     "toastLink": "Galería",
@@ -436,5 +478,31 @@
     "confirmTrash": "Mover a la papelera",
     "emptyTitle": "Aún no hay nada grabado",
     "emptyBody": "Usa los botones de grabar y captura sobre la señal en directo. Las grabaciones se guardan en tu carpeta de Vídeos (Movies en Mac) dentro de ArduDeck, las capturas en Pictures/ArduDeck, y todas aparecen aquí."
+  },
+  "guideNav": {
+    "approach": "APPR RWY {{n}}",
+    "threshold": "THR",
+    "glidePath": "GP {{deg}}°",
+    "xtk": "XTK",
+    "dtg": "DTG",
+    "brg": "BRG",
+    "eta": "ETA",
+    "edge": "EDGE",
+    "offApproach": "Fuera de aproximación",
+    "right": "D",
+    "left": "I",
+    "inside": "DENTRO",
+    "outside": "FUERA",
+    "crossing": "CRUZANDO BORDE",
+    "inNofly": "EN ZONA PROHIBIDA",
+    "loc": "LOC",
+    "gp": "GP",
+    "landingSpot": "LAND RWY {{n}}",
+    "hgt": "HGT",
+    "drift": "DERIVA",
+    "vs": "VS",
+    "hover": "ESTACIONARIO",
+    "roi": "ROI",
+    "dist": "DIST"
   }
 }

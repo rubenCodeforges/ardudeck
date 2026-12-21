@@ -1,3 +1,7 @@
+import { ControlBanner } from '../input/take-control';
+import { ControllerNotice, ControllerPill } from '../input/ControllerShell';
+import { DisplayNotice } from '../instrument-displays/DisplayNotice';
+import { DISPLAYS_ENABLED } from '../instrument-displays/enabled';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useConnectionStore } from '../../stores/connection-store';
@@ -103,6 +107,8 @@ export function AppShell({ children }: AppShellProps) {
           {/* FC-side Lua script health (only when advanced commands unlocked + AD_HB seen) */}
           <ScriptHealthBadge />
 
+          <ControllerPill />
+
           {/* ARM / DISARM button */}
           <ArmDisarmButton />
 
@@ -173,6 +179,7 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Update notification banner */}
       <UpdateBanner />
+      <ControlBanner />
 
       <BridgeMovedNote />
       <CargoThemeBanners />
@@ -182,6 +189,8 @@ export function AppShell({ children }: AppShellProps) {
         {consoleDock !== 'bottom' && <DebugConsole />}
         <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
           {children}
+          <ControllerNotice />
+          {DISPLAYS_ENABLED && <DisplayNotice />}
           {/* Over the content only, so the rail and top bar never flash. */}
           <CargoThemeOverlays />
         </div>

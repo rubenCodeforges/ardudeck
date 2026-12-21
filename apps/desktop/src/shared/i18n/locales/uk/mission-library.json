@@ -89,7 +89,12 @@
     "sortLastModified": "Остання зміна",
     "tabMissions": "Місії",
     "tabProjects": "Проєкти",
-    "tabSurveyAreas": "Області зйомки"
+    "tabSurveyAreas": "Області зйомки",
+    "noProject": "Без проєкту",
+    "groupCount_one": "{{count}} місія",
+    "groupCount_few": "{{count}} місії",
+    "groupCount_many": "{{count}} місій",
+    "groupCount_other": "{{count}} місії"
   },
   "projectsBrowser": {
     "copyFromBackup": "копія з резервної копії",
@@ -106,7 +111,9 @@
     "summary": "Областей: {{areas}} · місій: {{missions}}",
     "surveyAreas": "Області зйомки",
     "waypointsOnly": "лише точки маршруту",
-    "wpCount": "{{count}} WP"
+    "wpCount": "{{count}} WP",
+    "allAreas": "Показати всі {{count}} ділянки зйомки",
+    "fewerAreas": "Показати менше"
   },
   "relativeDate": {
     "daysAgo": "{{n}} дн. тому",

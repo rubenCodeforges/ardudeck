@@ -381,31 +381,6 @@ export function NavigationRail({ onViewChange }: NavigationRailProps) {
       <ThemeToggle />
 
       <CargoRailUtilities />
-
-      {/* Report Bug button */}
-      <button
-        onClick={() => handleClick('report')}
-        className={`
-          nav-rail-util relative w-10 h-10 rounded-lg flex items-center justify-center
-          transition-all duration-200 group mb-2
-          ${currentView === 'report'
-            ? 'bg-red-500/20 text-red-400'
-            : 'text-content-tertiary hover:text-content-secondary hover:bg-surface-raised'
-          }
-        `}
-        title={t('navigation:navigationRail.reportBug')}
-      >
-        {currentView === 'report' && (
-          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-red-400 rounded-r" />
-        )}
-        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-        </svg>
-        <span className="nav-rail-short">{t('navigation:short.report')}</span>
-        <div className="absolute left-full ml-2 px-2 py-1 bg-surface-solid text-content text-xs rounded opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all whitespace-nowrap z-50 shadow-lg">
-          {t('navigation:navigationRail.reportBug')}
-        </div>
-      </button>
     </nav>
   );
 }

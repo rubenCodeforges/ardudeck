@@ -35,3 +35,13 @@ export {
   isSTM32InBootloader,
   type STM32BootloaderResult,
 } from './stm32-bootloader.js';
+export {
+  fetchCustomBuildVersions,
+  fetchCustomBuildBoards,
+  fetchCustomBuildFeatures,
+  submitCustomBuild,
+  getCustomBuildStatus,
+  getCustomBuildLogs,
+  downloadCustomBuildArtifact,
+  parseFlashUsageFromLog,
+} from './custom-build-client.js';

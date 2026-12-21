@@ -75,4 +75,9 @@ export function initUserModelsHandlers(): void {
   });
 
   ipcMain.handle(IPC_CHANNELS.USER_MODELS_WATCH_REMOVE, (_e, dir: string) => (typeof dir === 'string' ? lib.removeWatched(dir) : false));
+
+  ipcMain.handle(IPC_CHANNELS.GEOID_UNDULATION, (_e, lat: number, lng: number): number => {
+    if (!Number.isFinite(lat) || !Number.isFinite(lng)) return 0;
+    return loadGeoid()?.undulation(lat, lng) ?? 0;
+  });
 }

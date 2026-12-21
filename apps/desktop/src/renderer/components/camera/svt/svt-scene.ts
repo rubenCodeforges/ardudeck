@@ -16,6 +16,13 @@ import type { SceneMeshEntry } from '../../../../shared/tile-source-types';
 import { initGltfDecoders } from '../../../three/gltf-cache';
 import { createSceneModelSet, type SceneModelHandle } from '../../../three/scene-model-set';
 import { attachDrape } from './drape-material';
+import { assessTerrain, TAWS_CAUTION_M, type TerrainAlert } from './svt-taws';
+import {
+  createSvt3dTilesLayer,
+  type Svt3dTilesLayer,
+  type Svt3dTilesSceneConfig,
+  type Svt3dTilesState,
+} from './svt-3d-tiles';
 import {
   type ElevationGrid,
   buildTerrainGridGeometry,
@@ -39,12 +46,20 @@ const MIN_EYE_M = 2;
 // so the square boundary is never a visible wall.
 const FOG_END = SVT_HALF_SIZE_M - SVT_REBUILD_DISTANCE_M - 1_000;
 const FOG_START = Math.max(8_000, FOG_END - 9_000);
+// Aerial perspective when photorealistic 3D tiles are active: keeps foreground cities
+// vivid while blending the tile horizon naturally into the sky like Google Earth.
+const TILES_FOG_START = 2_200;
+const TILES_FOG_END = 6_200;
 
 export interface SvtPose {
   lat: number;
   lon: number;
   /** Height above terrain at the vehicle (metres). */
   agl: number;
+  /** Interpolated NED velocity from the same position sample as this pose. */
+  vN?: number;
+  vE?: number;
+  vD?: number;
   /** Altitude above mean sea level (metres), as the vehicle reports it. */
   altMsl: number;
   /** Eye altitude in the DEM's own datum: the vehicle's MSL shifted by the
@@ -59,6 +74,13 @@ export interface SvtPose {
   pitchDeg: number;
   /** True heading, degrees (0 = North, 90 = East). */
   headingDeg: number;
+}
+
+export type SvtObstacleSource = 'google-3d' | 'osm-dem' | 'dem' | 'none';
+
+export interface SvtObstacleRayResult {
+  source: SvtObstacleSource;
+  hitDistanceM: number | null;
 }
 
 export interface SvtScene {
@@ -76,16 +98,34 @@ export interface SvtScene {
   setBuildings: (geometry: THREE.BufferGeometry | null) => void;
   /** Roofs from the satellite drape, and a window pattern on the walls. */
   setBuildingStyle: (style: { roofImagery: boolean; facades: boolean }) => void;
+  /** World-scale OGC 3D Tiles overlay (Google Photorealistic or custom URL); null disables. */
+  setWorld3dTiles: (config: Svt3dTilesSceneConfig | null) => void;
   /** Position + orient the camera from a vehicle pose. */
   setPose: (pose: SvtPose) => void;
   /** Metres between the eye and the terrain directly below it, from the last
       setPose. Negative means the aircraft is below the DEM surface. NaN until
       terrain exists. */
   getClearanceM: () => number;
+  /** Look-ahead terrain alert along the given ground velocity (see svt-taws). */
+  assessTerrain: (vN: number, vE: number, vUp: number) => TerrainAlert;
+  /** Terrain-model elevation (MSL m) at a point, or null with no terrain or outside the loaded patch. */
+  terrainMslAt: (lat: number, lon: number) => number | null;
+  /** Ground as drawn: the Google 3D surface when it is shown and loaded there, else the terrain model. */
+  surfaceMslAt: (lat: number, lon: number) => number | null;
+  /** Tint terrain at or above the aircraft red and within the caution band
+      below it amber; NaN turns the tint off (on the ground, or no height). */
+  setTerrainShade: (eyeMsl: number, cautionBand?: boolean | number) => void;
   /** The perspective camera's vertical FOV (degrees). The HUD world overlay uses
       the SAME fov so its world-locked symbology aligns with the SVT terrain. */
   getFov: () => number;
   hasTerrain: () => boolean;
+  /** Advisory 3D raycast against loaded Google 3D Tiles, OSM/3DBAG buildings, or DEM terrain. */
+  probeObstacleRay: (
+    from: { lat: number; lon: number; altMsl: number },
+    to: { lat: number; lon: number; altMsl: number },
+  ) => SvtObstacleRayResult;
+  /** Current obstacle mesh source active in this SVT scene. */
+  getObstacleSource: () => SvtObstacleSource;
   render: () => void;
   dispose: () => void;
 }
@@ -95,6 +135,8 @@ export interface SvtSceneOptions {
   onDirty?: () => void;
   /** A model finished loading, so its footprint radius is known. */
   onModelsLoaded?: () => void;
+  /** World-scale 3D Tiles state update (loading/ready/error + dynamic attribution). */
+  onWorld3dTilesState?: (state: Svt3dTilesState) => void;
 }
 
 export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions = {}): SvtScene {
@@ -103,6 +145,11 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
   // Without preventDefault a lost context is fatal to the whole renderer
   // process; swallowing it leaves a frozen view that recovers on restore.
   let contextLost = false;
+  const obstacleRay = new THREE.Raycaster();
+  const rayOrigin = new THREE.Vector3();
+  const rayTarget = new THREE.Vector3();
+  const rayDir = new THREE.Vector3();
+  const surfaceCache = new Map<string, { h: number; t: number }>();
   const onLost = (e: Event) => { e.preventDefault(); contextLost = true; };
   const onRestored = () => { contextLost = false; };
   canvas.addEventListener('webglcontextlost', onLost, false);
@@ -111,10 +158,11 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
-  const HORIZON = new THREE.Color(0xbcd4ec);
+  const HORIZON = new THREE.Color(0xc6dcf0);
   scene.background = HORIZON.clone();
   // Haze fully hides the square terrain boundary before the vehicle can reach it.
-  scene.fog = new THREE.Fog(HORIZON.getHex(), FOG_START, FOG_END);
+  const fog = new THREE.Fog(HORIZON.getHex(), FOG_START, FOG_END);
+  scene.fog = fog;
 
   // Far plane clears the patch corners AND the camera-centred sky dome below.
   const camera = new THREE.PerspectiveCamera(62, 1, 1, SVT_HALF_SIZE_M * 2);
@@ -155,12 +203,15 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       uniform vec3 sunColor;
       varying vec3 vDir;
       void main() {
-        float h = clamp(vDir.y * 0.5 + 0.5, 0.0, 1.0);
-        vec3 sky = mix(bottomColor, topColor, pow(h, 0.8));
+        // Map horizon (vDir.y = 0) directly to bottomColor so the sky blends
+        // seamlessly into distance fog instead of meeting it with dark zenith blue.
+        float h = clamp(vDir.y, 0.0, 1.0);
+        vec3 sky = mix(bottomColor, topColor, pow(h, 0.52));
         float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0);
         sky += sunColor * pow(s, 350.0) * 1.2;
-        sky += sunColor * pow(s, 6.0) * 0.10;
+        sky += sunColor * pow(s, 6.0) * 0.12;
         gl_FragColor = vec4(sky, 1.0);
+        #include <colorspace_fragment>
       }
     `,
   });
@@ -181,6 +232,27 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
   });
 
   const drape = attachDrape(terrainMat);
+
+  // TAWS-style relative-height tint, layered over the elevation ramp or the drape.
+  const shadeUniforms = { uTawsEye: { value: 0 }, uTawsOn: { value: 0 }, uTawsBand: { value: 0 } };
+  const drapeCompile = terrainMat.onBeforeCompile;
+  terrainMat.onBeforeCompile = (shader, r) => {
+    drapeCompile.call(terrainMat, shader, r);
+    Object.assign(shader.uniforms, shadeUniforms);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uTawsEye;\nuniform float uTawsOn;\nuniform float uTawsBand;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `if (uTawsOn > 0.5) {
+          float rel = vSvtWorld.y - uTawsEye;
+          // Red only for ground at or above the aircraft: a drone always flies low over
+          // flat land, so a "within N m below" band would paint everything.
+          if (rel >= 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.12, 0.10), 0.55);
+          else if (uTawsBand > 0.0 && rel > -uTawsBand) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.98, 0.66, 0.08), 0.40);
+        }
+        #include <emissivemap_fragment>`,
+      );
+  };
 
   let terrainMesh: THREE.Mesh | null = null;
   let buildingsMesh: THREE.Mesh | null = null;
@@ -206,6 +278,7 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       );
   });
   let grid: ElevationGrid | null = null;
+  let lastPose: SvtPose | null = null;
   const placeModel = (h: SceneModelHandle) => {
     if (!grid || !h.loaded) return;
     const g = grid;
@@ -226,6 +299,7 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
     opts.onDirty?.();
   };
   const bufferSize = new THREE.Vector2();
+  const viewportSize = new THREE.Vector2();
 
   // ─── Terrain-draped reference grid ────────────────────────────────────────
   // Rebuilt from each ElevationGrid in setTerrain so the grid lines ride the
@@ -238,11 +312,42 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
   let terrainGrid: THREE.LineSegments | null = null;
   let clearanceM = NaN;
 
+  // ─── World-scale 3D Tiles (Google Photorealistic / custom agency URL) ─────
+  let worldTiles: Svt3dTilesLayer | null = null;
+  let worldTilesSourceKey = '';
+  let worldTilesConfig: Svt3dTilesSceneConfig | null = null;
+  let worldTilesHasVisible = false;
+
+  const syncLayerVisibility = () => {
+    const hideBaseTerrain = worldTilesConfig?.mode === 'google' && worldTilesHasVisible;
+    const hideOsmBuildings = worldTilesConfig !== null && (worldTilesConfig.mode === 'google' || worldTilesHasVisible);
+    if (terrainMesh) terrainMesh.visible = !hideBaseTerrain;
+    if (terrainGrid) terrainGrid.visible = !hideBaseTerrain;
+    if (buildingsMesh) buildingsMesh.visible = !hideOsmBuildings;
+    fog.near = worldTilesHasVisible ? TILES_FOG_START : FOG_START;
+    fog.far = worldTilesHasVisible ? TILES_FOG_END : FOG_END;
+    // Cap Retina pixelRatio at 1.25 while 3D Tiles are active to keep fill-rate light.
+    // to cut GPU fill-rate by ~61% on Retina laptops while staying sharp.
+    const targetPr = Math.min(window.devicePixelRatio, worldTilesConfig !== null ? 1.25 : 2);
+    if (renderer.getPixelRatio() !== targetPr) renderer.setPixelRatio(targetPr);
+  };
+
+  const anchorWorldTiles = () => {
+    if (!worldTiles || !worldTilesConfig || !grid) return;
+    worldTiles.setAnchor(
+      grid.centerLat,
+      grid.centerLon,
+      worldTilesConfig.geoidUndulationM,
+      worldTilesConfig.heightOffsetM,
+    );
+  };
+
 
   return {
     resize(width: number, height: number) {
+      if (width <= 0 || height <= 0) return;
       renderer.setSize(width, height, false);
-      camera.aspect = width / Math.max(1, height);
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
     },
 
@@ -264,6 +369,8 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       terrainGrid.renderOrder = 1;
       scene.add(terrainGrid);
       placeMeshes();
+      anchorWorldTiles();
+      syncLayerVisibility();
     },
 
     setMeshes(entries: SceneMeshEntry[]) {
@@ -284,10 +391,57 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       if (!geometry) return;
       buildingsMesh = new THREE.Mesh(geometry, buildingsMat);
       scene.add(buildingsMesh);
+      syncLayerVisibility();
     },
     setBuildingStyle(style) {
       buildingStyle.uRoofImagery.value = style.roofImagery ? 1 : 0;
       buildingStyle.uFacades.value = style.facades ? 1 : 0;
+    },
+    setWorld3dTiles(config) {
+      const nextKey = config
+        ? `${config.mode}|${config.apiKey ?? ''}|${config.customUrl ?? ''}|${config.customAttribution ?? ''}`
+        : '';
+      worldTilesConfig = config;
+      if (!config) {
+        if (worldTiles) {
+          scene.remove(worldTiles.object);
+          worldTiles.dispose();
+          worldTiles = null;
+        }
+        worldTilesSourceKey = '';
+        worldTilesHasVisible = false;
+        syncLayerVisibility();
+        opts.onWorld3dTilesState?.({ status: 'idle', hasVisibleTiles: false, attribution: '' });
+        opts.onDirty?.();
+        return;
+      }
+      if (nextKey !== worldTilesSourceKey) {
+        if (worldTiles) {
+          scene.remove(worldTiles.object);
+          worldTiles.dispose();
+          worldTiles = null;
+        }
+        worldTilesSourceKey = nextKey;
+        worldTilesHasVisible = false;
+        worldTiles = createSvt3dTilesLayer(
+          { ...config, maxAnisotropy: renderer.capabilities.getMaxAnisotropy() },
+          {
+            onChange: () => opts.onDirty?.(),
+            onStateChange: (st) => {
+              worldTilesHasVisible = st.hasVisibleTiles;
+              syncLayerVisibility();
+              opts.onWorld3dTilesState?.(st);
+              opts.onDirty?.();
+            },
+          },
+        );
+        scene.add(worldTiles.object);
+      } else if (worldTiles) {
+        worldTiles.setQuality(config.quality);
+      }
+      anchorWorldTiles();
+      syncLayerVisibility();
+      opts.onDirty?.();
     },
     setDrape(rings: DrapeRing[] | null) {
       drape.setDrape(rings, renderer);
@@ -298,6 +452,7 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       const local = grid ? lonLatToLocal(grid, pose.lat, pose.lon) : { x: 0, z: 0 };
       const groundElev = grid ? sampleElevation(grid, pose.lat, pose.lon) : 0;
       clearanceM = grid ? pose.eyeMsl - groundElev : NaN;
+      lastPose = pose;
       camera.position.set(local.x, Math.max(pose.eyeMsl, groundElev + (pose.eyeFloorM ?? MIN_EYE_M)), local.z);
       camera.rotation.set(pose.pitchDeg * DEG, -pose.headingDeg * DEG, -pose.rollDeg * DEG);
       // Keep the sky dome centred on the camera so it never crosses the far plane.
@@ -312,15 +467,105 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       return clearanceM;
     },
 
+    terrainMslAt(lat: number, lon: number) {
+      if (!grid) return null;
+      const { x, z } = lonLatToLocal(grid, lat, lon);
+      if (Math.abs(x) > grid.halfSizeM || Math.abs(z) > grid.halfSizeM) return null;
+      return sampleElevation(grid, lat, lon);
+    },
+
+    surfaceMslAt(lat: number, lon: number) {
+      if (!grid) return null;
+      const p = lonLatToLocal(grid, lat, lon);
+      if (Math.abs(p.x) > grid.halfSizeM || Math.abs(p.z) > grid.halfSizeM) return null;
+      const dem = sampleElevation(grid, lat, lon);
+      if (!worldTiles || !worldTilesHasVisible) return dem;
+      // Rays into the tile meshes are costly and paths sample densely: reuse a hit for 2 s.
+      const key = `${Math.round(p.x)},${Math.round(p.z)}`;
+      const now = performance.now();
+      const hitCached = surfaceCache.get(key);
+      if (hitCached && now - hitCached.t < 2000) return hitCached.h;
+      rayOrigin.set(p.x, dem + 600, p.z);
+      rayDir.set(0, -1, 0);
+      obstacleRay.set(rayOrigin, rayDir);
+      obstacleRay.near = 0;
+      obstacleRay.far = 1200;
+      const hit = obstacleRay.intersectObjects([worldTiles.object], true)[0];
+      const h = hit ? hit.point.y : dem;
+      if (surfaceCache.size > 5000) surfaceCache.clear();
+      surfaceCache.set(key, { h, t: now });
+      return h;
+    },
+
+    assessTerrain(vN: number, vE: number, vUp: number) {
+      if (!grid || !lastPose) return { level: 'none', seconds: NaN };
+      return assessTerrain(grid, lastPose.lat, lastPose.lon, lastPose.eyeMsl, vN, vE, vUp);
+    },
+
+    setTerrainShade(eyeMsl: number, cautionBand: boolean | number = false) {
+      // The amber band shows only while the look-ahead has a caution or warning up.
+      shadeUniforms.uTawsBand.value = typeof cautionBand === 'number' ? Math.max(0, cautionBand) : cautionBand ? TAWS_CAUTION_M : 0;
+      shadeUniforms.uTawsOn.value = Number.isFinite(eyeMsl) ? 1 : 0;
+      if (Number.isFinite(eyeMsl)) shadeUniforms.uTawsEye.value = eyeMsl;
+    },
+
     hasTerrain() {
       return terrainMesh !== null;
     },
 
+    getObstacleSource(): SvtObstacleSource {
+      if (!grid) return 'none';
+      if (worldTiles && worldTilesHasVisible) return 'google-3d';
+      if (buildingsMesh) return 'osm-dem';
+      if (terrainMesh) return 'dem';
+      return 'none';
+    },
+
+    probeObstacleRay(from, to): SvtObstacleRayResult {
+      if (!grid) return { source: 'none', hitDistanceM: null };
+      let source: SvtObstacleSource = 'none';
+      let targets: THREE.Object3D[] = [];
+      let recursive = false;
+      if (worldTiles && worldTilesHasVisible) {
+        source = 'google-3d';
+        targets = [worldTiles.object];
+        recursive = true;
+      } else if (buildingsMesh) {
+        source = 'osm-dem';
+        targets = terrainMesh ? [buildingsMesh, terrainMesh] : [buildingsMesh];
+      } else if (terrainMesh) {
+        source = 'dem';
+        targets = [terrainMesh];
+      } else {
+        return { source: 'none', hitDistanceM: null };
+      }
+      const p0 = lonLatToLocal(grid, from.lat, from.lon);
+      const p1 = lonLatToLocal(grid, to.lat, to.lon);
+      const datumShift = lastPose && Number.isFinite(lastPose.eyeMsl) && Number.isFinite(lastPose.altMsl)
+        ? lastPose.eyeMsl - lastPose.altMsl
+        : 0;
+      rayOrigin.set(p0.x, from.altMsl + datumShift, p0.z);
+      rayTarget.set(p1.x, to.altMsl + datumShift, p1.z);
+      rayDir.subVectors(rayTarget, rayOrigin);
+      const dist = rayDir.length();
+      if (!Number.isFinite(dist) || dist < 2) return { source, hitDistanceM: null };
+      rayDir.divideScalar(dist);
+      obstacleRay.set(rayOrigin, rayDir);
+      obstacleRay.near = 1.5;
+      obstacleRay.far = dist;
+      const hits = obstacleRay.intersectObjects(targets, recursive);
+      return { source, hitDistanceM: hits.length > 0 ? hits[0]!.distance : null };
+    },
+
     render() {
       if (contextLost) return;
+      renderer.getSize(viewportSize);
+      if (viewportSize.x <= 0 || viewportSize.y <= 0) return;
       camera.updateMatrixWorld();
       renderer.getDrawingBufferSize(bufferSize);
       models.update(camera, bufferSize.x, bufferSize.y);
+      // Pass drawing-buffer (device) pixels so Retina displays resolve full 3D Tiles detail.
+      worldTiles?.update(camera, bufferSize.x, bufferSize.y);
       renderer.render(scene, camera);
     },
 
@@ -329,6 +574,11 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       canvas.removeEventListener('webglcontextrestored', onRestored);
       drape.dispose();
       models.dispose();
+      if (worldTiles) {
+        scene.remove(worldTiles.object);
+        worldTiles.dispose();
+        worldTiles = null;
+      }
       if (terrainMesh) {
         terrainMesh.geometry.dispose();
         terrainMesh = null;

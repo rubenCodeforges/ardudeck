@@ -93,7 +93,10 @@
     "selectingArea": "Sélection… dessinez un rectangle sur la carte",
     "telemetryRate": "Débit de télémétrie",
     "telemetryRateHint": "Fréquence à laquelle le véhicule envoie la télémétrie. FC laisse intacts les débits propres au contrôleur de vol.",
-    "cargoPanelMissing": "Ce panneau provient d'un Cargo qui n'est pas chargé actuellement."
+    "cargoPanelMissing": "Ce panneau provient d'un Cargo qui n'est pas chargé actuellement.",
+    "searchPlaceholder": "Rechercher dispositions, panneaux et réglages",
+    "clearSearch": "Effacer la recherche",
+    "noMatches": "Aucun résultat pour « {{query}} »"
   },
   "replay": {
     "badge": "REPLAY",

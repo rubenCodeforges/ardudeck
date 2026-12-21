@@ -22,6 +22,7 @@ import { IPC_CHANNELS, sitlBuildFor } from '../../shared/ipc-channels.js';
 import { isVtolFrame } from './frame-config.js';
 import type { AuthoredObstacle, SimObstacleStoreSchema } from '../../shared/sim-obstacle-types.js';
 import { generateDefaultParams, resolveCopterFrame, sitlFrameForMotorCount, killProcessTree, reapSitlOnPort, withPathPrepended } from '@ardudeck/sitl';
+import { bindToAppLifetime, reapOwnSitl } from './child-guard.js';
 import { supportsTopSpeed, topSpeedModel, topSpeedParamLines, topSpeedAeroJson, TOP_SPEED_AERO_FILE } from '../../shared/sitl-top-speed.js';
 import { ardupilotSitlDownloader } from './ardupilot-sitl-downloader.js';
 import { simEngineProcess } from '../sim/sim-engine-process.js';
@@ -219,6 +220,13 @@ class ArduPilotSitlProcessManager {
 
   get isRunning(): boolean {
     return this._isRunning;
+  }
+
+  /** Where the running SITL writes its dataflash logs (logs/ in its working directory), or null. */
+  get logsDir(): string | null {
+    const c = this._currentConfig;
+    if (!this._isRunning || !c) return null;
+    return path.join(path.dirname(this.getBinaryPath(c.vehicleType, c.releaseTrack, c.model)), 'logs');
   }
 
   get currentConfig(): ArduPilotSitlConfig | null {
@@ -644,6 +652,7 @@ class ArduPilotSitlProcessManager {
       // "bind failed on port 5760 - Address already in use". Kill only an
       // ArduPilot SITL binary, matched by name, so nothing unrelated is touched.
       await reapSitlOnPort(5760);
+      await reapOwnSitl(path.join(app.getPath('userData'), 'ardupilot-sitl'));
 
       const child = spawn(spawnCmd, args, {
         cwd: path.dirname(binaryPath),
@@ -651,6 +660,7 @@ class ArduPilotSitlProcessManager {
         stdio: ['pipe', 'pipe', 'pipe'],
       });
       this.process = child;
+      bindToAppLifetime(child.pid);
       this._isRunning = true;
       const launchedAt = Date.now();
       // Snapshot the active config now so the exit handler can attribute the
@@ -822,3 +832,4 @@ class ArduPilotSitlProcessManager {
 }
 
 export const ardupilotSitlProcess = new ArduPilotSitlProcessManager();
+

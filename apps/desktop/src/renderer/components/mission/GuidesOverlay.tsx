@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useMemo, useRef } from 'react';
 import { CircleMarker, Marker, Polygon, Polyline, Popup, Tooltip, useMap } from 'react-leaflet';
 import L from 'leaflet';
-import { Crosshair, EyeOff, Grid3x3, Home, Navigation } from 'lucide-react';
+import { EyeOff, Grid3x3, Home, Navigation, ZoomIn } from 'lucide-react';
 import { useGuideStore, isMarker, type MapGuide, type MarkerIcon } from '../../stores/guide-store';
 import { markerIconSvg } from '../guides/marker-icons';
 import { useMissionStore } from '../../stores/mission-store';
-import { MarkerCard, CardAction } from '../guides/MarkerCard';
+import { MarkerCard, CardAction, ActiveGuideSwitch, ApproachSettings, CenterlineSwitch, ShowInVisionSwitch } from '../guides/MarkerCard';
 import { isRemoteDeck } from '../guides/marker-actions';
 
 export type GuidesOverlayMode = 'mission' | 'telemetry';
@@ -25,13 +25,14 @@ function chipIcon(name: string, color: string): L.DivIcon {
 }
 
 /** A pin whose tip sits on the spot, with its icon in the head and the name beside it when labels are on. */
+// The glyph sits above the pin body: `.leaflet-map-pane svg { z-index: 200 }` would otherwise bury it.
 export function markerPinHtml(color: string, name: string | null, unsaved: boolean, icon?: MarkerIcon): string {
   const label = name
     ? `<div style="position:absolute;left:30px;top:5px;white-space:nowrap;padding:1px 6px;border-radius:5px;background:rgba(15,23,42,.82);color:#f8fafc;font:600 11px/16px system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35);pointer-events:none">${escapeHtml(name)}</div>`
     : '';
   const dot = unsaved ? '<circle cx="24" cy="5" r="3.4" fill="#f59e0b" stroke="#fff" stroke-width="1.2"/>' : '';
   const head = icon && icon !== 'pin'
-    ? `<div style="position:absolute;left:7px;top:6px;width:14px;height:14px;line-height:0">${markerIconSvg(icon, 14)}</div>`
+    ? `<div style="position:absolute;left:7px;top:6px;width:14px;height:14px;line-height:0;z-index:201">${markerIconSvg(icon, 14)}</div>`
     : '';
   const centre = icon && icon !== 'pin' ? '' : '<circle cx="14" cy="13" r="4.2" fill="#fff"/>';
   return `<div style="position:relative;width:28px;height:36px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))"><svg width="28" height="36" viewBox="0 0 28 36" style="position:absolute;left:0;top:0"><path d="M14 35C13.2 35 2 21.8 2 13.6 2 6.6 7.4 1.5 14 1.5S26 6.6 26 13.6C26 21.8 14.8 35 14 35z" fill="${color}" stroke="#fff" stroke-width="1.8"/>${centre}${dot}</svg>${head}${label}</div>`;
@@ -118,7 +119,7 @@ function MarkerActions({ guide, pointIndex, mode, onFlyTo }: CardProps & { guide
           {t('mission:guidesOverlay.setHomeHere')}
         </CardAction>
       )}
-      <CardAction onClick={() => map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 18), { duration: 0.8 })} icon={<Crosshair className="w-3.5 h-3.5" />}>
+      <CardAction iconOnly onClick={() => map.flyTo([p.lat, p.lng], Math.max(map.getZoom(), 18), { duration: 0.8 })} icon={<ZoomIn className="w-3.5 h-3.5" />}>
         {t('map:markers.zoom')}
       </CardAction>
     </>
@@ -196,6 +197,10 @@ export function GuidesOverlay({ mode = 'mission', onFlyTo }: { mode?: GuidesOver
             {g.kind === 'line' ? t('mission:guidesOverlay.hideLine') : t('mission:guidesOverlay.hideGuide')}
           </CardAction>}
         </div>
+        {!isRemoteDeck() && <ShowInVisionSwitch guide={g} />}
+        {!isRemoteDeck() && g.kind === 'line' && g.role === 'takeoff' && <CenterlineSwitch guide={g} />}
+        {!isRemoteDeck() && g.kind === 'line' && g.role === 'takeoff' && <ApproachSettings guide={g} />}
+        {!isRemoteDeck() && g.kind !== 'points' && !(g.kind === 'line' && g.role === 'takeoff') && <ActiveGuideSwitch guide={g} />}
       </div>
     </Popup>
   );

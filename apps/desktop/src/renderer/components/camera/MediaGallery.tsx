@@ -1,13 +1,14 @@
 // Recordings and snapshots taken from the Vision panel: browse, play, reveal, drag out to send, delete.
 
-import { useCallback, useEffect, useMemo, useState, type DragEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import {
   X, Film, Image as ImageIcon, FolderOpen, ExternalLink, Trash2, Play, ChevronLeft, ChevronRight,
-  Clapperboard, GripVertical, Loader2,
+  Clapperboard, GripVertical, Loader2, Wrench,
 } from 'lucide-react';
 import type { CameraMediaItem } from '../../../shared/camera-types';
+import { attachPlaybackRecovery } from './playback-recovery';
 
 type Filter = 'all' | 'video' | 'photo';
 
@@ -109,19 +110,35 @@ function EmptyState({ icon, title, children }: { icon: ReactNode; title: string;
   );
 }
 
-function Viewer({ item, when, hasPrev, hasNext, onPrev, onNext, onTrash }: {
+function VideoPlayer({ item, onDamage }: { item: CameraMediaItem; onDamage: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const damageRef = useRef(onDamage);
+  damageRef.current = onDamage;
+  useEffect(() => (ref.current ? attachPlaybackRecovery(ref.current, () => damageRef.current()) : undefined), []);
+  return <video ref={ref} src={mediaUrl(item)} controls autoPlay className="h-full w-full" />;
+}
+
+function Viewer({ item, when, hasPrev, hasNext, onPrev, onNext, onTrash, onRepaired }: {
   item: CameraMediaItem; when: string; hasPrev: boolean; hasNext: boolean;
-  onPrev: () => void; onNext: () => void; onTrash: () => void;
+  onPrev: () => void; onNext: () => void; onTrash: () => void; onRepaired: (filePath: string) => void;
 }) {
   const { t } = useTranslation();
   const [confirmTrash, setConfirmTrash] = useState(false);
-  useEffect(() => setConfirmTrash(false), [item.name]);
+  const [damaged, setDamaged] = useState(false);
+  const [repair, setRepair] = useState<'idle' | 'busy' | 'failed'>('idle');
+  useEffect(() => { setConfirmTrash(false); setDamaged(false); setRepair('idle'); }, [item.name]);
+  const runRepair = async () => {
+    setRepair('busy');
+    const r = await window.electronAPI.cameraMediaRepair(item.filePath);
+    if (r.ok && r.filePath) onRepaired(r.filePath);
+    else setRepair('failed');
+  };
   const nav = 'absolute top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white transition-colors hover:bg-black/75 disabled:opacity-0';
   return (
     <div className="flex flex-col gap-3">
       <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden rounded-xl border border-subtle bg-black">
         {item.kind === 'video'
-          ? <video key={item.name} src={mediaUrl(item)} controls autoPlay className="h-full w-full" />
+          ? <VideoPlayer key={item.name} item={item} onDamage={() => setDamaged(true)} />
           : <img key={item.name} src={mediaUrl(item)} alt="" className="h-full w-full object-contain" draggable={false} />}
         <button onClick={onPrev} disabled={!hasPrev} className={`${nav} left-3`} data-tip={t('camera:gallery.newer')}>
           <ChevronLeft className="h-5 w-5" />
@@ -130,6 +147,15 @@ function Viewer({ item, when, hasPrev, hasNext, onPrev, onNext, onTrash }: {
           <ChevronRight className="h-5 w-5" />
         </button>
       </div>
+      {damaged && (
+        <div className="flex items-center gap-3 rounded-lg border border-subtle bg-surface px-3 py-2 text-xs text-content-secondary">
+          <span className="min-w-0 flex-1">{repair === 'failed' ? t('camera:gallery.repairFailed') : t('camera:gallery.damaged')}</span>
+          <button className={`${ACTION_BTN} disabled:opacity-50`} disabled={repair === 'busy'} onClick={() => void runRepair()}>
+            {repair === 'busy' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Wrench className="h-3.5 w-3.5" />}
+            {repair === 'busy' ? t('camera:gallery.repairing') : t('camera:gallery.repair')}
+          </button>
+        </div>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <div
           draggable
@@ -226,6 +252,7 @@ export function MediaGallery({ onClose, onChanged }: { onClose: () => void; onCh
         onPrev={() => setOpenName(shown[openIdx - 1]!.name)}
         onNext={() => setOpenName(shown[openIdx + 1]!.name)}
         onTrash={() => void trash(open)}
+        onRepaired={(path) => void refresh().then(() => setOpenName((cur) => (cur === open.name ? path.split(/[\\/]/).pop() ?? cur : cur)))}
       />
     );
   } else if (shown.length === 0) {

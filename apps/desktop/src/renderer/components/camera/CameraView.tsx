@@ -10,7 +10,7 @@
  *  ever speaks getUserMedia or WHEP.
  */
 
-import { useRef, useCallback, useEffect, useState } from 'react';
+import { useRef, useCallback, useEffect, useMemo, useState } from 'react';
 import type { CameraSourceConfig, CameraStartPhase, OsdLayers } from '../../../shared/camera-types';
 import type { FleetVehicle } from '../../hooks/useFleet';
 import { useCameraStore } from '../../stores/camera-store';
@@ -20,6 +20,7 @@ import { StreamHealthReadout } from './StreamHealthReadout';
 import { useCameraStream } from './useCameraStream';
 import { projectPixelToGround, projectFrameCenter, type CameraPose } from './geolocation';
 import { useTranslation } from 'react-i18next';
+import type { WorldOverlayPose } from './hud3d/LiveHudWorldOverlay';
 
 interface CameraViewProps {
   source: CameraSourceConfig;
@@ -76,6 +77,30 @@ export function CameraView({ source, vehicle, isPrimary, osd, onActivate, onErro
     return p ? { lat: p.lat, lon: p.lon } : null;
   })() : null;
 
+  // World overlay camera: a gimbal reports pitch/roll against the horizon and yaw either as a
+  // bearing or relative to the nose; without a gimbal the camera is fixed to the airframe.
+  const heading = vehicle?.heading ?? 0;
+  const worldOverlay = useMemo<WorldOverlayPose | null>(() => isPrimary && position.alt !== 0 && (position.lat !== 0 || position.lon !== 0)
+    ? (() => {
+        const hfov = source.hfovDeg ?? 60;
+        const vfov = source.vfovDeg ?? (2 * Math.atan(Math.tan((hfov * Math.PI) / 360) * 0.5625) * 180) / Math.PI;
+        return {
+          lat: position.lat,
+          lon: position.lon,
+          altMsl: position.alt,
+          yawDeg: (gimbal ? (gimbal.yawEarthFrame ? gimbal.yawDeg : heading + gimbal.yawDeg) : heading) + (source.arYawTrimDeg ?? 0),
+          pitchDeg: gimbal ? gimbal.pitchDeg : attitude.pitch + (source.mountPitchDeg ?? 0),
+          rollDeg: gimbal ? gimbal.rollDeg : attitude.roll,
+          fov: vfov,
+          hfov,
+          hideGuides: !source.arGuides,
+        };
+      })()
+    : null, [isPrimary, position.lat, position.lon, position.alt, heading, gimbal, attitude.pitch, attitude.roll,
+    source.hfovDeg, source.vfovDeg, source.arYawTrimDeg, source.mountPitchDeg, source.arGuides]);
+
+  const delayedOverlay = useDelayed(worldOverlay, source.videoLatencyMs ?? 0);
+
   // ---- Click to point gimbal at target -----------------------------------
   const handleClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     // Grid tiles activate their vehicle on click; only the primary view points.
@@ -110,6 +135,7 @@ export function CameraView({ source, vehicle, isPrimary, osd, onActivate, onErro
         osd={osd}
         attitude={{ roll: attitude.roll, pitch: attitude.pitch }}
         frameCenter={frameCenter}
+        worldOverlay={delayedOverlay}
       />
 
       {showStats && health && status === 'live' && (
@@ -210,4 +236,17 @@ function useStartupProgress(sourceId: string, starting: boolean): { phase: Camer
   }, [starting]);
 
   return { phase, seconds };
+}
+
+/** Hold a value back by `delayMs` so world-locked symbology matches a video that arrives late. */
+function useDelayed<T>(value: T, delayMs: number): T {
+  const [shown, setShown] = useState(value);
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    if (delayMs <= 0) { setShown(value); return; }
+    const id = setTimeout(() => { timers.current.delete(id); setShown(value); }, delayMs);
+    timers.current.add(id);
+  }, [value, delayMs]);
+  useEffect(() => () => { for (const id of timers.current) clearTimeout(id); }, []);
+  return delayMs <= 0 ? value : shown;
 }

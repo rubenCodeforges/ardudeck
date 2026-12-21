@@ -658,7 +658,9 @@
       "surfaces": "控制舵面",
       "motors": "电机配置",
       "orientation": "传感器朝向"
-    }
+    },
+    "fromLink": "这些值来自一个链接：{{source}}。在你应用之前不会写入任何内容。",
+    "fromLinkUnnamed": "这些值来自一个链接。在你应用之前不会写入任何内容。"
   },
   "parametersView": {
     "addToFavourites": "加入我的最爱",
@@ -1073,5 +1075,19 @@
       "written": "已写入"
     },
     "needsRestart": "请重启一次 ArduDeck 以使用机队参数。"
+  },
+  "paramLink": {
+    "waitingFrom": "来自 {{source}} 的参数正在等待 （{{count}}）。连接飞行器以查看。",
+    "waiting": "来自链接的参数正在等待 （{{count}}）。连接飞行器以查看。",
+    "dismiss": "忽略",
+    "note": "来自 {{source}}",
+    "skipped": "链接中未提供的参数：{{names}}",
+    "failed": "无法查看该链接：{{reason}}",
+    "whyProtected": "受保护",
+    "whyUnknown": "此飞行器上不存在",
+    "whyReadOnly": "只读",
+    "whyArmed": "请先上锁",
+    "whyNotLoaded": "参数未加载",
+    "whyInvalid": "无效"
   }
 }

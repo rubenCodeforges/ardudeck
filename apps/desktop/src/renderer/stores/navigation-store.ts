@@ -5,7 +5,7 @@ import { create } from 'zustand';
 // `view` param) without duplicating the union.
 export const VIEW_IDS = [
   'telemetry', 'parameters', 'mission', 'library', 'settings', 'firmware', 'cli',
-  'sitl', 'sim', 'osd', 'radio-hud', 'report', 'calibration', 'lua-graph', 'modules',
+  'sitl', 'sim', 'osd', 'radio-hud', 'calibration', 'lua-graph', 'modules',
   'companion', 'logs', 'inspector', 'vault', 'weather', 'trainer', 'production', 'locus',
 ] as const;
 

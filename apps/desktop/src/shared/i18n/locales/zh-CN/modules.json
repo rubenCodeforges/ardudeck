@@ -127,7 +127,8 @@
     "needsThreePoints": "围栏至少需要三个点",
     "agentName": "AI 代理",
     "agentArmed": "载具已解锁。只有在上锁状态下才能提议计划。",
-    "lineSensor": "线扫传感器"
+    "lineSensor": "线扫传感器",
+    "nothingToChange": "没有可更改的内容"
   },
   "moduleProposalDialog": {
     "addToMission": "添加到任务",
@@ -158,7 +159,12 @@
     "surveyPlan": "{{count}} 个航点,{{lines}} 条航线,测绘飞行约 {{minutes}} 分钟",
     "surveyNote": "ArduDeck 会规划航线，你可以在测绘面板中调整。上传之前不会向飞行器发送任何内容。",
     "areaHa": "{{value}} 公顷",
-    "areaM2": "{{value}} 平方米"
+    "areaM2": "{{value}} 平方米",
+    "asksToChangeWorkspace": "{{from}} 建议更改 ArduDeck",
+    "workspace_apply": "应用",
+    "workspace_save": "保存",
+    "workspace_delete": "删除",
+    "workspaceNote": "仅更改 ArduDeck，不会向飞行器发送任何内容。"
   },
   "production": {
     "notConnected": "请先连接载具",
@@ -185,5 +191,81 @@
   "moduleDrawer": {
     "open": "打开 {{title}}",
     "resize": "拖动以调整宽度"
+  },
+  "workspaceProposal": {
+    "show": "显示",
+    "hide": "隐藏",
+    "variant": "样式 {{v}}",
+    "size": "大小 {{v}}",
+    "opacity": "不透明度 {{v}}",
+    "opacityGlobal": "不透明度跟随全局设置",
+    "position": "位置 {{ay}} {{ax}}",
+    "instrumentsTitle": "仪表",
+    "replacesSaved": "替换已保存的布局",
+    "saveTitle": "保存布局“{{name}}”",
+    "saveAndApplyTitle": "保存并切换到“{{name}}”",
+    "applyTitle": "切换到布局“{{name}}”",
+    "deleteTitle": "删除布局“{{name}}”",
+    "deleted": "已删除",
+    "hold": "按住发送",
+    "created": "新建",
+    "actionsTitle": "动作按钮",
+    "momentary": "点动",
+    "undock": "取消停靠到地图",
+    "dockWith": "与 {{name}} 停靠",
+    "startAt": "起始于 {{p}}"
+  },
+  "cargoSuggestion": {
+    "eyebrow": "Hangar 可用",
+    "dismiss": "忽略",
+    "install": "安装 Cargo",
+    "retry": "重试安装",
+    "installedOpen": "已安装 · 打开 Cargo Bay",
+    "installFailed": "安装失败，也可以在 Cargo Bay 中安装。",
+    "dontSuggest": "不再推荐 Cargo",
+    "dontSuggestDesc": "关闭一次性公开 Hangar Cargo 推荐（解锁或飞行时绝不弹出）",
+    "resetDismissed": "重置已忽略的推荐 ({{count}})",
+    "triggers": {
+      "boatFrame": {
+        "title": "Sonar 货舱模块",
+        "blurb": "通过 BlueOS、UDP 或 USB 串口连接 Blue Robotics Ping 或 KOGGER 2D 测深仪，实时显示船用回波图、地图水深轨迹并支持 CSV 导出。"
+      },
+      "chinaMap": {
+        "title": "天地图货舱模块",
+        "blurb": "为中国大陆地区提供带标注的天地图卫星、街道与地形图层，解决 Google 和 OSM 瓦片无法加载的问题。"
+      },
+      "weatherBriefing": {
+        "title": "飞行前气象简报",
+        "blurb": "提供 GO/CAUTION/NO-GO 气象评估、风向玫瑰图、NOAA 地磁 Kp 暴检查以及离线世界地磁模型。"
+      },
+      "gridCoords": {
+        "title": "MGRS 坐标货舱模块",
+        "blurb": "在 ArduDeck 中以 MGRS 和 UTM 格式显示、输入和分享坐标，支持带标注的地图网格与网格参考跳转。"
+      },
+      "luaScripts": {
+        "title": "Lua 图形脚本编辑器",
+        "blurb": "通过连接遥测、参数、遥控与定时器模块可视化构建 ArduPilot Lua 脚本，并直接复制到飞控。"
+      },
+      "secondMission": {
+        "title": "任务库货舱模块",
+        "blurb": "管理已保存的任务计划，提供地图预览、完整测绘分组、关联飞行日志以及一键重载。"
+      },
+      "secondVehicle": {
+        "title": "Fleet Vault 货舱模块",
+        "blurb": "跨多架载具管理带版本历史的参数与任务快照，支持差异对比、一键恢复与可选云同步。"
+      },
+      "geofenceDrawn": {
+        "title": "运行空域货舱模块",
+        "blurb": "根据航空器参数计算飞行地理区、应急容积与地面风险缓冲区，提供 3D 预警和 KML 导出。"
+      },
+      "logAnalyzer": {
+        "title": "Claude Advisor 货舱模块",
+        "blurb": "使用自有 API 密钥的只读 AI 顾问：解答遥测与参数问题，并生成通俗易懂的飞后日志健康报告。"
+      },
+      "uavDevCan": {
+        "title": "UAV-DEV 硬件货舱模块",
+        "blurb": "为 UAV-DEV 硬件提供官方产品名称、Wiki 文档链接以及专属 DroneCAN 状态 LED 设置卡片。"
+      }
+    }
   }
 }

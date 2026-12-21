@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { usePseudoTxStore, preferredRcChannels, initPseudoTx } from './pseudo-tx-store';
+import { useConnectionStore } from './connection-store';
 import { RC_MID } from '../utils/pseudo-tx';
+import { configOf, withConfig } from '../input/controller-config';
+import { defaultInputSettings } from '../input/input-settings';
 
 /** Minimal Gamepad stand-in; only the fields the store reads. */
 function pad(axes: number[], buttons: boolean[] = [], index = 0, id = 'RadioMaster TX16S') {
@@ -20,7 +23,7 @@ function setPads(pads: (Gamepad | null)[]) {
 describe('pseudo transmitter store', () => {
   beforeEach(() => {
     usePseudoTxStore.getState().disable();
-    usePseudoTxStore.getState().resetMapping();
+    usePseudoTxStore.setState({ settings: defaultInputSettings() });
     setPads([]);
   });
 
@@ -43,7 +46,7 @@ describe('pseudo transmitter store', () => {
     const s = usePseudoTxStore.getState();
     expect(s.connected).toBe(true);
     expect(s.deviceName).toContain('TX16S');
-    expect(s.isTransmitter).toBe(true);
+    expect(s.devices[0]!.layout).toBe('tx');
     expect(s.channels[0]).toBe(2000);
     expect(s.channels[1]).toBe(1000);
   });
@@ -66,7 +69,7 @@ describe('pseudo transmitter store', () => {
     usePseudoTxStore.getState().poll();
     const s = usePseudoTxStore.getState();
     expect(s.learning).toBeNull();
-    expect(s.mapping[6]!.source).toEqual({ kind: 'axis', index: 5 });
+    expect(s.drives[6]!.source).toMatchObject({ kind: 'axis', index: 5 });
     expect(s.channels[6]).toBeGreaterThan(1800);
   });
 
@@ -76,14 +79,31 @@ describe('pseudo transmitter store', () => {
     usePseudoTxStore.getState().startLearn(4);
     setPads([pad([0, 0], [false, true, false])]);
     usePseudoTxStore.getState().poll();
-    expect(usePseudoTxStore.getState().mapping[4]!.source).toEqual({ kind: 'button', index: 1 });
+    expect(usePseudoTxStore.getState().drives[4]!.source).toMatchObject({ kind: 'button', index: 1 });
   });
 });
 
 describe('source preference', () => {
+  const setVehicleConnected = (isConnected: boolean) => {
+    const cs = useConnectionStore.getState().connectionState;
+    useConnectionStore.setState({ connectionState: { ...cs, isConnected } });
+  };
+
   beforeEach(() => {
     usePseudoTxStore.getState().disable();
     setPads([]);
+    usePseudoTxStore.getState().poll();
+    setVehicleConnected(true);
+  });
+
+  afterEach(() => setVehicleConnected(false));
+
+  it('shows a plugged-in controller while no vehicle is connected, so it can be tried out', () => {
+    setVehicleConnected(false);
+    setPads([pad([1, 1, 1, 1])]);
+    usePseudoTxStore.setState({ enabled: false });
+    usePseudoTxStore.getState().poll();
+    expect(preferredRcChannels([]).source).toBe('pseudo');
   });
 
   it('overrides a live flight controller when the switch is on', () => {
@@ -271,8 +291,11 @@ describe('joystick controls vehicle', () => {
     stubVehicleWindow();
     await connectMavlink();
     usePseudoTxStore.setState({ enabled: true, pollTimer: null, connected: false, vehicleControl: false, vehicleSendError: null });
-    usePseudoTxStore.getState().resetMapping();
+    usePseudoTxStore.setState({ settings: defaultInputSettings() });
     setPads([pad([1, 0, 0, 0])]);
+    // Taking control needs a device the store has seen.
+    usePseudoTxStore.getState().poll();
+    sitlSend.mockClear();
   });
 
   afterEach(() => {
@@ -288,9 +311,10 @@ describe('joystick controls vehicle', () => {
   });
 
   it('sends packed overrides when engaged: mapped channels pass, the rest are 65535', () => {
-    const none = usePseudoTxStore.getState().mapping.map((m) => ({ ...m, source: { kind: 'none' } as const }));
-    usePseudoTxStore.setState({ mapping: none });
-    usePseudoTxStore.getState().setSource(0, { kind: 'axis', index: 0 });
+    const key = usePseudoTxStore.getState().activeKey!;
+    usePseudoTxStore.getState().editController(key, (p) =>
+      withConfig(p, Object.fromEntries(Object.entries(configOf(p)).map(([id, c]) => [id, c.fn === 'roll' ? c : { ...c, fn: '' }]))));
+    usePseudoTxStore.getState().poll();
     expect(usePseudoTxStore.getState().enableVehicleControl().ok).toBe(true);
     usePseudoTxStore.getState().poll();
     expect(setChannels).toHaveBeenCalledTimes(1);

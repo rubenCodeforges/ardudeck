@@ -13,7 +13,9 @@
  * they re-read their stored position.
  */
 import { create } from 'zustand';
-import { MAP_INSTRUMENTS, allMapInstruments, findMapInstrument } from '../components/map/instruments/registry';
+import { useMapSplitStore } from './map-split-store';
+import { MAP_INSTRUMENTS, allMapInstruments, findMapInstrument, parseInstanceId, possibleInstanceIds, nextInstanceNumber } from '../components/map/instruments/registry';
+import { useInstrumentInstancesStore, instanceId } from '../components/map/instruments/instrument-instances';
 import { isCargoInstrumentId } from '../modules/module-map-instruments';
 import {
   readOverlayPosPayload,
@@ -72,7 +74,7 @@ function layoutPosKeys(groups: DockGroups): string[] {
 }
 
 // Cargo instruments register after this store loads, so their ids pass on shape alone.
-const INSTRUMENT_IDS = MAP_INSTRUMENTS.map((i) => i.id);
+const INSTRUMENT_IDS = [...MAP_INSTRUMENTS.map((i) => i.id), ...possibleInstanceIds()];
 function knownIdsPlusCargo(parsed: unknown): string[] {
   const extra = new Set<string>();
   const walk = (v: unknown) => {
@@ -359,6 +361,8 @@ interface MapInstrumentsStore {
    * point (null when the layout is not split), so the split lifecycle keeps working after.
    */
   restoreWorkspace: (layout: InstrumentLayoutSnapshot, splitRestore: InstrumentLayoutSnapshot | null, preset: string | null) => void;
+  /** Apply a full-map layout: closes the in-map split first, without restoring the pre-split cockpit. */
+  applyUnsplitLayout: (layout: InstrumentLayoutSnapshot, name: string) => void;
   deleteLayout: (name: string) => void;
   /** Store an imported (shared) layout under a name; sanitises the raw payload
    * and returns false if it is not a valid layout snapshot. */
@@ -370,6 +374,10 @@ interface MapInstrumentsStore {
   setArrangeSnapshot: (snapshot: Record<string, unknown | null>) => void;
   clearArrangeSnapshot: () => void;
   bumpLayoutRev: () => void;
+  /** Places another window of a multi-instance instrument, set up like the first one. Null at its limit. */
+  addInstance: (baseId: string) => string | null;
+  /** Takes an extra window off the map and forgets its settings and spot. */
+  removeInstance: (id: string) => void;
 }
 
 // One-time migration: the attitude ball persisted its drag position under
@@ -666,6 +674,12 @@ export const useMapInstrumentsStore = create<MapInstrumentsStore>((set, get) => 
       get().applyLayout(layout, preset);
     },
 
+    applyUnsplitLayout: (layout, name) => {
+      const split = useMapSplitStore.getState();
+      if (split.target !== null) split.applyFromLayout(null, split.ratio);
+      get().restoreWorkspace(layout, null, name);
+    },
+
     deleteLayout: (name) => {
       const next = { ...get().savedLayouts };
       delete next[name];
@@ -697,8 +711,51 @@ export const useMapInstrumentsStore = create<MapInstrumentsStore>((set, get) => 
     setArrangeSnapshot: (snapshot) => set({ arrangeSnapshot: snapshot }),
     clearArrangeSnapshot: () => set({ arrangeSnapshot: null }),
     bumpLayoutRev: () => set({ layoutRev: get().layoutRev + 1 }),
+
+    addInstance: (baseId) => {
+      const base = findMapInstrument(baseId);
+      if (!base?.multiInstance) return null;
+      const n = nextInstanceNumber(base, useInstrumentInstancesStore.getState().ids);
+      if (n === null) return null;
+      const id = instanceId(baseId, n);
+      useInstrumentInstancesStore.getState().adopt([id]);
+      const { visible, scale, displayMode } = get();
+      set({
+        visible: { ...visible, [id]: true },
+        scale: scale[baseId] !== undefined ? { ...scale, [id]: scale[baseId]! } : scale,
+        displayMode: displayMode[baseId] !== undefined ? { ...displayMode, [id]: displayMode[baseId]! } : displayMode,
+      });
+      persistMain();
+      return id;
+    },
+
+    removeInstance: (id) => {
+      const inst = parseInstanceId(id);
+      if (!inst) return;
+      if (resolveInstrumentVisible(get().visible, id)) get().toggle(id);
+      const drop = <T,>(m: Record<string, T>): Record<string, T> => {
+        if (!(id in m)) return m;
+        const next = { ...m };
+        delete next[id];
+        return next;
+      };
+      const { visible, scale, displayMode, instrumentOpacity } = get();
+      set({ visible: drop(visible), scale: drop(scale), displayMode: drop(displayMode), instrumentOpacity: drop(instrumentOpacity) });
+      persistMain();
+      clearOverlayPosPayload('instrument:' + id);
+      useInstrumentInstancesStore.getState().drop(id);
+      inst.base.multiInstance?.forget?.(id);
+    },
   };
 });
+
+// A window a layout names exists from then on (also the old fixed Vision 2..4 windows on first load).
+function adoptInstances(visible: Record<string, boolean>): void {
+  const ids = Object.keys(visible).filter((id) => parseInstanceId(id) !== null);
+  if (ids.length > 0) useInstrumentInstancesStore.getState().adopt(ids);
+}
+adoptInstances(useMapInstrumentsStore.getState().visible);
+useMapInstrumentsStore.subscribe((s, prev) => { if (s.visible !== prev.visible) adoptInstances(s.visible); });
 
 // A hand-moved instrument invalidates the arrange undo.
 if (typeof window !== 'undefined') {

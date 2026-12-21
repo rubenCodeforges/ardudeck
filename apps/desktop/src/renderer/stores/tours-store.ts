@@ -98,3 +98,16 @@ export const useToursStore = create<ToursStore>((set) => ({
 export function isTourEligible(id: string, state: ToursStore): boolean {
   return !state.seen.has(id) && !state.skippedThisSession.has(id);
 }
+
+/**
+ * Offer a tour the first time its UI appears (a popup, a panel opened later) rather
+ * than only on a view change, which is when TourManager looks. No-op when tour
+ * prompts are off, the tour was seen or skipped, or another tour is on screen.
+ */
+export function offerTourOnAppear(id: string, promptsEnabled: boolean): void {
+  if (!promptsEnabled) return;
+  const state = useToursStore.getState();
+  if (!isTourEligible(id, state)) return;
+  if (state.activeTourId || state.promptTourId || state.gateTourId || state.panelGateTourId) return;
+  state.showPrompt(id);
+}

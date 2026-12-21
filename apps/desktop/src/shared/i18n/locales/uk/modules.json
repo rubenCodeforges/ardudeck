@@ -131,7 +131,8 @@
     "needsThreePoints": "Геозона має містити щонайменше три точки",
     "agentName": "ШІ-агент",
     "agentArmed": "Апарат озброєний. Плани можна пропонувати лише коли він роззброєний.",
-    "lineSensor": "Лінійний сенсор"
+    "lineSensor": "Лінійний сенсор",
+    "nothingToChange": "Нічого змінювати"
   },
   "moduleProposalDialog": {
     "addToMission": "Додати до місії",
@@ -168,7 +169,12 @@
     "surveyPlan": "{{count}} точок маршруту, {{lines}} ліній, близько {{minutes}} хв зйомки",
     "surveyNote": "ArduDeck планує лінії польоту. Ви можете налаштувати їх у панелі зйомки. До завантаження на апарат нічого не надсилається.",
     "areaHa": "{{value}} га",
-    "areaM2": "{{value}} м²"
+    "areaM2": "{{value}} м²",
+    "asksToChangeWorkspace": "{{from}} пропонує зміну в ArduDeck",
+    "workspace_apply": "Застосувати",
+    "workspace_save": "Зберегти",
+    "workspace_delete": "Видалити",
+    "workspaceNote": "Змінюється лише ArduDeck. На апарат нічого не надсилається."
   },
   "production": {
     "notConnected": "Спершу під’єднайте апарат",
@@ -197,5 +203,81 @@
   "moduleDrawer": {
     "open": "Відкрити {{title}}",
     "resize": "Перетягніть, щоб змінити ширину"
+  },
+  "workspaceProposal": {
+    "show": "Показати",
+    "hide": "Сховати",
+    "variant": "Варіант {{v}}",
+    "size": "Розмір {{v}}",
+    "opacity": "Непрозорість {{v}}",
+    "opacityGlobal": "Непрозорість за загальним налаштуванням",
+    "position": "Позиція {{ay}} {{ax}}",
+    "instrumentsTitle": "Прилади",
+    "replacesSaved": "Замінює збережене розташування",
+    "saveTitle": "Зберегти розташування «{{name}}»",
+    "saveAndApplyTitle": "Зберегти й перейти до «{{name}}»",
+    "applyTitle": "Перейти до розташування «{{name}}»",
+    "deleteTitle": "Видалити розташування «{{name}}»",
+    "deleted": "Видалено",
+    "hold": "утримуйте, щоб надіслати",
+    "created": "Нова",
+    "actionsTitle": "Кнопки дій",
+    "momentary": "миттєва",
+    "undock": "Відкріпити на карту",
+    "dockWith": "Прикріпити до {{name}}",
+    "startAt": "починає з {{p}}"
+  },
+  "cargoSuggestion": {
+    "eyebrow": "Доступно в Hangar",
+    "dismiss": "Закрити",
+    "install": "Встановити Cargo",
+    "retry": "Повторити",
+    "installedOpen": "Встановлено · Відкрити Cargo Bay",
+    "installFailed": "Помилка встановлення. Ви також можете встановити з Cargo Bay.",
+    "dontSuggest": "Не пропонувати Cargo",
+    "dontSuggestDesc": "Вимкнути одноразові підказки публічних Cargo з Hangar (ніколи в польоті чи під час arm)",
+    "resetDismissed": "Скинути приховані підказки ({{count}})",
+    "triggers": {
+      "boatFrame": {
+        "title": "Cargo Sonar",
+        "blurb": "Ехограма в реальному часі для човнів з ехолота Blue Robotics Ping або KOGGER 2D через BlueOS, UDP чи USB, з треками глибин на мапі та експортом CSV."
+      },
+      "chinaMap": {
+        "title": "Cargo Карти Tianditu",
+        "blurb": "Супутникові, дорожні та рельєфні карти Tianditu з підписами для материкового Китаю, де не завантажуються Google та OSM."
+      },
+      "weatherBriefing": {
+        "title": "Передпольотний метеобрифінг",
+        "blurb": "Прогноз GO/CAUTION/NO-GO з розе вітрів, перевіркою геомагнітного індексу NOAA Kp та офлайн-моделлю World Magnetic Model."
+      },
+      "gridCoords": {
+        "title": "Cargo Координати MGRS",
+        "blurb": "Відображення, введення та обмін координатами в MGRS і UTM по всьому ArduDeck із підписаною сіткою на мапі та переходом за посиланням."
+      },
+      "luaScripts": {
+        "title": "Редактор графів Lua",
+        "blurb": "Створюйте Lua-скрипти ArduPilot візуально з блоків для телеметрії, параметрів, RC і таймерів та копіюйте одразу на польотний контролер."
+      },
+      "secondMission": {
+        "title": "Cargo Бібліотека місій",
+        "blurb": "Організуйте збережені плани місій із прев’ю на мапі, збереженими групами зйомки, прикріпленими логами польотів та швидким завантаженням."
+      },
+      "secondVehicle": {
+        "title": "Cargo Fleet Vault",
+        "blurb": "Версіоновані знімки параметрів і місій для флоту з історією, порівнянням змін, відновленням та опційною хмарною синхронізацією."
+      },
+      "geofenceDrawn": {
+        "title": "Cargo Операційні об’єми",
+        "blurb": "Розрахунок географії польоту, резервного об’єму та буфера наземного ризику за даними борту з 3D-попередженнями та експортом KML."
+      },
+      "logAnalyzer": {
+        "title": "Cargo Claude Advisor",
+        "blurb": "ШІ-радник у режимі лише читання з власним API-ключем: відповідає на питання по телеметрії й параметрах та формує звіти стану логів."
+      },
+      "uavDevCan": {
+        "title": "Cargo Обладнання UAV-DEV",
+        "blurb": "Офіційні назви продуктів, посилання на документацію та окрема картка налаштувань DroneCAN Status LED для обладнання UAV-DEV."
+      }
+    }
   }
 }

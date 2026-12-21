@@ -22,9 +22,9 @@ const UI_PROPS = new Set(['label', 'title', 'description', 'message', 'hint', 't
   'cancelLabel', 'buttonLabel', 'actionLabel', 'tip', 'text', 'desc', 'short', 'long', 'reason', 'explanation',
   'emptyText', 'unitLabel', 'question', 'answer', 'cta', 'blurb', 'note', 'step', 'instructions', 'content']);
 const UI_CALLS = /^(toast(\.\w+)?|showToast|notify|addToast|pushToast|alert|confirm|window\.confirm|window\.alert|setError|setStatus|setMessage|setWarning|setStatusText|setErrorMessage|showError|showMessage|announce|speak|dialog\.show\w+|new Notification)$/;
-const SKIP_DIRS = /(\/__tests__\/|\.test\.|\.spec\.|\/testing\/|\/perf\/|\.d\.ts$|\/graphify-out\/|\/shared\/i18n\/|\/shared\/ai-tools\/)/;
+const SKIP_DIRS = /(\/__tests__\/|\.test\.|\.spec\.|\/testing\/|\/perf\/|\.d\.ts$|\/graphify-out\/|\/shared\/i18n\/|\/shared\/ai-tools\/|\/input\/controllers\/)/;
 // Firmware-sourced or technical: never translated (scope decision 2026-10-01).
-const FIRMWARE_FILE = /(param(eter)?-metadata|px4-.*metadata|inav-\d|ap-motor-layouts|mavlink-ts|msp-ts|\/generated\/|mode-names|flight-modes?\.(ts|tsx)$|\/protocol\/|\/decoders?\/)/i;
+const FIRMWARE_FILE = /(param(eter)?-metadata|px4-.*metadata|inav-\d|ap-motor-layouts|mavlink-ts|msp-ts|\/generated\/|mode-names|flight-modes?\.(ts|tsx)$|\/protocol\/|\/decoders?\/|instrument-displays\/DisplayFaces\.tsx$)/i; // DisplayFaces draws the board's own English firmware screens
 
 function walk(dir, acc = []) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -184,7 +184,9 @@ for (const file of FILES) {
       const inImport = p && (ts.isImportDeclaration(p) || ts.isExportDeclaration(p) || ts.isExternalModuleReference(p));
       const inClass = p && ts.isJsxAttribute(p) && /^(className|style|key|id|type|name|href|src|variant|color|to)$/.test(p.name.getText(sf));
       const inLog = p && ts.isCallExpression(p) && /console\.|log\.|logger\.|debug\(|sendLog$|appendLog$/.test(p.expression.getText(sf));
-      if (!inImport && !inClass && !inLog && !exempt(sf, node) && /^[A-Z][a-z']+([ ,][A-Za-z'(][\w'().,%/-]*){1,}[.!?:]?$/.test(t) && isHuman(t)) {
+      // The English fallback in t('ns:key', 'Text'): the key itself is checked against en below.
+      const inTDefault = p && ts.isCallExpression(p) && /(^|\.)t$/.test(p.expression.getText(sf)) && p.arguments[1] === node;
+      if (!inImport && !inClass && !inLog && !inTDefault && !exempt(sf, node) && /^[A-Z][a-z']+([ ,][A-Za-z'(][\w'().,%/-]*){1,}[.!?:]?$/.test(t) && isHuman(t)) {
         const { line } = sf.getLineAndCharacterOfPosition(node.getStart(sf));
         residuals.push({ area: areaOf(file), text: t, file: path.relative(ROOT, file), line: line + 1, ctx: p ? ts.SyntaxKind[p.kind] : '', pname: p && (ts.isPropertyAssignment(p) || ts.isJsxAttribute(p)) ? p.name.getText(sf) : (p && ts.isCallExpression(p) ? p.expression.getText(sf).slice(0,40) : (p && p.parent && ts.isJsxAttribute(p.parent) ? 'attr>' + p.parent.name.getText(sf) : (p && p.parent && ts.isJsxExpression(p.parent) && p.parent.parent && ts.isJsxAttribute(p.parent.parent) ? 'attr>' + p.parent.parent.name.getText(sf) : ''))) });
       }

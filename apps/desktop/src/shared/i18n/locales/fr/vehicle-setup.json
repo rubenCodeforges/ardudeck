@@ -228,7 +228,10 @@
       "steering": "Direction",
       "throttleLeft": "Gaz gauche",
       "throttleRight": "Gaz droit",
-      "omniMotor": "Moteur {{n}}"
+      "omniMotor": "Moteur {{n}}",
+      "elevatorsY": "Profondeurs (câble en Y)",
+      "elevatorLeft": "Profondeur, gauche",
+      "elevatorRight": "Profondeur, droite"
     },
     "test": {
       "aileron": "Manche à droite : l'aileron droit monte, le gauche descend",
@@ -247,7 +250,9 @@
       "spoilerLeft": "Manche à droite : le spoiler gauche bouge",
       "spoilerRight": "Manche à droite : le spoiler droit bouge",
       "groundSteering": "Lacet à droite : la roue braque à droite",
-      "landingGear": "Inter de train : le train bouge"
+      "landingGear": "Inter de train : le train bouge",
+      "elevatorLeft": "Manche en arrière : la profondeur gauche monte",
+      "elevatorRight": "Manche en arrière : la profondeur droite monte"
     }
   },
   "vehicle": {
@@ -474,6 +479,10 @@
       }
     },
     "subframe": {
+      "0": {
+        "label": "BlueROV1",
+        "hint": "6 propulseurs"
+      },
       "1": {
         "label": "BlueROV2",
         "hint": "vectoriel, 6 propulseurs"
@@ -485,10 +494,6 @@
       "3": {
         "label": "Vectoriel 6DOF 90°",
         "hint": "8 propulseurs"
-      },
-      "0": {
-        "label": "BlueROV1",
-        "hint": "6 propulseurs"
       },
       "4": {
         "label": "SimpleROV-3",
@@ -862,13 +867,13 @@
       "cells": "Éléments",
       "capacity": "Capacité",
       "monitor": {
-        "4": {
-          "label": "Module de puissance",
-          "hint": "tension et courant"
-        },
         "3": {
           "label": "Tension seule",
           "hint": "pas de capteur de courant"
+        },
+        "4": {
+          "label": "Module de puissance",
+          "hint": "tension et courant"
         },
         "8": {
           "label": "Batterie intelligente",
@@ -914,6 +919,16 @@
       "recommended": "recommandé",
       "unverified": "non vérifié",
       "caution": "attention"
+    },
+    "elevator": {
+      "y": {
+        "label": "Une sortie, câble en Y",
+        "hint": "les deux servos bougent ensemble"
+      },
+      "two": {
+        "label": "Deux sorties",
+        "hint": "une par servo : trim et inversion séparés"
+      }
     }
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { create } from 'zustand';
+import { instanceStorageKey, knownInstanceIds } from './instrument-instances';
 import { X } from 'lucide-react';
 import { acquireInspectorFields, getInspectorSnapshot, useInspectorStore, type MessageStats } from '../../../stores/inspector-store';
 import { useConnectionStore } from '../../../stores/connection-store';
@@ -18,9 +19,12 @@ const STORAGE_KEY = 'ardudeck.instrument.mavlinkFields';
 /** Samples kept per field for the sparkline: 60 at the inspector's 4 Hz tick is 15 s. */
 const SPARK_SAMPLES = 60;
 
-function loadPicks(): FieldPick[] {
+const BASE_ID = 'mavlink-fields';
+const NO_PICKS: FieldPick[] = [];
+
+function loadPicks(id: string): FieldPick[] {
   try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as unknown;
+    const raw = JSON.parse(localStorage.getItem(instanceStorageKey(STORAGE_KEY, BASE_ID, id)) ?? '[]') as unknown;
     if (!Array.isArray(raw)) return [];
     return raw
       .filter((p): p is FieldPick => !!p && typeof p.message === 'string' && typeof p.field === 'string')
@@ -30,37 +34,46 @@ function loadPicks(): FieldPick[] {
   }
 }
 
-function savePicks(picks: FieldPick[]): void {
+function savePicks(id: string, picks: FieldPick[] | null): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(picks));
+    const key = instanceStorageKey(STORAGE_KEY, BASE_ID, id);
+    if (picks === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(picks));
   } catch {
     // storage blocked: the picks live for this session only
   }
 }
 
 interface FieldPicksState {
-  picks: FieldPick[];
-  add: (pick: FieldPick) => void;
-  remove: (index: number) => void;
+  /** Picks per window of the instrument. */
+  byId: Record<string, FieldPick[]>;
+  add: (id: string, pick: FieldPick) => void;
+  remove: (id: string, index: number) => void;
+  forget: (id: string) => void;
 }
 
 export const useFieldPicksStore = create<FieldPicksState>((set, get) => ({
-  picks: loadPicks(),
-  add: (pick) => {
-    const cur = get().picks;
+  byId: Object.fromEntries(knownInstanceIds(BASE_ID).map((id) => [id, loadPicks(id)])),
+  add: (id, pick) => {
+    const cur = get().byId[id] ?? NO_PICKS;
     if (cur.length >= MAX_FIELD_PICKS || cur.some((p) => p.message === pick.message && p.field === pick.field)) return;
     const picks = [...cur, pick];
-    savePicks(picks);
-    set({ picks });
+    savePicks(id, picks);
+    set({ byId: { ...get().byId, [id]: picks } });
   },
-  remove: (index) => {
-    const picks = get().picks.filter((_, i) => i !== index);
-    savePicks(picks);
-    set({ picks });
+  remove: (id, index) => {
+    const picks = (get().byId[id] ?? NO_PICKS).filter((_, i) => i !== index);
+    savePicks(id, picks);
+    set({ byId: { ...get().byId, [id]: picks } });
+  },
+  forget: (id) => {
+    savePicks(id, null);
+    const next = { ...get().byId };
+    delete next[id];
+    set({ byId: next });
   },
 }));
 
-/** A field as a number, or null when it is missing or not numeric (strings, arrays). */
 export function numericField(fields: Record<string, unknown> | null, name: string): number | null {
   const v = fields?.[name];
   if (typeof v === 'number' && Number.isFinite(v)) return v;
@@ -98,10 +111,10 @@ function Sparkline({ samples }: { samples: number[] }): JSX.Element | null {
 }
 
 /** Any MAVLink field the pilot picks, live on the map, each with a 15 s sparkline. */
-export function MavlinkFieldInstrument(): JSX.Element {
+export function MavlinkFieldInstrument({ id = BASE_ID }: { id?: string }): JSX.Element {
   const { t } = useTranslation();
   const inDock = useInDock();
-  const picks = useFieldPicksStore((s) => s.picks);
+  const picks = useFieldPicksStore((s) => s.byId[id] ?? NO_PICKS);
   const sysid = useConnectionStore((s) => s.connectionState.systemId);
   const tick = useInspectorStore((s) => s.tick);
   const history = useRef(new Map<string, number[]>());
@@ -159,9 +172,9 @@ export function MavlinkFieldInstrument(): JSX.Element {
 }
 
 /** The field picker, from the messages the vehicle is sending right now. */
-export function MavlinkFieldSettings(): JSX.Element {
+export function MavlinkFieldSettings({ id = BASE_ID }: { id?: string }): JSX.Element {
   const { t } = useTranslation();
-  const picks = useFieldPicksStore((s) => s.picks);
+  const picks = useFieldPicksStore((s) => s.byId[id] ?? NO_PICKS);
   const add = useFieldPicksStore((s) => s.add);
   const remove = useFieldPicksStore((s) => s.remove);
   const sysid = useConnectionStore((s) => s.connectionState.systemId);
@@ -195,7 +208,7 @@ export function MavlinkFieldSettings(): JSX.Element {
             <span className="font-mono text-content">{p.field}</span>
             <button
               type="button"
-              onClick={() => remove(i)}
+              onClick={() => remove(id, i)}
               className="ml-auto w-6 h-6 rounded flex items-center justify-center text-content-tertiary hover:text-content hover:bg-surface-raised"
               data-tip={t('common:remove')}
               aria-label={t('common:remove')}
@@ -222,7 +235,7 @@ export function MavlinkFieldSettings(): JSX.Element {
         <button
           type="button"
           disabled={full || !message || !field}
-          onClick={() => { add({ message, field }); setField(''); }}
+          onClick={() => { add(id, { message, field }); setField(''); }}
           className="ml-auto h-8 px-3 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-500 disabled:opacity-40"
         >
           {t('map:mavlinkFieldInstrument.add')}
@@ -230,4 +243,11 @@ export function MavlinkFieldSettings(): JSX.Element {
       </div>
     </div>
   );
+}
+
+export function makeMavlinkFieldParts(id: string): { Component: () => JSX.Element; Settings: () => JSX.Element } {
+  return {
+    Component: () => <MavlinkFieldInstrument id={id} />,
+    Settings: () => <MavlinkFieldSettings id={id} />,
+  };
 }

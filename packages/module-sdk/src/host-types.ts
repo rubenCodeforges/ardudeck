@@ -333,6 +333,28 @@ export interface MapMarkerFeature {
   label?: string;
 }
 
+/** A visible single-point guide marker exposed to modules. */
+export interface GuideMarker {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  role?: 'interest' | 'nofly' | 'takeoff' | 'poi' | 'note';
+}
+
+/** Marker context passed to a cargo-owned action shown in the marker card. */
+export interface MapMarkerActionTarget extends GuideMarker {}
+
+export interface MapMarkerActionRegistration {
+  /** Stable id within this module. */
+  id: string;
+  /** Localized button label. */
+  label: string;
+  /** Only show the action for these marker roles. Unset means every marker. */
+  roles?: GuideMarker['role'][];
+  onClick(target: MapMarkerActionTarget): void | Promise<void>;
+}
+
 /** Plain text on the map with a dark outline, for grid references and names. Not clickable. */
 export interface MapTextFeature {
   kind: 'text';
@@ -539,9 +561,40 @@ export interface HudMissionWaypoint {
   longitude?: number;
 }
 
+/** A map marker available as a HUD instrument target. */
+export interface HudGuideMarker {
+  id: string;
+  name: string;
+  role?: GuideMarker['role'];
+  latitude: number;
+  longitude: number;
+}
+
 /** A guided "go here" target, if one is set. */
 export interface HudCommandTarget {
   type?: string;
+  lat: number;
+  lon: number;
+}
+
+/** Interpolated vehicle pose for overlays rendered over Synthetic Vision. */
+export interface HudFramePose {
+  lat: number;
+  lon: number;
+  /** Vehicle MSL altitude, metres. */
+  altMsl: number;
+  /** Interpolated relative altitude and NED velocity, when supplied by the host. */
+  agl?: number;
+  vN?: number;
+  vE?: number;
+  vD?: number;
+  yawDeg: number;
+  pitchDeg: number;
+  rollDeg: number;
+}
+
+/** Active point-of-interest target set through the vehicle ROI command. */
+export interface HudRoiTarget {
   lat: number;
   lon: number;
 }
@@ -550,7 +603,12 @@ export interface HudCommandTarget {
 export interface HudInstrumentContext {
   projection: HudProjection;
   values: HudValueSnapshot;
+  /** Present in Synthetic Vision; updated on its render-frame bus. */
+  framePose?: HudFramePose | null;
+  /** Current active ROI target selected in ArduDeck, regardless of camera ACK. */
+  pointOfInterest?: HudRoiTarget | null;
   mission: HudMissionWaypoint[];
+  markers: HudGuideMarker[];
   commandTarget: HudCommandTarget | null;
 }
 
@@ -1512,6 +1570,11 @@ export interface RendererHostApi {
     /** Fires on mission edits, uploads and home changes. */
     subscribe(listener: (waypoints: unknown[]) => void): () => void;
   };
+  /** Read-only visible single-point guide markers from the mission/map guide store. */
+  guides: {
+    getMarkers(): GuideMarker[];
+    subscribe(listener: (markers: GuideMarker[]) => void): () => void;
+  };
   /**
    * Read-only active map command target for the primary vehicle (the guided
    * "move here" goto / orbit centre), or null when idle.
@@ -1555,6 +1618,8 @@ export interface RendererHostApi {
      * at `transitAltRelM`, then switches to Land on arrival. Copters only, armed and in the air.
      */
     proposeLanding(proposal: LandingProposal): Promise<ProposalResult>;
+    /** Point the active vehicle's camera/gimbal at a location using the host ROI command path. */
+    setPointOfInterest(at: MapPoint): Promise<boolean>;
   };
   /** Host file dialogs. The pilot picks; the module gets a path or null. */
   files: {
@@ -1607,6 +1672,10 @@ export interface RendererHostApi {
     registerInstrument(reg: MapInstrumentRegistration): void;
     /** Remove an instrument this module registered. Other modules' ids are ignored. */
     unregisterInstrument(id: string): void;
+    /** Add an action button to the host's marker card. The button stays cargo-owned. */
+    registerMarkerAction(reg: MapMarkerActionRegistration): void;
+    /** Remove a marker-card action this cargo registered. */
+    unregisterMarkerAction(id: string): void;
     /** Open the settings dialog of an instrument this module registered. */
     openInstrumentSettings(id: string): void;
     /**

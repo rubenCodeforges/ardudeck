@@ -151,7 +151,7 @@ export function formatReadout(id: HudReadoutId, v: ReadoutSource, u: UnitProfile
       return a == null ? dash : { label, value: `${Math.round(v.batteryVoltage * a)} W` };
     }
     case 'battPercent':
-      return { label, value: `${Math.round(v.batteryPercent)}%` };
+      return v.batteryPercent < 0 ? dash : { label, value: `${Math.round(v.batteryPercent)}%` };
     case 'altitude':
       return { label, value: `${Math.round(u.dist(v.altitude))} ${u.distUnit}` };
     case 'vario':

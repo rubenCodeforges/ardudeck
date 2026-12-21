@@ -1,0 +1,296 @@
+{
+  "diagrams": {
+    "camera": "카메라",
+    "deltaHint": "수직 꼬리날개가 있는 델타익",
+    "elevator": "Elevator",
+    "flyingWingHint": "Elevon = Aileron + Elevator 결합",
+    "front": "전면",
+    "gimbalHint": "Pan = 수평, Tilt = 수직",
+    "leftAileron": "좌측 Aileron",
+    "leftElevon": "좌측 Elevon",
+    "leftVTail": "좌측 V-Tail",
+    "motor1": "모터 1",
+    "motor2": "모터 2",
+    "panServo": "Pan Servo",
+    "rightAileron": "우측 Aileron",
+    "rightElevon": "우측 Elevon",
+    "rightVTail": "우측 V-Tail",
+    "rudder": "Rudder",
+    "tiltServo": "Tilt Servo",
+    "tricopterHint": "Yaw Servo만 설정하면 됩니다",
+    "yawServo": "Yaw Servo"
+  },
+  "planeTypeStep": {
+    "continue": "계속 →",
+    "gimbalSubtitle": "보드가 멀티로터로 설정되어 있습니다. 카메라 제어를 위한 Gimbal Servo를 설정할 수 있습니다.",
+    "gimbalTip": "Gimbal은 카메라 안정화를 위해 RC Stick 입력으로 Pan/Tilt Servo를 제어합니다.",
+    "gimbalTitle": "Gimbal Servo 설정",
+    "noServos": "Servo 없음",
+    "quadHex": "Quad/Hex",
+    "servoCount_one": "Servo {{count}}개",
+    "servoCount_other": "Servo {{count}}개",
+    "subtitle": "올바른 Servo 설정을 위해 기체 유형을 선택하세요.",
+    "tip": "<b>카메라가 장착된 Quad인가요?</b> Gimbal을 선택하세요. <b2>고정익기인가요?</b2> 대부분 일반형(Traditional)입니다.",
+    "title": "어떤 유형의 기체인가요?"
+  },
+  "servoAssignmentStep": {
+    "clickToHighlight": "조종면을 클릭하여 강조 표시",
+    "continue": "계속: Servo 테스트 →",
+    "duplicateWarning": "경고: 여러 조종면이 동일한 Servo에 할당되었습니다!",
+    "noAircraft": "선택된 기체 유형이 없습니다",
+    "subtitle": "각 조종면을 FC에 연결된 해당 Servo 출력에 매칭하세요.",
+    "tip": "<b>팁:</b> FC 배선을 확인하세요. Servo 출력은 보통 S1-S8 또는 SERVO1-8로 표시됩니다. iNav에서 S1 = Servo 0입니다.",
+    "title": "조종면에 Servo 할당"
+  },
+  "servoEndpointSlider": {
+    "centerHandle": "중앙",
+    "centerUs": "중앙 (µs)",
+    "maxHandle": "최대",
+    "maxUs": "최대 (µs)",
+    "minHandle": "최소",
+    "minUs": "최소 (µs)",
+    "testCenter": "중앙 테스트",
+    "testMax": "최대 테스트",
+    "testMin": "최소 테스트"
+  },
+  "servoEndpointsStep": {
+    "continue": "계속: 검토 →",
+    "enableFeedback": "실시간 Servo 피드백 활성화",
+    "feedbackEnabled": "● 실시간 Servo 피드백 활성화됨",
+    "livePosition": "실시간 위치",
+    "quickTips": "빠른 팁:",
+    "rate": "비율:",
+    "rateHint": "이동 범위를 줄입니다. 100% = 전체 이동, 50% = 절반 이동.",
+    "subtitle": "각 Servo의 최대 이동 범위를 설정하세요. Stick을 끝까지 밀었을 때 Servo에서 갈리는 소리가 나면 여기서 한계를 줄이세요.",
+    "testingPosition": "Servo 위치 테스트 중...",
+    "tipGrinding": "<b>갈리는 소리가 나나요?</b> 최소 또는 최대 값을 줄이세요",
+    "tipNotLevel": "<b>중앙 Stick에서 수평이 아닌가요?</b> 중앙 값을 조정하세요",
+    "tipSensitive": "<b>너무 민감한가요?</b> 비율(%)을 낮추세요",
+    "title": "Servo 이동 범위 미세 조정"
+  },
+  "servoPresets": {
+    "aircraft": {
+      "delta": {
+        "description": "Elevon과 Rudder가 있는 델타익",
+        "name": "델타익",
+        "tip": "전익기와 비슷하지만 Rudder용 수직 꼬리날개가 있습니다."
+      },
+      "flyingWing": {
+        "description": "Elevon 2개가 있는 델타/전익기",
+        "name": "전익기",
+        "tip": "Elevon은 Aileron과 Elevator 기능을 결합합니다. 꼬리날개가 없습니다."
+      },
+      "gimbal": {
+        "description": "2축 카메라 Gimbal (Pan/Tilt)",
+        "name": "Gimbal",
+        "tip": "카메라 안정화용입니다. 안정화된 출력이 아닌 RC 입력을 사용합니다."
+      },
+      "traditional": {
+        "description": "Aileron, Elevator, Rudder가 있는 일반 고정익기",
+        "name": "일반형",
+        "tip": "고정익기에 가장 흔한 구성입니다. 각 축마다 별도의 조종면이 있습니다."
+      },
+      "tricopter": {
+        "description": "Yaw Servo가 있는 트라이콥터",
+        "name": "트라이콥터",
+        "tip": "후방 Yaw Servo만 설정하면 됩니다. 모터는 별도로 처리됩니다."
+      },
+      "vtail": {
+        "description": "V-tail(Ruddervator)이 있는 고정익기",
+        "name": "V-Tail",
+        "tip": "V-tail 조종면은 Elevator와 Rudder를 결합합니다. 표준 Aileron을 사용합니다."
+      }
+    },
+    "inputSource": {
+      "gimbalPitch": "Gimbal Pitch",
+      "gimbalRoll": "Gimbal Roll",
+      "pitch": "Pitch",
+      "rcPitch": "RC Pitch (수동)",
+      "rcRoll": "RC Roll (수동)",
+      "rcThrottle": "RC Throttle (수동)",
+      "rcYaw": "RC Yaw (수동)",
+      "roll": "Roll",
+      "throttle": "Throttle",
+      "yaw": "Yaw"
+    },
+    "surface": {
+      "aileronLeft": {
+        "description": "아래로 내려갈 때 기체를 왼쪽으로 Roll",
+        "name": "좌측 Aileron",
+        "shortName": "좌 Ail"
+      },
+      "aileronRight": {
+        "description": "아래로 내려갈 때 기체를 오른쪽으로 Roll",
+        "name": "우측 Aileron",
+        "shortName": "우 Ail"
+      },
+      "elevator": {
+        "description": "뒷전이 올라갈 때 기수를 위로 Pitch",
+        "name": "Elevator",
+        "shortName": "Elev"
+      },
+      "elevonLeft": {
+        "description": "전익기 - Roll과 Pitch 결합",
+        "name": "좌측 Elevon",
+        "shortName": "좌 Elev"
+      },
+      "elevonRight": {
+        "description": "전익기 - Roll과 Pitch 결합",
+        "name": "우측 Elevon",
+        "shortName": "우 Elev"
+      },
+      "gimbalPan": {
+        "description": "카메라 Gimbal 수평 회전",
+        "name": "Gimbal Pan",
+        "shortName": "Pan"
+      },
+      "gimbalTilt": {
+        "description": "카메라 Gimbal 수직 회전",
+        "name": "Gimbal Tilt",
+        "shortName": "Tilt"
+      },
+      "rudder": {
+        "description": "기체를 좌우로 Yaw",
+        "name": "Rudder",
+        "shortName": "Rudr"
+      },
+      "vtailLeft": {
+        "description": "V-tail - Elevator와 Rudder 결합",
+        "name": "좌측 V-Tail",
+        "shortName": "좌 VT"
+      },
+      "vtailRight": {
+        "description": "V-tail - Elevator와 Rudder 결합",
+        "name": "우측 V-Tail",
+        "shortName": "우 VT"
+      },
+      "yawServo": {
+        "description": "Yaw 제어를 위한 트라이콥터 꼬리 Servo",
+        "name": "Yaw Servo",
+        "shortName": "Yaw"
+      }
+    }
+  },
+  "servoReviewStep": {
+    "beforeSaving": "저장 전 확인 사항:",
+    "controlSurface": "조종면",
+    "input": "입력",
+    "mixerPreview": "믹서 규칙 미리보기",
+    "noteConnected": "FC가 연결되어 있는지 확인하세요",
+    "noteEeprom": "설정은 EEPROM에 저장됩니다 (전원을 꺼도 유지됨)",
+    "notePropellers": "안전을 위해 프로펠러를 분리하세요",
+    "noteTest": "저장 후 비행 전에 모든 조종을 테스트하세요",
+    "nothingToReview": "검토할 설정이 없습니다",
+    "rev": "REV",
+    "saveFailed": "설정 저장에 실패했습니다",
+    "saveToFc": "FC에 저장",
+    "saved": "설정이 성공적으로 저장되었습니다!",
+    "savedHint": "설정이 FC에 기록되었습니다. 이제 이 마법사를 닫아도 됩니다.",
+    "source": "소스 {{source}}",
+    "subtitle": "FC에 저장하기 전에 Servo 설정을 확인하세요.",
+    "title": "설정 검토"
+  },
+  "servoTestStep": {
+    "checkAilerons": "<b>Aileron:</b> Roll Stick을 오른쪽으로 → 오른쪽 Aileron은 위로, 왼쪽은 아래로 움직여야 합니다",
+    "checkElevator": "<b>Elevator:</b> Stick을 뒤로 당기면 → 뒷전이 위로 올라가야 합니다",
+    "checkElevons": "<b>Elevon:</b> Roll과 Pitch 움직임을 모두 테스트하세요",
+    "checkRudder": "<b>Rudder:</b> Yaw Stick을 오른쪽으로 → Rudder가 오른쪽으로 움직여야 합니다",
+    "continue": "계속: Calibration →",
+    "enablePolling": "실시간 Servo 폴링 활성화",
+    "howToCheck": "방향 확인 방법:",
+    "instruction": {
+      "aileronLeft": "Roll Stick을 오른쪽으로 이동 → 이 Servo가 아래로 움직여야 합니다",
+      "aileronRight": "Roll Stick을 오른쪽으로 이동 → 이 Servo가 위로 움직여야 합니다",
+      "default": "해당 Stick을 움직이세요",
+      "elevator": "Pitch Stick을 뒤로 당김 → 뒷전이 위로 올라가야 합니다",
+      "elevonLeft": "Roll 오른쪽 → 아래로. Pitch 뒤로 → 위로 (뒷전)",
+      "elevonRight": "Roll 오른쪽 → 위로. Pitch 뒤로 → 위로 (뒷전)",
+      "gimbalPan": "Yaw Stick 이동 → 카메라가 수평으로 회전해야 합니다",
+      "gimbalTilt": "Pitch Stick 이동 → 카메라가 위아래로 기울어져야 합니다",
+      "rudder": "Yaw Stick을 오른쪽으로 이동 → Rudder가 오른쪽으로 꺾여야 합니다",
+      "vtailLeft": "Pitch 뒤로 및 Yaw 오른쪽 → 두 움직임을 모두 테스트하세요",
+      "vtailRight": "Pitch 뒤로 및 Yaw 오른쪽 → 두 움직임을 모두 테스트하세요",
+      "yawServo": "Yaw Stick 이동 → 모터가 기울어져야 합니다"
+    },
+    "moveStick": "Stick을 움직여 테스트",
+    "pollingEnabled": "● 실시간 Servo 폴링 활성화됨",
+    "responding": "Servo가 응답하고 있습니다",
+    "reverseHint": "Servo가 <b>반대 방향</b>으로 움직이면 <rev>반전</rev>을 클릭하세요.",
+    "servoIndex": "Servo {{index}}",
+    "subtitle": "조종기 Stick을 움직여 각 Servo가 올바르게 응답하는지 확인하세요.",
+    "title": "Servo 테스트",
+    "undoReverse": "반전 취소"
+  },
+  "servoTuningCard": {
+    "clickToReverse": "클릭하여 반전",
+    "fwd": "정방향",
+    "reversedTip": "Servo 반전됨",
+    "testMax": "최대 →",
+    "testMin": "← 최소"
+  },
+  "servoTuningView": {
+    "clickToSelect": "조종면을 클릭하여 선택",
+    "noConfig": "Servo 설정 없음",
+    "saveFailed": "저장 실패: {{error}}",
+    "saveToFc": "FC에 저장",
+    "saved": "FC에 저장되었습니다",
+    "useWizard": "먼저 마법사를 사용하여 Servo를 설정하세요."
+  },
+  "servoWizard": {
+    "boardIsMultirotor": "보드가 멀티로터로 설정됨",
+    "changeMixerHint": "믹서 유형을 AIRPLANE으로 변경하고 EEPROM에 저장한 뒤 보드를 재부팅합니다.",
+    "checkingSupport": "Servo 지원 확인 중...",
+    "completeWizardFirst": "먼저 마법사를 완료하세요",
+    "configureAsAirplane": "고정익기로 설정",
+    "configureAsPlaneQuestion": "이 보드를 고정익기로 설정할까요?",
+    "configuring": "설정 중...",
+    "disconnecting": "연결 해제 중...",
+    "failedWithMessage": "실패: {{message}}. iNav Configurator CLI를 사용해 보세요.",
+    "fineTuneServos": "Servo 미세 조정",
+    "notAvailable": "Servo 설정을 사용할 수 없음",
+    "oldFirmwareNote": "<b>참고:</b> iNav 2.0.0은 매우 오래된 버전입니다. 작동하지 않으면 iNav Configurator CLI에서 <code>mixer AIRPLANE</code> 입력 후 <code>save</code>를 실행해야 할 수 있습니다.",
+    "platformChangeFailed": "플랫폼 변경에 실패했습니다. iNav 2.0.0의 경우 iNav Configurator CLI에서 mixer AIRPLANE 입력 후 save를 사용해 보세요.",
+    "platformChanged": "플랫폼이 AIRPLANE으로 변경되었습니다! 다시 연결하여 확인하세요.",
+    "rebooting": "보드 재부팅 중...",
+    "reconnectHint": "상단의 연결 패널을 사용하여 다시 연결하세요.",
+    "reconnecting": "다시 연결 중...",
+    "savingEeprom": "플랫폼 변경 전송됨. EEPROM에 저장 중...",
+    "sendingPlatform": "플랫폼 설정 전송 중 (MSP2 + CLI 폴백)...",
+    "servoCount": "- Servo {{count}}개",
+    "settingPlatform": "플랫폼 유형을 AIRPLANE으로 설정 중...",
+    "steps": {
+      "aircraft": {
+        "description": "기체 유형 선택",
+        "label": "기체"
+      },
+      "assign": {
+        "description": "조종면에 Servo 매핑",
+        "label": "할당"
+      },
+      "endpoints": {
+        "description": "Servo 한계 조정",
+        "label": "Calibration"
+      },
+      "review": {
+        "description": "검토 및 저장",
+        "label": "저장"
+      },
+      "test": {
+        "description": "Servo 움직임 확인",
+        "label": "테스트"
+      }
+    },
+    "tune": "조정",
+    "unknownError": "알 수 없는 오류",
+    "useConnectionPanel": "연결 패널을 사용하여 보드에 다시 연결해 주세요.",
+    "usedFor": "Servo 설정은 다음 용도로 사용됩니다:",
+    "usedForFixedWing": "<b>고정익기</b> - Aileron, Elevator, Rudder",
+    "usedForFlyingWing": "<b>전익기</b> - Elevon 믹싱",
+    "usedForGimbal": "<b>Gimbal Servo</b> - 카메라 Pan/Tilt (호환 보드 필요)",
+    "waitingReboot": "보드 재부팅 대기 중 (5초)...",
+    "wizard": "마법사"
+  },
+  "wizardNav": {
+    "back": "← 뒤로"
+  }
+}

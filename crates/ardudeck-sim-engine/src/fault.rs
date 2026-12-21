@@ -177,6 +177,13 @@ pub enum ControlCommand {
         intensity: Option<f64>,
         tau: Option<f64>,
     },
+    /// Live battery change. `voltage` > 0 pins the pack voltage (sensor and
+    /// motors), 0 releases the pin; `soc` (0..1) resets the remaining charge.
+    /// Any omitted field keeps its current value.
+    SetBattery {
+        voltage: Option<f64>,
+        soc: Option<f64>,
+    },
 }
 
 /// Back-compat alias: the sink and older call sites still name this `FaultCommand`,
@@ -267,6 +274,11 @@ pub fn parse_control_command(text: &str) -> Option<ControlCommand> {
             let intensity = opt_num(&v, "intensity").ok()?;
             let tau = opt_num(&v, "tau").ok()?;
             Some(ControlCommand::SetWind { steady, intensity, tau })
+        }
+        "set_battery" => {
+            let voltage = opt_num(&v, "voltage").ok()?;
+            let soc = opt_num(&v, "soc").ok()?;
+            Some(ControlCommand::SetBattery { voltage, soc })
         }
         _ => None,
     }
@@ -399,6 +411,11 @@ mod tests {
         );
         // Malformed steady / intensity -> None.
         assert_eq!(parse_control_command(r#"{"type":"set_wind","steady":[1,2]}"#), None);
+        assert_eq!(
+            parse_control_command(r#"{"type":"set_battery","voltage":10.5}"#),
+            Some(ControlCommand::SetBattery { voltage: Some(10.5), soc: None })
+        );
+        assert_eq!(parse_control_command(r#"{"type":"set_battery","soc":"half"}"#), None);
         assert_eq!(parse_control_command(r#"{"type":"set_wind","intensity":"gusty"}"#), None);
 
         // Unknown type is ignored.

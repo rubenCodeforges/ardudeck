@@ -7,6 +7,7 @@ import {
 import type { ComponentType } from 'react';
 import { coordinateFormatRegistry } from '../utils/coordinate-format';
 import { useSettingsStore } from '../stores/settings-store';
+import { useRoiTargetStore } from '../stores/roi-target-store';
 
 /** A cargo sees its own formats by their short id, the built-ins by name, anything else as 'other'. */
 const ownFormatId = (slug: string, id: string) => (id === 'decimal' || id === 'dms' ? id : id.startsWith(`${slug}:`) ? id.slice(slug.length + 1) : 'other');
@@ -22,6 +23,7 @@ import { useActiveVehicleStore } from '../stores/active-vehicle-store';
 import { useLogStore } from '../stores/log-store';
 import { CLAUDE_LOG_TOOLS, executeLogTool, listMessageTypes } from '../components/logs/log-ai-tools';
 import { useMissionStore } from '../stores/mission-store';
+import { isMarker, useGuideStore } from '../stores/guide-store';
 import { useCommandTargetStore, commandTargetKey } from '../stores/command-target-store';
 import {
   useFleetRepoStore,
@@ -93,6 +95,7 @@ import { droneCanPorts } from '../lib/dronecan-ports';
 import { proposeParameterChanges } from '../lib/param-proposal';
 import { requestDroneCanWrite } from '../lib/dronecan-review';
 import { registerModuleTemplate, unregisterModuleTemplate, unregisterModuleTemplates as unregisterModuleTemplatesForSlug } from '../lib/vehicle-templates/registry';
+import { registerModuleMarkerAction, unregisterModuleMarkerAction } from './module-marker-action-registry';
 import type { VehicleTemplate } from '../lib/vehicle-templates/types';
 import type { DroneCanNode } from '../../shared/dronecan-types';
 import type { DroneCanNodeInfo, DetectedHardware } from '@ardudeck/module-sdk';
@@ -574,6 +577,34 @@ export function createRendererHostApi(
       },
     },
 
+    guides: {
+      getMarkers: () => useGuideStore.getState().guides
+        .filter((guide) => guide.visible && isMarker(guide))
+        .map((guide) => ({
+          id: guide.id,
+          name: guide.name,
+          lat: guide.polygon[0]!.lat,
+          lng: guide.polygon[0]!.lng,
+          ...(guide.role && guide.role !== 'area' ? { role: guide.role } : {}),
+        })),
+      subscribe: (listener) => {
+        let guides = useGuideStore.getState().guides;
+        return useGuideStore.subscribe((state) => {
+          if (state.guides === guides) return;
+          guides = state.guides;
+          listener(useGuideStore.getState().guides
+            .filter((guide) => guide.visible && isMarker(guide))
+            .map((guide) => ({
+              id: guide.id,
+              name: guide.name,
+              lat: guide.polygon[0]!.lat,
+              lng: guide.polygon[0]!.lng,
+              ...(guide.role && guide.role !== 'area' ? { role: guide.role } : {}),
+            })));
+        });
+      },
+    },
+
     commandTarget: {
       get: () => useCommandTargetStore.getState().targets[commandTargetKey()] ?? null,
       subscribe: (listener) =>
@@ -622,6 +653,44 @@ export function createRendererHostApi(
         if (!arrived) return { accepted: true, error: t('modules:moduleHost.landingNoArrival') };
         const landed = await api.mavlinkSetMode(COPTER_LAND_MODE);
         return landed ? { accepted: true, pointsAccepted: 1 } : { accepted: true, error: t('modules:moduleHost.landingNotSent') };
+      },
+      setPointOfInterest: async (at) => {
+        const vehicleKey = useActiveVehicleStore.getState().activeVehicleKey ?? '';
+        const connection = useConnectionStore.getState().connectionState as { isConnected?: boolean; firmware?: string };
+        if (!connection.isConnected || !Number.isFinite(at.lat) || !Number.isFinite(at.lng)) return false;
+
+        // Keep the selected target for Release Point even if this aircraft has
+        // no mount or rejects the camera-pointing command.
+        useRoiTargetStore.getState().set({ lat: at.lat, lon: at.lng });
+
+        if (connection.firmware === 'px4') {
+          const telemetry = useTelemetryStore.getState();
+          const bearingRad = Math.atan2(
+            Math.sin((at.lng - telemetry.gps.lon) * Math.PI / 180) * Math.cos(at.lat * Math.PI / 180),
+            Math.cos(telemetry.gps.lat * Math.PI / 180) * Math.sin(at.lat * Math.PI / 180) -
+              Math.sin(telemetry.gps.lat * Math.PI / 180) * Math.cos(at.lat * Math.PI / 180) * Math.cos((at.lng - telemetry.gps.lon) * Math.PI / 180),
+          );
+          const target = useCommandTargetStore.getState().getTarget(commandTargetKey());
+          const gotoTarget = target?.type === 'goto' ? target : null;
+          const ok = await window.electronAPI.mavlinkGoto(
+            gotoTarget?.lat ?? telemetry.gps.lat,
+            gotoTarget?.lon ?? telemetry.gps.lon,
+            gotoTarget?.px4Amsl ?? telemetry.position.alt,
+            5,
+            (bearingRad + 2 * Math.PI) % (2 * Math.PI),
+          );
+          if (!ok) return false;
+        }
+
+        let groundAmsl = await getElevation(at.lat, at.lng);
+        if (groundAmsl == null) {
+          const telemetry = useTelemetryStore.getState();
+          groundAmsl = telemetry.gps.alt - telemetry.position.relativeAlt;
+        }
+        const sent = await window.electronAPI.cameraGimbalCommand(vehicleKey, {
+          kind: 'point-roi', lat: at.lat, lon: at.lng, alt: groundAmsl, deviceId: 0,
+        });
+        return sent;
       },
       fenceBudget: async () => {
         const mavType = (useConnectionStore.getState().connectionState as { mavType?: number }).mavType;
@@ -672,6 +741,8 @@ export function createRendererHostApi(
       unregisterLayer: (id) => unregisterModuleMapLayer(slug, id),
       registerInstrument: (reg) => registerModuleMapInstrument(slug, cargoNamespace(slug), reg),
       unregisterInstrument: (id) => unregisterModuleMapInstrument(slug, id),
+      registerMarkerAction: (reg) => registerModuleMarkerAction(slug, reg),
+      unregisterMarkerAction: (id) => unregisterModuleMarkerAction(slug, id),
       openInstrumentSettings: (id) => openModuleInstrumentSettings(cargoInstrumentId(slug, id)),
       pickPolygon: (prompt, initial) => startPolygonPick(prompt ?? t('modules:moduleHost.pickPolygonPrompt'), initial),
       pickPath: (prompt, initial) => startPick(prompt ?? t('modules:moduleHost.pickPathPrompt'), 'path', initial),

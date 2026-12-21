@@ -64,7 +64,7 @@ export function ConnectionPanel() {
   const [signingInputHasValue, setSigningInputHasValue] = useState(false);
   const signingInputRef = useRef<HTMLInputElement>(null);
   const hasAppliedMemory = useRef(false);
-  const { hasKey, keyBase64, keyMismatch, savedKeys, loading: signingLoading, setKey: signingSetKey } = useSigningStore();
+  const { hasKey, keyFingerprint, keyMismatch, savedKeys, loading: signingLoading, setKey: signingSetKey } = useSigningStore();
   // Apply connection memory once settings have loaded from disk.
   // Gating on settingsInitialized prevents applying the empty default memory
   // before loadSettings() completes and then ignoring the real values.
@@ -1326,13 +1326,8 @@ export function ConnectionPanel() {
                 {savedKeys.length > 0 && (
                   <div className="space-y-1">
                     {savedKeys.map((k) => {
-                      // Convert hex fingerprint to base64 prefix for consistent display with Safety tab
-                      let displayKey = k.fingerprint + '...';
-                      try {
-                        const bytes = k.fingerprint.match(/.{2}/g)?.map(h => parseInt(h, 16)) ?? [];
-                        displayKey = btoa(String.fromCharCode(...bytes)).slice(0, 8) + '...';
-                      } catch { /* fallback to hex */ }
-                      const isActive = keyBase64?.startsWith(displayKey.slice(0, 4));
+                      const displayKey = k.fingerprint.slice(0, 8) + '...';
+                      const isActive = !!keyFingerprint && k.fingerprint === keyFingerprint;
                       return (
                         <div key={k.fingerprint} className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-surface-raised">
                           <svg className={`w-3 h-3 shrink-0 ${isActive ? 'text-emerald-400' : 'text-content-tertiary'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">

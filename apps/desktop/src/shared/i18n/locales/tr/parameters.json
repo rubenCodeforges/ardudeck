@@ -658,7 +658,9 @@
       "surfaces": "Yüzey kontrolünü çalıştır",
       "motors": "Motor testini çalıştır",
       "orientation": "Kart yönelimini kontrol et"
-    }
+    },
+    "fromLink": "Bu değerler bir bağlantıdan geliyor: {{source}}. Siz uygulayana kadar hiçbir şey yazılmaz.",
+    "fromLinkUnnamed": "Bu değerler bir bağlantıdan geliyor. Siz uygulayana kadar hiçbir şey yazılmaz."
   },
   "parametersView": {
     "addToFavourites": "Favorilere ekle",
@@ -1076,5 +1078,19 @@
       "written": "Yazıldı"
     },
     "needsRestart": "Filo parametrelerini kullanmak için ArduDeck'i bir kez yeniden başlat."
+  },
+  "paramLink": {
+    "waitingFrom": "{{source}} kaynaklı parametreler bekliyor ({{count}}). İncelemek için bir araç bağlayın.",
+    "waiting": "Bir bağlantıdan gelen parametreler bekliyor ({{count}}). İncelemek için bir araç bağlayın.",
+    "dismiss": "Kapat",
+    "note": "Kaynak: {{source}}",
+    "skipped": "Bağlantıdan sunulmayanlar: {{names}}",
+    "failed": "Bağlantı incelenemedi: {{reason}}",
+    "whyProtected": "korumalı",
+    "whyUnknown": "bu araçta yok",
+    "whyReadOnly": "salt okunur",
+    "whyArmed": "önce disarm edin",
+    "whyNotLoaded": "parametreler yüklenmedi",
+    "whyInvalid": "geçersiz"
   }
 }

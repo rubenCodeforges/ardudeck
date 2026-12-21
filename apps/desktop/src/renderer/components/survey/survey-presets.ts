@@ -27,7 +27,7 @@ export interface SurveyPreset {
   /** Partial config the preset writes. Fields it omits are left untouched. */
   config: Partial<Pick<
     SurveyConfig,
-    'pattern' | 'altitude' | 'speed' | 'frontOverlap' | 'sideOverlap' | 'overshoot' | 'altitudeReference' | 'groundPattern' | 'spiralDirection' | 'perimeterPasses' | 'crossGridAltitudeOffset' | 'corridorWidth' | 'corridorStrips' | 'corridorMode' | 'corridorSideOffset' | 'maxTurnAngle' | 'terrainFollow' | 'tieLineEvery' | 'cameraOffOutside'
+    'pattern' | 'altitude' | 'speed' | 'frontOverlap' | 'sideOverlap' | 'overshoot' | 'altitudeReference' | 'groundPattern' | 'spiralDirection' | 'perimeterPasses' | 'crossGridAltitudeOffset' | 'corridorWidth' | 'corridorStrips' | 'corridorMode' | 'corridorSideOffset' | 'maxTurnAngle' | 'turnLoopDistance' | 'turnLoopUseParams' | 'exitExtension' | 'terrainFollow' | 'tieLineEvery' | 'cameraOffOutside'
   >>;
   /**
    * When set, the preset replaces the active camera. Mower mode uses this to
@@ -234,6 +234,9 @@ export function captureCurrentAsPresetConfig(c: SurveyConfig): SurveyPreset['con
           corridorMode: c.corridorMode,
           corridorSideOffset: c.corridorSideOffset,
           maxTurnAngle: c.maxTurnAngle,
+          ...(c.turnLoopDistance !== undefined ? { turnLoopDistance: c.turnLoopDistance } : {}),
+          ...(c.exitExtension !== undefined ? { exitExtension: c.exitExtension } : {}),
+          ...(c.turnLoopUseParams ? { turnLoopUseParams: true } : {}),
         }
       : {}),
   };

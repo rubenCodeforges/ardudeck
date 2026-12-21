@@ -127,7 +127,7 @@
       "plane": "Flächenflugzeug",
       "planeDesc": "Starrflügler: Streifen erhalten Überlauf und Racetrack-Wenden an scharfen Knicken"
     },
-    "corridorOvershootHint": "Fliegt so weit über jedes Streifenende hinaus, bevor gewendet wird, damit die Wende außerhalb der kartierten Linie stattfindet. Abzweigungspunkte bleiben unverändert. Legt auch die Größe der Wende-Wegpunkte unten fest.",
+    "corridorOvershootHint": "Fliegt so weit über jedes Streifenende hinaus, bevor gewendet wird, damit die Wende außerhalb der kartierten Linie stattfindet. Abzweigungspunkte bleiben unverändert. Mit Anlauf kommt vor der ersten Linie kein Überlauf hinzu, und die letzte Linie endet mit dem Auslauf.",
     "corridorWidthM": "Korridorbreite (m)",
     "crosshatchOffsetHint": "Der rechtwinklige Durchgang fliegt auf {{altitude}} (+{{offset}}%) für bessere Photogrammetrie.",
     "crosshatchSameAlt": "Beide Durchgänge auf gleicher Höhe. Erhöhen Sie den Wert, um den zweiten Durchgang höher zu fliegen.",
@@ -296,7 +296,13 @@
     "tieLinesOff": "Aus. Magnetometer-Vermessungen setzen meist alle 5 bis 10 Linien eine.",
     "surveyNamePrefix": "Vermessung",
     "sectionWord": "Abschnitt",
-    "flightWord": "Flug"
+    "flightWord": "Flug",
+    "exitExtension": "Auslauf",
+    "exitExtensionHint": "Wie weit das Flugzeug nach der letzten Linie geradeaus weiterfliegt. 0 beendet die Vermessung auf der Linie.",
+    "turnLoopDistance": "Schleifenlänge",
+    "turnLoopUseParams": "P2 & P3 statt gezeichnetem Racetrack",
+    "turnLoopUseParamsHint": "Der Knick erhält die Schleifenlänge als Vorbeiflugdistanz (P3), der nächste Wegpunkt als Akzeptanzradius (P2). Das Flugzeug fliegt über den Knick hinaus und dreht früher ein. Nur ArduPlane, höchstens {{max}} m.",
+    "turnLoopDistanceHint": "Wie weit jede Wendeschleife über eine scharfe Kurve hinausläuft, bevor das Flugzeug zurückdreht."
   },
   "surveyMapOverlay": {
     "clickToAddControlPoint": "Klicken, um einen Kontrollpunkt hinzuzufügen",

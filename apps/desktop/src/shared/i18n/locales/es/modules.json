@@ -127,7 +127,8 @@
     "needsThreePoints": "Una geovalla necesita al menos tres puntos",
     "agentName": "Agente de IA",
     "agentArmed": "El vehículo está armado. Los planes solo se pueden proponer con el vehículo desarmado.",
-    "lineSensor": "Sensor de línea"
+    "lineSensor": "Sensor de línea",
+    "nothingToChange": "Nada que cambiar"
   },
   "moduleProposalDialog": {
     "addToMission": "Añadir a la misión",
@@ -158,7 +159,12 @@
     "surveyPlan": "{{count}} waypoints, {{lines}} líneas, unos {{minutes}} min de vuelo de survey",
     "surveyNote": "ArduDeck planifica las líneas de vuelo. Puedes ajustarlas en el panel de survey. No se envía nada a la aeronave hasta que subas la misión.",
     "areaHa": "{{value}} ha",
-    "areaM2": "{{value}} m²"
+    "areaM2": "{{value}} m²",
+    "asksToChangeWorkspace": "{{from}} sugiere un cambio en ArduDeck",
+    "workspace_apply": "Aplicar",
+    "workspace_save": "Guardar",
+    "workspace_delete": "Eliminar",
+    "workspaceNote": "Solo cambia ArduDeck. No se envía nada al vehículo."
   },
   "production": {
     "notConnected": "Conecta primero un vehículo",
@@ -185,5 +191,81 @@
   "moduleDrawer": {
     "open": "Abrir {{title}}",
     "resize": "Arrastra para redimensionar"
+  },
+  "workspaceProposal": {
+    "show": "Mostrar",
+    "hide": "Ocultar",
+    "variant": "Variante {{v}}",
+    "size": "Tamaño {{v}}",
+    "opacity": "Opacidad {{v}}",
+    "opacityGlobal": "La opacidad sigue el ajuste global",
+    "position": "Posición {{ay}} {{ax}}",
+    "instrumentsTitle": "Instrumentos",
+    "replacesSaved": "Sustituye el diseño guardado",
+    "saveTitle": "Guardar diseño \"{{name}}\"",
+    "saveAndApplyTitle": "Guardar y cambiar a \"{{name}}\"",
+    "applyTitle": "Cambiar al diseño \"{{name}}\"",
+    "deleteTitle": "Eliminar diseño \"{{name}}\"",
+    "deleted": "Eliminado",
+    "hold": "mantener para enviar",
+    "created": "Nuevo",
+    "actionsTitle": "Botones de acción",
+    "momentary": "momentáneo",
+    "undock": "Desacoplar al mapa",
+    "dockWith": "Acoplar con {{name}}",
+    "startAt": "empieza en {{p}}"
+  },
+  "cargoSuggestion": {
+    "eyebrow": "Disponible en Hangar",
+    "dismiss": "Descartar",
+    "install": "Instalar Cargo",
+    "retry": "Reintentar",
+    "installedOpen": "Instalado · Abrir Cargo Bay",
+    "installFailed": "Error al instalar. También puedes instalarlo desde Cargo Bay.",
+    "dontSuggest": "No sugerir Cargos",
+    "dontSuggestDesc": "Silencia las sugerencias únicas de Cargos públicos del Hangar (nunca en vuelo ni armado)",
+    "resetDismissed": "Restablecer sugerencias descartadas ({{count}})",
+    "triggers": {
+      "boatFrame": {
+        "title": "Cargo Sonar",
+        "blurb": "Ecograma en vivo para embarcaciones desde una ecosonda Blue Robotics Ping o KOGGER 2D por BlueOS, UDP o USB serie, con trazas de profundidad en el mapa y exportacion CSV."
+      },
+      "chinaMap": {
+        "title": "Cargo Mapas Tianditu",
+        "blurb": "Imagenes satelitales, calles y terreno de Tianditu con etiquetas para China continental donde no cargan Google ni OSM."
+      },
+      "weatherBriefing": {
+        "title": "Informe Meteorologico Prevuelo",
+        "blurb": "Pronostico GO/CAUTION/NO-GO con rosa de vientos, indice geomagnetico Kp de la NOAA y Modelo Magnetico Mundial sin conexion."
+      },
+      "gridCoords": {
+        "title": "Cargo Coordenadas MGRS",
+        "blurb": "Muestra, introduce y comparte posiciones en MGRS y UTM en todo ArduDeck con cuadricula rotulada y salto a referencia."
+      },
+      "luaScripts": {
+        "title": "Editor Grafico Lua",
+        "blurb": "Crea scripts Lua de ArduPilot conectando bloques de telemetria, parametros, RC y temporizadores, y copialos directo al FC."
+      },
+      "secondMission": {
+        "title": "Cargo Biblioteca de Misiones",
+        "blurb": "Organiza planes de mision guardados con vistas previas de mapa, grupos de levantamiento intactos, logs adjuntos y recarga en un clic."
+      },
+      "secondVehicle": {
+        "title": "Cargo Fleet Vault",
+        "blurb": "Instantaneas versionadas de parametros y misiones entre vehiculos con historial, comparacion, restauracion y sincronizacion opcional."
+      },
+      "geofenceDrawn": {
+        "title": "Cargo Volumenes Operacionales",
+        "blurb": "Calcula geografia de vuelo, volumen de contingencia y zona de riesgo terrestre con alertas 3D y exportacion KML."
+      },
+      "logAnalyzer": {
+        "title": "Cargo Claude Advisor",
+        "blurb": "Asesor de IA de solo lectura con tu propia clave API: responde sobre telemetria y parametros y redacta informes de salud de logs."
+      },
+      "uavDevCan": {
+        "title": "Cargo Hardware UAV-DEV",
+        "blurb": "Nombres oficiales de productos, enlaces a documentacion y tarjeta dedicada de ajustes LED de estado DroneCAN para hardware UAV-DEV."
+      }
+    }
   }
 }

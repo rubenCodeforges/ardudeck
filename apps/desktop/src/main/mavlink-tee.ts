@@ -27,6 +27,7 @@
  * so both see all responses - same behavior as mavlink-router fan-out).
  */
 import dgram from 'dgram';
+import { requestedChunks, type GuideSnapshot } from './link-guides.js';
 import {
   serializeV2,
   serializeHeartbeat,
@@ -69,9 +70,12 @@ export interface TeeStatus {
 
 // Wire protocol, shared with the mobile app. Client: "ADPAIR1 <token> <name>" (QR) or "ADPAIR1 REQ <name>" (beacon).
 // Desktop: "OK ro|rw", "PENDING", "TOKEN <token>", "DENIED", "KICKED", "BYE", each prefixed "ADPAIR1 ".
+// Markers: desktop "GUIDES <rev>", client "GGET <rev> [i,j]", desktop "GDATA <rev> <i> <n> <bytes>" (gzip JSON, see link-guides.ts).
 const PAIR_MAGIC = 'ADPAIR1 ';
 const PAIR_NAME_MAX = 40;
 
+const GUIDE_BURST = 16;
+const GUIDE_BURST_GAP_MS = 10;
 const MAX_LEARNED = 8;
 const MAX_PENDING = 8;
 const PENDING_TTL_MS = 10_000;
@@ -154,6 +158,7 @@ class MavlinkTee {
   private pending = new Map<string, TeeJoinRequest>();
   private changeListener: (() => void) | null = null;
   private injector: ((data: Uint8Array) => void) | null = null;
+  private guides: GuideSnapshot | null = null;
   private forwardedBytes = 0;
   private injectedBytes = 0;
   private lastError: string | null = null;
@@ -260,6 +265,13 @@ class MavlinkTee {
 
   private handleHello(body: string, key: string, ep: TeeEndpoint, now: number): void {
     if (!this.pairToken) return;
+    if (body.startsWith('GGET ')) {
+      const paired = this.learned.get(key);
+      if (!paired) return;
+      paired.lastSeen = now;
+      this.sendGuides(ep, body.slice(5));
+      return;
+    }
     if (body.startsWith('REQ ')) {
       this.handleJoinRequest(body.slice(4).trim().slice(0, PAIR_NAME_MAX), key, ep, now);
       return;
@@ -339,6 +351,37 @@ class MavlinkTee {
     this.sendNotice(ep, `OK ${this.allowCommands ? 'rw' : 'ro'}`);
   }
 
+  /** Survives start/stop, so a phone that pairs later still gets the markers. */
+  setGuides(snapshot: GuideSnapshot): void {
+    if (this.guides?.rev === snapshot.rev) return;
+    this.guides = snapshot;
+    this.announceGuides();
+  }
+
+  private announceGuides(): void {
+    if (!this.pairToken || !this.guides) return;
+    for (const ep of this.learned.values()) this.sendNotice(ep, `GUIDES ${this.guides.rev}`);
+  }
+
+  /** In small bursts: a large list sent at once overruns the phone's receive buffer. */
+  private sendGuides(ep: TeeEndpoint, request: string): void {
+    const snapshot = this.guides;
+    const wanted = snapshot && requestedChunks(request, snapshot);
+    if (!snapshot || !wanted) return;
+    const burst = (from: number): void => {
+      const socket = this.socket;
+      if (!socket || this.guides !== snapshot) return;
+      for (const i of wanted.slice(from, from + GUIDE_BURST)) {
+        const head = Buffer.from(`${PAIR_MAGIC}GDATA ${snapshot.rev} ${i} ${snapshot.chunks.length} `, 'latin1');
+        socket.send(Buffer.concat([head, snapshot.chunks[i]!]), ep.port, ep.host, (err) => {
+          if (err) this.lastError = err.message;
+        });
+      }
+      if (from + GUIDE_BURST < wanted.length) setTimeout(() => burst(from + GUIDE_BURST), GUIDE_BURST_GAP_MS);
+    };
+    burst(0);
+  }
+
   /** Toggle co-pilot commands at runtime; every paired phone is told at once. */
   setAllowCommands(allow: boolean): TeeStatus {
     this.allowCommands = allow;
@@ -401,6 +444,7 @@ class MavlinkTee {
     this.expireLearned();
     for (const ep of this.endpoints) this.sendHeartbeatTo(ep);
     for (const ep of this.learned.values()) this.sendHeartbeatTo(ep);
+    this.announceGuides();
   }
 
   /** Called with every raw inbound vehicle chunk; no-op unless running. */

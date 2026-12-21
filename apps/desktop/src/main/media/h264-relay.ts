@@ -76,3 +76,16 @@ export function buildH264RelayArgs(
     publishUrl,
   ];
 }
+
+/** Re-encode a recording with lost frames. The software decoder patches over them; the original times are kept. */
+export function buildRepairArgs(input: string, output: string, encoder: string): string[] {
+  const quality = encoder === 'libx264'
+    ? ['-preset', 'veryfast', '-crf', '18']
+    : encoder === 'h264_videotoolbox' ? ['-q:v', '65', '-allow_sw', '1'] : ['-b:v', '12M'];
+  return [
+    '-y', '-err_detect', 'ignore_err', '-i', input,
+    '-map', '0:v:0', '-map', '0:a?', '-c:a', 'copy',
+    '-c:v', encoder, ...quality, '-pix_fmt', 'yuv420p', '-vsync', 'vfr',
+    '-movflags', '+faststart', '-f', 'mp4', output,
+  ];
+}

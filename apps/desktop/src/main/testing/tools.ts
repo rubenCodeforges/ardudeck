@@ -13,6 +13,8 @@ let mainWindow: BrowserWindow | null = null;
 
 export function setMainWindow(win: BrowserWindow): void {
   mainWindow = win;
+  // Keep painting while the window is covered, or screenshots return stale frames.
+  win.webContents.setBackgroundThrottling(false);
 }
 
 async function callRenderer(channel: string, params: any = {}, timeoutMs = 30000): Promise<any> {
@@ -50,28 +52,47 @@ async function callRenderer(channel: string, params: any = {}, timeoutMs = 30000
 
 // --- Tool implementations ---
 
-export async function screenshot(params?: { region?: { x: number; y: number; width: number; height: number } }): Promise<string> {
+export async function screenshot(params?: {
+  region?: { x: number; y: number; width: number; height: number };
+  maxWidth?: number;
+  format?: 'jpeg' | 'png';
+  viewport?: { width: number; height: number };
+}): Promise<string> {
   if (!mainWindow || mainWindow.isDestroyed()) throw new Error('Main window not available');
+
+  if (params?.viewport) {
+    if (mainWindow.isMaximized()) mainWindow.unmaximize();
+    mainWindow.setContentSize(params.viewport.width, params.viewport.height);
+    await new Promise((r) => setTimeout(r, 600));
+  }
 
   const rect = params?.region
     ? { x: params.region.x, y: params.region.y, width: params.region.width, height: params.region.height }
     : undefined;
 
-  let image = await mainWindow.webContents.capturePage(rect);
+  // A covered window paints nothing, so the first capture is stale: wake it, let it repaint, capture again.
+  const wc = mainWindow.webContents;
+  await wc.capturePage(rect);
+  wc.invalidate();
+  await new Promise((r) => setTimeout(r, 400));
+  let image = await wc.capturePage(rect);
 
-  // Resize to max 1024px wide (Retina displays produce 2-4x pixels)
+  // Default stays small for agents reading the image; maxWidth 0 keeps full Retina resolution.
+  const maxWidth = params?.maxWidth ?? 1024;
   const size = image.getSize();
-  if (size.width > 1024) {
-    const scale = 1024 / size.width;
+  if (maxWidth > 0 && size.width > maxWidth) {
+    const scale = maxWidth / size.width;
     image = image.resize({
       width: Math.round(size.width * scale),
       height: Math.round(size.height * scale),
+      quality: 'best',
     });
   }
 
-  // Save to file, return path — no base64 over the wire
-  const filePath = join(SCREENSHOT_DIR, `screenshot-${Date.now()}.jpg`);
-  writeFileSync(filePath, image.toJPEG(80));
+  // Save to file and return the path: no base64 over the wire
+  const png = params?.format === 'png';
+  const filePath = join(SCREENSHOT_DIR, `screenshot-${Date.now()}.${png ? 'png' : 'jpg'}`);
+  writeFileSync(filePath, png ? image.toPNG() : image.toJPEG(80));
   return filePath;
 }
 
@@ -162,4 +183,41 @@ export async function sitlStartTool(params: unknown): Promise<any> {
 
 export async function sitlStopTool(): Promise<any> {
   return callRenderer(TESTING_CHANNELS.SITL_STOP, {}, 30000);
+}
+
+// --- Onboard flight logs (no save dialog) ------------------------------------
+
+const TEST_LOG_DIR = join(homedir(), '.ardudeck', 'test-logs');
+
+export async function fcLogListTool(): Promise<any> {
+  const bridge = (await import('./log-bridge.js')).getFcLogBridge();
+  if (!bridge) throw new Error('Log download is not ready yet');
+  return bridge.list();
+}
+
+export async function fcLogDownloadTool(params: { logId?: number }): Promise<any> {
+  const bridge = (await import('./log-bridge.js')).getFcLogBridge();
+  if (!bridge) throw new Error('Log download is not ready yet');
+  const logs = await bridge.list();
+  if (logs.length === 0) throw new Error('The vehicle has no logs');
+  const entry = params.logId != null
+    ? logs.find((l) => l.id === params.logId)
+    : logs.reduce((a, b) => (b.id > a.id ? b : a));
+  if (!entry) throw new Error(`No log ${params.logId}; available: ${logs.map((l) => l.id).join(', ')}`);
+  const started = Date.now();
+  const { data, source } = await bridge.download(entry.id, entry.size);
+  const ms = Date.now() - started;
+  if (!data) throw new Error(`Download of log ${entry.id} failed after ${ms} ms`);
+  mkdirSync(TEST_LOG_DIR, { recursive: true });
+  const path = join(TEST_LOG_DIR, `log_${entry.id}_${started}.bin`);
+  writeFileSync(path, data);
+  return {
+    logId: entry.id,
+    bytes: data.length,
+    expectedBytes: entry.size,
+    ms,
+    kbPerSec: Math.round(data.length / 1024 / Math.max(0.001, ms / 1000)),
+    source,
+    path,
+  };
 }

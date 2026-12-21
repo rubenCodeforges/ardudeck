@@ -118,7 +118,10 @@
     "success": "Firmware yüklendi ve doğrulandı",
     "verified": "Doğrulandı",
     "writeComplete": "Yazma tamamlandı",
-    "writing": "Yazılıyor: %{{percent}}"
+    "writing": "Yazılıyor: %{{percent}}",
+    "portInUse": "{{port}} şu anda {{program}} tarafından kullanılıyor. Kapatıp tekrar dene.",
+    "starting": "Yazma aracı başlatılıyor, 20 saniye sürebilir",
+    "toolDownloadFailed": "Yazma aracı indirilemedi. İnternet bağlantısını kontrol edip yeniden dene."
   },
   "fileFilters": {
     "allFiles": "Tüm Dosyalar",
@@ -128,7 +131,6 @@
     "ardudeckMission": "ArduDeck Görevi",
     "ardudeckSurvey": "ArduDeck Haritalama",
     "boundaryFiles": "Sınır Dosyaları",
-    "deckReport": "DeckReport Dosyaları",
     "evidencePack": "Kanıt Paketi (JSON)",
     "fenceFiles": "Fence Dosyaları",
     "firmwareFiles": "Firmware Dosyaları",
@@ -151,7 +153,8 @@
     "zipArchive": "Zip Arşivi",
     "qgcParameterFiles": "QGroundControl parametre dosyaları",
     "allParameterFiles": "Parametre dosyaları (.param, .params)",
-    "guideFiles": "İşaretçiler ve Kılavuzlar"
+    "guideFiles": "İşaretçiler ve Kılavuzlar",
+    "json": "JSON Dosyaları"
   },
   "firmwareDownloader": {
     "aborted": "İndirme iptal edildi",
@@ -252,8 +255,6 @@
     "noSigningKeySetPassphrase": "Yapılandırılmış imzalama anahtarı yok. Önce bir parola belirle.",
     "notConnected": "Bağlı değil",
     "notConnectedFc": "Bir uçuş kontrolcüsüne bağlı değil",
-    "notConnectedMavlink": "MAVLink kartına bağlı değil",
-    "notConnectedMsp": "MSP kartına bağlı değil",
     "notConnectedToFc": "Uçuş kontrolcüsüne bağlı değil",
     "notEdgetxCard": "Bağlı bir EdgeTX SD kartı değil",
     "notMissionDocument": "Bir görev belgesi değil",
@@ -266,16 +267,7 @@
     "portInUse": "Bu port etkin bağlantı tarafından kullanılıyor. Önce bağlantıyı kes.",
     "portRequired": "Seri bağlantı için port gerekli",
     "rebootingFc": "Uçuş kontrolcüsü yeniden başlatılıyor",
-    "reportCollectingDiff": "Tüm diff toplanıyor...",
-    "reportCollectingDump": "Tüm dump toplanıyor...",
-    "reportCollectingLogs": "Günlükler toplanıyor...",
-    "reportCollectingMavlink": "MAVLink tanılamaları toplanıyor...",
-    "reportCollectingStatus": "Durum toplanıyor...",
-    "reportEncrypting": "Rapor şifreleniyor...",
-    "reportEnteringCli": "CLI moduna giriliyor...",
-    "reportExitingCli": "CLI modundan çıkılıyor (kart yeniden başlayacak)...",
     "restartingSitlApply": "Değişiklikleri uygulamak için SITL yeniden başlatılıyor",
-    "saveBugReportTitle": "Hata Raporunu Kaydet",
     "saveCanceled": "Kaydetme iptal edildi",
     "saveFailed": "Kaydetme başarısız",
     "saveFenceTitle": "Fence Kaydet",
@@ -348,7 +340,9 @@
     "uploadStalled": "Yükleme zaman aşımı: uçuş kontrolcüsü öğe istemeyi bıraktı",
     "auxUploadUnconfirmed": "Yükleme doğrulanmadı: araç tüm öğeleri aldı ama onay kayboldu. Uçmadan önce indirip kontrol et.",
     "auxUploadDiffers": "Yükleme doğrulanmadı: araçtaki içerik gönderilenden farklı ({{items}}. öğe). Uçmadan önce yeniden yükle.",
-    "clearUnconfirmed": "Silme doğrulanmadı: araç yanıt vermedi. Uçmadan önce indirip kontrol et."
+    "clearUnconfirmed": "Silme doğrulanmadı: araç yanıt vermedi. Uçmadan önce indirip kontrol et.",
+    "exportLogTitle": "Günlüğü Dışa Aktar",
+    "joystickOwnsSticks": "Kontrol joystickte. Önce Giriş sayfasında bırak."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Geçersiz anahtar biçimi",
@@ -446,6 +440,7 @@
     "waitingVehicleStart": "Aracın kalibre etmeye başlaması bekleniyor..."
   },
   "media": {
+    "repairFailed": "Bu kayıt onarılamadı. Orijinali değişmedi.",
     "downloadFailed": "İndirme başarısız",
     "engineNotInstalled": "Video motoru kurulu değil",
     "engineNotInstalledDetail": "Video motoru kurulu değil. İndirmek için Install'a tıkla (~95MB, tek seferlik).",

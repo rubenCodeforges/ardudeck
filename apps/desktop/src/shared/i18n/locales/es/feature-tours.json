@@ -270,6 +270,141 @@
         "title": "Cambia sin desconectar",
         "body": "Enfoca otro vehículo cuando quieras. Los demás siguen conectados y transmitiendo en segundo plano."
       }
+    },
+    "sitlEnvironment": {
+      "title": "Clima y batería para SITL",
+      "blurb": "Viento, turbulencia y batería cambian en vivo con la física que use tu SITL.",
+      "physics": {
+        "title": "Qué física se ejecuta",
+        "body": "El panel sigue la simulación activa: la <b>física de ArduPilot</b> usa los parámetros SIM_WIND y SIM_BATT, la <b>física de ArduDeck</b> recibe comandos en vivo. Se ocultan los controles sin efecto."
+      },
+      "windDial": {
+        "title": "Arrastra de dónde viene el viento",
+        "body": "Arrastra por el anillo para fijar la dirección. El chevrón es tu rumbo, así el viento cruzado se lee al instante; Beaufort y viento cruzado aparecen debajo."
+      },
+      "presets": {
+        "title": "Clima con un toque",
+        "body": "Calma, Brisa, Racheado y Tormenta fijan velocidad y turbulencia juntas. Cualquier otra mezcla aparece como Personalizado."
+      },
+      "readback": {
+        "title": "Comprueba el efecto",
+        "body": "Es el viento que la controladora estima con su propio vuelo, para ver que el ajuste llegó al vehículo."
+      },
+      "battery": {
+        "title": "Batería bajo carga",
+        "body": "Voltaje en vivo con caída, voltaje por celda, consumo y tiempo restante. El control fija el voltaje de batería llena (o lo fija en la física de ArduDeck)."
+      }
+    },
+    "visionTerrain": {
+      "title": "Aviso de terreno en Vision",
+      "blurb": "Vision mira por delante en tu trayectoria y avisa antes de llegar a terreno elevado.",
+      "alerts": {
+        "title": "TERRAIN AHEAD y PULL UP",
+        "body": "Vision proyecta tu trayectoria 30 segundos por delante sobre el terreno. <b>TERRAIN AHEAD</b> (ámbar) indica que te acercas al suelo; <b>PULL UP</b> (rojo, parpadeante) indica impacto en 15 segundos.",
+        "body2": "El terreno a tu altura o por encima se tiñe de rojo. Los modos de aterrizaje y el vuelo estacionario no avisan."
+      }
+    },
+    "markerCard": {
+      "title": "Colores de marcador y ROI",
+      "blurb": "Colorea un marcador y orienta el vehículo hacia él.",
+      "colors": {
+        "title": "Elige un color",
+        "body": "Elige un color de la fila o <b>+</b> para cualquier color."
+      },
+      "actions": {
+        "title": "Volar, zoom, ROI",
+        "body": "<b>Volar aquí</b> envía el vehículo. Las acciones de cargos como <b>Set ROI</b> aparecen aquí; el ROI activo se ve en la tarjeta y en el mapa."
+      }
+    },
+    "vehicleLines": {
+      "blurb": "Las líneas del vehículo muestran hacia dónde apunta, hacia dónde se mueve realmente y hacia dónde dirige el piloto automático. Elige cuáles ves y qué largo tienen.",
+      "chip": {
+        "body": "<b>Inteligente</b> dibuja una línea de movimiento que se curva con el giro, una cuña de deriva cuando el viento te empuja de lado y una línea discontinua al siguiente waypoint con tiempo y distancia. <b>MP clásico</b> dibuja las cuatro líneas de Mission Planner. Cada línea puede ser <b>Corta</b>, <b>30 s</b> o llegar al <b>Borde</b> del mapa.",
+        "title": "Elige tus líneas"
+      },
+      "title": "Líneas del vehículo",
+      "vehicle": {
+        "body": "Los mismos interruptores se abren desde el propio vehículo y al final de <b>Capas</b>. En una flota, elige <b>Líneas del vehículo</b> al final del menú del vehículo.",
+        "title": "Clic derecho en el vehículo"
+      }
+    },
+    "actionsInstrument": {
+      "title": "Botones de acción en el mapa",
+      "blurb": "Pinza, luces, compuertas y liberación de carga como botones en el mapa.",
+      "use": {
+        "title": "Tu carga con un clic",
+        "body": "Cada botón controla un servo, relé, canal RC, modo de vuelo o comando MAVLink que configures: toca para cambiar, mantén para todo lo que no se puede deshacer. La luz y la posición resaltada muestran lo que alcanzó el vehículo.",
+        "body2": "Pasa el cursor por el instrumento y pulsa su engranaje para elegir un estilo: tarjeta, barra, teclas redondas, interruptores, simple y simple compacto. En sus ajustes están los botones y sus canales."
+      }
+    },
+    "firmwareFlash": {
+      "title": "Nuevo Flasheo de Firmware",
+      "blurb": "Tres pasos claros a la izquierda, resumen de destino y progreso de 5 etapas a la derecha.",
+      "hardware": {
+        "title": "01 Hardware y autodeteccion USB",
+        "body": "Busca tu controladora o pulsa <b>Autodetectar</b> por USB. Los avisos de conexion solo se muestran para placas USB/serie reales, nunca para SITL."
+      },
+      "source": {
+        "title": "02 Fuente de firmware y vehiculo",
+        "body": "Elige ArduPilot, PX4, Betaflight, iNav o archivo local y luego tu tipo de vehiculo. Activa <b>Avanzado</b> arriba para versiones Beta/Dev y Custom Build."
+      },
+      "target": {
+        "title": "Destino y registro en vivo",
+        "body": "Revisa la placa y version exactas, sigue las <b>5 etapas</b> (Descarga, Bootloader, Borrado, Escritura, Verificacion) y consulta el <b>Registro de flasheo</b>."
+      }
+    },
+    "customFirmwareBuilder": {
+      "title": "Constructor de Firmware Personalizado (Experimental)",
+      "blurb": "Compila firmware ArduPilot a medida directamente desde ArduDeck.",
+      "experimental": {
+        "title": "Experimental, impulsado por ArduPilot",
+        "body": "Esta funcion es <b>Experimental</b> y compila en los servidores oficiales de <b>ArduPilot Custom Firmware Builder</b> (<code>custom.ardupilot.org</code>)."
+      },
+      "presets": {
+        "title": "Presets inteligentes y avisos de seguridad",
+        "body": "Usa presets como <b>1 MB / Minimo</b>, guarda los tuyos o compartelos en JSON. Si tu vehiculo usa una funcion que desmarcaste (como scripts Lua o QuadPlane), veras un aviso inmediato."
+      },
+      "features": {
+        "title": "Busca funciones y sigue la compilacion",
+        "body": "Filtra cientos de funciones por categoria; las dependencias se ajustan solas. Pulsa <b>Compilar firmware</b> para ver el log en vivo, la memoria flash libre y flashear el <code>.apj</code>."
+      }
+    },
+    "fighterHudAdditions": {
+      "title": "Capas tacticas de SVT y HUD Caza",
+      "blurb": "Indicadores de energia, caja objetivo de waypoint, tunel 3D, cajas de trafico y geocerca 3D con base y senda de planeo.",
+      "toggles": {
+        "title": "Interruptores por capa tactica",
+        "body": "Activa cada elemento por separado: <b>Indicadores de energia</b>, <b>Caja objetivo de waypoint</b> (distancia y ETE), <b>Tunel 3D</b>, <b>Cajas de trafico</b> (ADS-B y enjambre) y <b>Geocerca 3D, base y senda de planeo</b>.",
+        "body2": "Todas las capas 3D se alinean automaticamente con el terreno de Vision Sintetica."
+      },
+      "presets": {
+        "title": "Presets Limpio vs Caza",
+        "body": "Alterna con un clic entre <b>Limpio</b> (capas tacticas desactivadas) y <b>Caza</b> (todas activadas), o guarda tus propios presets abajo."
+      }
+    },
+    "radioHudAndroid": {
+      "title": "También emisoras Android",
+      "blurb": "¿Usas una emisora Android o un dispositivo portátil? Cambia la página de radio a Android para tener ArduDeck Mobile en ella.",
+      "os": {
+        "title": "EdgeTX o Android",
+        "body": "Las emisoras <b>EdgeTX</b> reciben el widget de ArduDeck diseñado aquí. Las emisoras y portátiles <b>Android</b> ejecutan en su lugar la app completa ArduDeck Mobile: elige Android para ver la descarga y los pasos de configuración."
+      }
+    },
+    "visionSticks": {
+      "title": "Vuela desde Vision",
+      "blurb": "Muestra los sticks en pantalla sobre la vista Vision y vuela con RC override mientras ves la escena.",
+      "toggle": {
+        "title": "Sticks en pantalla",
+        "body": "El icono de <b>gamepad</b> muestra los sticks sobre Vision, en Synthetic, Live y ventana separada. Activa <b>Control</b> en los sticks para volar; ocúltalos y el vehículo vuelve a su propia emisora."
+      }
+    },
+    "mapGuidesDraw": {
+      "title": "Dibujar guías en vuelo",
+      "blurb": "Dibuja líneas, áreas y pistas directamente en el mapa de vuelo y míralas en Vision.",
+      "draw": {
+        "title": "Dibujar una guía",
+        "body": "Abre la flecha junto a <b>Marcar</b> y elige <b>Línea</b>, <b>Área</b> o <b>Pista</b>. Las guías van a la misma lista que en la planificación. Para verlas en Vision, activa <b>Mostrar guías sobre el terreno</b> en los instrumentos del HUD: una pista aparece como una franja con la aproximación prolongada."
+      }
     }
   }
 }
