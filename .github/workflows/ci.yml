@@ -29,6 +29,9 @@ jobs:
         run: pnpm lint
 
       - name: Typecheck
+        # The desktop project runs past Node's default ~2 GB heap now and dies out of memory at random
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: pnpm --filter @ardudeck/desktop typecheck
 
   test:
