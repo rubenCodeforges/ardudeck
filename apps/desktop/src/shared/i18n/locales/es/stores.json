@@ -242,7 +242,8 @@
     "linkLost": "Enlace con el vehículo perdido: se liberó el control por joystick",
     "needsMavlink": "Requiere un vehículo MAVLink conectado",
     "noBridge": "No hay puente RC de SITL en esta ventana: los fotogramas no van a ninguna parte",
-    "overrideRejected": "El enlace rechazó el override"
+    "overrideRejected": "El enlace rechazó el override",
+    "takenElsewhere": "Los sticks en pantalla se tomaron en otra ventana de ArduDeck, así que esta los soltó."
   },
   "px4SitlStore": {
     "disconnecting": "Desconectando del SITL detenido.",

@@ -26,6 +26,16 @@ export default [
     },
   },
   {
+    // Preserve the seven vendored WHD headers verbatim. Only their documented
+    // ts-nocheck comments qualify. The index.ts wrapper follows the normal rules.
+    files: ['apps/desktop/src/main/doom/whd/{adpcm,extra_patches,huffman,mus,names,wad,whd_gen}.ts'],
+    rules: {
+      '@typescript-eslint/ban-ts-comment': ['error', {
+        'ts-nocheck': { descriptionFormat: '^: vendored from esp32-doom tools/whd,' },
+      }],
+    },
+  },
+  {
     ignores: ['**/dist/**', '**/out/**', '**/release/**', '**/node_modules/**', 'inav-configurator/**', 'betaflight-configurator/**', 'MissionPlanner-ref/**'],
   },
 ];

@@ -14,18 +14,19 @@
 
 import { ui } from '../ui/ui-hooks';
 import { useEffect, useMemo, useState } from 'react';
-import { SvtImageryPicker, SvtBuildingsPicker } from './svt/SvtImageryPicker';
-import { Camera, Circle, Film, Layers, RotateCw, SlidersHorizontal } from 'lucide-react';
+import { SvtImageryPicker, SvtBuildingsPicker, Svt3dTilesPicker } from './svt/SvtImageryPicker';
+import { ArrowLeftRight, Camera, Circle, Columns2, Film, Layers, LayoutGrid, PictureInPicture2, RotateCw, SlidersHorizontal, Square } from 'lucide-react';
 import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
 import { useFleetVehicles, type FleetVehicle } from '../../hooks/useFleet';
-import { useCameraStore } from '../../stores/camera-store';
-import type { OsdLayers, CameraRenderMode } from '../../../shared/camera-types';
+import { secondaryFeedId, useCameraStore } from '../../stores/camera-store';
+import type { OsdLayers, CameraRenderMode, CameraFeedLayout, CameraSourceConfig } from '../../../shared/camera-types';
 import { CameraView } from './CameraView';
 import { SyntheticVisionView } from './SyntheticVisionView';
 import { CameraSourceMenu } from './CameraSourceMenu';
 import { CameraSettingsDialog } from './settings/CameraSettingsDialog';
 import { GimbalPad } from './GimbalPad';
 import { VisionStreamControl } from './VisionStream';
+import { VisionSticksToggle } from './VisionSticks';
 import { CameraSourceSwitch } from './CameraSourceSwitch';
 import { VideoLinkBanner } from './VideoLinkBanner';
 import { describePeers } from './webrtc-diag';
@@ -133,6 +134,7 @@ export function CameraPanel() {
   };
 
   const liveSourceId = targetKey ? store.selectedByVehicle[targetKey] : undefined;
+  const secondId = targetKey ? secondaryFeedId(store, targetKey) : null;
   const liveSource = liveSourceId ? store.sources[liveSourceId] : undefined;
   const settingsSource = settingsSourceId ? store.sources[settingsSourceId] : undefined;
 
@@ -174,6 +176,7 @@ export function CameraPanel() {
         </div>
 
         {renderMode === 'live' && viewMode === 'follow' && targetKey && <CameraSourceSwitch vehicleKey={targetKey} />}
+        {renderMode === 'live' && viewMode === 'follow' && secondId && <FeedLayoutSwitch />}
 
         {/* Follow / Grid toggle */}
         {fleet.length > 1 && (
@@ -254,6 +257,7 @@ export function CameraPanel() {
         </button>
 
         {renderMode === 'synthetic' && <VisionStreamControl />}
+        <VisionSticksToggle className={ICON_BTN} />
 
         {/* What is drawn over the feed */}
         <div className="relative flex items-center">
@@ -268,7 +272,7 @@ export function CameraPanel() {
           {showOsdMenu && (
             <>
               <div className="fixed inset-0 z-30" onClick={() => setShowOsdMenu(false)} />
-              <div className="absolute right-0 top-7 z-40 w-52 rounded-lg border border-default bg-surface-solid p-1.5 shadow-xl">
+              <div className="absolute right-0 top-7 z-40 w-60 max-h-[min(520px,calc(100vh-180px))] overflow-y-auto overscroll-contain rounded-lg border border-default bg-surface-solid p-1.5 shadow-xl">
                 <div className="px-1.5 pb-1 text-[10px] uppercase tracking-wide text-content-tertiary">{t('camera:panel.osdLayers')}</div>
                 {(Object.keys(OSD_LABEL_KEYS) as (keyof OsdLayers)[]).map((k) => (
                   <label key={k} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[11px] text-content hover:bg-surface-raised">
@@ -294,7 +298,8 @@ export function CameraPanel() {
 
                 {renderMode === 'synthetic' && (
                   <div className="mt-1 border-t border-subtle pt-1">
-                    <label className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[11px] text-content hover:bg-surface-raised">
+                    <Svt3dTilesPicker onOpenSettings={() => setShowOsdMenu(false)} />
+                    <label className={`flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[11px] text-content hover:bg-surface-raised ${store.svt3dTilesMode === 'google' ? 'pointer-events-none opacity-50' : ''}`}>
                       <input
                         type="checkbox"
                         checked={store.svtSatellite}
@@ -303,8 +308,8 @@ export function CameraPanel() {
                       />
                       {t('camera:panel.satelliteImagery')}
                     </label>
-                    <SvtImageryPicker disabled={!store.svtSatellite} />
-                    <SvtBuildingsPicker />
+                    <SvtImageryPicker disabled={!store.svtSatellite || store.svt3dTilesMode === 'google'} />
+                    <SvtBuildingsPicker disabled={store.svt3dTilesMode === 'google'} />
                     <div className="px-1.5 pb-1 text-[10px] uppercase tracking-wide text-content-tertiary">{t('camera:panel.terrainDetail')}</div>
                     <div {...ui('segmented')} className="flex overflow-hidden rounded-md border border-subtle">
                       {(['low', 'medium', 'high'] as const).map((q) => (
@@ -409,7 +414,7 @@ export function CameraPanel() {
       {/* Body */}
       <div className="relative min-h-0 flex-1">
         {viewMode === 'follow' ? (
-          <FollowBody renderMode={renderMode} syntheticFallback={syntheticFallback} targetVehicle={targetVehicle} targetKey={targetKey} activeKey={activeVehicleKey} osd={osd} liveSourceId={liveSourceId} onAddSource={() => setShowSources(true)} />
+          <FollowBody renderMode={renderMode} syntheticFallback={syntheticFallback} targetVehicle={targetVehicle} targetKey={targetKey} activeKey={activeVehicleKey} osd={osd} liveSourceId={liveSourceId} secondId={store.feedLayout === 'single' ? null : secondId} feedLayout={store.feedLayout} onAddSource={() => setShowSources(true)} />
         ) : (
           <GridBody renderMode={renderMode} syntheticFallback={syntheticFallback} vehicles={gridVehicles} activeKey={activeVehicleKey} osd={osd} gridCols={gridCols} onActivate={(v) => setActive(v.transportId, v.key)} />
         )}
@@ -454,7 +459,7 @@ export function CameraPanel() {
   );
 }
 
-function FollowBody({ renderMode, syntheticFallback, targetVehicle, targetKey, activeKey, osd, liveSourceId, onAddSource }: {
+function FollowBody({ renderMode, syntheticFallback, targetVehicle, targetKey, activeKey, osd, liveSourceId, secondId, feedLayout, onAddSource }: {
   renderMode: CameraRenderMode;
   syntheticFallback: boolean;
   targetVehicle: FleetVehicle | null;
@@ -462,10 +467,20 @@ function FollowBody({ renderMode, syntheticFallback, targetVehicle, targetKey, a
   activeKey: string | null;
   osd: OsdLayers;
   liveSourceId: string | undefined;
+  secondId: string | null;
+  feedLayout: CameraFeedLayout;
   onAddSource: () => void;
 }) {
   const { t } = useTranslation();
   const source = useCameraStore((s) => (liveSourceId ? s.sources[liveSourceId] : undefined));
+  const second = useCameraStore((s) => (secondId ? s.sources[secondId] : undefined));
+  const allSources = useCameraStore((s) => s.sources);
+  const setSelectedSource = useCameraStore((s) => s.setSelectedSource);
+  // Grid: the main feed first, then the vehicle's other feeds, four at most.
+  const gridOthers = useMemo(
+    () => (feedLayout === 'grid' && targetKey ? Object.values(allSources).filter((f) => f.vehicleKey === targetKey && f.id !== liveSourceId).slice(0, 3) : []),
+    [feedLayout, allSources, targetKey, liveSourceId],
+  );
   const [erroredId, setErroredId] = useState<string | null>(null);
   const [lostAt, setLostAt] = useState<number | null>(null);
   // Re-arm the live feed whenever the source or the mode changes.
@@ -507,7 +522,7 @@ function FollowBody({ renderMode, syntheticFallback, targetVehicle, targetKey, a
   // A dropout at range shows synthetic vision too: it is what gets the pilot home.
   const feedErrored = erroredId === source.id;
   const showFallback = syntheticFallback && (feedErrored || lostAt !== null) && !!targetVehicle?.position;
-  return (
+  const mainFeed = (
     <div className="relative h-full w-full">
       <CameraView
         source={source}
@@ -524,6 +539,119 @@ function FollowBody({ renderMode, syntheticFallback, targetVehicle, targetKey, a
           <VideoLinkBanner lostAt={lostAt} />
         </div>
       )}
+    </div>
+  );
+  if (!second || !targetKey) return mainFeed;
+  if (feedLayout === 'grid') {
+    return (
+      <div className="grid h-full w-full grid-cols-2 gap-1 bg-black" style={{ gridAutoRows: '1fr' }}>
+        <div className="relative min-h-0 min-w-0">{mainFeed}</div>
+        {gridOthers.map((f) => (
+          <div key={f.id} className="relative min-h-0 min-w-0">
+            <SecondFeed source={f} vehicle={targetVehicle} vehicleKey={targetKey} osd={osd} onPick={() => setSelectedSource(targetKey, f.id)} />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  const secondFeed = <SecondFeed source={second} vehicle={targetVehicle} vehicleKey={targetKey} osd={osd} />;
+  if (feedLayout === 'split') {
+    return (
+      <div className="flex h-full w-full gap-1 bg-black">
+        <div className="relative min-w-0 flex-1">{mainFeed}</div>
+        <div className="relative min-w-0 flex-1">{secondFeed}</div>
+      </div>
+    );
+  }
+  return (
+    <div className="relative h-full w-full">
+      {mainFeed}
+      <div className="absolute bottom-3 right-3 z-10 aspect-video w-[32%] min-w-[160px] overflow-hidden rounded-md shadow-xl ring-1 ring-white/25">
+        {secondFeed}
+      </div>
+    </div>
+  );
+}
+
+const NO_OSD = (osd: OsdLayers): OsdLayers =>
+  Object.fromEntries(Object.keys(osd).map((k) => [k, false])) as unknown as OsdLayers;
+
+/** One / picture-in-picture / side by side, for a vehicle with two or more feeds. */
+function FeedLayoutSwitch() {
+  const { t } = useTranslation();
+  const layout = useCameraStore((s) => s.feedLayout);
+  const setLayout = useCameraStore((s) => s.setFeedLayout);
+  const options: Array<{ id: CameraFeedLayout; Icon: typeof Square; tip: string }> = [
+    { id: 'single', Icon: Square, tip: t('camera:panel.layoutSingle') },
+    { id: 'pip', Icon: PictureInPicture2, tip: t('camera:panel.layoutPip') },
+    { id: 'split', Icon: Columns2, tip: t('camera:panel.layoutSplit') },
+    { id: 'grid', Icon: LayoutGrid, tip: t('camera:panel.layoutGrid') },
+  ];
+  return (
+    <div {...ui('segmented')} className="ml-1 flex overflow-hidden rounded-md border border-subtle">
+      {options.map(({ id, Icon, tip }) => (
+        <button
+          {...ui('segment', { active: layout === id })}
+          key={id}
+          onClick={() => setLayout(id)}
+          className={`px-1.5 py-0.5 transition-colors ${layout === id ? 'bg-surface-raised text-content' : 'text-content-secondary hover:bg-surface-raised'}`}
+          data-tip={tip}
+          aria-label={tip}
+        >
+          <Icon className="h-3.5 w-3.5" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** The vehicle's second feed: no OSD, a click or the swap button makes it the main one. */
+function SecondFeed({ source, vehicle, vehicleKey, osd, onPick }: {
+  source: CameraSourceConfig;
+  vehicle: FleetVehicle | null;
+  vehicleKey: string;
+  osd: OsdLayers;
+  /** Grid tiles: make this the main feed (instead of swapping with the second one). */
+  onPick?: () => void;
+}) {
+  const { t } = useTranslation();
+  const swapFeeds = useCameraStore((s) => s.swapFeeds);
+  const setSecondary = useCameraStore((s) => s.setSecondarySource);
+  const mainId = useCameraStore((s) => s.selectedByVehicle[vehicleKey]);
+  const allSources = useCameraStore((s) => s.sources);
+  const others = useMemo(
+    () => Object.values(allSources).filter((s) => s.vehicleKey === vehicleKey && s.id !== mainId),
+    [allSources, vehicleKey, mainId],
+  );
+  const quiet = useMemo(() => NO_OSD(osd), [osd]);
+  const promote = onPick ?? (() => swapFeeds(vehicleKey));
+  return (
+    <div className="relative h-full w-full bg-black">
+      <CameraView source={source} vehicle={vehicle} isPrimary={false} osd={quiet} onActivate={promote} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center gap-1 bg-gradient-to-b from-black/70 to-transparent px-1.5 py-1">
+        {!onPick && others.length > 1 ? (
+          <select
+            value={source.id}
+            onChange={(e) => setSecondary(vehicleKey, e.target.value)}
+            onClick={(e) => e.stopPropagation()}
+            className="pointer-events-auto max-w-[70%] truncate rounded bg-black/50 px-1 py-0.5 text-[10px] text-white outline-none"
+            data-tip={t('camera:panel.secondFeedPick')}
+          >
+            {others.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        ) : (
+          <span className="truncate text-[10px] font-medium text-white/90">{source.label}</span>
+        )}
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); promote(); }}
+          className="pointer-events-auto ml-auto grid h-5 w-5 place-items-center rounded bg-black/50 text-white/90 hover:bg-black/70"
+          data-tip={t('camera:panel.swapFeeds')}
+          aria-label={t('camera:panel.swapFeeds')}
+        >
+          <ArrowLeftRight className="h-3 w-3" />
+        </button>
+      </div>
     </div>
   );
 }

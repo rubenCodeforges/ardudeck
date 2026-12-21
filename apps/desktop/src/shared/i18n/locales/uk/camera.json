@@ -69,7 +69,15 @@
     "status": "Стан (режим/супутники/газ)",
     "swarm": "Апарати рою",
     "vsi": "Вертикальна швидкість",
-    "waypoints": "Точки маршруту (3D)"
+    "waypoints": "Точки маршруту (3D)",
+    "energyCues": "Indykatory enerhii (trend / prysk.)",
+    "fenceHome": "3D-heozona, maidanchyk Home ta hlisada",
+    "traffic": "Ramky trafiku (ADS-B / rii)",
+    "wpTargetBox": "Tsilova ramka tochky marshrutu",
+    "wpTunnel": "3D-tunel marshrutu",
+    "homePath": "AR-шлях додому",
+    "markers": "Показати всі маркери карти (3D)",
+    "guides": "Показати орієнтири на рельєфі (3D)"
   },
   "panel": {
     "configureFeeds": "Налаштувати потоки",
@@ -133,7 +141,25 @@
     },
     "roofImagery": "Дахи зі знімків",
     "roofImageryNeedsSatellite": "Потрібно ввімкнути супутникові знімки.",
-    "facades": "Фасади з вікнами"
+    "facades": "Фасади з вікнами",
+    "layoutSingle": "Один потік",
+    "layoutPip": "Другий потік у куті (картинка в картинці)",
+    "layoutSplit": "Два потоки поруч",
+    "secondFeedPick": "Який потік показувати тут",
+    "swapFeeds": "Поміняти з головним потоком",
+    "layoutGrid": "До чотирьох потоків у сітці",
+    "tiles3dSource": "3D Tiles",
+    "tiles3d": {
+      "off": "Вимкнено",
+      "google": "Google Photorealistic 3D",
+      "googleTip": "Глобальний фотореалістичний 3D-рельєф і будівлі за вашим ключем Google Maps Platform.",
+      "googleNeedsKey": "Додайте API-ключ Google Maps Platform у Налаштування > Карти.",
+      "custom": "Власна URL 3D Tiles",
+      "customTip": "Потокове завантаження налаштованої моделі OGC 3D Tiles.",
+      "customNeedsUrl": "Вкажіть URL tileset.json у Налаштування > Карти.",
+      "configure": "Налаштувати"
+    },
+    "sticksTip": "Екранні стіки: керуйте через RC override з цього вигляду"
   },
   "presets": {
     "ardudeckSim": {
@@ -307,7 +333,16 @@
     "rtspTip": "Транспорт RTSP. TCP (за замовчуванням) працює через брандмауери й канали з втратами. UDP дає найменшу затримку в чистій локальній мережі, але брандмауер має пропускати медіахаб ArduDeck. «Авто» спершу пробує UDP.",
     "selectVehicle": "Виберіть апарат, щоб налаштувати його відеопотоки.",
     "via": "Через",
-    "viaTip": "Адаптер: ArduDeck приймає напряму під’єднаним адаптером. Мережа: окрема наземна станція пересилає відео на UDP-адресу."
+    "viaTip": "Адаптер: ArduDeck приймає напряму під’єднаним адаптером. Мережа: окрема наземна станція пересилає відео на UDP-адресу.",
+    "arGuides": "AR-напрямні",
+    "arGuidesTip": "Малює напрямні, прив'язані до місцевості, поверх цього відео. Спершу відкалібруйте: HFOV, нахил, корекцію курсу та затримку.",
+    "mountTilt": "Нахил",
+    "mountTiltTip": "Нахил камери відносно планера без підвісу, градуси, від'ємний донизу.",
+    "yawTrim": "Корекція курсу",
+    "yawTrimTip": "Повертає накладку вліво чи вправо, доки напрямна не збігається з реальним об'єктом.",
+    "videoLatency": "Затримка",
+    "videoLatencyTip": "Затримка відео в мілісекундах. Збільшуйте, доки напрямні не перестануть плавати на розворотах.",
+    "arCalibrateHint": "Калібруйте над відомою смугою чи дорогою: HFOV, доки довжина не збіжиться, нахил і корекцію курсу, доки не вирівняється, потім затримку, доки не триматиметься на розворотах."
   },
   "sourceSwitch": {
     "show": "Показати {{label}}"
@@ -354,7 +389,10 @@
     "theVehicle": "апарата",
     "osmCredit": "© OpenStreetMap",
     "buildingsUnavailable": "Будівлі недоступні",
-    "loadingBuildings": "Завантаження будівель..."
+    "loadingBuildings": "Завантаження будівель...",
+    "heightUnverified": "Рельєф не завантажено: висоту огляду не перевірено, летіть за приладами",
+    "loading3dTiles": "Завантаження 3D Tiles...",
+    "tiles3dUnavailable": "3D Tiles недоступні (перевірте API-ключ або URL)"
   },
   "view": {
     "clickToActivate": "Натисніть, щоб зробити активним",
@@ -415,6 +453,10 @@
     "videoDetectedFrom": "Відео виявлено від {{sender}} - натисніть «Додати» й виберіть потік."
   },
   "gallery": {
+    "damaged": "Тут відеозв'язок втратив кадри, тому відтворення пропускає пошкоджені місця.",
+    "repair": "Створити чисту копію",
+    "repairing": "Створення чистої копії...",
+    "repairFailed": "Не вдалося відновити цей запис. Оригінал не змінено.",
     "openTip": "Записи й знімки",
     "menuItem": "Записи й знімки",
     "toastLink": "Галерея",
@@ -444,5 +486,31 @@
     "confirmTrash": "Перемістити в кошик",
     "emptyTitle": "Записів ще немає",
     "emptyBody": "Користуйтеся кнопками запису й знімка над відеопотоком. Записи зберігаються в папці «Відео» (Movies на Mac) у підпапці ArduDeck, знімки - у Pictures/ArduDeck, і всі вони з’являються тут."
+  },
+  "guideNav": {
+    "approach": "APPR RWY {{n}}",
+    "threshold": "THR",
+    "glidePath": "GP {{deg}}°",
+    "xtk": "XTK",
+    "dtg": "DTG",
+    "brg": "BRG",
+    "eta": "ETA",
+    "edge": "EDGE",
+    "offApproach": "Не на заході",
+    "right": "П",
+    "left": "Л",
+    "inside": "ВСЕРЕДИНІ",
+    "outside": "ЗОВНІ",
+    "crossing": "ПЕРЕТИН МЕЖІ",
+    "inNofly": "У ЗАБОРОНЕНІЙ ЗОНІ",
+    "loc": "LOC",
+    "gp": "GP",
+    "landingSpot": "LAND RWY {{n}}",
+    "hgt": "HGT",
+    "drift": "ЗНОС",
+    "vs": "VS",
+    "hover": "ЗАВИСАННЯ",
+    "roi": "ROI",
+    "dist": "ВІДСТ"
   }
 }

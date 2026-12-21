@@ -242,7 +242,8 @@
     "linkLost": "Fahrzeugverbindung verloren - Joystick-Steuerung freigegeben",
     "needsMavlink": "Benötigt ein verbundenes MAVLink-Fahrzeug",
     "noBridge": "Keine SITL-RC-Bridge in diesem Fenster - Frames gehen ins Leere",
-    "overrideRejected": "Override von der Verbindung abgelehnt"
+    "overrideRejected": "Override von der Verbindung abgelehnt",
+    "takenElsewhere": "Die Bildschirm-Sticks wurden in einem anderen ArduDeck-Fenster übernommen, daher hat dieses losgelassen."
   },
   "px4SitlStore": {
     "disconnecting": "Verbindung zum gestoppten SITL wird getrennt.",

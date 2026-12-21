@@ -5,13 +5,14 @@
  */
 
 import { useTranslation } from 'react-i18next';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CloudDownload, FolderOpen, Map as MapIcon, Route } from 'lucide-react';
 import { useSurveyAreaStore } from '../../stores/survey-area-store';
 import { useSurveyStore } from '../../stores/survey-store';
 import { useMissionStore } from '../../stores/mission-store';
 import { useMissionLibraryStore } from '../../stores/mission-library-store';
 import { useNavigationStore } from '../../stores/navigation-store';
+import { loadPlanGuides } from '../../stores/guide-store';
 import type { MissionSummary } from '../../../shared/mission-library-types';
 import type { SurveyDocumentSummary } from '../../../shared/survey-document-types';
 import type { VaultMission, VaultSurveyArea } from '../../../shared/ipc-channels';
@@ -53,6 +54,8 @@ export function buildProjects(input: {
   return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+const AREAS_SHOWN = 3;
+
 export function ProjectsBrowser({ tabs }: { tabs: React.ReactNode }) {
   const { t } = useTranslation();
   const { areas, vaultAreas, vaultSiteInfo, loadAreas, loadVault, getArea, pullFromVault } = useSurveyAreaStore();
@@ -64,7 +67,19 @@ export function ProjectsBrowser({ tabs }: { tabs: React.ReactNode }) {
   const addSavedArea = useSurveyStore((s) => s.addSavedArea);
   const setMissionItemsFromFile = useMissionStore((s) => s.setMissionItemsFromFile);
   const setHomePosition = useMissionStore((s) => s.setHomePosition);
+  const setProjectRef = useMissionStore((s) => s.setProjectRef);
   const setView = useNavigationStore((s) => s.setView);
+  // A site with many survey areas would bury its missions, so its areas start folded.
+  const [openAreas, setOpenAreas] = useState<Set<string>>(new Set());
+  // Local and backup areas fold together, local ones first.
+  const shownAreas = (project: Project) => {
+    const vaultOnly = project.vaultAreas.filter((v) => !project.areas.some((a) => a.id === v.id));
+    const open = openAreas.has(project.name);
+    const local = open ? project.areas : project.areas.slice(0, AREAS_SHOWN);
+    const vault = open ? vaultOnly : vaultOnly.slice(0, Math.max(0, AREAS_SHOWN - local.length));
+    return { local, vault, total: project.areas.length + vaultOnly.length };
+  };
+  const toggleAreas = (name: string) => setOpenAreas((s) => { const n = new Set(s); if (n.has(name)) n.delete(name); else n.add(name); return n; });
 
   useEffect(() => {
     void loadAreas();
@@ -91,6 +106,14 @@ export function ProjectsBrowser({ tabs }: { tabs: React.ReactNode }) {
       setHomePosition(mission.homePosition.lat, mission.homePosition.lon, mission.homePosition.alt);
     }
     setMissionItemsFromFile(mission.items, mission.groups);
+    loadPlanGuides(mission.guides);
+    setProjectRef({
+      id: mission.id,
+      name: mission.name,
+      description: mission.description ?? '',
+      ...(mission.site ? { site: mission.site } : {}),
+      tags: mission.tags ?? [],
+    });
     setView('mission');
   };
 
@@ -129,42 +152,6 @@ export function ProjectsBrowser({ tabs }: { tabs: React.ReactNode }) {
                 </div>
 
                 <div className="grid gap-4 p-4 md:grid-cols-2">
-                  <div>
-                    <div className="text-[10px] font-medium text-content-secondary uppercase tracking-wider mb-1.5">{t('mission-library:projectsBrowser.surveyAreas')}</div>
-                    {project.areas.length === 0 && project.vaultAreas.length === 0 ? (
-                      <p className="text-xs text-content-tertiary">{t('mission-library:projectsBrowser.noneYet')}</p>
-                    ) : (
-                      <ul className="space-y-1">
-                        {project.areas.map((area) => (
-                          <li key={area.id}>
-                            <button
-                              onClick={() => void openArea(area.id)}
-                              className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs text-content hover:bg-surface-raised transition-colors"
-                            >
-                              <MapIcon className="w-3.5 h-3.5 text-content-secondary shrink-0" />
-                              <span className="truncate">{area.name}</span>
-                              <span className="ml-auto text-[10px] text-content-secondary">{t('mission-library:projectsBrowser.revision', { n: area.revision })}</span>
-                            </button>
-                          </li>
-                        ))}
-                        {project.vaultAreas
-                          .filter((v) => !project.areas.some((a) => a.id === v.id))
-                          .map((v) => (
-                            <li key={v.path}>
-                              <button
-                                onClick={() => void pullFromVault(v.path)}
-                                className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs text-content-secondary hover:bg-surface-raised transition-colors"
-                              >
-                                <CloudDownload className="w-3.5 h-3.5 shrink-0" />
-                                <span className="truncate">{v.name}</span>
-                                <span className="ml-auto text-[10px]">{t('mission-library:projectsBrowser.copyFromBackup')}</span>
-                              </button>
-                            </li>
-                          ))}
-                      </ul>
-                    )}
-                  </div>
-
                   <div>
                     <div className="text-[10px] font-medium text-content-secondary uppercase tracking-wider mb-1.5">{t('mission-library:projectsBrowser.missions')}</div>
                     {project.missions.length === 0 && project.vaultMissions.length === 0 && project.legacyVaultMissions.length === 0 ? (
@@ -211,6 +198,45 @@ export function ProjectsBrowser({ tabs }: { tabs: React.ReactNode }) {
                       </ul>
                     )}
                   </div>
+                  <div>
+                    <div className="text-[10px] font-medium text-content-secondary uppercase tracking-wider mb-1.5">{t('mission-library:projectsBrowser.surveyAreas')}</div>
+                    {project.areas.length === 0 && project.vaultAreas.length === 0 ? (
+                      <p className="text-xs text-content-tertiary">{t('mission-library:projectsBrowser.noneYet')}</p>
+                    ) : (
+                      <ul className="space-y-1">
+                        {shownAreas(project).local.map((area) => (
+                          <li key={area.id}>
+                            <button
+                              onClick={() => void openArea(area.id)}
+                              className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs text-content hover:bg-surface-raised transition-colors"
+                            >
+                              <MapIcon className="w-3.5 h-3.5 text-content-secondary shrink-0" />
+                              <span className="truncate">{area.name}</span>
+                              <span className="ml-auto text-[10px] text-content-secondary">{t('mission-library:projectsBrowser.revision', { n: area.revision })}</span>
+                            </button>
+                          </li>
+                        ))}
+                        {shownAreas(project).vault.map((v) => (
+                            <li key={v.path}>
+                              <button
+                                onClick={() => void pullFromVault(v.path)}
+                                className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg text-left text-xs text-content-secondary hover:bg-surface-raised transition-colors"
+                              >
+                                <CloudDownload className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">{v.name}</span>
+                                <span className="ml-auto text-[10px]">{t('mission-library:projectsBrowser.copyFromBackup')}</span>
+                              </button>
+                            </li>
+                          ))}
+                      </ul>
+                    )}
+                    {shownAreas(project).total > AREAS_SHOWN && (
+                      <button type="button" onClick={() => toggleAreas(project.name)} className="mt-1 px-2 text-[11px] text-blue-400 hover:underline">
+                        {openAreas.has(project.name) ? t('mission-library:projectsBrowser.fewerAreas') : t('mission-library:projectsBrowser.allAreas', { count: shownAreas(project).total })}
+                      </button>
+                    )}
+                  </div>
+
                 </div>
               </div>
             ))}

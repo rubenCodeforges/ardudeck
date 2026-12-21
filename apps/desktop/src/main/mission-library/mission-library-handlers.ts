@@ -17,6 +17,7 @@ import { isStoredMission, type StoredMission } from '../../shared/mission-librar
 import { LocalMissionLibraryProvider } from './local-provider.js';
 import { LocalSurveyAreaProvider, type SurveyAreaFilter } from './area-provider.js';
 import { t } from '../../shared/i18n/index.js';
+import { fileNameFromTitle } from '../../shared/file-name.js';
 
 const provider = new LocalMissionLibraryProvider();
 const areas = new LocalSurveyAreaProvider();
@@ -80,7 +81,7 @@ export function initMissionLibraryHandlers(): void {
     const window = BrowserWindow.fromWebContents(event.sender);
     const options = {
       title: t('main:missionLibrary.exportMissionTitle'),
-      defaultPath: `${fileSlug(mission.name)}.mission.json`,
+      defaultPath: `${fileNameFromTitle(mission.name, 'mission')}.mission.json`,
       filters: [{ name: t('main:fileFilters.ardudeckMission'), extensions: ['json'] }],
     };
     const dlg = window ? await dialog.showSaveDialog(window, options) : await dialog.showSaveDialog(options);
@@ -145,7 +146,7 @@ export function initMissionLibraryHandlers(): void {
     const window = BrowserWindow.fromWebContents(event.sender);
     const options = {
       title: t('main:missionLibrary.exportAreaTitle'),
-      defaultPath: `${fileSlug(doc.name)}.survey.json`,
+      defaultPath: `${fileNameFromTitle(doc.name, 'survey-area')}.survey.json`,
       filters: [{ name: t('main:fileFilters.ardudeckSurvey'), extensions: ['json'] }],
     };
     const dlg = window
@@ -200,10 +201,6 @@ async function importMission(mission: StoredMission) {
     homePosition: mission.homePosition,
     existingId: mission.id,
   });
-}
-
-function fileSlug(name: string): string {
-  return name.trim().replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64) || 'survey-area';
 }
 
 export function cleanupMissionLibraryHandlers(): void {

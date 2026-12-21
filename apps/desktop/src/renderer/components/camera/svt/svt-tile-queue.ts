@@ -6,6 +6,8 @@
  * a whole terrain load forever.
  */
 
+import { resolveTileCacheUrl } from '../../../utils/tile-cache-url';
+
 const MAX_CONCURRENT_TILES = 8;
 let activeTileLoads = 0;
 const tileQueue: Array<() => void> = [];
@@ -51,7 +53,7 @@ export async function loadTileImage(url: string): Promise<HTMLImageElement | nul
     const timer = setTimeout(() => finish(null), TILE_TIMEOUT_MS);
     img.onload = () => finish(img);
     img.onerror = () => finish(null);
-    img.src = url;
+    img.src = resolveTileCacheUrl(url);
   });
 }
 

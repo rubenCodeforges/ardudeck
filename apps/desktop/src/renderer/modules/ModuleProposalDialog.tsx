@@ -68,11 +68,14 @@ export function ModuleProposalDialog(): JSX.Element | null {
     if (pending.existing.exclusionShapes > 0) kept.push(t('modules:moduleProposalDialog.exclusionZones', { count: pending.existing.exclusionShapes }));
     if (pending.existing.hasReturnPoint) kept.push(t('modules:moduleProposalDialog.returnPoint'));
   }
-  const heading = pending.kind === 'landing' ? t('modules:moduleProposalDialog.asksToLand', { from })
+  const heading = pending.kind === 'workspace' ? t('modules:moduleProposalDialog.asksToChangeWorkspace', { from })
+    : pending.kind === 'landing' ? t('modules:moduleProposalDialog.asksToLand', { from })
     : pending.kind === 'mission' ? t('modules:moduleProposalDialog.asksToPlan', { from })
     : pending.kind === 'survey' ? t('modules:moduleProposalDialog.asksToSurvey', { from })
     : t('modules:moduleProposalDialog.asksToWrite', { from });
-  const confirm = pending.kind === 'landing' ? t('modules:moduleProposalDialog.flyAndLand')
+  const confirm = pending.kind === 'workspace'
+    ? t(`modules:moduleProposalDialog.workspace_${pending.proposal.action}`)
+    : pending.kind === 'landing' ? t('modules:moduleProposalDialog.flyAndLand')
     : pending.kind === 'mission' || pending.kind === 'survey' ? t('modules:moduleProposalDialog.addToMission')
     : t('modules:moduleProposalDialog.writeToAircraft');
   const blocked = pending.kind === 'landing' ? pending.refusal : null;
@@ -123,6 +126,20 @@ export function ModuleProposalDialog(): JSX.Element | null {
             </div>
           );
         })()}
+
+        {pending.kind === 'workspace' && (
+          <div className="px-4 pt-3">
+            <ul className="max-h-[50vh] space-y-1 overflow-y-auto">
+              {pending.proposal.lines.map((l, i) => (
+                <li key={i} className={`flex items-baseline gap-2 rounded border px-2 py-1.5 text-xs ${l.danger ? 'border-red-500/50' : 'border-subtle'}`}>
+                  <span className="min-w-0 flex-1 truncate font-medium text-content">{l.label}</span>
+                  <span className={`shrink-0 tabular-nums ${l.danger ? 'text-red-500 dark:text-red-400' : 'text-content-secondary'}`}>{l.detail}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-2 text-xs text-content-tertiary">{t('modules:moduleProposalDialog.workspaceNote')}</div>
+          </div>
+        )}
 
         {pending.kind === 'landing' && (
           <div className="px-4 pt-3">
@@ -180,7 +197,7 @@ export function ModuleProposalDialog(): JSX.Element | null {
               pending.resolve({ accepted: true });
             }}
           >
-            {busy ? t('common:writing') : confirm}
+            {busy && pending.kind !== 'workspace' ? t('common:writing') : confirm}
           </button>
         </div>
       </div>

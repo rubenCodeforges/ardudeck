@@ -22,7 +22,10 @@ const PWM_CEILING = 2200;
 
 interface OutputGroup {
   key: number;
+  /** Outputs this card writes to. */
   channels: number[];
+  /** Every output on the same function, this one included. */
+  siblings: number[];
   primary: number;
   functionName: string;
   shape: OutputShape;
@@ -60,7 +63,7 @@ export const OutputCards: React.FC<OutputCardsProps> = ({
   const writeLive = useLiveParamWriter();
 
   const groups = useMemo(() => {
-    const byFunction = new Map<number, OutputGroup>();
+    const byFunction = new Map<number, OutputGroup[]>();
     const labels = metadata?.['SERVO1_FUNCTION']?.values;
     const get = (key: string) => parameters.get(key)?.value;
     const heli = isHeliBuild(get);
@@ -70,8 +73,9 @@ export const OutputCards: React.FC<OutputCardsProps> = ({
       if (fn === undefined || fn === 0) continue;
 
       const existing = byFunction.get(fn);
-      if (existing) {
-        existing.channels.push(ch);
+      // On/off outputs share one card. Servos and ESCs each get their own: two ailerons need separate trim, range and direction.
+      if (existing?.[0]?.shape === 'discrete') {
+        existing[0].channels.push(ch);
         continue;
       }
 
@@ -88,9 +92,12 @@ export const OutputCards: React.FC<OutputCardsProps> = ({
       const { shape, confident } = heliRoleIsServo(role)
         ? { shape: 'angular' as const, confident: true }
         : classifyOutput({ functionName: baseName, min, trim, max });
-      byFunction.set(fn, {
+      const siblings = existing?.[0]?.siblings ?? [];
+      siblings.push(ch);
+      const card: OutputGroup = {
         key: fn,
         channels: [ch],
+        siblings,
         primary: ch,
         functionName,
         shape,
@@ -100,9 +107,11 @@ export const OutputCards: React.FC<OutputCardsProps> = ({
         max,
         travel: travelFromEndpoints(min, trim, max),
         reversed: (parameters.get(`SERVO${ch}_REVERSED`)?.value ?? 0) > 0,
-      });
+      };
+      if (existing) existing.push(card);
+      else byFunction.set(fn, [card]);
     }
-    return [...byFunction.values()];
+    return [...byFunction.values()].flat();
   }, [parameters, metadata, channelCount, t]);
 
   const unassigned = useMemo(() => {
@@ -192,7 +201,7 @@ export const OutputCards: React.FC<OutputCardsProps> = ({
         const editable = isTravelEditable(g.shape);
         const percent = Math.round((g.travel / SERVO_TRAVEL_MAX_US) * 100);
         return (
-          <div key={g.key} className="rounded-xl border border-subtle bg-surface p-4 space-y-3">
+          <div key={g.primary} className="rounded-xl border border-subtle bg-surface p-4 space-y-3">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0 flex-1">
                 {functionOptions ? (
@@ -245,7 +254,7 @@ export const OutputCards: React.FC<OutputCardsProps> = ({
                       const option = mount === 1 ? 213 : 216;
                       let knob: number | null = null;
                       for (let ch = FIRST_AUX_CH; ch <= LAST_CH; ch++) if (parameters.get(`RC${ch}_OPTION`)?.value === option) { knob = ch; break; }
-                      setRangeTarget({ outputs: g.channels, mount, knobChannel: knob });
+                      setRangeTarget({ outputs: g.siblings, mount, knobChannel: knob });
                     }}
                     className="mt-1.5 ml-1 rounded-md border border-blue-500/40 bg-blue-500/10 px-2 py-1 text-[11px] font-medium text-blue-300 hover:bg-blue-500/20"
                   >

@@ -12,7 +12,9 @@ import {
   type HudColor,
   type HudUnits,
   type HudProfile,
+  type BuiltinHudPresetId,
   type Vec2,
+  BUILTIN_HUD_PRESETS,
   DEFAULT_HUD_CONFIG,
   DEFAULT_POSITIONS,
   normalizeHudConfig,
@@ -66,6 +68,7 @@ interface HudStore {
   savePreset: (name: string) => void;
   loadPreset: (name: string) => void;
   deletePreset: (name: string) => void;
+  applyBuiltinPreset: (id: BuiltinHudPresetId) => void;
 }
 
 function persist(get: () => HudStore) {
@@ -131,6 +134,17 @@ export const useHudStore = create<HudStore>((set, get) => ({
       delete next[name];
       return { presets: next };
     });
+    persist(get);
+  },
+  applyBuiltinPreset: (id) => {
+    const patch = BUILTIN_HUD_PRESETS[id];
+    set((s) => ({
+      config: normalizeHudConfig({
+        ...s.config,
+        ...patch,
+        widgets: { ...s.config.widgets, ...(patch.widgets ?? {}) },
+      }),
+    }));
     persist(get);
   },
 }));

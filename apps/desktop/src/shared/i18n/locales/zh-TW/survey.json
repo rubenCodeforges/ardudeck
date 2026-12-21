@@ -127,7 +127,7 @@
       "plane": "固定翼",
       "planeDesc": "固定翼:條帶有超出量,並在急彎處使用跑道式轉彎"
     },
-    "corridorOvershootHint": "在每個條帶末端往外多飛這麼遠才轉彎,讓轉彎發生在測繪線之外。交會處不受影響。它也決定下方轉彎航點的大小。",
+    "corridorOvershootHint": "在每條航帶末端之後繼續飛行這一距離再轉彎，使轉彎發生在測繪線之外。交匯點不受影響。設定了導入段時，第一條航線之前不加入；最後一條航線以出口延伸結束。",
     "corridorWidthM": "廊道寬度 (m)",
     "crosshatchOffsetHint": "垂直方向的掃描以 {{altitude}}(+{{offset}}%)飛行,以獲得更好的攝影測量成果。",
     "crosshatchSameAlt": "兩次掃描高度相同。調高即可讓第二次掃描飛得更高。",
@@ -296,7 +296,13 @@
     "tieLinesOff": "關閉。磁力測量通常每 5 到 10 條測線加一條。",
     "surveyNamePrefix": "測繪",
     "sectionWord": "分段",
-    "flightWord": "航次"
+    "flightWord": "航次",
+    "exitExtension": "出口延伸",
+    "exitExtensionHint": "飛機在最後一條航線之後繼續直飛的距離。0 表示在航線上結束測繪。",
+    "turnLoopDistance": "繞圈距離",
+    "turnLoopUseParams": "使用 P2 和 P3 取代繪製的跑道轉彎",
+    "turnLoopUseParamsHint": "轉折點以環繞距離作為越點距離 (P3)，下一個航點以其作為接受半徑 (P2)，飛機飛過轉折點後提前轉向。僅限 ArduPlane，最大 {{max}} 公尺。",
+    "turnLoopDistanceHint": "每個跑道式繞圈在急彎之後延伸多遠，飛機再折返。"
   },
   "surveyMapOverlay": {
     "clickToAddControlPoint": "點擊以新增控制點",

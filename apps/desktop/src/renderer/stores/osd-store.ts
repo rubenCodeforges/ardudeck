@@ -44,7 +44,9 @@ import {
   readArdupilotOsd,
   buildArdupilotOsdWrites,
   supportedArdupilotElements,
+  applyArdupilotLayout,
 } from '../utils/osd/ardupilot-osd';
+import { renderArdupilotElement } from '../utils/osd/ardupilot-osd-render';
 
 // Re-export types used by consumers
 export type { OsdElementId, OsdElementKey } from '../utils/osd/element-registry';
@@ -109,6 +111,8 @@ export type OsdDataSource = 'demo' | 'live';
 
 /** Which device the editor is targeting. */
 export type OsdTarget = 'none' | 'ardupilot' | 'msp';
+/** 'ardupilot' = place/pad elements like AP_OSD_Screen; 'generic' = Betaflight/iNav style. */
+export type OsdRenderFlavor = 'generic' | 'ardupilot';
 
 export interface OsdFcState {
   /** Whether a sync (read/upload) is in progress. */
@@ -133,6 +137,8 @@ interface PersistedOsd {
   showGrid: boolean;
   backgroundColor: string;
   positions: Record<string, OsdElementPosition>;
+  /** Which firmware's layout rules the preview follows (last FC the layout came from). */
+  renderFlavor?: OsdRenderFlavor;
   presets: Record<string, Record<string, OsdElementPosition>>;
 }
 
@@ -155,6 +161,7 @@ function savePersisted(store: OsdStore) {
       showGrid: store.showGrid,
       backgroundColor: store.backgroundColor,
       positions: store.elementPositions,
+      renderFlavor: store.renderFlavor,
       presets: store.presets,
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -225,6 +232,7 @@ interface OsdStore {
 
   // FC sync
   target: OsdTarget;
+  renderFlavor: OsdRenderFlavor;
   screen: ArdupilotOsdScreen;
   availableScreens: ArdupilotOsdScreen[];
   supportedElements: Set<OsdElementId> | null; // null = all (sim / MSP)
@@ -294,6 +302,7 @@ export const useOsdStore = create<OsdStore>((set, get) => ({
   presets: persisted.presets ?? {},
 
   target: 'none',
+  renderFlavor: persisted.renderFlavor === 'ardupilot' ? 'ardupilot' : 'generic',
   screen: 1,
   availableScreens: [],
   supportedElements: null,
@@ -511,12 +520,14 @@ export const useOsdStore = create<OsdStore>((set, get) => ({
   // ── FC sync ───────────────────────────────────────────────────────────
   refreshTarget: () => {
     const target = detectTarget();
+    const prevFlavor = get().renderFlavor;
     if (target === 'ardupilot') {
       const params = useParameterStore.getState().parameters;
       const screens = detectArdupilotOsdScreens(params);
       const screen = screens.includes(get().screen) ? get().screen : (screens[0] ?? 1);
       set({
         target,
+        renderFlavor: 'ardupilot',
         availableScreens: screens,
         screen,
         supportedElements: hasArdupilotOsd(params)
@@ -524,8 +535,14 @@ export const useOsdStore = create<OsdStore>((set, get) => ({
           : null,
       });
     } else {
-      set({ target, availableScreens: [], supportedElements: null });
+      set({
+        target,
+        availableScreens: [],
+        supportedElements: null,
+        ...(target === 'msp' ? { renderFlavor: 'generic' as const } : {}),
+      });
     }
+    if (get().renderFlavor !== prevFlavor) get().updateScreenBuffer();
   },
 
   setScreen: (screen: ArdupilotOsdScreen) => {
@@ -566,6 +583,7 @@ export const useOsdStore = create<OsdStore>((set, get) => ({
         }
         set({
           elementPositions: next,
+          renderFlavor: 'generic',
           fc: { busy: false, progress: null, message: i18nT('stores:osdStore.loadedFromFc', { count }), error: false },
         });
         get().updateScreenBuffer();
@@ -586,12 +604,14 @@ export const useOsdStore = create<OsdStore>((set, get) => ({
         }
         const screen = get().screen;
         const { positions, resolved } = readArdupilotOsd(params, screen);
-        const next = { ...get().elementPositions };
-        for (const [id, pos] of Object.entries(positions) as [OsdElementId, OsdElementPosition][]) {
-          next[id] = { x: pos.x, y: pos.y, enabled: pos.enabled };
-        }
+        const next = applyArdupilotLayout(
+          get().elementPositions,
+          positions,
+          ELEMENT_REGISTRY.map((d) => d.id),
+        ) as OsdElementPositions;
         set({
           elementPositions: next,
+          renderFlavor: 'ardupilot',
           supportedElements: supportedArdupilotElements(params, screen),
           availableScreens: detectArdupilotOsdScreens(params),
           fc: { busy: false, progress: null, message: i18nT('stores:osdStore.loadedFromScreen', { resolved, screen }), error: false },
@@ -738,7 +758,7 @@ export const useOsdStore = create<OsdStore>((set, get) => ({
 
   // ── render ────────────────────────────────────────────────────────────
   updateScreenBuffer: () => {
-    const { screenBuffer, elementPositions, demoValues, dataSource } = get();
+    const { screenBuffer, elementPositions, demoValues, dataSource, renderFlavor } = get();
 
     screenBuffer.clear();
 
@@ -792,7 +812,8 @@ export const useOsdStore = create<OsdStore>((set, get) => ({
     for (const [id, pos] of Object.entries(elementPositions) as [OsdElementKey, OsdElementPosition][]) {
       if (!pos.enabled) continue;
 
-      renderElement(screenBuffer, id, pos.x, pos.y, values);
+      if (renderFlavor === 'ardupilot') renderArdupilotElement(screenBuffer, id, pos.x, pos.y, values);
+      else renderElement(screenBuffer, id, pos.x, pos.y, values);
     }
 
     set((state) => ({ renderVersion: state.renderVersion + 1 }));

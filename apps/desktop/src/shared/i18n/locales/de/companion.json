@@ -178,7 +178,8 @@
     "processes": "Prozesse",
     "services": "Dienste",
     "status": "Status",
-    "terminal": "Terminal"
+    "terminal": "Terminal",
+    "meshNode": "Mesh-Knoten"
   },
   "processes": {
     "count": "{{count}} Prozesse",
@@ -457,5 +458,51 @@
     "unavailable": "Terminal nicht verfügbar",
     "unavailableHint": "Verbinden Sie sich mit dem Companion-Agent, um eine Terminalsitzung zu öffnen."
   },
-  "waitingAgent": "Warte auf Agent-Verbindung..."
+  "waitingAgent": "Warte auf Agent-Verbindung...",
+  "mesh": {
+    "title": "Mesh-Flotte",
+    "hint": "Knoten mit dem ArduDeck-Mesh-Image koppeln sich mit dem Flottenschlüssel aus ihrer mesh.txt.",
+    "fleetKey": "Flottenschlüssel",
+    "fleetKeySaved": "Flottenschlüssel (gespeichert)",
+    "address": "Adresse des Bodenknotens (optional, wird automatisch gefunden)",
+    "scan": "Knoten suchen",
+    "scanning": "Suche läuft",
+    "none": "Kein Knoten hat geantwortet.",
+    "node": "Knoten {{node}}",
+    "wrongKey": "Anderer Flottenschlüssel",
+    "connect": "Verbinden"
+  },
+  "meshNode": {
+    "notMesh": "Dieser Agent ist kein ArduDeck-Mesh-Knoten.",
+    "thisNode": "Dieser Knoten",
+    "ground": "Boden",
+    "air": "Luftfahrzeug",
+    "links": "Mesh-Verbindungen",
+    "noLinks": "Noch keine Nachbarn gehört.",
+    "setup": "Knoten einrichten",
+    "setupHint": "Setzt System-ID und MAVLink-Port des Luftfahrzeugs, schaltet die Flottensignierung ein und gibt diesem Knoten dieselbe Nummer. Parameteränderungen werden zuerst zur Prüfung angezeigt.",
+    "nodeNumber": "Knotennummer",
+    "serialPort": "Pi verbunden mit",
+    "serialN": "SERIAL{{n}}",
+    "apply": "Anwenden",
+    "applying": "Wird angewendet",
+    "reason": "ArduDeck-Mesh-Knoten {{node}}",
+    "noFc": "Kein Flugcontroller verbunden",
+    "sameNode": "Bereits diese Nummer",
+    "nodeRestarts": "Der Knoten startet sein Mesh mit der neuen Nummer neu",
+    "state": {
+      "pending": "Wartet",
+      "ok": "Fertig",
+      "skipped": "Übersprungen",
+      "failed": "Fehlgeschlagen"
+    },
+    "step": {
+      "params": "Flugcontroller-Parameter",
+      "signing": "Flottensignierung",
+      "node": "Knotennummer"
+    },
+    "signingOptIn": "Flottensignierung einschalten",
+    "signingWarning": "Ist die Signierung an, kann nur ArduDeck mit diesem Flottenschlüssel das Luftfahrzeug steuern. Eine andere Bodenstation oder eine Neuinstallation ist ausgesperrt, bis die Signierung über USB abgeschaltet wird.",
+    "signingOff": "Signierung an diesem Luftfahrzeug abschalten"
+  }
 }

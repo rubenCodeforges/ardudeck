@@ -89,7 +89,10 @@
     "sortLastModified": "Zuletzt geändert",
     "tabMissions": "Missionen",
     "tabProjects": "Projekte",
-    "tabSurveyAreas": "Vermessungsgebiete"
+    "tabSurveyAreas": "Vermessungsgebiete",
+    "noProject": "Kein Projekt",
+    "groupCount_one": "{{count}} Mission",
+    "groupCount_other": "{{count}} Missionen"
   },
   "projectsBrowser": {
     "copyFromBackup": "Kopie aus Backup",
@@ -104,7 +107,9 @@
     "summary": "{{areas}} Gebiete · {{missions}} Missionen",
     "surveyAreas": "Vermessungsgebiete",
     "waypointsOnly": "nur Wegpunkte",
-    "wpCount": "{{count}} WPs"
+    "wpCount": "{{count}} WPs",
+    "allAreas": "Alle {{count}} Vermessungsgebiete zeigen",
+    "fewerAreas": "Weniger zeigen"
   },
   "relativeDate": {
     "daysAgo": "vor {{n}} T.",
@@ -136,7 +141,9 @@
     "waypointCount": "{{count}} Wegpunkte",
     "exists": "Ein Projekt namens „{{name}}“ gibt es hier schon.",
     "replace": "Ersetzen",
-    "saveCopy": "Als Kopie speichern"
+    "saveCopy": "Als Kopie speichern",
+    "guideCount_one": "{{count}} Hilfslinie oder Markierung",
+    "guideCount_other": "{{count}} Hilfslinien und Markierungen"
   },
   "surveyAreaBrowser": {
     "alreadyLocal": " · bereits auf diesem Computer",

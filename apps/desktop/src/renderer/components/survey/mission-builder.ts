@@ -25,7 +25,8 @@ import type { MissionItem } from '../../../shared/mission-types';
 import { MAV_CMD, MAV_FRAME } from '../../../shared/mission-types';
 import type { FirmwareSource } from '../../../shared/firmware-types';
 import type { SurveyConfig, SurveyResult } from './survey-types';
-import { resolveAirframe, startCommand, finishCommand } from './survey-vehicle';
+import { resolveAirframe, startCommand, finishCommand, autoTakeoffAltitude } from './survey-vehicle';
+import { useSettingsStore } from '../../stores/settings-store';
 
 /**
  * Convert survey result into a complete mission ready for upload.
@@ -63,13 +64,19 @@ export function surveyToMissionItems(
   // Camera-off-outside: trigger only along the scan lines, off in the turns. A line is its start waypoint
   // and the next one; the starts come from the generator, because a lead-in, a hole detour or a sortie
   // split shifts every index and an even/odd guess then flips the camera. No starts: trigger throughout.
-  const lineStarts = new Set(result.legStarts ?? []);
-  const lineEnds = new Set([...lineStarts].map((i) => i + 1));
+  const starts = result.legStarts ?? [];
+  const ends = result.legEnds && result.legEnds.length === starts.length ? result.legEnds : starts.map((i) => i + 1);
+  const lineStarts = new Set(starts);
+  const lineEnds = new Set(ends.filter((e, k) => e > starts[k]!));
   const bracketCamera =
     !noCamera &&
     !!config.cameraOffOutside &&
-    (config.pattern === 'grid' || config.pattern === 'crosshatch') &&
+    (config.pattern === 'grid' || config.pattern === 'crosshatch' || config.pattern === 'corridor') &&
     lineStarts.size > 0;
+  // Trigger-throughout still waits for the first line: the lead-in ("Anlauf") is not survey area.
+  const firstLineStart = starts.length > 0 ? Math.min(...starts) : 0;
+  // Whether the last trigger command left the camera on, so the closing OFF is written only when it is needed.
+  let cameraOn = false;
   const triggerDist = result.stats.photoSpacing > 0 ? result.stats.photoSpacing : 10;
   const camTrigg = (dist: number): MissionItem => ({
     seq: 0, // re-stamped below via seq++
@@ -100,7 +107,7 @@ export function surveyToMissionItems(
       param4: 0,                // Yaw (0 = keep current)
       latitude: 0,
       longitude: 0,
-      altitude: config.altitude,
+      altitude: autoTakeoffAltitude(useSettingsStore.getState().missionDefaults.defaultTakeoffAltitude, config.altitude),
     });
   }
 
@@ -128,8 +135,12 @@ export function surveyToMissionItems(
           ? MAV_FRAME.GLOBAL
           : MAV_FRAME.GLOBAL_RELATIVE_ALT;
 
+  // P3 means an orbit on PX4, not a pass-by distance, so PX4 gets the acceptance radius only.
+  const navAt = new Map((result.waypointNav ?? []).map((n) => [n.index, n]));
+
   for (let i = 0; i < result.waypoints.length; i++) {
     const wp = result.waypoints[i]!;
+    const nav = isManual ? undefined : navAt.get(i);
     // Before the start of each new line (other than the first), insert a
     // DO_SET_REVERSE that flips direction. lineIndex = floor(i / 2). Toggle
     // happens when i is the first waypoint of a new even-indexed (1, 3, 5…)
@@ -160,8 +171,8 @@ export function surveyToMissionItems(
       current: false,
       autocontinue: true,
       param1: 0,              // Hold time: 0 = pass through
-      param2: 0,              // Acceptance radius
-      param3: 0,              // Pass by distance
+      param2: nav?.acceptRadius ?? 0, // Acceptance radius
+      param3: isPx4 ? 0 : nav?.passBy ?? 0, // Pass by distance
       param4: 0,              // Yaw angle: 0 = auto
       latitude: wp.lat,
       longitude: wp.lng,
@@ -255,19 +266,19 @@ export function surveyToMissionItems(
         longitude: 0,
         altitude: 0,
       });
+    }
 
-      // DO_SET_CAM_TRIGG_DIST — aircraft only. Mower has no camera to trigger.
+    if (i === firstLineStart && !noCamera && !bracketCamera) {
+      // DO_SET_CAM_TRIGG_DIST — aircraft only, from the first line on.
       // Skipped when bracketing per-line (the brackets below own the trigger).
-      if (!noCamera && !bracketCamera) {
-        items.push({ ...camTrigg(triggerDist), seq: seq++ });
-      }
+      items.push({ ...camTrigg(triggerDist), seq: seq++ });
     }
 
     // Per-line camera bracketing: on after each line start, off after each line end. Lead-in and
     // detour waypoints get neither, so the camera stays off on them.
     if (bracketCamera) {
-      if (lineStarts.has(i)) items.push({ ...camTrigg(triggerDist), seq: seq++ });
-      else if (lineEnds.has(i)) items.push({ ...camTrigg(0), seq: seq++ });
+      if (lineEnds.has(i)) { items.push({ ...camTrigg(0), seq: seq++ }); cameraOn = false; }
+      if (lineStarts.has(i)) { items.push({ ...camTrigg(triggerDist), seq: seq++ }); cameraOn = true; }
     }
   }
 
@@ -294,8 +305,8 @@ export function surveyToMissionItems(
     }
   }
 
-  // 4. DO_SET_CAM_TRIGG_DIST — disable trigger. Aircraft only.
-  if (!noCamera) {
+  // 4. DO_SET_CAM_TRIGG_DIST — disable trigger. Aircraft only. Per-line bracketing already turned it off at the last line's end.
+  if (!noCamera && (!bracketCamera || cameraOn)) {
     items.push({
       seq: seq++,
       frame: MAV_FRAME.GLOBAL_RELATIVE_ALT,

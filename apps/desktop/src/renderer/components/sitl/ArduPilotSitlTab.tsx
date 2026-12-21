@@ -19,7 +19,7 @@ import { MapPointPickerDialog } from '../map/MapPointPickerDialog';
 import SitlEnvironmentPanel from './SitlEnvironmentPanel';
 import SitlFailurePanel from './SitlFailurePanel';
 import { CustomFramePanel } from './CustomFramePanel';
-import { PseudoTxSwitch } from '../PseudoTxSwitch';
+import { InputStatusCard } from '../input/take-control';
 import { usePseudoTxStore } from '../../stores/pseudo-tx-store';
 import { useSwarmSitlStore } from '../../stores/swarm-sitl-store';
 import {
@@ -1286,7 +1286,7 @@ export default function ArduPilotSitlTab() {
 
           {/* A USB handset drives these same channels, in place of the sliders. */}
           <div className="mb-3">
-            <PseudoTxSwitch />
+            <InputStatusCard />
           </div>
 
           <div className={txLive ? 'opacity-40 pointer-events-none' : undefined}>

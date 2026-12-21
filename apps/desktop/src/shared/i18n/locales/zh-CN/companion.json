@@ -178,7 +178,8 @@
     "processes": "程序",
     "services": "服务",
     "status": "状态",
-    "terminal": "终端"
+    "terminal": "终端",
+    "meshNode": "Mesh 节点"
   },
   "processes": {
     "count": "{{count}} 个程序",
@@ -457,5 +458,51 @@
     "unavailable": "终端无法使用",
     "unavailableHint": "连接到伴随电脑 Agent 以打开终端会话。"
   },
-  "waitingAgent": "正在等待 Agent 连接..."
+  "waitingAgent": "正在等待 Agent 连接...",
+  "mesh": {
+    "title": "Mesh 机队",
+    "hint": "刷写 ArduDeck Mesh 镜像的节点会使用其 mesh.txt 中的机队密钥配对。",
+    "fleetKey": "机队密钥",
+    "fleetKeySaved": "机队密钥（已保存）",
+    "address": "地面节点地址（可选，自动查找）",
+    "scan": "查找节点",
+    "scanning": "正在查找",
+    "none": "没有节点响应。",
+    "node": "节点 {{node}}",
+    "wrongKey": "机队密钥不同",
+    "connect": "连接"
+  },
+  "meshNode": {
+    "notMesh": "此代理不是 ArduDeck Mesh 节点。",
+    "thisNode": "本节点",
+    "ground": "地面",
+    "air": "飞行器",
+    "links": "Mesh 链路",
+    "noLinks": "尚未发现邻居。",
+    "setup": "节点设置",
+    "setupHint": "设置飞行器的系统 ID 和 MAVLink 端口，启用机队签名，并为此节点设置相同编号。参数更改会先打开供审核。",
+    "nodeNumber": "节点编号",
+    "serialPort": "Pi 连接到",
+    "serialN": "SERIAL{{n}}",
+    "apply": "应用",
+    "applying": "正在应用",
+    "reason": "ArduDeck Mesh 节点 {{node}}",
+    "noFc": "未连接飞控",
+    "sameNode": "已是此编号",
+    "nodeRestarts": "节点将以新编号重启 Mesh",
+    "state": {
+      "pending": "等待",
+      "ok": "完成",
+      "skipped": "已跳过",
+      "failed": "失败"
+    },
+    "step": {
+      "params": "飞控参数",
+      "signing": "机队签名",
+      "node": "节点编号"
+    },
+    "signingOptIn": "启用机队签名",
+    "signingWarning": "启用签名后，只有持有此机队密钥的 ArduDeck 才能控制该飞行器。其他地面站或新安装将被拒绝，直到通过 USB 关闭签名。",
+    "signingOff": "关闭此飞行器的签名"
+  }
 }

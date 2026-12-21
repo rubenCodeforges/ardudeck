@@ -32,6 +32,7 @@ import { useVehicleColor } from '../../stores/vehicle-appearance-store';
 import { useSettingsStore } from '../../stores/settings-store';
 import { formatAltitudeFromMeters, formatSpeedFromMetersPerSecond } from '../../../shared/user-units.js';
 import { tierFromDistance, type MarkerTier } from './marker-tier';
+import { useActiveLabelStore } from './marker-label-store';
 
 const ICON_SIZE = 52;
 const ICON_CENTER = ICON_SIZE / 2;
@@ -49,7 +50,48 @@ const MIN_SPREAD_M = 2;
 const LABEL_KEEPOUT_DEG = 65;
 
 type Offset = { dx: number; dy: number; scale: number; main: boolean };
-type MarkerLod = { tier: MarkerTier; offset?: Offset };
+/** Label offset from the icon box (a west label anchors its right edge so a hover
+ *  readout grows away from the marker), or null when no free side was found. */
+type LabelSpot = { x: number; top: number; west: boolean } | null;
+type MarkerLod = { tier: MarkerTier; offset?: Offset; label?: LabelSpot };
+type Box = { x0: number; y0: number; x1: number; y1: number; key?: string };
+
+const TIER_SIZE: Record<MarkerTier, number> = { full: ICON_SIZE, medium: 26, dot: 12 };
+const LABEL_GAP = 4;
+const LABEL_H = 20;
+/** The active vehicle's marker carries the full readout box to its east. */
+const ACTIVE_LABEL = { w: 110, h: 54 };
+
+function chipWidth(v: FleetVehicle, leader: boolean): number {
+  return 14 + v.label.length * 6.2 + (leader ? 30 : 0);
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+}
+
+function centredBox(x: number, y: number, size: number, key?: string): Box {
+  return { x0: x - size / 2, y0: y - size / 2, x1: x + size / 2, y1: y + size / 2, key };
+}
+
+/** Label positions (relative to the icon box top-left) tried in order, east first. */
+function labelCandidates(size: number, w: number, h: number): Array<{ left: number; top: number; west: boolean }> {
+  const e = size + LABEL_GAP;
+  const wl = -w - LABEL_GAP;
+  const mid = (size - w) / 2;
+  return [
+    { left: e, top: -4, west: false },
+    { left: wl, top: -4, west: true },
+    { left: e, top: size - h + 4, west: false },
+    { left: wl, top: size - h + 4, west: true },
+    { left: mid, top: size + LABEL_GAP, west: false },
+    { left: mid, top: -h - LABEL_GAP - 8, west: false },
+    { left: e, top: -h - 2, west: false },
+    { left: wl, top: -h - 2, west: true },
+    { left: e, top: size + 2, west: false },
+    { left: wl, top: size + 2, west: true },
+  ];
+}
 
 /** Approx ground distance between two [lat,lon] points, metres (equirectangular). */
 function geoDistM(a: [number, number], b: [number, number]): number {
@@ -162,6 +204,52 @@ function useMarkerLod(
       if (tier === 'dot' && leaderKeys.has(p.v.key)) tier = 'medium';
       lod[p.v.key] = { tier };
     }
+
+    // Pass 3: put each SYS chip on a side where it hits no marker and no other label;
+    // a chip with no free side hides until hover, like the dot tier.
+    const obstacles: Box[] = [];
+    let active: (typeof pts)[number] | null = null;
+    for (const p of pts) {
+      const o = lod[p.v.key]?.offset;
+      const x = p.x + (o?.dx ?? 0);
+      const y = p.y + (o?.dy ?? 0);
+      if (p.v.key === activeKey) {
+        active = p;
+        obstacles.push(centredBox(x, y, ICON_SIZE));
+      } else {
+        obstacles.push(centredBox(x, y, TIER_SIZE[lod[p.v.key]?.tier ?? 'full'] * (o?.scale ?? 1), p.v.key));
+      }
+    }
+    // The focused vehicle's readout box goes first, on the first side that covers no fleet marker.
+    if (active) {
+      const ox = active.x - ICON_CENTER;
+      const oy = active.y - ICON_CENTER;
+      const cands = labelCandidates(ICON_SIZE, ACTIVE_LABEL.w, ACTIVE_LABEL.h);
+      const boxOf = (c: (typeof cands)[number]): Box => ({ x0: ox + c.left, y0: oy + c.top, x1: ox + c.left + ACTIVE_LABEL.w, y1: oy + c.top + ACTIVE_LABEL.h });
+      const pick = cands.find((c) => !obstacles.some((b) => b.key && overlaps(boxOf(c), b))) ?? cands[0]!;
+      obstacles.push(boxOf(pick));
+      lod[active.v.key] = { tier: 'full', label: { x: pick.west ? ICON_SIZE + LABEL_GAP : pick.left, top: pick.top, west: pick.west } };
+    }
+    const order = pts
+      .filter((p) => p.v.key !== activeKey && lod[p.v.key] && !lod[p.v.key]!.offset && lod[p.v.key]!.tier !== 'dot')
+      .sort((a, b) => Number(leaderKeys.has(b.v.key)) - Number(leaderKeys.has(a.v.key)) || a.v.sysid - b.v.sysid);
+    for (const p of order) {
+      const entry = lod[p.v.key]!;
+      const size = TIER_SIZE[entry.tier];
+      const w = chipWidth(p.v, leaderKeys.has(p.v.key));
+      const ox = p.x - size / 2;
+      const oy = p.y - size / 2;
+      let spot: LabelSpot = null;
+      for (const c of labelCandidates(size, w, LABEL_H)) {
+        const box = { x0: ox + c.left, y0: oy + c.top, x1: ox + c.left + w, y1: oy + c.top + LABEL_H };
+        if (!obstacles.some((b) => b.key !== p.v.key && overlaps(box, b))) {
+          spot = { x: c.west ? size + LABEL_GAP : c.left, top: c.top, west: c.west };
+          obstacles.push(box);
+          break;
+        }
+      }
+      entry.label = spot;
+    }
     return lod;
   }, [vehicles, map, tick, leaderKeys, activeKey]);
 }
@@ -215,6 +303,20 @@ function FleetMarker({ v, isLeader, lod }: { v: FleetVehicle; isLeader: boolean;
   const dx = offset?.dx ?? 0;
   const dy = offset?.dy ?? 0;
   const scale = offset?.scale ?? 1;
+  const labelX = lod?.label?.x;
+  const labelTop = lod?.label?.top;
+  const labelWest = lod?.label?.west ?? false;
+  const labelHidden = lod?.label === null;
+  useEffect(() => {
+    const el = markerRef.current?.getElement();
+    const label = el?.querySelector<HTMLElement>('.tactical-info-label');
+    if (!el || !label) return;
+    el.classList.toggle('tvi-label-hidden', labelHidden);
+    const x = labelX !== undefined ? `${labelX}px` : '';
+    label.style.left = labelWest ? 'auto' : x;
+    label.style.right = labelWest ? x : '';
+    label.style.top = labelTop !== undefined ? `${labelTop}px` : '';
+  }, [labelX, labelTop, labelWest, labelHidden, icon]);
   useEffect(() => {
     const el = markerRef.current?.getElement();
     if (!el) return;
@@ -276,6 +378,10 @@ export function FleetMarkers() {
   const map = useMap();
   const leaderKeys = useMemo(() => new Set(Object.keys(formations)), [formations]);
   const lod = useMarkerLod(vehicles, map, leaderKeys, activeVehicleKey);
+  const activeSpot = activeVehicleKey ? lod[activeVehicleKey]?.label ?? null : null;
+  const setActiveSpot = useActiveLabelStore((s) => s.setSpot);
+  useEffect(() => { setActiveSpot(activeSpot); }, [activeSpot, setActiveSpot]);
+  useEffect(() => () => setActiveSpot(null), [setActiveSpot]);
 
   return (
     <>

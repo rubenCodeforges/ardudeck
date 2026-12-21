@@ -17,6 +17,12 @@ const READ_MS = 70_000;
 const REVIEW_MS = 11 * 60_000;
 
 const point = z.object({ lat: z.number().describe('Latitude, degrees'), lng: z.number().describe('Longitude, degrees') });
+const anchor = z.object({
+  ax: z.enum(['left', 'center', 'right']),
+  ay: z.enum(['top', 'middle', 'bottom']),
+  dx: z.number().describe('Pixels in from that edge (or from the centre)'),
+  dy: z.number(),
+}).describe('Where the instrument sits on the map');
 const pattern = z.enum(['grid', 'crosshatch', 'circular', 'spiral', 'perimeter-fill', 'corridor', 'panorama']);
 
 const surveySettings = {
@@ -35,7 +41,7 @@ const surveySettings = {
   enduranceMinutes: z.number().optional().describe('Usable flight time per battery pack, for the pack count in the estimate'),
   generatorId: z.string().optional().describe('A survey engine from list_survey_options (cargo engines included); default is the built-in pattern'),
   engineParams: z.record(z.string(), z.unknown()).optional().describe("Values for that engine's settings"),
-  advanced: z.record(z.string(), z.unknown()).optional().describe('Any other survey panel setting by key, e.g. {"altitudeReference":"terrain","margin":10}; list_survey_options lists the keys'),
+  advanced: z.record(z.string(), z.unknown()).optional().describe('Any other survey panel setting by key, e.g. {"altitudeReference":"terrain","margin":10}; list_survey_options lists the keys. Plane corridors: turnLoopDistance (metres a turn loop runs past the bend), turnLoopUseParams (fly the loop with pass-by and acceptance radius instead of an extra waypoint), exitExtension (metres straight on after the last line, 0 ends on it)'),
 };
 
 export const AI_TOOLS: AiToolDefinition[] = [
@@ -319,6 +325,124 @@ export const AI_TOOLS: AiToolDefinition[] = [
     timeoutMs: READ_MS,
     description: 'Remove a guide from the mission map by id.',
     input: { id: z.string() },
+  },
+
+  // --- Instruments, layouts, Action buttons ---
+  {
+    name: 'list_instruments',
+    effect: 'read',
+    timeoutMs: READ_MS,
+    description:
+      'Every instrument on the telemetry map, shown or not: id, name, visible, current variant and the variants it offers, placement (map, or docked in a group with its members), size (1 = natural), its own opacity (null = follows the global one) and position (an anchor: ax left|center|right, ay top|middle|bottom, dx/dy pixels from that edge; for a docked one, the position of its group). Also the global opacity and the active layout.',
+    input: {},
+  },
+  {
+    name: 'set_instruments',
+    effect: 'propose',
+    timeoutMs: REVIEW_MS,
+    description:
+      'Change several instruments in one review dialog: show or hide, variant (one from list_instruments), size 0.5-1.6, opacity 0.25-1 (null = follow the global opacity), position as an anchor, placement (dock next to another instrument, or map to undock). A docked instrument\'s size and position are its whole group\'s. Nothing changes until the pilot clicks Apply; ArduDeck only, nothing reaches the vehicle. Returns what was applied and any change it could not take.',
+    input: {
+      reason: z.string().describe('One line shown to the pilot: why these changes'),
+      changes: z.array(z.object({
+        id: z.string().describe('Instrument id from list_instruments'),
+        visible: z.boolean().optional(),
+        variant: z.string().optional(),
+        size: z.number().optional(),
+        opacity: z.number().nullable().optional(),
+        position: anchor.optional().describe('For a docked instrument this moves its whole group'),
+        placement: z.union([
+          z.literal('map'),
+          z.object({
+            dockWith: z.string().describe('Instrument id to dock next to (joins its group if it has one)'),
+            side: z.enum(['before', 'after']).optional(),
+            orientation: z.enum(['row', 'col']).optional().describe('For a new group: side by side (row) or stacked (col)'),
+          }),
+        ]).optional().describe("'map' = undock and float on the map"),
+      })).min(1),
+    },
+  },
+  {
+    name: 'list_layouts',
+    effect: 'read',
+    timeoutMs: READ_MS,
+    description: 'The instrument layouts: built-in presets (name, title, description) and the pilot\'s saved ones, with the instruments each shows, and which one is active.',
+    input: {},
+  },
+  {
+    name: 'propose_layout',
+    effect: 'propose',
+    timeoutMs: REVIEW_MS,
+    description:
+      'Save a named instrument layout after the pilot reviews it: either the screen as it is now (fromCurrent), or a list of instruments with variant, size and position (every other instrument hidden, nothing docked). apply also switches to it. A saved layout with the same name is replaced (the dialog says so); built-in names are refused. ArduDeck only.',
+    input: {
+      name: z.string(),
+      reason: z.string(),
+      fromCurrent: z.boolean().optional().describe('Save what is on screen now'),
+      instruments: z.array(z.object({
+        id: z.string(),
+        variant: z.string().optional(),
+        size: z.number().optional(),
+        position: anchor.optional(),
+      })).optional(),
+      apply: z.boolean().optional().describe('Switch to the layout once saved'),
+    },
+  },
+  {
+    name: 'apply_layout',
+    effect: 'propose',
+    timeoutMs: REVIEW_MS,
+    description: 'Switch the telemetry map to a built-in or saved layout (name from list_layouts) after the pilot confirms. ArduDeck only.',
+    input: { name: z.string(), reason: z.string() },
+  },
+  {
+    name: 'delete_layout',
+    effect: 'propose',
+    timeoutMs: REVIEW_MS,
+    description: 'Delete one of the pilot\'s saved layouts after they confirm. Built-in layouts cannot be deleted.',
+    input: { name: z.string(), reason: z.string() },
+  },
+  {
+    name: 'list_action_buttons',
+    effect: 'read',
+    timeoutMs: READ_MS,
+    description:
+      'The buttons on each Actions instrument window: id, label, icon, color, hold (the pilot holds it before anything is sent), target (servo, relay, RC channel, flight mode or MAVLink command) and its positions. Also the icons offered and the most buttons a window holds.',
+    input: {},
+  },
+  {
+    name: 'propose_action_buttons',
+    effect: 'propose',
+    timeoutMs: REVIEW_MS,
+    description:
+      'Create, update or delete buttons on an Actions instrument window in one review dialog. Each button has 1-4 positions (one press each) and one target: servo output (channel 1-32, position value = PWM 500-2500, e.g. closed 1100 / open 1900, via DO_SET_SERVO); relay (0-15, values 0 and 1); RC channel (1-18, value = PWM 800-2200 held through RC override, 0 = hand back to the radio; stick channels refused); flight mode (position mode = mode name, e.g. LOITER); MAVLink command (command = MAV_CMD id, position params = up to 7 numbers sent as COMMAND_LONG). color is #rrggbb (null = follow the icon). momentary (servo, relay, channel) goes back to the previous value when the pilot lets go; otherwise the button latches. start (servo, relay, channel) is the index of a position ArduDeck sends once when the vehicle connects and is disarmed; without it the output is left to the radio/autopilot until pressed. hold makes the pilot hold it before it sends. Saving a button sends nothing; the pilot presses it later. update keeps any field you leave out.',
+    input: {
+      reason: z.string(),
+      window: z.string().optional().describe('Actions window id from list_action_buttons; default the first'),
+      changes: z.array(z.object({
+        op: z.enum(['create', 'update', 'delete']),
+        id: z.string().optional().describe('Button id, for update and delete'),
+        label: z.string().optional(),
+        icon: z.enum(['servo', 'grip', 'light', 'camera', 'drop', 'parachute', 'bay', 'magnet', 'spray', 'fan', 'bell', 'power']).optional(),
+        hold: z.boolean().optional(),
+        start: z.number().int().nullable().optional().describe('Servo, relay, channel: index of the position sent once when the vehicle connects disarmed; null = none'),
+        momentary: z.boolean().optional().describe('Servo, relay, channel: back to the previous value when let go; false = latched'),
+        color: z.string().nullable().optional().describe('#rrggbb, null = the icon colour'),
+        target: z.union([
+          z.object({ kind: z.literal('servo'), channel: z.number().int() }),
+          z.object({ kind: z.literal('relay'), relay: z.number().int() }),
+          z.object({ kind: z.literal('channel'), channel: z.number().int() }),
+          z.object({ kind: z.literal('mode') }),
+          z.object({ kind: z.literal('command'), command: z.number().int() }),
+        ]).optional(),
+        positions: z.array(z.object({
+          label: z.string(),
+          value: z.number().optional().describe('PWM for servo/channel, 0/1 for relay; unused for mode and command'),
+          mode: z.string().optional().describe('Mode name, for a mode button'),
+          params: z.array(z.number()).max(7).optional().describe('Params 1-7, for a command button'),
+        })).optional(),
+      })).min(1),
+    },
   },
 
   // --- App ---

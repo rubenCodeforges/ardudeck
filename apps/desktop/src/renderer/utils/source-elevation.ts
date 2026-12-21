@@ -1,5 +1,6 @@
 import type { TileSourceEntry } from '../../shared/tile-source-types';
 import { decodeTerrarium } from './terrain-colors';
+import { resolveTileCacheUrl } from './tile-cache-url';
 import { subscribeTerrainChanged, tileVersionSuffix } from '../stores/tile-source-store';
 
 const TILE = 256;
@@ -11,7 +12,7 @@ export function clearSourceTileCache(): void {
 }
 
 export function terrainTileUrl(z: number, x: number, y: number): string {
-  return `tile-cache://dem/${z}/${x}/${y}.png${tileVersionSuffix()}`;
+  return resolveTileCacheUrl(`tile-cache://dem/${z}/${x}/${y}.png${tileVersionSuffix()}`);
 }
 
 function lonToTileX(lon: number, z: number): number {

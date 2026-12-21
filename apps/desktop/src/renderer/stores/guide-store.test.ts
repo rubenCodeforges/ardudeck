@@ -48,7 +48,7 @@ const KML = `<?xml version="1.0" encoding="UTF-8"?>
 
 function mockImportDialog(content: string | null) {
   (globalThis as unknown as { electronAPI: unknown }).electronAPI = {
-    importSurveyArea: vi.fn().mockResolvedValue(
+    guidesImportFile: vi.fn().mockResolvedValue(
       content === null
         ? { success: false, error: 'Cancelled' }
         : { success: true, content, format: 'kml' },
@@ -70,7 +70,8 @@ describe('guide-store', () => {
     expect(res).toEqual({ ok: true, count: 1 });
     const guides = useGuideStore.getState().guides;
     expect(guides).toHaveLength(1);
-    expect(guides[0]!.name).toBe('Guide 1');
+    // The placemark name is kept, as the mobile port does.
+    expect(guides[0]!.name).toBe('Test Field');
     expect(guides[0]!.polygon.length).toBeGreaterThanOrEqual(4);
     expect(guides[0]!.holes).toHaveLength(1);
     expect(guides[0]!.visible).toBe(true);
@@ -113,9 +114,11 @@ describe('guide-store', () => {
     useGuideStore.getState().toggleGuide(id);
     expect(useGuideStore.getState().guides[0]!.visible).toBe(false);
 
+    // Import already focused the map once.
+    const before = useGuideStore.getState().focusSeq;
     useGuideStore.getState().focusGuide(id);
     const s = useGuideStore.getState();
-    expect(s.focusSeq).toBe(1);
+    expect(s.focusSeq).toBe(before + 1);
     expect(s.guides[0]!.visible).toBe(true);
     const [[minLat, minLng], [maxLat, maxLng]] = s.focusBounds!;
     expect(minLat).toBeCloseTo(54.004, 3);

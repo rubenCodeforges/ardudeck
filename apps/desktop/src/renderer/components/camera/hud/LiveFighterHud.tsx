@@ -4,24 +4,34 @@
  * NED velocity so the flight-path marker reflects true track (with wind drift).
  */
 
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import { useTelemetryStore } from '../../../stores/telemetry-store';
 import { useMissionStore } from '../../../stores/mission-store';
+import { useVehicleMissionView } from '../../../stores/vehicle-mission-store';
+import { useTrafficStore } from '../../../stores/traffic-store';
 import { useHudStore } from '../../../stores/hud-store';
 import { useConnectionStore } from '../../../stores/connection-store';
 import { useActiveVehicleStore } from '../../../stores/active-vehicle-store';
 import { useFleetTelemetryStore } from '../../../stores/fleet-telemetry-store';
+import { mavFrameToAltFrame } from '../../../../shared/mission-types';
 import { bearingDeg, haversineMeters } from '../../../utils/osd/live-telemetry';
 import { wrap180 } from './hud-geometry';
 import { useMapHomeStore } from '../../map/instruments/registry';
 import { computeHomeReadout, resolveHudHome } from './home-readout';
 import { resolveHudProfile } from './hud-config';
 import { useLinkHistory } from './useLinkHistory';
-import { FighterHud, type FighterHudValues, type HudContact } from './FighterHud';
+import { FighterHud, type FighterHudValues, type HudContact, type HudWaypointTarget } from './FighterHud';
+import type { FramePoseBus } from '../hud3d/frame-pose-bus';
 
-export const LiveFighterHud = memo(function LiveFighterHud() {
+const TRAFFIC_MAX_RANGE_M = 25_000;
+const MAX_TRAFFIC_CONTACTS = 16;
+
+export const LiveFighterHud = memo(function LiveFighterHud({ vfovDeg, hfovDeg, framePoses }: { vfovDeg?: number; hfovDeg?: number; framePoses?: FramePoseBus }) {
   const t = useTelemetryStore();
   const missionHome = useMissionStore((s) => s.homePosition);
+  const currentSeq = useMissionStore((s) => s.currentSeq);
+  const { items: missionItems } = useVehicleMissionView();
+  const trafficContacts = useTrafficStore((s) => s.contacts);
   const mapHome = useMapHomeStore((s) => s.home);
   const config = useHudStore((s) => s.config);
   const mavType = useConnectionStore((s) => s.connectionState.mavType);
@@ -32,13 +42,61 @@ export const LiveFighterHud = memo(function LiveFighterHud() {
   const lat = t.gps.lat || t.position.lat;
   const lon = t.gps.lon || t.position.lon;
   const heading = t.vfrHud.heading || t.attitude.yaw;
+  const ownAltMsl = t.position.alt || t.gps.alt || 0;
+  const ownRelAlt = t.position.relativeAlt || t.vfrHud.alt || 0;
+  const resolvedHome = resolveHudHome(mapHome, missionHome);
 
-  const homeReadout = computeHomeReadout(lat, lon, heading, resolveHudHome(mapHome, missionHome));
+  const homeReadout = computeHomeReadout(lat, lon, heading, resolvedHome);
 
-  // Swarm contacts: every OTHER fleet vehicle with a position, as azimuth /
-  // elevation relative to own nose. Uses relative altitudes (a swarm shares a
-  // launch area, so the same datum). Rendering is gated by the `swarm` widget
-  // toggle in FighterHud; without a fleet this is just an empty array.
+  // Longitudinal speed trend + acceleration caret: smoothed derivative of
+  // airspeed (when valid) or groundspeed over ~0.8s EMA window.
+  const speedRef = useRef<{ speed: number; time: number; accel: number } | null>(null);
+  const curSpeed = t.vfrHud.airspeed > 0.5 ? t.vfrHud.airspeed : t.vfrHud.groundspeed;
+  const nowMs = Date.now();
+  let accelMs2 = 0;
+  if (speedRef.current) {
+    const dt = (nowMs - speedRef.current.time) / 1000;
+    if (dt >= 0.08 && dt <= 3.0) {
+      const rawA = (curSpeed - speedRef.current.speed) / dt;
+      const alpha = Math.min(1, dt / 0.8);
+      const nextA = speedRef.current.accel + alpha * (Math.max(-12, Math.min(12, rawA)) - speedRef.current.accel);
+      speedRef.current = { speed: curSpeed, time: nowMs, accel: nextA };
+    } else if (dt > 3.0) {
+      speedRef.current = { speed: curSpeed, time: nowMs, accel: 0 };
+    }
+    accelMs2 = Math.abs(speedRef.current.accel) < 0.08 ? 0 : speedRef.current.accel;
+  } else {
+    speedRef.current = { speed: curSpeed, time: nowMs, accel: 0 };
+  }
+  const speedTrendMs = accelMs2 * 6;
+
+  // Next / active waypoint Target Designator (TD) box with distance + ETE
+  let wpTarget: HudWaypointTarget | null = null;
+  if (widgets.wpTargetBox && (lat || lon) && missionItems.length > 0) {
+    const validWps = missionItems.filter(
+      (it) => Number.isFinite(it.latitude) && Number.isFinite(it.longitude) && (it.latitude !== 0 || it.longitude !== 0),
+    );
+    const activeWp =
+      (currentSeq != null ? validWps.find((it) => it.seq === currentSeq) : undefined) ?? validWps[0];
+    if (activeWp) {
+      const horizDist = haversineMeters(lat, lon, activeWp.latitude, activeWp.longitude);
+      const homeAltMsl = ownAltMsl - ownRelAlt;
+      const wpAltMsl = mavFrameToAltFrame(activeWp.frame) === 'asl' ? activeWp.altitude : homeAltMsl + activeWp.altitude;
+      const dAlt = wpAltMsl - ownAltMsl;
+      const slantDist = Math.hypot(horizDist, dAlt);
+      const gsH = Math.max(t.vfrHud.groundspeed, Math.hypot(t.position.vx ?? 0, t.position.vy ?? 0));
+      wpTarget = {
+        label: `WP ${activeWp.seq + 1}`,
+        bearingRel: wrap180(bearingDeg(lat, lon, activeWp.latitude, activeWp.longitude) - heading),
+        elevation: (Math.atan2(dAlt, Math.max(horizDist, 1)) * 180) / Math.PI,
+        distanceM: t.navController?.wpDist && t.navController.wpDist > 0 ? t.navController.wpDist : slantDist,
+        eteSec: gsH > 0.8 ? horizDist / gsH : null,
+        altDeltaM: dAlt,
+      };
+    }
+  }
+
+  // Swarm contacts + ADS-B/OGN/RemoteID traffic boxes
   const activeVehicleKey = useActiveVehicleStore((s) => s.activeVehicleKey);
   const knownVehicles = useActiveVehicleStore((s) => s.knownVehicles);
   const formations = useActiveVehicleStore((s) => s.formations);
@@ -60,7 +118,40 @@ export const LiveFighterHud = memo(function LiveFighterHud() {
         bearingRel: wrap180(bearingDeg(lat, lon, cLat, cLon) - heading),
         elevation: (Math.atan2(dAlt, Math.max(distanceM, 1)) * 180) / Math.PI,
         distanceM,
+        altDeltaM: dAlt,
+        kind: 'swarm',
         leader: info.key in formations,
+      });
+    }
+  }
+
+  if (widgets.traffic && (lat || lon) && trafficContacts.length > 0) {
+    const nearTraffic = trafficContacts
+      .filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lon))
+      .map((c) => ({ c, distanceM: haversineMeters(lat, lon, c.lat, c.lon) }))
+      .filter((x) => x.distanceM <= TRAFFIC_MAX_RANGE_M)
+      .sort((a, b) => a.distanceM - b.distanceM)
+      .slice(0, MAX_TRAFFIC_CONTACTS);
+
+    for (const { c, distanceM } of nearTraffic) {
+      const dAlt = c.altMeters != null ? c.altMeters - ownAltMsl : 0;
+      const absAlt = Math.abs(dAlt);
+      const threat: HudContact['threat'] =
+        distanceM < 500 && absAlt < 100
+          ? 'danger'
+          : distanceM < 2000 && absAlt < 300
+            ? 'warn'
+            : 'normal';
+      contacts.push({
+        key: `trf:${c.id}`,
+        label: (c.callsign?.trim() || c.registration || c.uasId || c.id).slice(0, 10).toUpperCase(),
+        bearingRel: wrap180(bearingDeg(lat, lon, c.lat, c.lon) - heading),
+        elevation: (Math.atan2(dAlt, Math.max(distanceM, 1)) * 180) / Math.PI,
+        distanceM,
+        altDeltaM: c.altMeters != null ? dAlt : undefined,
+        verticalRateMps: c.verticalRateMps,
+        kind: c.source,
+        threat,
       });
     }
   }
@@ -103,6 +194,9 @@ export const LiveFighterHud = memo(function LiveFighterHud() {
     steer,
     wpDistance: t.navController?.wpDist,
     xtrackError: t.navController?.xtrackError,
+    accelMs2,
+    speedTrendMs,
+    wpTarget,
     contacts,
   };
 
@@ -115,5 +209,5 @@ export const LiveFighterHud = memo(function LiveFighterHud() {
       ? { ...config, widgetsGround: { ...config.widgetsGround, vtolState: true } }
       : { ...config, widgets: { ...config.widgets, vtolState: true } };
 
-  return <FighterHud v={v} config={hudConfig} profile={profile} />;
+  return <FighterHud v={v} config={hudConfig} profile={profile} vfovDeg={vfovDeg} hfovDeg={hfovDeg} framePoses={framePoses} />;
 });

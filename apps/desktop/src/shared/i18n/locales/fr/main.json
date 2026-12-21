@@ -118,7 +118,10 @@
     "success": "Firmware flashé et vérifié",
     "verified": "Vérifié",
     "writeComplete": "Écriture terminée",
-    "writing": "Écriture : {{percent}} %"
+    "writing": "Écriture : {{percent}} %",
+    "portInUse": "{{port}} est utilisé par {{program}}. Fermez-le, puis réessayez.",
+    "starting": "Démarrage de l'outil de flash, cela peut prendre 20 secondes",
+    "toolDownloadFailed": "L'outil de flash n'a pas pu être téléchargé. Vérifiez la connexion internet et réessayez."
   },
   "fileFilters": {
     "allFiles": "Tous les fichiers",
@@ -128,7 +131,6 @@
     "ardudeckMission": "Mission ArduDeck",
     "ardudeckSurvey": "Survey ArduDeck",
     "boundaryFiles": "Fichiers de limites",
-    "deckReport": "Fichiers DeckReport",
     "evidencePack": "Pack de preuves (JSON)",
     "fenceFiles": "Fichiers de geofence",
     "firmwareFiles": "Fichiers de firmware",
@@ -150,7 +152,9 @@
     "xplaneExecutable": "Exécutable X-Plane",
     "zipArchive": "Archive Zip",
     "qgcParameterFiles": "Fichiers de paramètres QGroundControl",
-    "allParameterFiles": "Fichiers de paramètres (.param, .params)"
+    "allParameterFiles": "Fichiers de paramètres (.param, .params)",
+    "guideFiles": "Repères et guides",
+    "json": "Fichiers JSON"
   },
   "firmwareDownloader": {
     "aborted": "Téléchargement interrompu",
@@ -251,8 +255,6 @@
     "noSigningKeySetPassphrase": "Aucune clé de signature configurée. Définissez d'abord une phrase secrète.",
     "notConnected": "Non connecté",
     "notConnectedFc": "Non connecté à un contrôleur de vol",
-    "notConnectedMavlink": "Non connecté à une carte MAVLink",
-    "notConnectedMsp": "Non connecté à une carte MSP",
     "notConnectedToFc": "Non connecté au contrôleur de vol",
     "notEdgetxCard": "Ce n'est pas une carte SD EdgeTX montée",
     "notMissionDocument": "Ce n'est pas un document de mission",
@@ -265,16 +267,7 @@
     "portInUse": "Ce port est utilisé par la connexion active. Déconnectez-vous d'abord.",
     "portRequired": "Port requis pour la connexion série",
     "rebootingFc": "Redémarrage du contrôleur de vol",
-    "reportCollectingDiff": "Collecte de diff all...",
-    "reportCollectingDump": "Collecte de dump all...",
-    "reportCollectingLogs": "Collecte des journaux...",
-    "reportCollectingMavlink": "Collecte des diagnostics MAVLink...",
-    "reportCollectingStatus": "Collecte de l'état...",
-    "reportEncrypting": "Chiffrement du rapport...",
-    "reportEnteringCli": "Entrée en mode CLI...",
-    "reportExitingCli": "Sortie du mode CLI (la carte va redémarrer)...",
     "restartingSitlApply": "Redémarrage de SITL pour appliquer les modifications",
-    "saveBugReportTitle": "Enregistrer le rapport de bug",
     "saveCanceled": "Enregistrement annulé",
     "saveFailed": "Échec de l'enregistrement",
     "saveFenceTitle": "Enregistrer la geofence",
@@ -330,7 +323,26 @@
     "replayPickTitle": "Rejouer un vol",
     "replayEmpty": "Ce fichier ne contient aucune donnée de vol qu'ArduDeck puisse rejouer",
     "replayFilterTlog": "Logs de télémétrie (.tlog)",
-    "replayFilterBin": "Logs embarqués (.bin)"
+    "replayFilterBin": "Logs embarqués (.bin)",
+    "importGuidesTitle": "Importer les repères et les guides",
+    "exportGuidesTitle": "Exporter les repères et les guides",
+    "notABoundaryFile": "Ce fichier ne contient aucun contour de zone. Importez-le plutôt depuis l'onglet Guides.",
+    "noKmlInKmz": "Aucun .kml trouvé dans l'archive KMZ",
+    "noShpInZip": "Aucun .shp trouvé dans l'archive zip",
+    "fileTooLarge": "Le fichier est trop volumineux pour être importé.",
+    "missionUploadUnconfirmed": "Envoi non confirmé : le véhicule a reçu tous les points mais sa confirmation s’est perdue. Téléchargez la mission pour la vérifier avant de voler.",
+    "missionUploadDiffers": "Envoi non confirmé : la mission sur le véhicule diffère du plan (WP {{items}}). Renvoyez-la avant de voler.",
+    "fenceError": "Erreur de géobarrière : {{reason}}",
+    "rallyError": "Erreur de point de ralliement : {{reason}}",
+    "transferNoResponse": "Délai dépassé : aucune réponse du contrôleur de vol",
+    "transferStalled": "Délai dépassé : {{got}} éléments reçus sur {{total}}",
+    "uploadNotRequested": "Délai dépassé : le contrôleur de vol n’a pas demandé les éléments",
+    "uploadStalled": "Délai d’envoi dépassé : le contrôleur de vol ne demande plus d’éléments",
+    "auxUploadUnconfirmed": "Envoi non confirmé : le véhicule a reçu tous les éléments mais sa confirmation s’est perdue. Téléchargez pour vérifier avant de voler.",
+    "auxUploadDiffers": "Envoi non confirmé : le contenu du véhicule diffère de ce qui a été envoyé (élément {{items}}). Renvoyez avant de voler.",
+    "clearUnconfirmed": "Effacement non confirmé : le véhicule n’a pas répondu. Téléchargez pour vérifier avant de voler.",
+    "exportLogTitle": "Exporter le journal",
+    "joystickOwnsSticks": "Le joystick a les commandes. Rendez-le d'abord dans la page Entrée."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Format de clé invalide",
@@ -428,6 +440,7 @@
     "waitingVehicleStart": "En attente du démarrage de l'étalonnage par le véhicule..."
   },
   "media": {
+    "repairFailed": "Impossible de réparer cet enregistrement. L'original est inchangé.",
     "downloadFailed": "Échec du téléchargement",
     "engineNotInstalled": "Moteur vidéo non installé",
     "engineNotInstalledDetail": "Moteur vidéo non installé. Cliquez sur Installer pour le télécharger (~95 Mo, une seule fois).",
@@ -736,5 +749,16 @@
     "invalidPackage": "Ce n'est pas un paquet de mission ArduDeck.",
     "saveTitle": "Enregistrer le paquet de mission",
     "fileFilter": "Paquet de mission ArduDeck"
+  },
+  "linkBond": {
+    "serial": "Série",
+    "link": "Liaison",
+    "joined": "{{link}} ajoutée comme liaison supplémentaire de ce véhicule",
+    "switchedLost": "Basculé sur {{to}}, {{from}} perdue",
+    "switchedBack": "De retour sur {{to}}",
+    "switchedManual": "Liaison principale : {{to}}",
+    "linkLost": "{{link}} perdue",
+    "linkRegained": "{{link}} rétablie",
+    "noOpenLink": "Aucune liaison ouverte vers le véhicule"
   }
 }

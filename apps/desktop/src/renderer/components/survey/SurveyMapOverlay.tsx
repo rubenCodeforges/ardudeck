@@ -195,6 +195,7 @@ const VertexMarker = memo(function VertexMarker({
   onSelect,
   live,
   locked,
+  onDragState,
 }: {
   position: LatLng;
   index: number;
@@ -206,12 +207,18 @@ const VertexMarker = memo(function VertexMarker({
   /** Update on every drag frame (cheap patterns like panorama), not only on release. */
   live?: boolean;
   locked?: boolean;
+  /** True while this handle is being dragged. */
+  onDragState?: (dragging: boolean) => void;
 }) {
   const { t } = useTranslation();
   const handleDragEnd = useCallback((e: L.DragEndEvent | L.LeafletEvent) => {
     const latlng = (e.target as L.Marker).getLatLng();
     onDragEnd(index, latlng.lat, latlng.lng);
   }, [index, onDragEnd]);
+  const handleDrop = useCallback((e: L.DragEndEvent | L.LeafletEvent) => {
+    handleDragEnd(e);
+    onDragState?.(false);
+  }, [handleDragEnd, onDragState]);
 
   const handleContextMenu = useCallback((e: L.LeafletMouseEvent) => {
     e.originalEvent.preventDefault();
@@ -235,7 +242,8 @@ const VertexMarker = memo(function VertexMarker({
       // mouse-down aimed at a handle hits the line and pans the map instead.
       pane="surveyHandlePane"
       eventHandlers={{
-        dragend: handleDragEnd,
+        dragstart: () => onDragState?.(true),
+        dragend: handleDrop,
         ...(live ? { drag: handleDragEnd } : {}),
         contextmenu: handleContextMenu,
         click: handleClick,
@@ -275,6 +283,8 @@ export function SurveyMapOverlay() {
   const maxPhotoMarkers = useSettingsStore((s) => s.surveyPerformance.maxPhotoMarkers);
   const polygonEditMode = useSurveyStore((s) => s.polygonEditMode);
   const geometryLocked = useSurveyStore((s) => s.geometryLocked);
+  // While a handle is dragged the band, fill and photo footprints still show the old shape: hide them until it is dropped.
+  const [dragging, setDragging] = useState(false);
 
   // Track the map viewport so that, when editing a large polygon, we only
   // render drag handles for vertices currently on screen (capped) - editing a
@@ -538,7 +548,7 @@ export function SurveyMapOverlay() {
             <>
               {/* The width asked for, so changing it always shows, and the
                   margin the strips cover beyond it. */}
-              {pattern === 'corridor' &&
+              {pattern === 'corridor' && !dragging &&
                 [polygon, ...(corridorBranches ?? [])].filter((c) => c.length >= 2).map((c, ci) => (
                   <Fragment key={`band-${ci}`}>
                     <Polygon
@@ -623,6 +633,7 @@ export function SurveyMapOverlay() {
                         canDelete
                         locked={geometryLocked}
                         onDragEnd={(idx, lat, lng) => updateBranchVertex(bi, idx, lat, lng)}
+                        onDragState={setDragging}
                         onDelete={(idx) => removeBranchVertex(bi, idx)}
                       />
                     ))}
@@ -644,7 +655,7 @@ export function SurveyMapOverlay() {
                   color: SURVEY_POLYGON_COLOR,
                   weight: 4,
                   fillColor: SURVEY_POLYGON_COLOR,
-                  fillOpacity: 0.05,
+                  fillOpacity: dragging ? 0 : 0.05,
                 }}
                 // Clicking the polygon you're editing shouldn't count as an
                 // "empty map" click that exits edit mode. On the boundary
@@ -761,13 +772,14 @@ export function SurveyMapOverlay() {
               onSelect={pattern === 'panorama' ? setSelectedCtrl : undefined}
               live={pattern === 'panorama'}
               locked={geometryLocked}
+              onDragState={setDragging}
             />
           ))}
         </Pane>
       )}
 
       {/* Camera footprints (rendered behind flight lines) */}
-      {footprintPolygons.map((fp, i) => (
+      {!dragging && footprintPolygons.map((fp, i) => (
         <Polygon
           key={`fp-${i}`}
           positions={fp}

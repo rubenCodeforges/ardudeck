@@ -270,7 +270,8 @@
       "advanced": "Avanzado",
       "configuration": "Configuración",
       "maps": "Mapas",
-      "vehicle": "Vehículo"
+      "vehicle": "Vehículo",
+      "input": "Entrada"
     },
     "compat": {
       "body": "Tu perfil actual está configurado para <type>{{type}}</type>, pero estás conectado a una placa <fw>{{firmware}}</fw>{{board}}.",
@@ -589,6 +590,31 @@
       "offer": "Ofrecer conectar a un Trainer en ejecución",
       "offerHint": "Cuando el Trainer está abierto en este ordenador, la pantalla de conexión muestra una tarjeta para conectar con su dron simulado con un clic.",
       "offerNot": "No inicia el Trainer, no conecta sin tu clic ni cambia nada en el Trainer. Solo lee un pequeño archivo de estado que el Trainer escribe en este ordenador. No pasa nada por la red."
+    },
+    "wifiVehicle": {
+      "title": "Vehículos en la red",
+      "offer": "Ofrecer conexión a un vehículo detectado en la red",
+      "offerHint": "Mientras no hay nada conectado, ArduDeck escucha en el puerto UDP 14550. Cuando un adaptador de telemetría WiFi emite un vehículo ahí, la pantalla de conexión muestra una tarjeta para conectar con un clic.",
+      "auto": "Conectar sin preguntar",
+      "autoHint": "Conecta en cuanto se detecta el vehículo, mientras la pantalla de conexión está abierta. Un simulador en este ordenador siempre espera tu clic.",
+      "note": "Escuchar nunca envía nada al vehículo. Cualquiera en la misma red puede llegar a un vehículo que emite así, así que cambia la contraseña WiFi por defecto del adaptador."
+    },
+    "google3dTiles": {
+      "label": "Clave API de Google Photorealistic 3D Tiles",
+      "freeAt": "- guardada en el llavero del sistema; active Map Tiles API en",
+      "placeholder": "Pegue su clave API de Google Maps Platform",
+      "configured": "Clave guardada en el llavero: active Google Photorealistic 3D en las capas de Vision"
+    },
+    "tiles3d": {
+      "title": "3D Tiles (Synthetic Vision)",
+      "hint": "Cargue Google Photorealistic 3D Tiles con su propia clave o conecte un servidor OGC 3D Tiles propio. Desactivado por defecto hasta activarlo en Vision.",
+      "customUrlLabel": "URL personalizada de OGC 3D Tiles (tileset.json)",
+      "customUrlPlaceholder": "https://example.org/ciudad-3dtiles/tileset.json",
+      "customUrlInvalid": "Introduzca una URL http:// o https:// válida.",
+      "customUrlHint": "Para modelos urbanos 3D municipales o institucionales por HTTP/HTTPS. Anclado al origen SVT con el geoide EGM96.",
+      "customAttributionLabel": "Atribución personalizada (opcional)",
+      "customAttributionPlaceholder": "p. ej. Geodatos 3D municipales",
+      "heightOffsetLabel": "Desfase vertical (m)"
     }
   },
   "signingSection": {

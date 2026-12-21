@@ -10,7 +10,7 @@
  */
 import { ui } from '../../ui/ui-hooks';
 import { useTranslation } from 'react-i18next';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMapInstrumentsStore, resolveInstrumentVisible } from '../../../stores/map-instruments-store';
 import { useAllMapInstruments } from './registry';
 import { InstrumentsCatalog } from './InstrumentsCatalog';
@@ -22,9 +22,21 @@ const gaugeIcon = (
   </svg>
 );
 
+/** Opens the Instruments catalog on its Remote Deck pane (the phone layout editor). */
+export const OPEN_REMOTE_DECK_EVENT = 'ardudeck:open-remote-deck';
+
 export function InstrumentsMenu(): JSX.Element {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const [openOnRemote, setOpenOnRemote] = useState(false);
+  useEffect(() => {
+    const onOpen = () => {
+      setOpenOnRemote(true);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_REMOTE_DECK_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_REMOTE_DECK_EVENT, onOpen);
+  }, []);
   const visible = useMapInstrumentsStore((s) => s.visible);
   const count = useAllMapInstruments().reduce((n, i) => n + (resolveInstrumentVisible(visible, i.id) ? 1 : 0), 0);
 
@@ -33,7 +45,10 @@ export function InstrumentsMenu(): JSX.Element {
       <button
         {...ui('button', { variant: 'secondary' })}
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpenOnRemote(false);
+          setOpen(true);
+        }}
         data-tip={t('map:instrumentsMenu.tip')}
         data-tour="map-instruments"
         className="px-2 py-1 inline-flex items-center gap-1.5 rounded text-xs bg-surface text-content hover:bg-surface-raised shadow-lg transition-colors"
@@ -41,7 +56,7 @@ export function InstrumentsMenu(): JSX.Element {
         {gaugeIcon}
         <span className="font-medium">{count > 0 ? t('map:instrumentsMenu.buttonCount', { count }) : t('map:instrumentsMenu.button')}</span>
       </button>
-      {open && <InstrumentsCatalog onClose={() => setOpen(false)} />}
+      {open && <InstrumentsCatalog initialRemote={openOnRemote} onClose={() => setOpen(false)} />}
     </>
   );
 }

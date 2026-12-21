@@ -14,8 +14,12 @@ import { ObjectEditorMap } from './ObjectEditorMap';
 import { ObjectEditorHud } from './ObjectEditorHud';
 import { ObjectsPanel } from './ObjectsPanel';
 import { ObjectEditorContextMenu } from './ObjectEditorContextMenu';
+import { GlobalTooltip } from '../components/GlobalTooltip';
 import { AreaEditorLayers } from './AreaEditorLayers';
 import { GoToLocation } from './GoToLocation';
+import { useAreaEditorModules, AreaEditorModuleOverlay } from './AreaEditorModules';
+import { areaEditorPanelRegistry, useAreaEditorOverlayStore } from '../modules/module-area-editor';
+import { ErrorBoundary } from '../components/ui/ErrorBoundary';
 import { attachObjectInteractions } from './attachObjectInteractions';
 import { attachWindLayer } from './attachWindLayer';
 import { attachTrafficLayer } from './attachTrafficLayer';
@@ -220,6 +224,17 @@ export function ObjectEditorApp(): JSX.Element {
 
   const { setTool, setCorridorWidth, clearMeasure, loadWorldRings, bufferSelected, clearBranches, mergeOverlapping, undo, redo } = useObjectsStore.getState();
 
+  useAreaEditorModules();
+  const modulePanels = areaEditorPanelRegistry.useEntries();
+  const [openPanelKey, setOpenPanelKey] = useState<string | null>(null);
+  const [sideTab, setSideTab] = useState<'objects' | 'briefing'>('objects');
+  const openPanel = modulePanels.find((p) => `${p.slug}/${p.id}` === openPanelKey) ?? null;
+  const togglePanel = (key: string, slug: string) => {
+    // A closed panel leaves no guide lines behind on the map.
+    if (openPanelKey === key) useAreaEditorOverlayStore.getState().set(slug, []);
+    setOpenPanelKey(openPanelKey === key ? null : key);
+  };
+
   const windOn = useAreaEditorLayersStore((s) => s.overlays.wind);
   const trafficOn = useAreaEditorLayersStore((s) => s.overlays.traffic || s.overlays.gliders);
 
@@ -247,8 +262,12 @@ export function ObjectEditorApp(): JSX.Element {
       } else if (mod && (e.key === 'y' || e.key === 'Y')) {
         e.preventDefault();
         st.redo();
+      } else if (e.key === 'Escape') {
+        if (st.draftPoints.length > 0) { e.preventDefault(); st.cancelDraft(); }
+        else if (st.tool !== 'select') { e.preventDefault(); st.setTool('select'); }
       } else if (e.key === 'Delete' || e.key === 'Backspace') {
-        if (st.selectedMeasure) { e.preventDefault(); st.clearMeasure(); }
+        if (st.draftPoints.length > 0) { e.preventDefault(); useObjectsStore.setState({ draftPoints: st.draftPoints.slice(0, -1) }); }
+        else if (st.selectedMeasure) { e.preventDefault(); st.clearMeasure(); }
         else if (st.selectedId) { e.preventDefault(); st.deleteSelected(); }
       }
     };
@@ -501,6 +520,24 @@ export function ObjectEditorApp(): JSX.Element {
           <ActionButton tip={t('area-editor:objectEditorApp.importTip')} onClick={() => void handleImport()}><IImport /></ActionButton>
           <ActionButton tip={t('area-editor:objectEditorApp.exportKmlTip')} disabled={!hasValid} onClick={() => void handleExport('kml')}><IExportKml /></ActionButton>
           <ActionButton tip={t('area-editor:objectEditorApp.exportKmzTip')} disabled={!hasValid} onClick={() => void handleExport('kmz')}><IExportKmz /></ActionButton>
+          {modulePanels.map((p) => {
+            const key = `${p.slug}/${p.id}`;
+            const on = openPanelKey === key;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => togglePanel(key, p.slug)}
+                aria-pressed={on}
+                className={
+                  'ml-1 h-8 px-3 inline-flex items-center rounded-lg text-xs font-medium transition-colors ' +
+                  (on ? 'bg-amber-500/25 text-amber-700 dark:text-amber-300' : 'bg-surface-raised text-content hover:brightness-110')
+                }
+              >
+                {p.value.title}
+              </button>
+            );
+          })}
           <button
             type="button" onClick={handleSend} disabled={!hasCommittable || sent}
             data-tip={t('area-editor:objectEditorApp.sendTip')}
@@ -541,16 +578,42 @@ export function ObjectEditorApp(): JSX.Element {
           <AreaEditorLayers />
           {windOn && <WindControls />}
           {trafficOn && <TrafficAltitudeFilterCard className="absolute top-3 left-14 z-[20]" />}
+          <AreaEditorModuleOverlay map={map} />
         </div>
 
+        {openPanel && (
+          <div className="flex-shrink-0 border-l border-subtle bg-surface overflow-hidden transition-[width] duration-300 ease-out motion-reduce:transition-none" style={{ width: openPanel.value.width, maxWidth: '70vw' }}>
+            <ErrorBoundary label={openPanel.value.title}>
+              <openPanel.value.component />
+            </ErrorBoundary>
+          </div>
+        )}
+
         {/* Right column: objects + briefing */}
-        <div className="w-72 flex-shrink-0 flex flex-col border-l border-subtle bg-surface overflow-hidden">
-          <div className="h-1/2 min-h-0 border-b border-subtle"><ObjectsPanel /></div>
-          <div className="h-1/2 min-h-0"><ObjectEditorHud /></div>
+        <div className={`w-72 flex-shrink-0 flex-col border-l border-subtle bg-surface overflow-hidden ${openPanel ? 'hidden' : 'flex'}`}>
+          <div role="tablist" className="flex-shrink-0 flex border-b border-subtle">
+            {(['objects', 'briefing'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={sideTab === tab}
+                data-testid={`area-editor-tab-${tab}`}
+                onClick={() => setSideTab(tab)}
+                className={'flex-1 h-9 text-xs font-medium border-b-2 -mb-px transition-colors ' +
+                  (sideTab === tab ? 'border-blue-500 text-content' : 'border-transparent text-content-tertiary hover:text-content')}
+              >
+                {tab === 'objects' ? t('area-editor:objectsPanel.title') : t('area-editor:hud.title')}
+              </button>
+            ))}
+          </div>
+          <div className={`flex-1 min-h-0 ${sideTab === 'objects' ? '' : 'hidden'}`}><ObjectsPanel /></div>
+          <div className={`flex-1 min-h-0 ${sideTab === 'briefing' ? '' : 'hidden'}`}><ObjectEditorHud /></div>
         </div>
       </div>
 
       <ObjectEditorContextMenu />
+      <GlobalTooltip />
     </div>
   );
 }

@@ -12,24 +12,27 @@
 
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { useEffect, useState } from 'react';
-import { Gamepad2, AlertTriangle, Hand, RotateCcw } from 'lucide-react';
-import { usePseudoTxStore, rcFunctionsFromParams } from '../../stores/pseudo-tx-store';
-import { useConnectionStore } from '../../stores/connection-store';
+import { useState } from 'react';
+import { AlertTriangle, Hand, RotateCcw } from 'lucide-react';
+import { useInputWatch, usePseudoTxStore, rcFunctionsFromParams } from '../../stores/pseudo-tx-store';
 import { useTelemetryStore } from '../../stores/telemetry-store';
-import { channelPwm, SAFE_AT_OPTIONS, type ChannelVerdict, type SafeAt } from '../../utils/joystick-safety';
+import { SAFE_AT_OPTIONS, type ChannelVerdict, type SafeAt } from '../../utils/joystick-safety';
+import { controlName } from '../../input/control-names';
+import { drawingOf, standardLayout } from '../../input/controller-config';
+import { useVehicleClass } from '../../hooks/useVehicleClass';
 import { useHandoverCheck } from '../../hooks/useHandoverCheck';
 import type { ChannelSource } from '../../utils/pseudo-tx';
 import { VirtualSticks } from './VirtualSticks';
+import { InputStatusCard } from '../input/take-control';
 import { GliderBalloonControls } from '../sitl/GliderBalloonControls';
 
 const ROLE_KEYS = { roll: 'common:roll', pitch: 'common:pitch', throttle: 'common:throttle', yaw: 'common:yaw' } as const;
 
 /** The stick a channel carries on this vehicle (RCMAP), or null for an aux channel. */
-function roleKey(index: number): string | null {
+function roleKey(index: number, rover: boolean): string | null {
   const fns = rcFunctionsFromParams();
   const role = (Object.keys(ROLE_KEYS) as (keyof typeof ROLE_KEYS)[]).find((r) => fns[r] === index + 1);
-  return role ? ROLE_KEYS[role] : null;
+  return role ? (rover && role === 'roll' ? 'input:fn.steer' : ROLE_KEYS[role]) : null;
 }
 
 /** Bar position (0-100) of a PWM value. */
@@ -46,28 +49,31 @@ function sourceLabel(src: ChannelSource, t: TFunction): string {
 
 function ChannelRow({ index, verdict }: { index: number; verdict?: ChannelVerdict }): JSX.Element {
   const { t } = useTranslation();
-  const mapping = usePseudoTxStore((s) => s.mapping);
-  const raw = usePseudoTxStore((s) => s.raw);
-  // On-screen sticks bypass the learned mapping, so recomputing the bar from
-  // it shows a number the vehicle is not being sent. Read what was actually
-  // put on the wire instead.
+  const drive = usePseudoTxStore((s) => s.drives[index] ?? null);
+  const safeAt = usePseudoTxStore((s) => s.settings.safeAt[String(index)]);
   const sent = usePseudoTxStore((s) => s.channels[index]);
   const usingVirtual = usePseudoTxStore((s) => s.virtualAxes !== null);
+  const partName = usePseudoTxStore((s) => {
+    const d = s.drives[index];
+    const profile = d && s.settings.controllers[d.device];
+    return profile ? drawingOf(profile).parts.find((p) => p.id === d.parts[0])?.name : undefined;
+  });
   const learning = usePseudoTxStore((s) => s.learning);
   const startLearn = usePseudoTxStore((s) => s.startLearn);
   const cancelLearn = usePseudoTxStore((s) => s.cancelLearn);
-  const setSource = usePseudoTxStore((s) => s.setSource);
-  const updateMap = usePseudoTxStore((s) => s.updateMap);
+  const { reverseChannel, clearChannel, setSafeAt } = usePseudoTxStore.getState();
 
-  const map = mapping[index];
-  if (!map) return <></>;
-  const pwm = usingVirtual ? (sent ?? null) : channelPwm(mapping, raw, index);
-  const assigned = usingVirtual || map.source.kind !== 'none';
+  const source: ChannelSource = drive?.source ?? { kind: 'none' };
+  const assigned = usingVirtual || drive !== null;
+  // A radio's unidentified switches pass straight through, so there is nothing of ours to change.
+  const editable = drive !== null && drive.parts.length > 0;
+  const pwm = assigned ? (sent ?? null) : null;
   const teaching = learning === index;
+  const control = partName ? controlName(partName, t) : sourceLabel(source, t);
   // 1000-2000 over the bar's width; an unassigned channel shows no fill at all
   // rather than a neutral-looking centre it is not actually holding.
   const fill = pwm === null ? 0 : barPct(pwm);
-  const label = roleKey(index);
+  const label = roleKey(index, useVehicleClass() === 'rover');
   const tone = !verdict || pwm === null ? 'bg-blue-500/60' : verdict.ok ? 'bg-emerald-500/60' : 'bg-amber-500/70';
   // the safe zone on the bar: a band for "near", the end stop region for one-sided targets
   const zone = verdict
@@ -98,39 +104,39 @@ function ChannelRow({ index, verdict }: { index: number; verdict?: ChannelVerdic
         />
         <div className="absolute inset-y-0 left-1/2 w-px bg-white/20" />
         <div className="absolute inset-0 flex items-center justify-center text-[10px] tabular-nums text-content">
-          {pwm === null ? sourceLabel(map.source, t) : pwm}
+          {pwm === null ? sourceLabel(source, t) : pwm}
         </div>
       </div>
       <button
         onClick={() => (teaching ? cancelLearn() : startLearn(index))}
         disabled={usingVirtual}
-        className={`w-20 shrink-0 rounded px-2 py-1 text-[11px] transition-colors disabled:opacity-40 ${
+        className={`w-24 shrink-0 truncate rounded px-2 py-1 text-[11px] transition-colors disabled:opacity-40 ${
           teaching ? 'bg-amber-500/20 text-amber-300' : 'bg-surface-raised text-content-secondary hover:text-content'
         }`}
       >
-        {usingVirtual ? t('panels:joystickPanel.onScreen') : teaching ? t('panels:joystickPanel.moveIt') : assigned ? sourceLabel(map.source, t) : t('panels:joystickPanel.assign')}
+        {usingVirtual ? t('panels:joystickPanel.onScreen') : teaching ? t('panels:joystickPanel.moveIt') : assigned ? control : t('panels:joystickPanel.assign')}
       </button>
       <button
-        onClick={() => updateMap(index, { reverse: !map.reverse })}
-        disabled={!assigned}
+        onClick={() => reverseChannel(index)}
+        disabled={!editable}
         data-tip={t('panels:joystickPanel.reverseTip')}
         className={`w-8 shrink-0 rounded px-1 py-1 text-[11px] disabled:opacity-30 ${
-          map.reverse ? 'bg-blue-500/20 text-blue-300' : 'bg-surface-raised text-content-secondary'
+          drive?.reverse ? 'bg-blue-500/20 text-blue-300' : 'bg-surface-raised text-content-secondary'
         }`}
       >
         ⇄
       </button>
       <select
-        value={map.safeAt ?? 'auto'}
-        onChange={(e) => updateMap(index, { safeAt: e.target.value as SafeAt })}
+        value={safeAt ?? 'auto'}
+        onChange={(e) => setSafeAt(index, e.target.value as SafeAt)}
         data-tip={t('panels:joystickPanel.safeAtTip')}
         className="w-20 shrink-0 rounded bg-surface-raised px-1 py-1 text-[11px] text-content-secondary"
       >
         {SAFE_AT_OPTIONS.map((o) => <option key={o} value={o}>{t(`panels:joystickPanel.safeAt.${o}`)}</option>)}
       </select>
       <button
-        onClick={() => setSource(index, { kind: 'none' })}
-        disabled={!assigned}
+        onClick={() => clearChannel(index)}
+        disabled={!editable}
         data-tip={t('panels:joystickPanel.clearTip')}
         className="w-8 shrink-0 rounded px-1 py-1 text-[11px] text-content-tertiary hover:text-content disabled:opacity-30"
       >
@@ -142,96 +148,43 @@ function ChannelRow({ index, verdict }: { index: number; verdict?: ChannelVerdic
 
 export function JoystickPanel(): JSX.Element {
   const { t } = useTranslation();
-  const enabled = usePseudoTxStore((s) => s.enabled);
+  useInputWatch();
   const connected = usePseudoTxStore((s) => s.connected);
   const setVirtualAxes = usePseudoTxStore((s) => s.setVirtualAxes);
   const usingVirtual = usePseudoTxStore((s) => s.virtualAxes !== null);
-  const deviceName = usePseudoTxStore((s) => s.deviceName);
-  const mappingMode = usePseudoTxStore((s) => s.mappingMode);
-  const raw = usePseudoTxStore((s) => s.raw);
-  const enable = usePseudoTxStore((s) => s.enable);
-  const disable = usePseudoTxStore((s) => s.disable);
-  const resetMapping = usePseudoTxStore((s) => s.resetMapping);
+  const activeKey = usePseudoTxStore((s) => s.activeKey);
   const vehicleControl = usePseudoTxStore((s) => s.vehicleControl);
-  const vehicleFps = usePseudoTxStore((s) => s.vehicleFps);
   const vehicleSendError = usePseudoTxStore((s) => s.vehicleSendError);
-  const enableVehicleControl = usePseudoTxStore((s) => s.enableVehicleControl);
-  const disableVehicleControl = usePseudoTxStore((s) => s.disableVehicleControl);
 
-  const isConnected = useConnectionStore((s) => s.connectionState.isConnected);
   const armed = useTelemetryStore((s) => s.flight.armed);
-  const [refused, setRefused] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
 
   const check = useHandoverCheck();
-  const verdictFor = (i: number) => check.channels.find((c) => c.target.channel === i + 1);
-
-  // Losing the device mid-flight must not leave the vehicle waiting on frames
-  // that will never come: main's watchdog releases after 700 ms, and this stops
-  // pretending the sticks are still ours.
-  useEffect(() => {
-    if (vehicleControl && !connected) {
-      disableVehicleControl();
-      setRefused(t('panels:joystickPanel.disconnectedReleased'));
+  // On-screen sticks feed the simulator as soon as they are shown, so the output goes on and off with them.
+  const toggleVirtual = () => {
+    const s = usePseudoTxStore.getState();
+    if (usingVirtual) {
+      setVirtualAxes(null);
+      s.disable();
+    } else {
+      s.enable();
+      setVirtualAxes([0, 1, 0, 0]);
     }
-  }, [vehicleControl, connected, disableVehicleControl]);
-
-  const take = () => {
-    setRefused(null);
-    if (!check.ok) {
-      setRefused(check.problems.join(' · '));
-      return;
-    }
-    const r = enableVehicleControl();
-    if (!r.ok) setRefused(r.reason ?? t('panels:joystickPanel.couldNotTake'));
   };
+  const verdictFor = (i: number) => check.channels.find((c) => c.target.channel === i + 1);
 
   return (
     <div className="h-full overflow-y-auto p-3 space-y-3">
       <GliderBalloonControls variant="panel" />
-      {/* Device */}
-      <div className="rounded-xl border border-subtle bg-surface p-3">
-        <div className="flex items-center gap-2">
-          <Gamepad2 className={`w-4 h-4 ${connected ? 'text-emerald-400' : 'text-content-tertiary'}`} />
-          <div className="min-w-0 flex-1">
-            <div className="truncate text-sm text-content">
-              1 · {connected ? deviceName || t('panels:joystickPanel.controller') : enabled ? t('panels:joystickPanel.waitingController') : t('panels:joystickPanel.inputOff')}
-            </div>
-            <div className="text-[11px] text-content-tertiary">
-              {connected
-                ? t('panels:joystickPanel.axesButtons', { axes: raw.axes.length, buttons: raw.buttons.length })
-                : enabled
-                  ? t('panels:joystickPanel.plugInHint')
-                  : t('panels:joystickPanel.offHint')}
-            </div>
-          </div>
-          <button
-            onClick={() => (enabled ? disable() : enable())}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-              enabled ? 'bg-emerald-500/20 text-emerald-300' : 'bg-surface-raised text-content-secondary hover:text-content'
-            }`}
-          >
-            {enabled ? t('common:on') : t('common:off')}
-          </button>
-        </div>
-        {enabled && connected && mappingMode === 'standard' && (
-          <div className="mt-2 flex items-start gap-2 rounded-lg bg-amber-500/10 p-2 text-[11px] text-amber-300">
-            <AlertTriangle className="mt-0.5 w-3.5 h-3.5 shrink-0" />
-            <span>
-              {t('panels:joystickPanel.standardLayoutWarning')}
-            </span>
-          </div>
-        )}
-      </div>
-
+      <InputStatusCard />
       {/* Sticks */}
-      {enabled && (
+      {connected && (
         <div className="rounded-xl border border-subtle bg-surface p-3">
           <div className="mb-2 flex items-center justify-between">
             <span className="text-xs font-medium text-content">{t('panels:joystickPanel.channels')}</span>
-            {!usingVirtual && (
+            {!usingVirtual && activeKey && (
               <button
-                onClick={resetMapping}
+                onClick={() => usePseudoTxStore.getState().editController(activeKey, standardLayout)}
                 className="flex items-center gap-1 text-[11px] text-content-tertiary hover:text-content"
               >
                 <RotateCcw className="w-3 h-3" /> {t('common:reset')}
@@ -259,16 +212,13 @@ export function JoystickPanel(): JSX.Element {
         <div className="mb-2 flex items-center gap-2">
           <Hand className={`h-4 w-4 ${usingVirtual ? 'text-cyan-400' : 'text-content-tertiary'}`} />
           <div className="min-w-0 flex-1">
-            <div className="text-sm text-content">2 · {t('panels:joystickPanel.onScreenSticks')}</div>
+            <div className="text-sm text-content">{t('panels:joystickPanel.onScreenSticks')}</div>
             <div className="text-[11px] text-content-tertiary">
-              {enabled
-                ? t('panels:joystickPanel.virtualHint')
-                : t('panels:joystickPanel.virtualOffHint')}
+              {t('panels:joystickPanel.virtualHint')}
             </div>
           </div>
           <button
-            onClick={() => setVirtualAxes(usingVirtual ? null : [0, 1, 0, 0])}
-            disabled={!enabled}
+            onClick={() => toggleVirtual()}
             className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40 ${
               usingVirtual
                 ? 'bg-cyan-500/20 text-cyan-700 dark:text-cyan-300'
@@ -278,53 +228,20 @@ export function JoystickPanel(): JSX.Element {
             {usingVirtual ? t('panels:joystickPanel.usingSticks') : t('panels:joystickPanel.useSticks')}
           </button>
         </div>
-        {usingVirtual && <VirtualSticks onAxes={setVirtualAxes} disabled={!enabled} />}
+        {usingVirtual && <VirtualSticks onAxes={setVirtualAxes} disabled={false} />}
       </div>
 
-      {/* Control */}
-      <div className={`rounded-xl border p-3 ${vehicleControl ? 'border-blue-500/50 bg-blue-500/5' : 'border-subtle bg-surface'}`}>
-        <div className="flex items-center gap-2">
-          <Hand className={`w-4 h-4 ${vehicleControl ? 'text-blue-400' : 'text-content-tertiary'}`} />
-          <div className="min-w-0 flex-1">
-            <div className="text-sm text-content">
-              3 · {vehicleControl ? t('panels:joystickPanel.hasSticks') : t('panels:joystickPanel.ownReceiver')}
-            </div>
-            <div className="text-[11px] text-content-tertiary">
-              {vehicleControl
-                ? t('panels:joystickPanel.fpsHint', { fps: vehicleFps })
-                : !enabled
-                  ? t('panels:joystickPanel.turnOnFirst')
-                  : !connected
-                    ? t('panels:joystickPanel.pickInput')
-                    : !isConnected
-                      ? t('panels:joystickPanel.noVehicle')
-                      : t('panels:joystickPanel.sendsHint')}
-            </div>
-          </div>
-          <button
-            onClick={() => (vehicleControl ? disableVehicleControl() : take())}
-            disabled={!isConnected || !enabled || !connected}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors disabled:opacity-40 ${
-              vehicleControl
-                ? 'bg-red-500/20 text-red-300 hover:bg-red-500/30'
-                : 'bg-blue-600 text-white hover:bg-blue-500'
-            }`}
-          >
-            {vehicleControl ? t('panels:joystickPanel.release') : t('panels:joystickPanel.takeControl')}
-          </button>
-        </div>
-
-        {!vehicleControl && enabled && connected && (
+      <div className="space-y-1">
+        {!vehicleControl && connected && (
           <div className="mt-2 text-[11px] text-content-tertiary">{t(`panels:joystickPanel.basis.${check.basis}`)}</div>
         )}
-        {!vehicleControl && enabled && connected && !check.ok && (
+        {!vehicleControl && connected && !check.ok && (
           <div className="mt-2 space-y-1">
             {check.problems.map((p) => (
               <div key={p} className="text-[11px] text-amber-300">{p}</div>
             ))}
           </div>
         )}
-        {refused && <div className="mt-2 text-[11px] text-red-300">{refused}</div>}
         {vehicleSendError && <div className="mt-2 text-[11px] text-red-300">{vehicleSendError}</div>}
         {vehicleControl && armed && (
           <div className="mt-2 flex items-start gap-2 rounded-lg bg-amber-500/10 p-2 text-[11px] text-amber-300">

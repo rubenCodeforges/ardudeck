@@ -85,12 +85,12 @@ export function Chips<T extends number>({ options, value, onChange, label }: {
   );
 }
 
-export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (on: boolean) => void; label: string; hint?: string }) {
+export function Toggle({ on, onChange, label, hint, warn = false }: { on: boolean; onChange: (on: boolean) => void; label: string; hint?: string; warn?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
         <div className="text-xs text-content">{label}</div>
-        {hint && <div className="text-[11px] text-content-tertiary">{hint}</div>}
+        {hint && <div className={`text-[11px] ${on && warn ? 'text-amber-600 dark:text-amber-400' : 'text-content-tertiary'}`}>{hint}</div>}
       </div>
       <button
         type="button"
@@ -98,7 +98,7 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
         aria-checked={on}
         aria-label={label}
         onClick={() => onChange(!on)}
-        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? 'bg-blue-600' : 'border border-subtle bg-surface-inset'}`}
+        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors ${on ? (warn ? 'bg-amber-500' : 'bg-blue-600') : 'border border-subtle bg-surface-inset'}`}
       >
         <span className={`absolute top-0.5 h-4 w-4 rounded-full border border-strong bg-white shadow-sm transition-all ${on ? 'left-[18px]' : 'left-0.5'}`} />
       </button>

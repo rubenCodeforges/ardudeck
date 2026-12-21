@@ -93,7 +93,10 @@
     "selectingArea": "Seleccionando… dibuja un recuadro en el mapa",
     "telemetryRate": "Tasa de telemetría",
     "telemetryRateHint": "Con qué frecuencia el vehículo envía telemetría. FC deja intactas las tasas propias del controlador de vuelo.",
-    "cargoPanelMissing": "Este panel viene de un Cargo que no está cargado ahora."
+    "cargoPanelMissing": "Este panel viene de un Cargo que no está cargado ahora.",
+    "searchPlaceholder": "Buscar diseños, paneles y ajustes",
+    "clearSearch": "Borrar búsqueda",
+    "noMatches": "Nada coincide con \"{{query}}\""
   },
   "replay": {
     "badge": "REPETICIÓN",

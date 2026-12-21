@@ -1,0 +1,24 @@
+{
+  "preArmParamFix": {
+    "openInParameters": "Parameters에서 열기",
+    "openParamTitle": "Parameters에서 {{paramId}} 열기"
+  },
+  "preflightCheckCard": {
+    "issues_one": "문제 {{count}}건",
+    "issues_other": "문제 {{count}}건",
+    "readyToArm": "Arm 준비 완료",
+    "recheck": "다시 확인",
+    "title": "비행 전 점검"
+  },
+  "safetyConfigCard": {
+    "applied": "적용됨",
+    "items_one": "{{count}}개 항목",
+    "items_other": "{{count}}개 항목",
+    "setsParamTip": "{{param}}을(를) {{value}}(으)로 설정",
+    "severityAdvisory": "참고 사항",
+    "severityCritical": "비행 금지",
+    "severityWarning": "확인 필요",
+    "title": "안전 구성",
+    "writeFailed": "쓸 수 없습니다. 대신 Parameter를 여세요"
+  }
+}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0e14'/%3E%3Cpath d='M16 6l8 18-8-4-8 4z' fill='%233b82f6'/%3E%3C/svg%3E"
+    />
+    <title>ArduDeck Remote</title>
+  </head>
+  <body class="bg-surface-base text-content overscroll-none select-none">
+    <div id="root"></div>
+    <script>
+      // Install a forwarding electronAPI Proxy synchronously before ES module chunks
+      // execute, because Rollup runs shared chunks (which may capture window.electronAPI
+      // at module top-level) before entry-point bootstrap code.
+      (function () {
+        if (window.electronAPI) return;
+        window.electronAPI = new Proxy(
+          {},
+          {
+            get: function (_target, prop) {
+              var real = window.__ardudeckRemoteApi;
+              if (real) return real[prop];
+              if (typeof prop !== 'string') return undefined;
+              if (prop.startsWith('on') && prop.length > 2 && prop[2] === prop[2].toUpperCase()) {
+                return function () { return function () {}; };
+              }
+              return function () { return Promise.resolve(undefined); };
+            },
+          },
+        );
+      })();
+    </script>
+    <script type="module" src="./remote/remote-main.tsx"></script>
+  </body>
+</html>

@@ -15,7 +15,7 @@ import { PANEL_WIDTH } from './stripMetrics';
 import { useInDock } from './dock-context';
 
 interface InstrumentStripProps {
-  label: string;
+  label: ReactNode;
   children: ReactNode;
   bar?: ReactNode;
   tall?: boolean;

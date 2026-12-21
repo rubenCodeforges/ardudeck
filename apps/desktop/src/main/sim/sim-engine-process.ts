@@ -17,6 +17,7 @@ import path from 'node:path';
 import { existsSync } from 'node:fs';
 import { chmod } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { bindToAppLifetime } from '../sitl/child-guard.js';
 
 const moduleDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -189,6 +190,7 @@ class SimEngineProcessManager {
       this._lastStderr = '';
       try {
         this.process = spawn(binary, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+        bindToAppLifetime(this.process.pid);
       } catch (err) {
         lastErr = err instanceof Error ? err.message : 'spawn failed';
         continue;

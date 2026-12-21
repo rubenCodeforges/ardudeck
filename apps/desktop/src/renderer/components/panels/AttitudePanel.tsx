@@ -194,27 +194,59 @@ export const AttitudePanel = React.memo(function AttitudePanel() {
     };
   }, [attitude.roll, attitude.pitch, attitude.yaw, vfrHud.heading]);
 
-  return (
-    <PanelContainer accent="attitude" className="flex flex-col items-center justify-center">
-      <AttitudeIndicator
-        roll={throttled.roll}
-        pitch={throttled.pitch}
-        heading={throttled.heading}
-        size={200}
-      />
+  const hostRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ w: number; h: number }>({ w: 260, h: 280 });
 
-      <div className="flex gap-6 mt-4 text-sm">
-        <div className="text-center">
-          <div className="text-content-secondary text-xs mb-0.5">{t('common:roll')}</div>
-          <div className="font-mono text-content">{formatNumber(throttled.roll, 1)}°</div>
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) setBox({ w: r.width, h: r.height });
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Switch to side-by-side layout in short wide slots (e.g. mobile landscape / resized strip)
+  // so Roll/Pitch/Yaw never collide with the nav ball.
+  const sideBySide = box.h < 215 && box.w > 240;
+  const ballSize = sideBySide
+    ? Math.max(88, Math.min(180, Math.floor(box.h - 24), Math.floor(box.w - 130)))
+    : Math.max(96, Math.min(200, Math.floor(box.w - 28), Math.floor(box.h - 76)));
+
+  return (
+    <PanelContainer accent="attitude" className="h-full w-full overflow-hidden">
+      <div
+        ref={hostRef}
+        className={`h-full w-full flex items-center justify-center ${
+          sideBySide ? 'flex-row gap-5' : 'flex-col gap-3'
+        }`}
+      >
+        <div className="shrink-0">
+          <AttitudeIndicator
+            roll={throttled.roll}
+            pitch={throttled.pitch}
+            heading={throttled.heading}
+            size={ballSize}
+          />
         </div>
-        <div className="text-center">
-          <div className="text-content-secondary text-xs mb-0.5">{t('common:pitch')}</div>
-          <div className="font-mono text-content">{formatNumber(throttled.pitch, 1)}°</div>
-        </div>
-        <div className="text-center">
-          <div className="text-content-secondary text-xs mb-0.5">{t('common:yaw')}</div>
-          <div className="font-mono text-content">{formatNumber(throttled.yaw, 1)}°</div>
+
+        <div className={sideBySide ? 'flex flex-col gap-2 text-sm shrink-0' : 'flex gap-6 text-sm shrink-0'}>
+          <div className="text-center">
+            <div className="text-content-secondary text-xs mb-0.5">{t('common:roll')}</div>
+            <div className="font-mono text-content">{formatNumber(throttled.roll, 1)}°</div>
+          </div>
+          <div className="text-center">
+            <div className="text-content-secondary text-xs mb-0.5">{t('common:pitch')}</div>
+            <div className="font-mono text-content">{formatNumber(throttled.pitch, 1)}°</div>
+          </div>
+          <div className="text-center">
+            <div className="text-content-secondary text-xs mb-0.5">{t('common:yaw')}</div>
+            <div className="font-mono text-content">{formatNumber(throttled.yaw, 1)}°</div>
+          </div>
         </div>
       </div>
     </PanelContainer>

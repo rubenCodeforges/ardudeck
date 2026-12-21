@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Fragment } from 'react';
 import { useMissionLibraryStore } from '../../stores/mission-library-store';
 import { useMissionStore } from '../../stores/mission-store';
 import { useNavigationStore } from '../../stores/navigation-store';
@@ -10,8 +10,9 @@ import { SaveMissionModal } from './SaveMissionModal';
 import { SurveyAreaBrowser } from './SurveyAreaBrowser';
 import { ProjectsBrowser } from './ProjectsBrowser';
 import type { MissionSortField, MissionSummary } from '../../../shared/mission-library-types';
-import { CloudUpload, Download, Upload } from 'lucide-react';
+import { CloudUpload, Download, FolderOpen, Upload } from 'lucide-react';
 import { useSurveyAreaStore } from '../../stores/survey-area-store';
+import { loadPlanGuides } from '../../stores/guide-store';
 import { BackupTargetDialog } from './BackupTargetDialog';
 import type { MissionItem } from '../../../shared/mission-types';
 import { formatDistanceFromMeters } from '../../../shared/user-units.js';
@@ -25,6 +26,19 @@ const SORT_OPTIONS: { value: MissionSortField; labelKey: string }[] = [
   { value: 'totalDistanceMeters', labelKey: 'common:distance' },
   { value: 'flightCount', labelKey: 'mission-library:missionLibraryView.flights' },
 ];
+
+/** Missions grouped by project, projects A to Z and missions without one last; one ungrouped list when no mission has a project. */
+function groupBySite<T extends { site?: string }>(missions: T[], noProject: string): { name: string | null; label: string; missions: T[] }[] {
+  if (!missions.some((m) => m.site?.trim())) return [{ name: null, label: '', missions }];
+  const groups = new Map<string, T[]>();
+  for (const m of missions) {
+    const key = m.site?.trim() ?? '';
+    groups.set(key, [...(groups.get(key) ?? []), m]);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b)))
+    .map(([key, list]) => ({ name: key, label: key || noProject, missions: list }));
+}
 
 export function MissionLibraryView() {
   const { t } = useTranslation();
@@ -81,6 +95,14 @@ export function MissionLibraryView() {
     // through library load instead of being collapsed back into a single
     // Manual group.
     missionStore.setMissionItemsFromFile(mission.items, mission.groups);
+    loadPlanGuides(mission.guides);
+    missionStore.setProjectRef({
+      id: mission.id,
+      name: mission.name,
+      description: mission.description ?? '',
+      ...(mission.site ? { site: mission.site } : {}),
+      tags: mission.tags ?? [],
+    });
 
     // Navigate to mission editor
     setView('mission');
@@ -174,7 +196,11 @@ export function MissionLibraryView() {
           </button>
 
           <button {...ui('button', { variant: 'secondary' })}
-            onClick={() => void store.importMissionFile()}
+            onClick={async () => {
+              // Opening a mission file opens the plan, under the name it was saved as.
+              const opened = await store.importMissionFile();
+              if (opened) await handleLoadToEditor(opened.id);
+            }}
             data-tip={t('mission-library:missionLibraryView.openMissionFileTip')}
             className="px-3 py-1.5 text-xs font-medium bg-surface-raised hover:brightness-125 text-content rounded-lg transition-colors flex items-center gap-1.5"
           >
@@ -320,8 +346,17 @@ export function MissionLibraryView() {
         ) : store.viewMode === 'grid' ? (
           /* Grid view */
           <div className="space-y-6">
+            {groupBySite(store.missions, t('mission-library:missionLibraryView.noProject')).map((group) => (
+            <div key={group.name ?? ''} className="space-y-2">
+              {group.name !== null && (
+                <div className="flex items-center gap-2 text-xs">
+                  <FolderOpen className="w-3.5 h-3.5 text-purple-400" />
+                  <span className="font-medium text-content">{group.label}</span>
+                  <span className="text-content-secondary">{t('mission-library:missionLibraryView.groupCount', { count: group.missions.length })}</span>
+                </div>
+              )}
             <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-4">
-              {store.missions.map(m => (
+              {group.missions.map(m => (
                 <MissionCard
                   key={m.id}
                   mission={m}
@@ -337,6 +372,8 @@ export function MissionLibraryView() {
                 />
               ))}
             </div>
+            </div>
+            ))}
 
             {/* Detail panel (below grid) */}
             {store.selectedMission && (
@@ -360,7 +397,16 @@ export function MissionLibraryView() {
                   </tr>
                 </thead>
                 <tbody>
-                  {store.missions.map(m => {
+                  {groupBySite(store.missions, t('mission-library:missionLibraryView.noProject')).map((group) => (
+                  <Fragment key={group.name ?? ''}>
+                  {group.name !== null && (
+                    <tr className="border-b border-subtle bg-surface">
+                      <td colSpan={7} className="px-4 py-1.5">
+                        <span className="flex items-center gap-2"><FolderOpen className="w-3.5 h-3.5 text-purple-400" /><span className="font-medium text-content">{group.label}</span><span className="text-content-secondary">{t('mission-library:missionLibraryView.groupCount', { count: group.missions.length })}</span></span>
+                      </td>
+                    </tr>
+                  )}
+                  {group.missions.map(m => {
                     const vehicle = vehicles.find(v => v.id === m.vehicleProfileId);
                     const isSelected = store.selectedMission?.id === m.id;
                     const statusBorder = m.lastFlightStatus === 'completed' ? 'border-l-emerald-400/60'
@@ -391,6 +437,7 @@ export function MissionLibraryView() {
                         <td className="px-4 py-2.5">
                           <div className="flex items-center gap-2">
                             <span className="text-content font-medium">{m.name}</span>
+                            {m.site && <span className="flex items-center gap-1 text-[10px] text-purple-400"><FolderOpen className="w-3 h-3" />{m.site}</span>}
                             {statusLabel ? (
                               <span className={`text-[10px] font-medium px-1.5 py-0.5 rounded ${statusBadge}`}>
                                 {statusLabel}
@@ -471,6 +518,8 @@ export function MissionLibraryView() {
                       </tr>
                     );
                   })}
+                  </Fragment>
+                  ))}
                 </tbody>
               </table>
             </div>

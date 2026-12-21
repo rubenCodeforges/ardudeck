@@ -99,5 +99,11 @@
     "selected": "僅選取者",
     "selectedTip": "僅繪製選取載具的飛行航跡",
     "title": "任務航跡"
+  },
+  "mesh": {
+    "hops_other": "{{count}} 跳",
+    "noRoute": "無 Mesh",
+    "unreachableTip": "地面節點到此飛行器沒有 Mesh 路由",
+    "pathTip": "Mesh：到地面節點 {{hops}} 跳，最弱連結成本 {{cost}}"
   }
 }

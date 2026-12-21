@@ -1,0 +1,25 @@
+# ArduDeck Mesh node. Edit on the SD card before the first boot; changes apply on every boot.
+
+# This node's number, 1-253. On an aircraft it must equal the flight controller's SYSID_THISMAV.
+node=1
+
+# air: a Pi on the flight controller's TELEM2. ground: the node ArduDeck connects to.
+role=air
+
+# Same on every node of one fleet.
+mesh_id=ardudeck-mesh
+channel=6
+fleet_key=change-me
+
+# Node number of the ground node.
+ground=254
+
+# Highest aircraft node number in the fleet.
+max_node=16
+
+# Flight controller serial link (air nodes).
+fc_device=/dev/serial0
+fc_baud=921600
+
+# Mesh WiFi interface; auto picks the USB adapter.
+interface=auto

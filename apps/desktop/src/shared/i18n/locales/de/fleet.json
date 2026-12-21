@@ -99,5 +99,12 @@
     "selected": "Nur ausgewähltes",
     "selectedTip": "Nur den Flugpfad des ausgewählten Fahrzeugs zeichnen",
     "title": "Missionspfade"
+  },
+  "mesh": {
+    "hops_one": "{{count}} Hop",
+    "hops_other": "{{count}} Hops",
+    "noRoute": "kein Mesh",
+    "unreachableTip": "Keine Mesh-Route vom Bodenknoten zu diesem Luftfahrzeug",
+    "pathTip": "Mesh: {{hops}} Hops bis zum Bodenknoten, schwächste Verbindung Kosten {{cost}}"
   }
 }

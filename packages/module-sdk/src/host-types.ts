@@ -333,6 +333,28 @@ export interface MapMarkerFeature {
   label?: string;
 }
 
+/** A visible single-point guide marker exposed to modules. */
+export interface GuideMarker {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  role?: 'interest' | 'nofly' | 'takeoff' | 'poi' | 'note';
+}
+
+/** Marker context passed to a cargo-owned action shown in the marker card. */
+export interface MapMarkerActionTarget extends GuideMarker {}
+
+export interface MapMarkerActionRegistration {
+  /** Stable id within this module. */
+  id: string;
+  /** Localized button label. */
+  label: string;
+  /** Only show the action for these marker roles. Unset means every marker. */
+  roles?: GuideMarker['role'][];
+  onClick(target: MapMarkerActionTarget): void | Promise<void>;
+}
+
 /** Plain text on the map with a dark outline, for grid references and names. Not clickable. */
 export interface MapTextFeature {
   kind: 'text';
@@ -539,9 +561,40 @@ export interface HudMissionWaypoint {
   longitude?: number;
 }
 
+/** A map marker available as a HUD instrument target. */
+export interface HudGuideMarker {
+  id: string;
+  name: string;
+  role?: GuideMarker['role'];
+  latitude: number;
+  longitude: number;
+}
+
 /** A guided "go here" target, if one is set. */
 export interface HudCommandTarget {
   type?: string;
+  lat: number;
+  lon: number;
+}
+
+/** Interpolated vehicle pose for overlays rendered over Synthetic Vision. */
+export interface HudFramePose {
+  lat: number;
+  lon: number;
+  /** Vehicle MSL altitude, metres. */
+  altMsl: number;
+  /** Interpolated relative altitude and NED velocity, when supplied by the host. */
+  agl?: number;
+  vN?: number;
+  vE?: number;
+  vD?: number;
+  yawDeg: number;
+  pitchDeg: number;
+  rollDeg: number;
+}
+
+/** Active point-of-interest target set through the vehicle ROI command. */
+export interface HudRoiTarget {
   lat: number;
   lon: number;
 }
@@ -550,7 +603,12 @@ export interface HudCommandTarget {
 export interface HudInstrumentContext {
   projection: HudProjection;
   values: HudValueSnapshot;
+  /** Present in Synthetic Vision; updated on its render-frame bus. */
+  framePose?: HudFramePose | null;
+  /** Current active ROI target selected in ArduDeck, regardless of camera ACK. */
+  pointOfInterest?: HudRoiTarget | null;
   mission: HudMissionWaypoint[];
+  markers: HudGuideMarker[];
   commandTarget: HudCommandTarget | null;
 }
 
@@ -1512,6 +1570,11 @@ export interface RendererHostApi {
     /** Fires on mission edits, uploads and home changes. */
     subscribe(listener: (waypoints: unknown[]) => void): () => void;
   };
+  /** Read-only visible single-point guide markers from the mission/map guide store. */
+  guides: {
+    getMarkers(): GuideMarker[];
+    subscribe(listener: (markers: GuideMarker[]) => void): () => void;
+  };
   /**
    * Read-only active map command target for the primary vehicle (the guided
    * "move here" goto / orbit centre), or null when idle.
@@ -1555,10 +1618,17 @@ export interface RendererHostApi {
      * at `transitAltRelM`, then switches to Land on arrival. Copters only, armed and in the air.
      */
     proposeLanding(proposal: LandingProposal): Promise<ProposalResult>;
+    /** Point the active vehicle's camera/gimbal at a location using the host ROI command path. */
+    setPointOfInterest(at: MapPoint): Promise<boolean>;
   };
   /** Host file dialogs. The pilot picks; the module gets a path or null. */
   files: {
     pickFolder(title?: string): Promise<string | null>;
+    /**
+     * Render HTML to a PDF and let the pilot choose where to save it. The page runs with
+     * scripts and network off. Returns the saved path, or null when the pilot cancels.
+     */
+    savePdf?(req: { defaultName: string; html: string; landscape?: boolean; pageSize?: 'A4' | 'Letter' }): Promise<string | null>;
   };
   /**
    * The host's built-in ArduPilot SITL, driven by a cargo that brings the physics (Gazebo). Missing
@@ -1602,6 +1672,10 @@ export interface RendererHostApi {
     registerInstrument(reg: MapInstrumentRegistration): void;
     /** Remove an instrument this module registered. Other modules' ids are ignored. */
     unregisterInstrument(id: string): void;
+    /** Add an action button to the host's marker card. The button stays cargo-owned. */
+    registerMarkerAction(reg: MapMarkerActionRegistration): void;
+    /** Remove a marker-card action this cargo registered. */
+    unregisterMarkerAction(id: string): void;
     /** Open the settings dialog of an instrument this module registered. */
     openInstrumentSettings(id: string): void;
     /**
@@ -1731,7 +1805,139 @@ export interface RendererHostApi {
     registerGenerator(reg: SurveyGeneratorRegistration): void;
     /** Remove a generator this module registered. Other modules' ids are ignored. */
     unregisterGenerator(id: string): void;
+    /**
+     * Plan a survey of an area with the planner's own generators, without creating a mission.
+     * Null when the area cannot be planned (too few points, generator failed).
+     */
+    estimate?(req: SurveyEstimateRequest): Promise<SurveyEstimate | null>;
+    /** The planner's survey cameras, built-in and the pilot's own. */
+    cameras?(): SurveyCameraInfo[];
+    /** The pilot's vehicle profiles with the speed and endurance the planner uses for them. */
+    vehicles?(): SurveyVehicleInfo[];
   };
+  /**
+   * The Area Editor window. A cargo that exports `activateAreaEditor(host)` is loaded there too
+   * (its `activate` is not called in that window). Missing in the main window's host on older builds.
+   */
+  areaEditor?: {
+    /** Add a panel; the editor shows a button for it in its top bar. */
+    registerPanel(reg: AreaEditorPanelRegistration): void;
+    unregisterPanel(id: string): void;
+    /** Change a registered panel's width (320 to 1200 px, at most 70 % of the window), for a step that needs room such as a document preview. Missing on older builds. */
+    setPanelWidth?(id: string, width: number): void;
+    /** The drawn objects, as world coordinates. */
+    getState(): AreaEditorState;
+    subscribe(listener: (state: AreaEditorState) => void): () => void;
+    /** Show guide lines on the editor map (a planned path, a route); pass [] to clear. Cleared when the panel closes. */
+    setOverlay(lines: AreaEditorOverlayLine[]): void;
+    /** The pilot's next click on the map; null when they press Escape. */
+    pickPoint(): Promise<SurveyLatLng | null>;
+    /** Find a place or address, with the editor's own search. */
+    searchPlace(query: string): Promise<{ label: string; lat: number; lng: number }[]>;
+  };
+}
+
+/** WGS84 point, as the survey seam uses. */
+export interface SurveyLatLng { lat: number; lng: number }
+
+export interface SurveyCameraInfo {
+  name: string;
+  /** Preset group, e.g. "Sony"; "Custom" for the pilot's own. */
+  group: string;
+  sensorWidthMm: number;
+  sensorHeightMm: number;
+  imageWidthPx: number;
+  imageHeightPx: number;
+  focalLengthMm: number;
+}
+
+export interface SurveyVehicleInfo {
+  id: string;
+  name: string;
+  type: string;
+  active: boolean;
+  cruiseSpeedMps: number;
+  /** Flight time on one pack at 80 % usable capacity. */
+  enduranceSec: number;
+  /** Energy of one pack, Wh (airline limits are in Wh). */
+  packWh: number;
+}
+
+export interface SurveyEstimateRequest {
+  polygon: SurveyLatLng[];
+  holes?: SurveyLatLng[][];
+  /** Open centreline with a width, instead of an area. */
+  corridor?: { widthM: number };
+  /** A camera by name from `cameras()`. Omit with `lineSpacingM` for a sensor that takes no photos. */
+  cameraName?: string;
+  /** Fixed spacing between lines (LiDAR swath, magnetometer); overrides the camera's side overlap. */
+  lineSpacingM?: number;
+  /** Fly at this height above ground, or give `gsdCm` to have it derived from the camera. */
+  altitudeM?: number;
+  gsdCm?: number;
+  speedMps: number;
+  frontOverlapPct?: number;
+  sideOverlapPct?: number;
+  /** Copter or plane turns. Default follows the pilot's planner setting. */
+  airframe?: 'copter' | 'plane' | 'vtol';
+  /** Single grid (default) or a second pass at right angles. */
+  pattern?: 'grid' | 'crosshatch';
+}
+
+export interface SurveyEstimate {
+  areaM2: number;
+  altitudeM: number;
+  gsdCm: number;
+  lineCount: number;
+  lineSpacingM: number;
+  flightDistanceM: number;
+  /** Path length at the given speed; no takeoff, climb or battery swaps. */
+  flightTimeSec: number;
+  photoCount: number;
+  /** The planned path, for drawing. */
+  path: SurveyLatLng[];
+  /** Index into `path` where each survey line starts. */
+  lineStarts: number[];
+  warnings: string[];
+}
+
+export interface AreaEditorPanelRegistration {
+  id: string;
+  /** Top bar button label. */
+  title: string;
+  /** React component (uses the host's React). Receives no props. */
+  component: unknown;
+  /** Panel width in px (320 to 720). Default 480. */
+  width?: number;
+}
+
+export interface AreaEditorObjectInfo {
+  id: string;
+  name: string;
+  type: string;
+  /** 'area' for something to survey; 'fence' and other roles (hazard, no-go) are not flown. */
+  role: string;
+  visible: boolean;
+  selected: boolean;
+  color: string;
+  /** Outer ring; for a corridor, its centreline. */
+  ring: SurveyLatLng[];
+  holes: SurveyLatLng[][];
+  corridorWidthM?: number;
+  areaM2: number;
+}
+
+export interface AreaEditorState {
+  objects: AreaEditorObjectInfo[];
+  selectedId: string | null;
+}
+
+export interface AreaEditorOverlayLine {
+  path: SurveyLatLng[];
+  /** CSS colour. */
+  color: string;
+  widthPx?: number;
+  dashed?: boolean;
 }
 
 export type VehicleClass = 'copter' | 'plane' | 'other';
@@ -1978,6 +2184,9 @@ export interface ModuleMainExports {
 export interface ModuleRendererExports {
   activate?: (host: RendererHostApi) => unknown | Promise<unknown>;
   deactivate?: () => void | Promise<void>;
+  /** Called instead of `activate` in the Area Editor window; register `host.areaEditor` panels here. */
+  activateAreaEditor?: (host: RendererHostApi) => unknown | Promise<unknown>;
+  deactivateAreaEditor?: () => void | Promise<void>;
 }
 
 export interface LoadedModuleInfo {

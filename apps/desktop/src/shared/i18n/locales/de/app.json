@@ -9,10 +9,10 @@
   },
   "legacyStream": {
     "allow": "Streams anfordern und in diesem Fahrzeug speichern",
-    "body": "{{label}} hat auf die moderne Anforderung pro Nachricht nicht geantwortet. Die ältere Anforderung funktioniert meist, aber bei diesem Luftfahrzeug<b> speichert ArduPilot diese Raten in seinen SR*_-Parametern</b>, wo sie nach diesem Flug und in jeder anderen Bodenstation erhalten bleiben.",
+    "body": "{{label}} hat auf die moderne Anforderung pro Nachricht nicht geantwortet. Die ältere Anforderung funktioniert meist, aber bei diesem Luftfahrzeug<b> speichert ArduPilot diese Raten in seinen SR*_ / MAV*_-Parametern</b>, wo sie nach diesem Flug und in jeder anderen Bodenstation erhalten bleiben.",
     "conservative": "Wenn Sie es erlauben, werden die konservativen Raten angefordert (Fluglage 10 Hz), nicht Ihre gewählte Telemetriegeschwindigkeit, damit eine langsame Funkverbindung nutzbar bleibt.",
     "decline": "Mein Fahrzeug nicht verändern",
-    "declineHint": "Beim Ablehnen bleiben die bereits im Fahrzeug vorhandenen Raten erhalten. Sie können die SR*_-Parameter selbst unter Parameter erhöhen.",
+    "declineHint": "Beim Ablehnen bleiben die bereits im Fahrzeug vorhandenen Raten erhalten. Sie können die SR*_ / MAV*_-Parameter selbst unter Parameter erhöhen.",
     "fleetLink": "Dies ist eine Flottenverbindung, daher würde dies bei jedem Verbinden passieren.",
     "notWithoutAsking": "ArduDeck verändert Ihr Fahrzeug nicht ohne Rückfrage.",
     "title": "Keine Telemetrie von {{label}}"

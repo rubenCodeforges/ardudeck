@@ -294,7 +294,7 @@ async function sendFixedMagCalYaw(headingDeg: number): Promise<{ success: boolea
       pendingFixedMagCalYawResolver = null;
       pendingFixedMagCalYawTimeoutId = null;
       if (r) {
-        deps?.sendLog('error', 'Large Vehicle MagCal timed out — no COMMAND_ACK from FC');
+        deps?.sendLog('error', 'Large Vehicle MagCal timed out, no COMMAND_ACK from FC');
         r({ success: false, error: t('main:mavlinkCalibration.noResponse') });
       }
     }, FIXED_MAG_CAL_YAW_TIMEOUT_MS);
@@ -404,7 +404,7 @@ async function confirmMavlinkPosition(position: number): Promise<{ success: bool
     return { success: false, error: t('main:mavlinkCalibration.waitingForPositionRequest') };
   }
 
-  deps.sendLog('info', `Confirming position ${position} (${POSITION_NAMES[position]}) — sending ACCELCAL_VEHICLE_POS`);
+  deps.sendLog('info', `Confirming position ${position} (${POSITION_NAMES[position]}): sending ACCELCAL_VEHICLE_POS`);
 
   const sent = await deps.sendCommandLong(MAV_CMD_ACCELCAL_VEHICLE_POS, {
     param1: arduPos,
@@ -521,7 +521,7 @@ function armOneShotTimeout(type: 'accel-level' | 'accel-quick' | 'gyro'): void {
   oneShotTimeoutId = setTimeout(() => {
     oneShotTimeoutId = null;
     if (!deps || activeCalType !== type) return;
-    deps.sendLog('error', `${type} calibration timed out — no response from flight controller after ${ONE_SHOT_TIMEOUT_MS / 1000}s`);
+    deps.sendLog('error', `${type} calibration timed out, no response from flight controller after ${ONE_SHOT_TIMEOUT_MS / 1000}s`);
     deps.sendComplete({
       type,
       success: false,
@@ -658,7 +658,7 @@ function handleCalibrationStatusText(text: string, severity: number): void {
     // "Compass calibrated requires reboot". A reboot is mandatory for the new
     // offsets to take effect (until then the EKF reports yaw inconsistent).
     if (lower.includes('calibrated requires reboot') || lower.includes('compass cal successful')) {
-      deps.sendLog('info', 'Compass calibration complete — reboot required for the new offsets to take effect');
+      deps.sendLog('info', 'Compass calibration complete, reboot required for the new offsets to take effect');
       deps.sendComplete({ type: 'compass', success: true, rebootRequired: true, data: { compassResults: collectedCompassResults() } });
       cancelMavlinkCalibration();
       return;
@@ -1045,7 +1045,7 @@ function handleCalibrationCommandAck(command: number, result: number): void {
       pendingFixedMagCalYawTimeoutId = null;
     }
     if (result === 0) {
-      deps.sendLog('info', 'Large Vehicle MagCal accepted — compass offsets written. Reboot recommended.');
+      deps.sendLog('info', 'Large Vehicle MagCal accepted, compass offsets written. Reboot recommended.');
       resolver({ success: true });
     } else {
       const names = ['ACCEPTED', 'TEMPORARILY_REJECTED', 'DENIED', 'UNSUPPORTED', 'FAILED', 'IN_PROGRESS'];
@@ -1093,7 +1093,7 @@ function handleCalibrationCommandAck(command: number, result: number): void {
       //  no STATUSTEXT. Mission Planner's doCommand() relies on this same
       //  semantic — see ConfigAccelerometerCalibration.cs BUT_level_Click.)
       if (activeCalType === 'accel-level' || activeCalType === 'accel-quick' || activeCalType === 'gyro') {
-        deps.sendLog('info', `${activeCalType} calibration accepted by FC — completion confirmed`);
+        deps.sendLog('info', `${activeCalType} calibration accepted by FC, completion confirmed`);
         deps.sendComplete({
           type: activeCalType,
           success: true,
@@ -1138,7 +1138,7 @@ function handleCalibrationCommandAck(command: number, result: number): void {
     if (result === 0 || result === 5) {
       // ACCEPTED / IN_PROGRESS — calibration has started. Completion is driven
       // by MAG_CAL_REPORT, not this ACK, so just log.
-      deps.sendLog('info', 'Compass calibration started — rotate the vehicle through all orientations');
+      deps.sendLog('info', 'Compass calibration started, rotate the vehicle through all orientations');
     } else {
       const names = ['ACCEPTED', 'TEMPORARILY_REJECTED', 'DENIED', 'UNSUPPORTED', 'FAILED', 'IN_PROGRESS'];
       const name = names[result] ?? `UNKNOWN(${result})`;

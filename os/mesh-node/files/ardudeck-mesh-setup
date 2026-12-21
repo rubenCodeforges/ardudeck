@@ -1,0 +1,164 @@
+#!/usr/bin/env bash
+# Applies /boot/firmware/mesh.txt: ad-hoc mesh, Babel, WireGuard, mavlink-router and the agent token.
+set -euo pipefail
+
+CONF=/boot/firmware/mesh.txt
+UNDERLAY=10.77.0
+OVERLAY=10.78.0
+WG_PORT=51820
+GCS_PORT=14550
+AGENT_PORT=48400
+
+log() { echo "ardudeck-mesh: $*"; }
+die() { log "$*"; exit 1; }
+
+[ -f "$CONF" ] || die "$CONF missing"
+
+# The agent can only write in its home: on reload, its edited copy replaces the card's file.
+AGENT_COPY=/home/ardudeck/.ardudeck-agent/mesh.txt
+if [ "${1:-}" = reload ] && [ -f "$AGENT_COPY" ] && ! cmp -s "$AGENT_COPY" "$CONF"; then
+  cp "$AGENT_COPY" "$CONF"
+  log "applied mesh.txt edited through ArduDeck"
+fi
+
+get() {
+  local v
+  v=$(sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*//p" "$CONF" | tail -n1 | tr -d '\r')
+  echo "${v:-$2}"
+}
+
+NODE=$(get node "")
+ROLE=$(get role air)
+MESH_ID=$(get mesh_id ardudeck-mesh)
+CHANNEL=$(get channel 6)
+FLEET_KEY=$(get fleet_key "")
+GROUND=$(get ground 254)
+MAX_NODE=$(get max_node 16)
+FC_DEVICE=$(get fc_device /dev/serial0)
+FC_BAUD=$(get fc_baud 921600)
+IFACE=$(get interface auto)
+
+[[ "$NODE" =~ ^[0-9]+$ ]] && [ "$NODE" -ge 1 ] && [ "$NODE" -le 254 ] || die "node must be 1-254"
+[[ "$GROUND" =~ ^[0-9]+$ ]] && [ "$GROUND" -ge 1 ] && [ "$GROUND" -le 254 ] || die "ground must be 1-254"
+[[ "$MAX_NODE" =~ ^[0-9]+$ ]] && [ "$MAX_NODE" -ge 1 ] && [ "$MAX_NODE" -le 253 ] || die "max_node must be 1-253"
+[ -n "$FLEET_KEY" ] && [ "$FLEET_KEY" != "change-me" ] || die "set fleet_key in $CONF"
+[ "$ROLE" = air ] || [ "$ROLE" = ground ] || die "role must be air or ground"
+
+derive() { printf '%s' "$1" | openssl dgst -sha256 -hmac "$FLEET_KEY" -binary; }
+
+if [ "$IFACE" = auto ]; then
+  IFACE=""
+  for dev in /sys/class/net/*; do
+    [ -d "$dev/wireless" ] || continue
+    driver=$(basename "$(readlink -f "$dev/device/driver")" 2>/dev/null || true)
+    [ "$driver" = brcmfmac ] && continue
+    IFACE=$(basename "$dev")
+    break
+  done
+  [ -n "$IFACE" ] || die "no USB WiFi adapter found"
+fi
+
+if [ "$CHANNEL" -le 14 ]; then FREQ=$((2407 + 5 * CHANNEL)); else FREQ=$((5000 + 5 * CHANNEL)); fi
+CELL=$(printf '%s' "$MESH_ID" | sha256sum | sed -E 's/^(..)(..)(..)(..)(..).*/02:\1:\2:\3:\4:\5/')
+
+hostnamectl set-hostname "node-$NODE" || true
+
+log "joining $MESH_ID on $IFACE, channel $CHANNEL"
+rfkill unblock wifi || true
+ip link set "$IFACE" down
+iw dev "$IFACE" set type ibss
+ip link set "$IFACE" up
+iw dev "$IFACE" ibss leave 2>/dev/null || true
+iw dev "$IFACE" ibss join "$MESH_ID" "$FREQ" fixed-freq "$CELL"
+ip addr flush dev "$IFACE" scope global
+ip addr add "$UNDERLAY.$NODE/32" dev "$IFACE"
+
+cat > /etc/babeld.conf <<EOF
+interface $IFACE type wireless
+redistribute local ip $UNDERLAY.0/24 ge 32 allow
+redistribute local deny
+redistribute deny
+local-port 33123
+EOF
+
+WG_PRIV=$(derive "wg-node-$NODE" | base64)
+{
+  echo "[Interface]"
+  echo "Address = $OVERLAY.$NODE/24"
+  echo "ListenPort = $WG_PORT"
+  echo "PrivateKey = $WG_PRIV"
+  for peer in $(seq 1 "$MAX_NODE") "$GROUND"; do
+    [ "$peer" = "$NODE" ] && continue
+    pub=$(derive "wg-node-$peer" | base64 | wg pubkey)
+    echo
+    echo "[Peer]"
+    echo "PublicKey = $pub"
+    echo "AllowedIPs = $OVERLAY.$peer/32"
+    echo "Endpoint = $UNDERLAY.$peer:$WG_PORT"
+    echo "PersistentKeepalive = 15"
+  done
+} > /etc/wireguard/wg0.conf
+chmod 600 /etc/wireguard/wg0.conf
+
+mkdir -p /etc/mavlink-router
+if [ "$ROLE" = air ]; then
+  cat > /etc/mavlink-router/main.conf <<EOF
+[General]
+TcpServerPort = 0
+ReportStats = false
+
+[UartEndpoint fc]
+Device = $FC_DEVICE
+Baud = $FC_BAUD
+
+[UdpEndpoint ground]
+Mode = Normal
+Address = $OVERLAY.$GROUND
+Port = $((GCS_PORT + NODE))
+EOF
+else
+  {
+    echo "[General]"
+    echo "TcpServerPort = 5760"
+    echo "ReportStats = false"
+    echo
+    echo "[UdpEndpoint gcs]"
+    echo "Mode = Server"
+    echo "Address = 0.0.0.0"
+    echo "Port = $GCS_PORT"
+    for peer in $(seq 1 "$MAX_NODE"); do
+      echo
+      echo "[UdpEndpoint node$peer]"
+      echo "Mode = Server"
+      echo "Address = $OVERLAY.$GROUND"
+      echo "Port = $((GCS_PORT + peer))"
+    done
+  } > /etc/mavlink-router/main.conf
+fi
+
+if [ "$ROLE" = ground ]; then
+  # A GCS behind the ground node reaches node N's agent at ground:AGENT_PORT+N.
+  sysctl -qw net.ipv4.ip_forward=1
+  {
+    echo "table ip ardudeck_mesh"
+    echo "delete table ip ardudeck_mesh"
+    echo "table ip ardudeck_mesh {"
+    echo "  chain prerouting { type nat hook prerouting priority dstnat;"
+    for peer in $(seq 1 "$MAX_NODE"); do
+      echo "    tcp dport $((AGENT_PORT + peer)) dnat to $OVERLAY.$peer:$AGENT_PORT"
+    done
+    echo "  }"
+    echo "  chain postrouting { type nat hook postrouting priority srcnat; oifname \"wg0\" masquerade; }"
+    echo "}"
+  } | nft -f -
+fi
+
+install -d -m 700 -o ardudeck -g ardudeck /home/ardudeck/.ardudeck-agent
+derive "ardudeck-agent-token" | xxd -p -c 64 > /home/ardudeck/.ardudeck-agent/token
+chown ardudeck:ardudeck /home/ardudeck/.ardudeck-agent/token
+chmod 600 /home/ardudeck/.ardudeck-agent/token
+if ! cmp -s "$CONF" "$AGENT_COPY"; then
+  install -m 600 -o ardudeck -g ardudeck "$CONF" "$AGENT_COPY"
+fi
+
+log "node $NODE ($ROLE) ready: $UNDERLAY.$NODE on $IFACE, $OVERLAY.$NODE on wg0"

@@ -3,12 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Box, X, Upload, FolderPlus, Folder, Trash2, Eye, EyeOff, ChevronRight, ChevronDown,
-  Crosshair, Move, AlertTriangle, MapPin,
+  Crosshair, Move, AlertTriangle, MapPin, ExternalLink,
 } from 'lucide-react';
 import { ui } from '../ui/ui-hooks';
 import { DraftNumberField } from '../ui/DraftNumberField';
 import { useUserModelsStore, currentMapCenter } from '../../stores/user-models-store';
-import type { UserModel, UserModelFormat } from '../../../shared/scene-models/user-models';
+import { useSceneMeshStore } from '../../stores/scene-mesh-store';
+import { useModuleStore } from '../../stores/module-store';
+import { useNavigationStore } from '../../stores/navigation-store';
+import { LOCUS_SLUG } from '../mission/locus-terrain';
+import { USER_MODELS_SLUG, type UserModel, type UserModelFormat } from '../../../shared/scene-models/user-models';
+import type { SceneMeshEntry } from '../../../shared/tile-source-types';
 import type { SceneAltitudeMode } from '@ardudeck/module-sdk';
 import { applyPlacementField, fileBaseName, PLACEMENT_LIMITS, type PlacementField } from './user-models-helpers';
 
@@ -21,6 +26,9 @@ export function UserModelsDialog(): JSX.Element | null {
   const { t } = useTranslation();
   const open = useUserModelsStore((s) => s.dialogOpen);
   const models = useUserModelsStore((s) => s.models);
+  const sceneMeshes = useSceneMeshStore((s) => s.entries);
+  const hiddenMeshKeys = useSceneMeshStore((s) => s.hiddenKeys);
+  const modules = useModuleStore((s) => s.modules);
   const watched = useUserModelsStore((s) => s.watched);
   const lastImport = useUserModelsStore((s) => s.lastImport);
   const focusId = useUserModelsStore((s) => s.focusId);
@@ -43,6 +51,14 @@ export function UserModelsDialog(): JSX.Element | null {
   if (!open) return null;
 
   const needs = new Set(lastImport?.needsPlacement ?? []);
+  const cargoModels = sceneMeshes.filter((e) => e.slug !== USER_MODELS_SLUG);
+  const moduleNameFor = (slug: string): string => {
+    const mod = modules.find((m) => m.slug === slug);
+    if (mod?.name) return mod.name;
+    if (slug === LOCUS_SLUG) return 'Locus'; // i18n-exempt: product name
+    const tail = slug.split('.').pop() || slug;
+    return tail.charAt(0).toUpperCase() + tail.slice(1);
+  };
   const toggle = (id: string) => setExpanded((prev) => {
     const next = new Set(prev);
     if (next.has(id)) next.delete(id); else next.add(id);
@@ -130,22 +146,54 @@ export function UserModelsDialog(): JSX.Element | null {
             </div>
           )}
 
-          {models.length === 0 ? (
+          {models.length === 0 && cargoModels.length === 0 ? (
             <div className="rounded-lg border border-dashed border-subtle px-4 py-6 text-center text-xs text-content-tertiary">
               <div className="text-content-secondary font-medium mb-1">{t('models:dialog.emptyTitle')}</div>
               {t('models:dialog.emptyHint')}
             </div>
           ) : (
-            <div className="flex flex-col gap-1.5">
-              {models.map((m) => (
-                <ModelRow
-                  key={m.id}
-                  model={m}
-                  expanded={expanded.has(m.id)}
-                  needsPlacement={needs.has(m.id)}
-                  onToggle={() => toggle(m.id)}
-                />
-              ))}
+            <div className="flex flex-col gap-3">
+              {models.length > 0 && (
+                <div className="flex flex-col gap-1.5">
+                  {models.map((m) => (
+                    <ModelRow
+                      key={m.id}
+                      model={m}
+                      expanded={expanded.has(m.id)}
+                      needsPlacement={needs.has(m.id)}
+                      onToggle={() => toggle(m.id)}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {cargoModels.length > 0 && (
+                <div className="flex flex-col gap-1.5">
+                  <div className="px-0.5 text-[10px] font-semibold uppercase tracking-wider text-content-tertiary">
+                    {t('models:cargo.sectionTitle')}
+                  </div>
+                  {cargoModels.map((entry) => (
+                    <CargoModelRow
+                      key={entry.key}
+                      entry={entry}
+                      sourceName={moduleNameFor(entry.slug)}
+                      visible={!hiddenMeshKeys?.[entry.key]}
+                      expanded={expanded.has(entry.key)}
+                      onToggle={() => toggle(entry.key)}
+                      onToggleVisible={() => useSceneMeshStore.getState().toggleHidden(entry.key)}
+                      onOpenSource={() => {
+                        store().closeDialog();
+                        if (entry.slug === LOCUS_SLUG) {
+                          useNavigationStore.getState().setView('locus');
+                        } else {
+                          useNavigationStore.getState().setView('modules');
+                          void useModuleStore.getState().openDetail(entry.slug);
+                        }
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -154,6 +202,102 @@ export function UserModelsDialog(): JSX.Element | null {
       </div>
     </div>,
     document.body,
+  );
+}
+
+function CargoModelRow({
+  entry,
+  sourceName,
+  visible,
+  expanded,
+  onToggle,
+  onToggleVisible,
+  onOpenSource,
+}: {
+  entry: SceneMeshEntry;
+  sourceName: string;
+  visible: boolean;
+  expanded: boolean;
+  onToggle: () => void;
+  onToggleVisible: () => void;
+  onOpenSource: () => void;
+}): JSX.Element {
+  const { t } = useTranslation();
+  const formatKind: 'tileset' | 'pointcloud' | 'gltf' = entry.tileset
+    ? 'tileset'
+    : entry.pointCloud
+      ? 'pointcloud'
+      : 'gltf';
+  const scenesLabel = entry.scenes && entry.scenes.length > 0
+    ? entry.scenes.join(', ')
+    : t('models:cargo.allScenes');
+
+  return (
+    <div {...ui('card')} className="rounded-lg border border-subtle bg-surface">
+      <div className="flex items-center gap-2 px-2.5 py-2">
+        <button
+          {...ui('icon-button')}
+          onClick={onToggle}
+          data-tip={expanded ? t('models:row.collapse') : t('models:cargo.details')}
+          className="w-6 h-6 rounded flex items-center justify-center text-content-tertiary hover:text-content hover:bg-surface-raised"
+        >
+          {expanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+        </button>
+        <div className="flex-1 min-w-0">
+          <div className={`text-xs font-medium truncate ${visible ? 'text-content' : 'text-content-tertiary'}`}>
+            {entry.name}
+          </div>
+          <div className="flex flex-wrap items-center gap-1 mt-0.5">
+            <span className="px-1.5 py-px rounded text-[10px] font-medium bg-teal-500/15 text-teal-700 dark:text-teal-300">
+              {sourceName}
+            </span>
+            {formatKind === 'pointcloud' ? (
+              <span className="px-1.5 py-px rounded text-[10px] font-medium bg-violet-500/15 text-violet-700 dark:text-violet-300">
+                {t('models:format.pointCloud')}
+              </span>
+            ) : (
+              <span className="px-1.5 py-px rounded text-[10px] font-medium bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+                {FORMAT_LABEL[formatKind]}
+              </span>
+            )}
+            <span className="px-1.5 py-px rounded text-[10px] bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+              {t('models:row.placedByData')}
+            </span>
+          </div>
+        </div>
+        <button
+          {...ui('chip', { active: visible })}
+          onClick={onToggleVisible}
+          data-tip={visible ? t('models:row.hide') : t('models:row.show')}
+          className={`w-7 h-7 rounded flex items-center justify-center transition-colors ${visible ? 'text-teal-500 hover:bg-surface-raised' : 'text-content-tertiary hover:bg-surface-raised'}`}
+        >
+          {visible ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+        </button>
+        <button
+          {...ui('icon-button')}
+          onClick={onOpenSource}
+          data-tip={t('models:cargo.openSource', { source: sourceName })}
+          className="w-7 h-7 rounded flex items-center justify-center text-content-tertiary hover:text-content hover:bg-surface-raised transition-colors"
+        >
+          <ExternalLink className="w-3.5 h-3.5" />
+        </button>
+      </div>
+      {expanded && (
+        <div className="border-t border-subtle px-3 py-2.5 text-[11px] text-content-secondary space-y-1.5">
+          <div className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+            <span className="text-content-tertiary">{t('models:cargo.origin')}</span>
+            <span className="font-mono tabular-nums text-content">
+              {entry.origin.lat.toFixed(5)}, {entry.origin.lng.toFixed(5)} ({Math.round(entry.origin.altMsl)} m)
+            </span>
+            <span className="text-content-tertiary">{t('models:cargo.scenes')}</span>
+            <span className="text-content">{scenesLabel}</span>
+          </div>
+          <p className="text-[11px] text-content-tertiary leading-snug pt-0.5">
+            {t('models:cargo.managedNote', { source: sourceName })}
+          </p>
+        </div>
+      )}
+    </div>
   );
 }
 

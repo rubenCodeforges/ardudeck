@@ -154,6 +154,7 @@ interface FirmwareStore {
 
   // Actions - Flash
   startFlash: () => Promise<void>;
+  flashLocalFile: (firmwarePath: string) => Promise<void>;
   abortFlash: () => void;
   enterBootloader: () => Promise<void>;
 
@@ -815,6 +816,47 @@ export const useFirmwareStore = create<FirmwareStore>((set, get) => ({
       const { noRebootSequence, fullChipErase } = get();
       const options = { noRebootSequence, fullChipErase };
       const result = await window.electronAPI?.flashFirmware?.(firmwarePath, boardWithPort, options);
+      if (!result?.success) {
+        set({
+          flashState: 'error',
+          flashError: result?.error || t('common:flashFailed'),
+        });
+      }
+    } catch (error) {
+      set({
+        flashState: 'error',
+        flashError: error instanceof Error ? error.message : t('common:flashFailed'),
+      });
+    }
+  },
+
+  flashLocalFile: async (firmwarePath: string) => {
+    const { detectedBoard, selectedPort, noRebootSequence, fullChipErase } = get();
+    if (!detectedBoard) {
+      set({ flashError: t('stores:firmwareStore.noBoard') });
+      return;
+    }
+    if (!firmwarePath) {
+      set({ flashError: t('stores:firmwareStore.noFile') });
+      return;
+    }
+
+    const boardWithPort: DetectedBoard = {
+      ...detectedBoard,
+      port: detectedBoard.port || selectedPort || undefined,
+    };
+
+    set({
+      flashState: 'flashing',
+      flashError: null,
+      flashProgress: { state: 'flashing', progress: 0, message: t('stores:firmwareStore.startingFlash') },
+    });
+
+    try {
+      const result = await window.electronAPI?.flashFirmware?.(firmwarePath, boardWithPort, {
+        noRebootSequence,
+        fullChipErase,
+      });
       if (!result?.success) {
         set({
           flashState: 'error',

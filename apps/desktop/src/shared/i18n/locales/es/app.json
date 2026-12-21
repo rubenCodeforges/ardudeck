@@ -9,10 +9,10 @@
   },
   "legacyStream": {
     "allow": "Solicitar streams y guardarlos en este vehículo",
-    "body": "{{label}} no respondió nada a la solicitud moderna por mensaje. La solicitud antigua suele funcionar, pero en esta aeronave ArduPilot<b> guarda esas tasas en sus parámetros SR*_</b>, donde permanecen después de este vuelo y en cualquier otra estación de tierra.",
+    "body": "{{label}} no respondió nada a la solicitud moderna por mensaje. La solicitud antigua suele funcionar, pero en esta aeronave ArduPilot<b> guarda esas tasas en sus parámetros SR*_ / MAV*_</b>, donde permanecen después de este vuelo y en cualquier otra estación de tierra.",
     "conservative": "Si lo permites, las tasas solicitadas son las conservadoras (actitud 10 Hz), no la velocidad de telemetría que elegiste, para que un enlace de radio lento siga siendo usable.",
     "decline": "No tocar mi vehículo",
-    "declineHint": "Al rechazar se mantienen las tasas que el vehículo ya tiene. Puedes subir tú mismo sus parámetros SR*_ en Parámetros.",
+    "declineHint": "Al rechazar se mantienen las tasas que el vehículo ya tiene. Puedes subir tú mismo sus parámetros SR*_ / MAV*_ en Parámetros.",
     "fleetLink": "Este es un enlace de flota, así que ocurriría en cada conexión.",
     "notWithoutAsking": "ArduDeck no cambiará tu vehículo sin preguntarte.",
     "title": "Sin telemetría de {{label}}"

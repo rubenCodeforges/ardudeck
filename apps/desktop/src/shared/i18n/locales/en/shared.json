@@ -323,11 +323,11 @@
         "name": "Set Reverse"
       },
       "DO_SET_ROI": {
-        "description": "Set region of interest for camera",
+        "description": "Set region of interest (ROI): the vehicle and gimbal face this location",
         "name": "Set ROI"
       },
       "DO_SET_ROI_LOCATION": {
-        "description": "Point camera at location",
+        "description": "Set region of interest (ROI): the vehicle and gimbal face this location",
         "name": "ROI Location"
       },
       "DO_SET_ROI_NONE": {
@@ -339,7 +339,7 @@
         "name": "ROI System"
       },
       "DO_SET_ROI_WPNEXT_OFFSET": {
-        "description": "Point camera at next waypoint",
+        "description": "Face the next waypoint",
         "name": "ROI Next WP"
       },
       "DO_SET_SERVO": {

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Tilt page">
+  <defs>
+    <clipPath id="clip-tilt"><circle cx="120" cy="120" r="112"/></clipPath>
+    <radialGradient id="tilt-face" cx="50%" cy="28%" r="74%">
+      <stop offset="0%" stop-color="#1c2536"/>
+      <stop offset="56%" stop-color="#101622"/>
+      <stop offset="100%" stop-color="#070a10"/>
+    </radialGradient>
+    <radialGradient id="tilt-glow" cx="50%" cy="48%" r="56%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="tilt-hub" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="55%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </radialGradient>
+    <linearGradient id="tilt-glass" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.09"/>
+      <stop offset="38%" stop-color="#ffffff" stop-opacity="0.0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#clip-tilt)">
+    <circle cx="120" cy="120" r="112" fill="#0f131a"/>
+    
+    <circle cx="120" cy="120" r="110.5" fill="none" stroke="#000000" stroke-opacity="0.58" stroke-width="3"/>
+    <circle cx="120" cy="120" r="108.8" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+    <circle cx="120" cy="120" r="89" fill="none" stroke="#27344a" stroke-width="1" opacity="0.6"/>
+    <path d="M 47.17 47.17 A 103.00 103.00 0 0 1 192.83 47.17" fill="none" stroke="#1b2434" stroke-width="10"/>
+    <path d="M 47.17 47.17 A 103.00 103.00 0 0 1 60.92 35.63" fill="none" stroke="#ef4444" stroke-width="16.0" stroke-linecap="butt" opacity="0.25"/>
+    <path d="M 47.17 47.17 A 103.00 103.00 0 0 1 60.92 35.63" fill="none" stroke="#ef4444" stroke-width="10.0" stroke-linecap="butt"/>
+    <path d="M 60.92 35.63 A 103.00 103.00 0 0 1 84.77 23.21" fill="none" stroke="#f59e0b" stroke-width="16.0" stroke-linecap="butt" opacity="0.22"/>
+    <path d="M 60.92 35.63 A 103.00 103.00 0 0 1 84.77 23.21" fill="none" stroke="#f59e0b" stroke-width="10.0" stroke-linecap="butt"/>
+    <path d="M 84.77 23.21 A 103.00 103.00 0 0 1 155.23 23.21" fill="none" stroke="#163c2b" stroke-width="10"/>
+    <path d="M 155.23 23.21 A 103.00 103.00 0 0 1 179.08 35.63" fill="none" stroke="#f59e0b" stroke-width="16.0" stroke-linecap="butt" opacity="0.22"/>
+    <path d="M 155.23 23.21 A 103.00 103.00 0 0 1 179.08 35.63" fill="none" stroke="#f59e0b" stroke-width="10.0" stroke-linecap="butt"/>
+    <path d="M 179.08 35.63 A 103.00 103.00 0 0 1 192.83 47.17" fill="none" stroke="#ef4444" stroke-width="16.0" stroke-linecap="butt" opacity="0.25"/>
+    <path d="M 179.08 35.63 A 103.00 103.00 0 0 1 192.83 47.17" fill="none" stroke="#ef4444" stroke-width="10.0" stroke-linecap="butt"/>
+    <line x1="54.9" y1="54.9" x2="42.9" y2="42.9" stroke="#ef4444" stroke-width="2.3"/>
+    <line x1="57.0" y1="44.9" x2="49.9" y2="36.5" stroke="#ef4444" stroke-width="1.2"/>
+    <line x1="63.8" y1="39.7" x2="57.5" y2="30.7" stroke="#ef4444" stroke-width="1.2"/>
+    <line x1="74.0" y1="40.3" x2="65.5" y2="25.6" stroke="#f59e0b" stroke-width="2.3"/>
+    <line x1="78.6" y1="31.2" x2="73.9" y2="21.2" stroke="#f59e0b" stroke-width="1.2"/>
+    <line x1="86.5" y1="27.9" x2="82.7" y2="17.6" stroke="#f59e0b" stroke-width="1.2"/>
+    <line x1="96.2" y1="31.1" x2="91.8" y2="14.7" stroke="#f6f9ff" stroke-width="2.3"/>
+    <line x1="103.0" y1="23.5" x2="101.1" y2="12.7" stroke="#bcc9dc" stroke-width="1.2"/>
+    <line x1="111.5" y1="22.4" x2="110.5" y2="11.4" stroke="#bcc9dc" stroke-width="1.2"/>
+    <line x1="120.0" y1="28.0" x2="120.0" y2="11.0" stroke="#f6f9ff" stroke-width="2.3"/>
+    <line x1="128.5" y1="22.4" x2="129.5" y2="11.4" stroke="#bcc9dc" stroke-width="1.2"/>
+    <line x1="137.0" y1="23.5" x2="138.9" y2="12.7" stroke="#bcc9dc" stroke-width="1.2"/>
+    <line x1="143.8" y1="31.1" x2="148.2" y2="14.7" stroke="#f6f9ff" stroke-width="2.3"/>
+    <line x1="153.5" y1="27.9" x2="157.3" y2="17.6" stroke="#f59e0b" stroke-width="1.2"/>
+    <line x1="161.4" y1="31.2" x2="166.1" y2="21.2" stroke="#f59e0b" stroke-width="1.2"/>
+    <line x1="166.0" y1="40.3" x2="174.5" y2="25.6" stroke="#f59e0b" stroke-width="2.3"/>
+    <line x1="176.2" y1="39.7" x2="182.5" y2="30.7" stroke="#ef4444" stroke-width="1.2"/>
+    <line x1="183.0" y1="44.9" x2="190.1" y2="36.5" stroke="#ef4444" stroke-width="1.2"/>
+    <line x1="185.1" y1="54.9" x2="197.1" y2="42.9" stroke="#ef4444" stroke-width="2.3"/>
+    <polygon points="120.00,25.00 113.33,35.26 126.67,35.26" fill="#f6f9ff" stroke="#070a10" stroke-width="0.9" stroke-linejoin="round"/>
+    <text x="82.5" y="55.0" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="700" fill="#f59e0b">30</text>
+    <text x="157.5" y="55.0" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="16" font-weight="700" fill="#f59e0b">30</text>
+    <line x1="32" y1="108" x2="208" y2="108" stroke="#596880" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <g transform="rotate(-11.0 120 108)" data-bind="roll">
+      <line x1="120" y1="93" x2="120" y2="34" data-bind="light-stroke" stroke="#34d399" stroke-width="2.8" stroke-linecap="round"/>
+      <polygon points="120,23 113,36 127,36" fill="#34d399" data-bind="light-fill"/>
+      <line x1="58" y1="108" x2="108" y2="108" data-bind="stroke" stroke="#22c55e" stroke-width="9" stroke-linecap="round" opacity="0.22"/>
+      <line x1="132" y1="108" x2="182" y2="108" data-bind="stroke" stroke="#22c55e" stroke-width="9" stroke-linecap="round" opacity="0.22"/>
+      <line x1="58" y1="108" x2="108" y2="108" data-bind="stroke" stroke="#22c55e" stroke-width="4.8" stroke-linecap="round"/>
+      <line x1="132" y1="108" x2="182" y2="108" data-bind="stroke" stroke="#22c55e" stroke-width="4.8" stroke-linecap="round"/>
+      <line x1="58" y1="108" x2="58" y2="116" data-bind="stroke" stroke="#22c55e" stroke-width="3.8" stroke-linecap="round"/>
+      <line x1="182" y1="108" x2="182" y2="116" data-bind="stroke" stroke="#22c55e" stroke-width="3.8" stroke-linecap="round"/>
+      <circle cx="120" cy="108" r="9.5" fill="#070a10" data-bind="stroke" stroke="#22c55e" stroke-width="3.5"/>
+      <circle cx="120" cy="108" r="3.2" fill="#f6f9ff"/>
+    </g>
+    <text x="120.0" y="152.0" text-anchor="middle" dominant-baseline="central" font-family="'JetBrains Mono', 'SF Mono', ui-monospace, Menlo, monospace" font-size="38" font-weight="800" fill="#34d399" data-bind="value">11° L</text>
+    <rect x="64.0" y="178.0" width="112.0" height="28.0" rx="14" fill="#080c14" stroke="#2e3c54" stroke-width="1.5"/>
+    <line x1="78.0" y1="179.4" x2="162.0" y2="179.4" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1"/>
+    <line x1="82.0" y1="204.6" x2="158.0" y2="204.6" data-bind="stroke" stroke="#22c55e" stroke-opacity="0.72" stroke-width="1.6" stroke-linecap="round"/>
+    <text x="120.0" y="192.0" text-anchor="middle" dominant-baseline="central" font-family="'Inter', -apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#f6f9ff" data-bind="pitch">PITCH +4°</text>
+    
+  </g>
+<circle cx="120" cy="120" r="116.75" fill="none" stroke="#262c37" stroke-width="6.5"/><circle cx="120" cy="120" r="119.25" fill="none" stroke="#05060a" stroke-width="1.5"/><circle cx="120" cy="120" r="112.75" fill="none" stroke="#1e8040" stroke-width="1.5"/></svg>

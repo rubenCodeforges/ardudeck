@@ -118,7 +118,10 @@
     "success": "固件已烧录并验证",
     "verified": "已验证",
     "writeComplete": "写入完成",
-    "writing": "写入中：{{percent}}%"
+    "writing": "写入中：{{percent}}%",
+    "portInUse": "{{port}} 正被 {{program}} 占用。请关闭它后重试。",
+    "starting": "正在启动刷写工具，可能需要 20 秒",
+    "toolDownloadFailed": "无法下载刷写工具。请检查网络连接后重试。"
   },
   "fileFilters": {
     "allFiles": "所有文件",
@@ -128,7 +131,6 @@
     "ardudeckMission": "ArduDeck 任务",
     "ardudeckSurvey": "ArduDeck 测绘",
     "boundaryFiles": "边界文件",
-    "deckReport": "DeckReport 文件",
     "evidencePack": "证据包 （JSON）",
     "fenceFiles": "围栏文件",
     "firmwareFiles": "固件文件",
@@ -150,7 +152,9 @@
     "xplaneExecutable": "X-Plane 可执行文件",
     "zipArchive": "Zip 压缩包",
     "qgcParameterFiles": "QGroundControl 参数文件",
-    "allParameterFiles": "参数文件（.param、.params）"
+    "allParameterFiles": "参数文件（.param、.params）",
+    "guideFiles": "标记和参考图形",
+    "json": "JSON 文件"
   },
   "firmwareDownloader": {
     "aborted": "下载已中止",
@@ -251,8 +255,6 @@
     "noSigningKeySetPassphrase": "尚未设置签名密钥。请先设置口令。",
     "notConnected": "未连接",
     "notConnectedFc": "未连接到飞控",
-    "notConnectedMavlink": "未连接到 MAVLink 主板",
-    "notConnectedMsp": "未连接到 MSP 主板",
     "notConnectedToFc": "未连接到飞控",
     "notEdgetxCard": "不是已挂载的 EdgeTX SD 卡",
     "notMissionDocument": "不是任务文件",
@@ -265,16 +267,7 @@
     "portInUse": "此端口正被使用中的连接占用。请先断开连接。",
     "portRequired": "串口连接需要端口",
     "rebootingFc": "正在重新启动飞控",
-    "reportCollectingDiff": "正在收集 diff all...",
-    "reportCollectingDump": "正在收集 dump all...",
-    "reportCollectingLogs": "正在收集记录...",
-    "reportCollectingMavlink": "正在收集 MAVLink 诊断信息...",
-    "reportCollectingStatus": "正在收集状态...",
-    "reportEncrypting": "正在加密报告...",
-    "reportEnteringCli": "正在进入 CLI模式...",
-    "reportExitingCli": "正在离开 CLI模式（主板将重新启动）...",
     "restartingSitlApply": "正在重新启动 SITL 以应用变更",
-    "saveBugReportTitle": "保存错误报告",
     "saveCanceled": "已取消保存",
     "saveFailed": "保存失败",
     "saveFenceTitle": "保存围栏",
@@ -330,7 +323,26 @@
     "replayPickTitle": "回放飞行",
     "replayEmpty": "此文件不包含 ArduDeck 可回放的飞行数据",
     "replayFilterTlog": "遥测日志 (.tlog)",
-    "replayFilterBin": "机载日志 (.bin)"
+    "replayFilterBin": "机载日志 (.bin)",
+    "importGuidesTitle": "导入标记和参考图形",
+    "exportGuidesTitle": "导出标记和参考图形",
+    "notABoundaryFile": "此文件不包含区域边界。请改从“参考图形”标签页导入。",
+    "noKmlInKmz": "KMZ 压缩包中未找到 .kml",
+    "noShpInZip": "zip 压缩包中未找到 .shp",
+    "fileTooLarge": "文件过大，无法导入。",
+    "missionUploadUnconfirmed": "上传未确认：载具已收到所有航点，但其确认丢失。飞行前请下载任务进行检查。",
+    "missionUploadDiffers": "上传未确认：载具上的任务与计划不同（航点 {{items}}）。飞行前请重新上传。",
+    "fenceError": "地理围栏错误：{{reason}}",
+    "rallyError": "集结点错误：{{reason}}",
+    "transferNoResponse": "超时：飞控无响应",
+    "transferStalled": "超时：已收到 {{got}}/{{total}} 项",
+    "uploadNotRequested": "超时：飞控未请求这些项",
+    "uploadStalled": "上传超时：飞控已停止请求项",
+    "auxUploadUnconfirmed": "上传未确认：载具已收到所有项，但确认丢失。起飞前请下载检查。",
+    "auxUploadDiffers": "上传未确认：载具中的内容与发送的不一致（第 {{items}} 项）。起飞前请重新上传。",
+    "clearUnconfirmed": "清除未确认：载具没有应答。起飞前请下载检查。",
+    "exportLogTitle": "导出日志",
+    "joystickOwnsSticks": "摇杆正在控制。请先在输入设备页面释放。"
   },
   "licenseValidator": {
     "invalidKeyFormat": "密钥格式无效",
@@ -428,6 +440,7 @@
     "waitingVehicleStart": "正在等待载具开始校准..."
   },
   "media": {
+    "repairFailed": "无法修复此录像。原文件未改动。",
     "downloadFailed": "下载失败",
     "engineNotInstalled": "视频引擎未安装",
     "engineNotInstalledDetail": "视频引擎未安装。点击「安装」下载（约 95MB，仅需一次）。",
@@ -736,5 +749,16 @@
     "invalidPackage": "这不是 ArduDeck 任务包。",
     "saveTitle": "保存任务包",
     "fileFilter": "ArduDeck 任务包"
+  },
+  "linkBond": {
+    "serial": "串口",
+    "link": "链路",
+    "joined": "{{link}} 已作为此飞行器的另一条链路加入",
+    "switchedLost": "已切换到 {{to}}，{{from}} 丢失",
+    "switchedBack": "已切回 {{to}}",
+    "switchedManual": "主链路已设为 {{to}}",
+    "linkLost": "{{link}} 丢失",
+    "linkRegained": "{{link}} 已恢复",
+    "noOpenLink": "没有与载具的可用链路"
   }
 }

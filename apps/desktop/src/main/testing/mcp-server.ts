@@ -4,6 +4,7 @@ import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse.js';
 import { z } from 'zod';
 import { AI_TOOLS } from '../../shared/ai-tools/definitions.js';
 import http from 'http';
+import { displaysEnabled } from '../instrument-display/enabled.js';
 import {
   screenshot,
   findElementsTool,
@@ -26,6 +27,8 @@ import {
   sitlStatusTool,
   sitlStartTool,
   sitlStopTool,
+  fcLogListTool,
+  fcLogDownloadTool,
 } from './tools';
 
 let httpServer: http.Server | null = null;
@@ -46,8 +49,14 @@ function buildServer(): McpServer {
 
   server.tool(
     'screenshot',
-    'Capture a screenshot of the ArduDeck window. Saves JPEG to ~/.ardudeck/screenshots/ and returns the file path. Use the Read tool to view the image.',
-    { region: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }).optional() },
+    'Capture a screenshot of the ArduDeck window. Saves to ~/.ardudeck/screenshots/ and returns the file path. Use the Read tool to view the image. Default is a 1024px-wide JPEG; pass maxWidth 0 and format "png" for a full-resolution capture (website, store, docs).',
+    {
+      region: z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() }).optional(),
+      maxWidth: z.number().int().min(0).optional().describe('Largest width in pixels, default 1024; 0 keeps the full resolution'),
+      format: z.enum(['jpeg', 'png']).optional().describe('Default jpeg; png is lossless'),
+      viewport: z.object({ width: z.number().int().min(800), height: z.number().int().min(600) }).optional()
+        .describe('Resize the window content to this size (CSS px) before capturing; it stays at that size'),
+    },
     async (params) => {
       const filePath = await screenshot(params as any);
       return { content: [{ type: 'text', text: filePath }] };
@@ -158,6 +167,44 @@ function buildServer(): McpServer {
     {},
     async () => asText(await sitlStopTool()),
   );
+
+  server.tool(
+    'fc_log_list',
+    'Onboard flight logs of the focused vehicle (id, size, timeUtc), read from the flight controller. Read-only.',
+    {},
+    async () => asText(await fcLogListTool()),
+  );
+
+  server.tool(
+    'fc_log_download',
+    'Download an onboard flight log of the focused vehicle (default: the newest) the same way the Logs view does, without the save dialog. Writes it to ~/.ardudeck/test-logs and returns path, bytes, duration, kB/s and source (sitl-file or mavlink).',
+    { logId: z.number().int().optional() },
+    async (params) => asText(await fcLogDownloadTool(params)),
+  );
+
+  if (displaysEnabled()) {
+    server.tool(
+      'display_serial',
+      'Send one "#AD" command to an ArduDeck instrument board over USB (HELLO, SHOW <page>, SHOT [<page> [sample]], IDENTIFY, BENCH, SET {json}, see hardware/esp32-display/PROTOCOL.md) and read its reply. Uses the open telemetry feed, so ArduDeck keeps running. SHOT is saved as a PNG and the raw RGB565 next to it; takes about 10 s.',
+      {
+        command: z.string().describe('For example "HELLO" or "SHOT battery sample"; "#AD " is added when missing'),
+        port: z.string().optional().describe('Default: the one connected display board'),
+        collectMs: z.number().int().min(100).max(120000).optional().describe('Keep reading this long, for replies of many lines; BENCH defaults to 45000'),
+      },
+      async (params) => asText(await (await import('./display-tools.js')).displaySerialTool(params)),
+    );
+
+    server.tool(
+      'display_flash',
+      'Flash a merged firmware image to an ArduDeck instrument board with ArduDeck\'s own flasher: pauses the telemetry feed, flashes, restarts the board, reads the boot log and HELLO, and puts the feed back. Takes about a minute. Returns the log.',
+      {
+        bin: z.string().optional().describe('Absolute path of a merged image (hardware/esp32-display/dist). Default: the repo image for the detected chip'),
+        keepSettings: z.boolean().optional().describe('Default true. False erases the whole chip, Wi-Fi included'),
+        port: z.string().optional().describe('Default: the one connected display board'),
+      },
+      async (params) => asText(await (await import('./display-tools.js')).displayFlashTool(params)),
+    );
+  }
 
   // --- Interaction tools ---
 

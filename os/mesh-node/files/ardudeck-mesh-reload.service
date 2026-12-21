@@ -1,0 +1,7 @@
+[Unit]
+Description=ArduDeck Mesh: re-apply mesh.txt
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ardudeck-mesh-setup reload
+ExecStartPost=/bin/systemctl restart babeld.service wg-quick@wg0.service mavlink-router.service

@@ -10,6 +10,8 @@ import { CLAUDE_LOG_TOOLS, executeLogTool, listMessageTypes } from '../component
 import { proposeParameterChanges } from '../lib/param-proposal';
 import { createSetupApi } from '../modules/module-setup-api';
 import * as planning from '../testing/agent-planning';
+// Loaded on use: workspace-tools pulls the instrument registry, which imports back into this file.
+const workspace = () => import('./workspace-tools');
 
 type Rec = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- validated against the zod definition before use
 
@@ -109,6 +111,15 @@ const RUN: Record<string, (input: Rec) => unknown | Promise<unknown>> = {
   draw_area: (input) => planning.agentDrawArea(input as Parameters<typeof planning.agentDrawArea>[0]),
   list_areas: () => planning.agentListAreas(),
   delete_area: (input) => planning.agentDeleteArea(input as Parameters<typeof planning.agentDeleteArea>[0]),
+
+  list_instruments: async () => (await workspace()).listInstruments(),
+  set_instruments: async (input) => (await workspace()).setInstruments(input as Parameters<typeof import('./workspace-tools').setInstruments>[0]),
+  list_layouts: async () => (await workspace()).listLayouts(),
+  propose_layout: async (input) => (await workspace()).proposeLayout(input as Parameters<typeof import('./workspace-tools').proposeLayout>[0]),
+  apply_layout: async (input) => (await workspace()).applyLayout(input as Parameters<typeof import('./workspace-tools').applyLayout>[0]),
+  delete_layout: async (input) => (await workspace()).deleteLayout(input as Parameters<typeof import('./workspace-tools').deleteLayout>[0]),
+  list_action_buttons: async () => (await workspace()).listActionButtons(),
+  propose_action_buttons: async (input) => (await workspace()).proposeActionButtons(input as Parameters<typeof import('./workspace-tools').proposeActionButtons>[0]),
 
   open_view: ({ view }) => {
     useNavigationStore.getState().setView(String(view) as ViewId);

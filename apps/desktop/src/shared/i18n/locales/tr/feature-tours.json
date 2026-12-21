@@ -270,6 +270,141 @@
         "title": "Bağlantıyı kesmeden geç",
         "body": "İstediğin zaman başka bir araca odaklan. Diğerleri bağlı kalır ve arka planda akışa devam eder."
       }
+    },
+    "sitlEnvironment": {
+      "title": "SITL için hava ve batarya",
+      "blurb": "Rüzgar, türbülans ve batarya, SITL hangi fiziği kullanırsa kullansın canlı değişir.",
+      "physics": {
+        "title": "Hangi fizik çalışıyor",
+        "body": "Panel çalışan simülasyonu izler: <b>ArduPilot fiziği</b> SIM_WIND ve SIM_BATT parametrelerini, <b>ArduDeck fiziği</b> canlı komutları kullanır. Etkisiz kontroller gizlenir."
+      },
+      "windDial": {
+        "title": "Rüzgarın geldiği yönü sürükle",
+        "body": "Yönü ayarlamak için halka boyunca sürükle. Ok işareti senin yönün, böylece yan rüzgar bir bakışta okunur; Beaufort ve yan rüzgar altta."
+      },
+      "presets": {
+        "title": "Tek dokunuşla hava",
+        "body": "Sakin, Esinti, Hamleli ve Fırtına hızı ve türbülansı birlikte ayarlar. Diğer her karışım Özel olarak görünür."
+      },
+      "readback": {
+        "title": "Etkisini gör",
+        "body": "Bu, uçuş kontrolcüsünün kendi uçuşundan tahmin ettiği rüzgardır; ayarın araca ulaştığını görürsün."
+      },
+      "battery": {
+        "title": "Yük altında batarya",
+        "body": "Düşüşlü canlı gerilim, hücre gerilimi, akım ve kalan süre. Kaydırıcı dolu batarya gerilimini ayarlar (ArduDeck fiziğinde sabitler)."
+      }
+    },
+    "visionTerrain": {
+      "title": "Vision'da arazi uyarısı",
+      "blurb": "Vision uçuş yolun boyunca ileriye bakar ve yükselen araziden önce uyarır.",
+      "alerts": {
+        "title": "TERRAIN AHEAD ve PULL UP",
+        "body": "Vision mevcut rotanı arazi üzerinde 30 saniye ileri yansıtır. <b>TERRAIN AHEAD</b> (amber) yolun yere yaklaştığını; <b>PULL UP</b> (kırmızı, yanıp sönen) 15 saniye içinde çarpma olacağını gösterir.",
+        "body2": "Senin yüksekliğinde veya üstündeki arazi kırmızıya boyanır. İniş modları ve havada asılı kalma uyarı vermez."
+      }
+    },
+    "markerCard": {
+      "title": "İşaret renkleri ve ROI",
+      "blurb": "İşareti renklendir ve aracı ona yönelt.",
+      "colors": {
+        "title": "Renk seç",
+        "body": "Sıradan bir renk seç veya her renk için <b>+</b>."
+      },
+      "actions": {
+        "title": "Uç, yakınlaştır, ROI",
+        "body": "<b>Buraya uç</b> aracı gönderir. <b>Set ROI</b> gibi cargo eylemleri burada görünür; etkin ROI kartta ve haritada görünür."
+      }
+    },
+    "vehicleLines": {
+      "blurb": "Araçtan çıkan çizgiler burnun nereye baktığını, aracın gerçekte nereye gittiğini ve otopilotun nereye yönlendirdiğini gösterir. Hangilerini göreceğini ve ne kadar uzun olacaklarını seç.",
+      "chip": {
+        "body": "<b>Akıllı</b>, dönüşle birlikte bükülen bir hareket çizgisi, rüzgâr seni yana ittiğinde bir sürüklenme kaması ve bir sonraki noktaya süre ve mesafeyle kesik bir çizgi çizer. <b>Klasik MP</b> dört Mission Planner çizgisini çizer. Her çizgi <b>Kısa</b>, <b>30 sn</b> olabilir ya da haritanın <b>Kenar</b>ına kadar uzanabilir.",
+        "title": "Çizgilerini seç"
+      },
+      "title": "Araç çizgileri",
+      "vehicle": {
+        "body": "Aynı anahtarlar aracın kendisinden ve <b>Katmanlar</b> menüsünün altından açılır. Filoda, araç menüsünün altındaki <b>Araç çizgileri</b> seçeneğini kullan.",
+        "title": "Araca sağ tıkla"
+      }
+    },
+    "actionsInstrument": {
+      "title": "Haritada eylem düğmeleri",
+      "blurb": "Tutucu, ışıklar, bölme kapakları ve yük bırakma haritada düğme olarak.",
+      "use": {
+        "title": "Yükün bir tıkla",
+        "body": "Her düğme ayarladığınız bir servo, röle, RC kanalı, uçuş modu veya MAVLink komutunu sürer: değiştirmek için dokunun, geri alınamayan her şey için basılı tutun. Lamba ve vurgulu konum aracın ulaştığı durumu gösterir.",
+        "body2": "Enstrümanın üzerine gel ve görünüm seçmek için dişliye tıkla: kart, şerit, yuvarlak tuşlar, anahtarlar, basit ve basit kompakt. Ayarlarında düğmeler ve kanalları var."
+      }
+    },
+    "firmwareFlash": {
+      "title": "Yenilenen Yazilim Yukleme",
+      "blurb": "Solda uc net adim, sagda canli hedef ozeti ve 5 asamali yukleme ilerlemesi.",
+      "hardware": {
+        "title": "01 Donanim ve USB otomatik algilama",
+        "body": "Ucus kontrolcunuzu arayin veya USB uzerinden <b>Otomatik algila</b> dugmesine basin. Baglanti uyarisi yalnizca gercek USB/seri kartlarda gorunur, SITL baglantilarinda gorunmez."
+      },
+      "source": {
+        "title": "02 Yazilim kaynagi ve arac tipi",
+        "body": "ArduPilot, PX4, Betaflight, iNav veya yerel dosya secin, ardindan 7 arac tipinden birini belirleyin. Beta/Dev ve Ozel Derleme icin ustten <b>Gelismis</b> secenegini acin."
+      },
+      "target": {
+        "title": "Canli hedef ve yukleme gunlugu",
+        "body": "Kart ve surumu kontrol edin, <b>5 asamali cubugu</b> (Indirme, Bootloader, Silme, Yazma, Dogrulama) ve canli <b>Flash gunlugunu</b> izleyin."
+      }
+    },
+    "customFirmwareBuilder": {
+      "title": "Deneysel Ozel Yazilim Derleyici",
+      "blurb": "ArduDeck icinden dogrudan ozellestirilmis ArduPilot yazilimi derleyin.",
+      "experimental": {
+        "title": "Deneysel, ArduPilot destekli",
+        "body": "Bu ozellik <b>Deneysel</b>dir ve resmi <b>ArduPilot Custom Firmware Builder</b> (<code>custom.ardupilot.org</code>) sunucularinda derlenir."
+      },
+      "presets": {
+        "title": "Akilli on ayarlar ve guvenlik uyarilari",
+        "body": "<b>1 MB / Minimal</b> gibi hazir ayarlarla baslayin, kendi ayarlarinizi kaydedin veya JSON olarak paylasin. Bagli aracin aktif kullandigi bir ozelligi kapatirsaniz (Lua veya QuadPlane gibi) uyari gorunur."
+      },
+      "features": {
+        "title": "Ozellik ara ve canli gunlugu izle",
+        "body": "Yuzlerce kart ozelligini kategoriye gore filtreleyin; bagimliliklar otomatik acilip kapanir. <b>Yazilimi Derle</b> ile derleyici gunlugunu canli izleyin ve olusan <code>.apj</code> dosyasini yukleyin."
+      }
+    },
+    "fighterHudAdditions": {
+      "title": "Taktik SVT ve Savasci HUD Katmanlari",
+      "blurb": "Enerji gostergeleri, hedef waypoint kutusu, 3B tunel, trafik kutulari ve 3B cit + ev pisti suzulme hatti.",
+      "toggles": {
+        "title": "Katman bazli taktik anahtarlar",
+        "body": "Her katmani ayri acip kapatin: <b>Enerji gostergeleri</b>, <b>Waypoint hedef kutusu</b> (mesafe ve ETE), <b>Gokyuzu otoyol tuneli</b>, <b>Trafik kutulari</b> (ADS-B ve suru) ve <b>3B cit, ev pisti ve suzulme hatti</b>.",
+        "body2": "Tum 3B dunya katmanlari Sentetik Gorus arazisine otomatik hizalanir."
+      },
+      "presets": {
+        "title": "Sade ve Savasci on ayarlari",
+        "body": "Tek tikla <b>Sade</b> (tum taktik katmanlar kapali) veya <b>Savasci</b> (tam taktik paket acik) arasinda gecis yapin."
+      }
+    },
+    "radioHudAndroid": {
+      "title": "Android kumandalar da",
+      "blurb": "Android kumanda veya el cihazı mı kullanıyorsunuz? ArduDeck Mobile'ı yüklemek için Kumanda sayfasını Android'e çevirin.",
+      "os": {
+        "title": "EdgeTX veya Android",
+        "body": "<b>EdgeTX</b> kumandalar burada tasarlanan ArduDeck widget'ını alır. <b>Android</b> kumandalar ve el cihazları bunun yerine tam ArduDeck Mobile uygulamasını çalıştırır: indirme ve kurulum adımları için Android'i seçin."
+      }
+    },
+    "visionSticks": {
+      "title": "Vision'dan uçun",
+      "blurb": "Ekran çubuklarını Vision görünümünün üzerinde gösterin ve sahneyi izlerken RC override ile uçun.",
+      "toggle": {
+        "title": "Ekran çubukları",
+        "body": "<b>Gamepad</b> simgesi çubukları Vision üzerinde gösterir: Synthetic, Live ve ayrı pencerede. Uçmak için çubuklarda <b>Kontrol</b>'ü açın; gizlediğinizde araç kendi kumandasına döner."
+      }
+    },
+    "mapGuidesDraw": {
+      "title": "Uçuşta kılavuz çiz",
+      "blurb": "Hatları, alanları ve pistleri doğrudan uçuş haritasına çiz ve Vision'da gör.",
+      "draw": {
+        "title": "Kılavuz çiz",
+        "body": "<b>İşaretle</b> yanındaki oku aç ve <b>Hat</b>, <b>Alan</b> ya da <b>Pist</b> seç. Kılavuzlar planlamadaki listeye eklenir. Vision'da görmek için HUD enstrümanlarında <b>Kılavuzları arazide göster</b> seçeneğini aç: pist, uzatılmış yaklaşma hattıyla bir şerit olarak görünür."
+      }
     }
   }
 }

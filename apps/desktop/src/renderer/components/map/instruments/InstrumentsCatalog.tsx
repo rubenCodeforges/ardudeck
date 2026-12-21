@@ -13,6 +13,7 @@
  * flat toggle dropdown, which had outgrown itself now that instruments carry
  * three to five display variants each.
  */
+import { PreviewContext } from './dock-context';
 import { useTranslation } from 'react-i18next';
 import {
   useEffect,
@@ -23,6 +24,7 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
 import {
   useMapInstrumentsStore,
   resolveInstrumentVisible,
@@ -32,10 +34,11 @@ import {
   INSTRUMENT_OPACITY_MIN,
   type InstrumentDisplayMode,
 } from '../../../stores/map-instruments-store';
-import { useAllMapInstruments, instrumentLabel, instrumentSuitsProfile, defaultDisplayOption, type MapInstrumentDef } from './registry';
+import { useAllMapInstruments, instrumentLabel, instrumentSuitsProfile, defaultDisplayOption, nextInstanceNumber, parseInstanceId, type MapInstrumentDef } from './registry';
+import { useInstrumentInstancesStore } from './instrument-instances';
 import { isCargoInstrumentId } from '../../../modules/module-map-instruments';
 import { useDetectedProfile, useInstrumentProfile, useInstrumentProfileStore } from './useInstrumentProfile';
-import { PRESET_INSTRUMENT_LAYOUTS, type PresetAccent } from './preset-layouts';
+import { PRESET_INSTRUMENT_LAYOUTS, SWARM_PRESET_NAME, type PresetAccent } from './preset-layouts';
 import { useTelemetryStore } from '../../../stores/telemetry-store';
 
 // One accent per preset so the cards read as distinct choices, not identical
@@ -48,10 +51,11 @@ const PRESET_ACCENTS: Record<PresetAccent, { edge: string }> = {
 };
 import { runAutoArrange, restorePreviousLayout } from './arrange-controller';
 import { semanticsOf } from './auto-arrange';
+import { RemoteDeckPane } from './RemoteDeckPane';
 
 // ---- Roles -----------------------------------------------------------------
 
-type InstrumentRole =
+export type InstrumentRole =
   | 'primaryFlight'
   | 'power'
   | 'navigation'
@@ -62,7 +66,7 @@ type InstrumentRole =
   | 'cargo';
 
 // Flight-critical first, chrome last. Mirrors the mobile rail order.
-const ROLE_ORDER: InstrumentRole[] = [
+export const ROLE_ORDER: InstrumentRole[] = [
   'primaryFlight',
   'power',
   'navigation',
@@ -87,29 +91,32 @@ const INSTRUMENT_ROLE: Record<string, InstrumentRole> = {
   rtk: 'navigation',
   home: 'navigation',
   mission: 'navigation',
+  survey: 'navigation',
   'flight-mode': 'status',
   link: 'status',
   annunciator: 'status',
   controls: 'command',
+  actions: 'command',
   'flight-data': 'summary',
   'fleet-matrix': 'swarm',
   'fleet-separation': 'swarm',
-  'fleet-battery': 'swarm',
   'fleet-ops': 'swarm',
   'fleet-radar': 'swarm',
 };
 
-function roleOf(id: string): InstrumentRole {
+export function roleOf(id: string): InstrumentRole {
   // The table holds deliberate DISPLAY grouping overrides (rtk/mission read
   // as navigation here); anything else, generated battery instances
   // included, follows its placement semantics instead of dumping to status.
   if (INSTRUMENT_ROLE[id]) return INSTRUMENT_ROLE[id];
+  const base = parseInstanceId(id)?.base.id;
+  if (base && INSTRUMENT_ROLE[base]) return INSTRUMENT_ROLE[base];
   if (isCargoInstrumentId(id)) return 'cargo';
   const sem = semanticsOf(id).role;
   return sem === 'video' ? 'status' : sem;
 }
 
-const ROLE_TITLE: Record<InstrumentRole, string> = {
+export const ROLE_TITLE: Record<InstrumentRole, string> = {
   primaryFlight: 'map:instrumentsCatalog.rolePrimaryFlight',
   power: 'map:instrumentsCatalog.rolePower',
   navigation: 'map:instrumentsCatalog.roleNavigation',
@@ -134,7 +141,7 @@ const ROLE_BLURB: Record<InstrumentRole, string> = {
 // One accent per role, vivid in both themes (same intent as the mobile
 // status/mode palette). Flight-relevant roles take distinct hues; summary
 // stays a quiet violet.
-const ROLE_COLOR: Record<InstrumentRole, string> = {
+export const ROLE_COLOR: Record<InstrumentRole, string> = {
   primaryFlight: '#3b82f6',
   power: '#f59e0b',
   navigation: '#22c55e',
@@ -145,7 +152,7 @@ const ROLE_COLOR: Record<InstrumentRole, string> = {
   cargo: '#f472b6',
 };
 
-function RoleIcon({ role, className }: { role: InstrumentRole; className?: string }): JSX.Element {
+export function RoleIcon({ role, className }: { role: InstrumentRole; className?: string }): JSX.Element {
   const p = { className, fill: 'none', viewBox: '0 0 24 24', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   switch (role) {
     case 'primaryFlight':
@@ -268,9 +275,78 @@ function componentFor(def: MapInstrumentDef, mode: InstrumentDisplayMode): () =>
 // ---- Instrument card -------------------------------------------------------
 
 function InstrumentCard({ def, accent }: { def: MapInstrumentDef; accent: string }): JSX.Element | null {
-  // Fixed-monitor instruments exist only while the vehicle streams that
-  // monitor; one already placed stays listed so it can be toggled off.
-  const monitorStreams = useTelemetryStore((s) => def.monitorId === undefined || s.batteries[def.monitorId] !== undefined);
+  // A family is one card, carried by its first member.
+  if (def.family) return def.family.index === 0 ? <FamilyCard def={def} accent={accent} /> : null;
+  return <SingleInstrumentCard def={def} accent={accent} />;
+}
+
+/** Whether the catalog offers a member: the pack it watches is streamed, and it suits the vehicle. */
+function useOffered(defs: MapInstrumentDef[]): MapInstrumentDef[] {
+  const batteries = useTelemetryStore((s) => s.batteries);
+  const visibleMap = useMapInstrumentsStore((s) => s.visible);
+  const profile = useInstrumentProfile();
+  const packs = Object.keys(batteries).length;
+  return defs.filter((d) => {
+    if (resolveInstrumentVisible(visibleMap, d.id)) return true;
+    if (d.monitorId !== undefined && !(batteries[d.monitorId] !== undefined && packs > 1)) return false;
+    return instrumentSuitsProfile(d, profile);
+  });
+}
+
+function FamilyCard({ def, accent }: { def: MapInstrumentDef; accent: string }): JSX.Element | null {
+  const all = useAllMapInstruments();
+  const members = useMemo(() => all.filter((d) => d.family?.id === def.family!.id).sort((a, b) => a.family!.index - b.family!.index), [all, def]);
+  const offered = useOffered(members);
+  if (offered.length === 0) return null;
+  return <InstrumentCardBody def={def} accent={accent} family={offered} />;
+}
+
+function ChipTag({ id, useTag }: { id: string; useTag: (id: string) => string | null }): JSX.Element | null {
+  const tag = useTag(id);
+  return tag ? <span className="max-w-[72px] truncate font-normal opacity-80">{tag}</span> : null;
+}
+
+/** One window of a family: click shows or hides it, the cross takes an extra window away. */
+function FamilyChip({ def, accent, useTag }: { def: MapInstrumentDef; accent: string; useTag?: (id: string) => string | null }): JSX.Element {
+  const { t } = useTranslation();
+  const on = useMapInstrumentsStore((s) => resolveInstrumentVisible(s.visible, def.id));
+  const toggle = useMapInstrumentsStore((s) => s.toggle);
+  const removeInstance = useMapInstrumentsStore((s) => s.removeInstance);
+  const name = instrumentLabel(def, t);
+  return (
+    <span
+      className={'inline-flex items-center gap-1 rounded-md border text-[11px] font-medium tabular-nums transition-colors ' + (on ? '' : 'border-subtle text-content-tertiary hover:text-content')}
+      style={on ? { background: `color-mix(in srgb, ${accent} 16%, transparent)`, borderColor: `color-mix(in srgb, ${accent} 65%, transparent)`, color: `color-mix(in srgb, ${accent} 70%, var(--text-primary))` } : undefined}
+    >
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); toggle(def.id); }}
+        className="inline-flex items-center gap-1 min-w-[28px] justify-center px-2 py-0.5"
+        data-tip={t(on ? 'map:instrumentsCatalog.windowHide' : 'map:instrumentsCatalog.windowShow', { name })}
+      >
+        {def.family!.chip}
+        {useTag && <ChipTag id={def.id} useTag={useTag} />}
+      </button>
+      {def.instanceOf && (
+        <button
+          type="button"
+          onClick={(e) => { e.stopPropagation(); removeInstance(def.id); }}
+          className="pr-1.5 -ml-0.5 opacity-60 hover:opacity-100"
+          data-tip={t('map:instrumentsCatalog.windowRemove', { name })}
+          aria-label={t('map:instrumentsCatalog.windowRemove', { name })}
+        >
+          <X className="w-3 h-3" />
+        </button>
+      )}
+    </span>
+  );
+}
+
+function SingleInstrumentCard({ def, accent }: { def: MapInstrumentDef; accent: string }): JSX.Element | null {
+  // Per-pack instruments are offered only while the vehicle streams that pack and
+  // more than one (with one pack, Battery covers it); one already placed stays listed.
+  const monitorStreams = useTelemetryStore((s) => def.monitorId === undefined
+    || (s.batteries[def.monitorId] !== undefined && Object.keys(s.batteries).length > 1));
   const placed = useMapInstrumentsStore((s) => resolveInstrumentVisible(s.visible, def.id));
   // An aircraft instrument is not offered on a rover and the other way round,
   // but one already on the map stays listed so it can be taken off.
@@ -280,22 +356,43 @@ function InstrumentCard({ def, accent }: { def: MapInstrumentDef; accent: string
   return <InstrumentCardBody def={def} accent={accent} />;
 }
 
-function InstrumentCardBody({ def, accent }: { def: MapInstrumentDef; accent: string }): JSX.Element {
+function InstrumentCardBody({ def, accent, family }: { def: MapInstrumentDef; accent: string; family?: MapInstrumentDef[] }): JSX.Element {
   const { t } = useTranslation();
   const visibleMap = useMapInstrumentsStore((s) => s.visible);
-  const mode = useMapInstrumentsStore((s) => s.displayMode[def.id] ?? 'analog') as InstrumentDisplayMode;
-  const scale = useMapInstrumentsStore((s) => s.scale[def.id] ?? 1);
   const toggle = useMapInstrumentsStore((s) => s.toggle);
-  const setDisplayMode = useMapInstrumentsStore((s) => s.setDisplayMode);
-  const setScale = useMapInstrumentsStore((s) => s.setScale);
+  const setDisplayModeOne = useMapInstrumentsStore((s) => s.setDisplayMode);
+  const setScaleOne = useMapInstrumentsStore((s) => s.setScale);
 
-  const visible = resolveInstrumentVisible(visibleMap, def.id);
-  const options = displayOptionsOf(def);
-  const Preview = componentFor(def, mode);
+  // A family card speaks for every window: the first one placed sets what it shows,
+  // and display and size apply to all of them.
+  const members = family ?? [def];
+  const placed = members.filter((d) => resolveInstrumentVisible(visibleMap, d.id));
+  const lead = placed[0] ?? members[0] ?? def;
+  const mode = useMapInstrumentsStore((s) => s.displayMode[lead.id] ?? 'analog') as InstrumentDisplayMode;
+  const scale = useMapInstrumentsStore((s) => s.scale[lead.id] ?? 1);
+  const setDisplayMode = (_id: string, m: InstrumentDisplayMode) => { for (const d of members) setDisplayModeOne(d.id, m); };
+  const setScale = (_id: string, v: number) => { for (const d of members) setScaleOne(d.id, v); };
+  const visible = placed.length > 0;
+  const toggleCard = () => {
+    if (!family) { toggle(def.id); return; }
+    if (placed.length > 0) for (const d of placed) toggle(d.id);
+    else if (members[0]) toggle(members[0].id);
+  };
+  const addInstance = useMapInstrumentsStore((s) => s.addInstance);
+  const instanceIds = useInstrumentInstancesStore((s) => s.ids);
+  // A multi-instance instrument makes a new window; a fixed family (battery packs) shows its next member.
+  const multi = def.multiInstance;
+  const atLimit = multi ? nextInstanceNumber(def, instanceIds) === null : false;
+  const nextHidden = multi ? undefined : family?.find((d) => !resolveInstrumentVisible(visibleMap, d.id));
+  const canAdd = multi ? !atLimit : nextHidden !== undefined;
+  const onAdd = () => { if (multi) addInstance(def.id); else if (nextHidden) toggle(nextHidden.id); };
+
+  const options = displayOptionsOf(lead);
+  const Preview = componentFor(lead, mode);
 
   return (
     <div
-      onClick={() => toggle(def.id)}
+      onClick={toggleCard}
       className="group relative flex flex-col rounded-xl bg-surface-solid cursor-pointer overflow-hidden transition-all duration-150 shadow-sm hover:shadow-lg hover:-translate-y-0.5"
       style={{
         border: '1px solid',
@@ -321,15 +418,32 @@ function InstrumentCardBody({ def, accent }: { def: MapInstrumentDef; accent: st
             opacity: visible ? 1 : 0.5,
           }}
         >
-          <FitPreview><Preview /></FitPreview>
+          <FitPreview><PreviewContext.Provider value><Preview /></PreviewContext.Provider></FitPreview>
         </div>
 
         <div className="mt-2.5 flex items-center gap-2">
           <span className={'flex-1 min-w-0 truncate text-[13px] font-semibold ' + (visible ? 'text-content' : 'text-content-tertiary')}>
-            {instrumentLabel(def, t)}
+            {family ? t(def.family!.labelKey) : instrumentLabel(def, t)}
           </span>
-          <ToggleSwitch on={visible} accent={accent} onClick={() => toggle(def.id)} />
+          <ToggleSwitch on={visible} accent={accent} onClick={toggleCard} />
         </div>
+
+        {family && (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            {family.map((d) => (
+              <FamilyChip key={d.id} def={d} accent={accent} useTag={multi?.useChipTag} />
+            ))}
+            {canAdd && (
+              <button
+                type="button"
+                onClick={(e) => { e.stopPropagation(); onAdd(); }}
+                className="ml-auto px-2 py-0.5 rounded-md text-[11px] border border-dashed border-default text-content-secondary hover:text-content"
+              >
+                + {t(def.family!.addKey)}
+              </button>
+            )}
+          </div>
+        )}
 
         {options.length > 1 && (
           <div className="mt-2.5 flex flex-wrap gap-1.5">
@@ -429,6 +543,7 @@ function LayoutPane({ onClose }: { onClose: () => void }): JSX.Element {
   const savedLayouts = useMapInstrumentsStore((s) => s.savedLayouts);
   const saveLayout = useMapInstrumentsStore((s) => s.saveLayout);
   const applyLayout = useMapInstrumentsStore((s) => s.applyLayout);
+  const applyUnsplitLayout = useMapInstrumentsStore((s) => s.applyUnsplitLayout);
   const deleteLayout = useMapInstrumentsStore((s) => s.deleteLayout);
   const importLayout = useMapInstrumentsStore((s) => s.importLayout);
   const resetPositions = useMapInstrumentsStore((s) => s.resetPositions);
@@ -566,7 +681,7 @@ function LayoutPane({ onClose }: { onClose: () => void }): JSX.Element {
               <button
                 key={name}
                 type="button"
-                onClick={() => applyLayout(layout, name)}
+                onClick={() => (name === SWARM_PRESET_NAME ? applyUnsplitLayout(layout, name) : applyLayout(layout, name))}
                 className="rounded-lg border border-subtle bg-surface-solid shadow-sm px-3 py-2.5 text-left hover:border-default hover:shadow-md transition-all border-l-2"
                 style={{ borderLeftColor: a.edge }}
               >
@@ -744,13 +859,21 @@ function RailTile({
   );
 }
 
-export function InstrumentsCatalog({ onClose }: { onClose: () => void }): JSX.Element {
+const remoteIcon = (
+  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+    <rect x="7" y="2" width="10" height="20" rx="2" />
+    <path strokeLinecap="round" d="M11 18h2" />
+  </svg>
+);
+
+export function InstrumentsCatalog({ onClose, initialRemote = false }: { onClose: () => void; initialRemote?: boolean }): JSX.Element {
   const { t } = useTranslation();
   const visibleMap = useMapInstrumentsStore((s) => s.visible);
   // null selects the Layout and presets pane. It opens first: picking a
   // preset is what most visits to this dialog are for (mirrors mobile).
   const [role, setRole] = useState<InstrumentRole | null>(null);
   const [query, setQuery] = useState('');
+  const [remote, setRemote] = useState(initialRemote);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
@@ -810,29 +933,36 @@ export function InstrumentsCatalog({ onClose }: { onClose: () => void }): JSX.El
           <div className="flex-1 min-h-0 flex">
             <div className="w-48 shrink-0 border-r border-subtle overflow-y-auto p-2 space-y-1">
               <RailTile
-                active={role === null && query === ''}
+                active={role === null && query === '' && !remote}
                 accent="var(--text-secondary)"
                 icon={layoutIcon}
                 title={t('map:instrumentsCatalog.layoutAndPresets')}
-                onClick={() => { setRole(null); setQuery(''); }}
+                onClick={() => { setRole(null); setQuery(''); setRemote(false); }}
+              />
+              <RailTile
+                active={remote && query === ''}
+                accent="var(--text-secondary)"
+                icon={remoteIcon}
+                title={t('map:remoteDeck.title')}
+                onClick={() => { setRemote(true); setQuery(''); }}
               />
               <div className="my-1 border-t border-subtle" />
               {ROLE_ORDER.map((r) => (
                 <RailTile
                   key={r}
-                  active={role === r && query === ''}
+                  active={role === r && query === '' && !remote}
                   accent={ROLE_COLOR[r]}
                   icon={<RoleIcon role={r} className="w-4 h-4" />}
                   title={t(ROLE_TITLE[r])}
                   trailing={`${countsByRole[r].on}/${countsByRole[r].total}`}
-                  onClick={() => { setRole(r); setQuery(''); }}
+                  onClick={() => { setRole(r); setQuery(''); setRemote(false); }}
                 />
               ))}
             </div>
             {/* Cards float on the tinted canvas; the rail keeps the solid
                 shell colour so the two surfaces read as distinct planes. */}
             <div className="flex-1 min-w-0 overflow-y-auto bg-surface-base">
-              {query !== '' ? <SearchPane query={query} /> : role === null ? <LayoutPane onClose={onClose} /> : <GroupPane role={role} />}
+              {query !== '' ? <SearchPane query={query} /> : remote ? <RemoteDeckPane /> : role === null ? <LayoutPane onClose={onClose} /> : <GroupPane role={role} />}
             </div>
           </div>
         </div>

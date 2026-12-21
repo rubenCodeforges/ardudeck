@@ -57,6 +57,8 @@ export interface SetupAnswers {
   extras?: PlaneExtra[];
   /** Two aileron servos on one output (Y-cable) or one output each. */
   aileronY?: boolean;
+  /** Two elevator servos on one output (Y-cable) or one output each. */
+  elevatorY?: boolean;
   drive?: RoverDrive | BoatDrive;
   /** Single-choice answers keyed by step id (launch, water...), plus sub-picks such as omniType or leakPin. */
   choices?: Record<string, string>;

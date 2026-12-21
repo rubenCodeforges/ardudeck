@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { GAUGE_COLORS } from './RoundGauge';
 import { useInDock } from './dock-context';
 
@@ -15,6 +15,7 @@ export function NumericReadout({
   sub,
   valueClassName,
   footer,
+  valueCh,
 }: {
   label: string;
   value: string;
@@ -22,8 +23,15 @@ export function NumericReadout({
   sub?: string;
   valueClassName?: string;
   footer?: ReactNode;
+  /** Width of the widest real value in characters, so the card never resizes as the number grows. */
+  valueCh?: number;
 }): JSX.Element {
   const inDock = useInDock();
+  // Widths only grow: a value going 9.8 -> 10.2 would otherwise resize the card and shift a whole docked group.
+  const valueChRef = useRef(Math.max(valueCh ?? 5, value.length));
+  const subCh = useRef(0);
+  valueChRef.current = Math.max(valueChRef.current, value.length);
+  subCh.current = Math.max(subCh.current, sub?.length ?? 0);
   return (
     <div
       className={`px-3 pt-1.5 pb-2 min-w-[100px] select-none ${inDock ? '' : 'rounded-lg shadow-xl'}`}
@@ -34,12 +42,12 @@ export function NumericReadout({
     >
       <div className="text-[9px] font-semibold tracking-[0.14em] leading-none text-[var(--gauge-text-dim)]">{label}</div>
       <div className="mt-1.5 flex items-baseline gap-1 whitespace-nowrap">
-        <span className={`text-[22px] font-bold leading-none tabular-nums ${valueClassName ?? 'text-[var(--gauge-text)]'}`}>
+        <span style={{ minWidth: `${valueChRef.current}ch` }} className={`text-right text-[22px] font-bold leading-none tabular-nums ${valueClassName ?? 'text-[var(--gauge-text)]'}`}>
           {value}
         </span>
         {unit && <span className="text-[10px] font-medium text-[var(--gauge-text-dim)]">{unit}</span>}
       </div>
-      <div className="mt-1 text-[9px] leading-none text-[var(--gauge-text-dim)] whitespace-nowrap min-h-[9px]">{sub ?? ''}</div>
+      <div className="mt-1 text-[9px] leading-none text-[var(--gauge-text-dim)] whitespace-nowrap min-h-[9px]" style={{ minWidth: `${subCh.current}ch` }}>{sub ?? ''}</div>
       {footer}
     </div>
   );

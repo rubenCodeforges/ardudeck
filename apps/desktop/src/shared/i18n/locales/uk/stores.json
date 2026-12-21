@@ -244,7 +244,8 @@
     "linkLost": "Зв’язок з апаратом втрачено - керування джойстиком вимкнено",
     "needsMavlink": "Потрібен під’єднаний апарат MAVLink",
     "noBridge": "У цьому вікні немає RC-мосту SITL - кадри нікуди не надходять",
-    "overrideRejected": "Канал зв’язку відхилив override"
+    "overrideRejected": "Канал зв’язку відхилив override",
+    "takenElsewhere": "Екранні стіки взяли в іншому вікні ArduDeck, тож це вікно їх відпустило."
   },
   "px4SitlStore": {
     "disconnecting": "Від’єднання від зупиненого SITL.",

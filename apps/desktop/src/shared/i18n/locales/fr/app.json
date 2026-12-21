@@ -9,10 +9,10 @@
   },
   "legacyStream": {
     "allow": "Demander les flux et enregistrer sur ce véhicule",
-    "body": "{{label}} n'a rien répondu à la demande moderne par message. L'ancienne demande fonctionne généralement, mais sur cet aéronef ArduPilot<b> enregistre ces fréquences dans ses paramètres SR*_</b>, où elles restent après ce vol et dans toutes les autres stations au sol.",
+    "body": "{{label}} n'a rien répondu à la demande moderne par message. L'ancienne demande fonctionne généralement, mais sur cet aéronef ArduPilot<b> enregistre ces fréquences dans ses paramètres SR*_ / MAV*_</b>, où elles restent après ce vol et dans toutes les autres stations au sol.",
     "conservative": "Si vous l'autorisez, les fréquences demandées sont les plus prudentes (attitude 10 Hz), et non la vitesse de télémétrie choisie, afin qu'une liaison radio lente reste utilisable.",
     "decline": "Ne pas toucher à mon véhicule",
-    "declineHint": "Refuser conserve les fréquences déjà définies sur le véhicule. Vous pouvez augmenter vous-même ses paramètres SR*_ dans Paramètres.",
+    "declineHint": "Refuser conserve les fréquences déjà définies sur le véhicule. Vous pouvez augmenter vous-même ses paramètres SR*_ / MAV*_ dans Paramètres.",
     "fleetLink": "Il s'agit d'une liaison de flotte : cela se produirait à chaque connexion.",
     "notWithoutAsking": "ArduDeck ne modifiera pas votre véhicule sans demander.",
     "title": "Aucune télémétrie de {{label}}"
