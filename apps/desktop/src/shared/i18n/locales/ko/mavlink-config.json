@@ -1746,6 +1746,12 @@
     "rtkFixed": "RTK Fixed",
     "rtkFloat": "RTK Float",
     "sensorHealth": "센서 상태",
+    "sensorStatusAria": "{{name}}: {{status}}",
+    "statusDisabled": "비활성화됨",
+    "statusHealthy": "정상",
+    "statusNoData": "데이터 없음",
+    "statusNotPresent": "감지되지 않음",
+    "statusUnhealthy": "비정상",
     "waiting": "Telemetry 대기 중..."
   },
   "serialPortsTab": {

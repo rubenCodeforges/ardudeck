@@ -1746,6 +1746,12 @@
     "rtkFixed": "RTK Fixed",
     "rtkFloat": "RTK Float",
     "sensorHealth": "Sensör sağlığı",
+    "sensorStatusAria": "{{name}}: {{status}}",
+    "statusDisabled": "Devre dışı",
+    "statusHealthy": "Sağlıklı",
+    "statusNoData": "Veri yok",
+    "statusNotPresent": "Mevcut değil",
+    "statusUnhealthy": "Sağlıksız",
     "waiting": "Telemetri bekleniyor..."
   },
   "serialPortsTab": {

@@ -1800,6 +1800,12 @@
     "rtkFixed": "RTK Fixed",
     "rtkFloat": "RTK Float",
     "sensorHealth": "Стан датчиків",
+    "sensorStatusAria": "{{name}}: {{status}}",
+    "statusDisabled": "Вимкнено",
+    "statusHealthy": "Справний",
+    "statusNoData": "Немає даних",
+    "statusNotPresent": "Відсутній",
+    "statusUnhealthy": "Несправний",
     "waiting": "Очікування телеметрії..."
   },
   "serialPortsTab": {

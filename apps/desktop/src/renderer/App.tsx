@@ -791,12 +791,20 @@ function App() {
   useEffect(() => {
     const unsubscribe = window.electronAPI?.onConnectionState((state) => {
       setConnectionState(state);
+      // SYS_STATUS health is only valid for a live link: drop it on any disconnect or reconnect gap.
+      if ((!state.isConnected || state.isReconnecting) && useTelemetryStore.getState().sensorHealth) {
+        useTelemetryStore.setState({ sensorHealth: null });
+      }
       const resetVehicleStores = (): void => {
         reset();
         // Fleet switches land here too: without the reseed the map has no fix and snaps to home.
+        // Sensor health is left out so a swapped board cannot inherit the previous one's flags.
         const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
         const snapshot = activeKey ? useFleetTelemetryStore.getState().byVehicle[activeKey] : undefined;
-        if (snapshot) useTelemetryStore.getState().updateBatch(snapshot);
+        if (snapshot) {
+          const { sensorHealth: _previousBoard, ...rest } = snapshot;
+          useTelemetryStore.getState().updateBatch(rest);
+        }
         resetParameters();
         // Keep mission, fence, and rally data on disconnect - user may be planning offline
         resetLegacyConfig();
@@ -829,14 +837,15 @@ function App() {
   // Repainting the shared store is the expensive half of a telemetry batch:
   // the fleet store is a map write, but this one wakes the map, HUD and every
   // instrument. The governor thins it when the machine cannot keep up, and is
-  // a straight pass-through when it can.
+  // a straight pass-through when it can. Held batches of one vehicle are merged
+  // so a sparse field (SYS_STATUS sensor health) survives the thinning.
   const flushShared = useMemo(
     () => createCoalescer<Parameters<typeof updateBatch>[0]>((b) => {
       // A batch held across a vehicle switch belongs to the previous vehicle; applying it would flash that vehicle.
       const activeKey = useActiveVehicleStore.getState().activeVehicleKey;
       if (!shouldMirrorToSharedStore(b.__vehicleKey ?? '__primary__', activeKey, firstSeenVehicleKeyRef.current)) return;
       updateBatch(b);
-    }),
+    }, (held, next) => (held.__vehicleKey === next.__vehicleKey ? { ...held, ...next } : next)),
     [updateBatch],
   );
   useEffect(() => { startRenderGovernor(); }, []);
