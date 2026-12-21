@@ -1523,8 +1523,6 @@ function clearPrimarySession(): void {
 // becoming a second vehicle. currentTransport turns into a proxy that writes through the bond.
 
 const BOND_ORIGIN_ID = 'origin';
-const MSG_TIMESYNC = 111;
-const TIMESYNC_CRC_EXTRA = 34;
 let linkBond: LinkBond | null = null;
 // Same stats engine with one member, so a lone link still shows rate, loss and RSSI.
 let singleLinkStats: LinkBond | null = null;
@@ -1693,7 +1691,7 @@ function startBondTimers(): void {
       const payload = new Uint8Array(16);
       new DataView(payload.buffer).setBigInt64(8, ts1, true);
       linkBond.noteProbe(m.id, ts1);
-      void sendMavlinkPacket(MSG_TIMESYNC, payload, TIMESYNC_CRC_EXTRA, { link: currentTransport ?? tr })
+      void sendMavlinkPacket(TIMESYNC_ID, payload, TIMESYNC_CRC_EXTRA, { link: currentTransport ?? tr })
         .then((pkt) => tr.write(pkt))
         .catch(() => {});
     }
@@ -6959,12 +6957,15 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
             if (packet.msgid === MSG_TERRAIN_REQUEST && currentTransport) void terrainUplink?.handleRequest(packet, currentTransport).catch((err) => console.warn('[terrain] uplink request failed:', err));
             // Answer TIMESYNC requests (tc1 == 0) with our clock in ns, ts1 echoed. A non-zero
             // tc1 is itself a reply, and our own packets are skipped, so two stations cannot loop.
-            if (packet.msgid === TIMESYNC_ID && packet.payload.length >= 16 && currentTransport?.isOpen
+            if (packet.msgid === TIMESYNC_ID && currentTransport?.isOpen
               && !(packet.sysid === gcsSysid && packet.compid === 190)) {
-              const { tc1, ts1 } = deserializeTimesync(packet.payload);
+              // MAVLink 2 strips trailing zero bytes, so a small ts1 arrives short: pad to full length.
+              const ts = new Uint8Array(18);
+              ts.set(packet.payload.subarray(0, 18));
+              const { tc1, ts1 } = deserializeTimesync(ts);
               // Bytes 16/17 are the target_system/target_component extension: 0 or us only
-              const targetSys = packet.payload[16] ?? 0;
-              const targetComp = packet.payload[17] ?? 0;
+              const targetSys = ts[16]!;
+              const targetComp = ts[17]!;
               if (tc1 === 0n && (targetSys === 0 || targetSys === gcsSysid) && (targetComp === 0 || targetComp === 190)) {
                 const tsPayload = serializeTimesync({ tc1: BigInt(Date.now()) * 1000000n, ts1 });
                 sendMavlinkPacket(TIMESYNC_ID, tsPayload, TIMESYNC_CRC_EXTRA)
