@@ -189,6 +189,10 @@
       "description": "Geçerli enlem koordinatı",
       "name": "Enlem"
     },
+    "link_quality": {
+      "description": "Alıcı bağlantı kalitesi yüzdesi (CRSF/ELRS LQ)",
+      "name": "Bağlantı kalitesi"
+    },
     "longitude": {
       "description": "Geçerli boylam koordinatı",
       "name": "Boylam"
@@ -264,6 +268,10 @@
     "warnings": {
       "description": "Sistem uyarıları (düşük batarya, GPS kaybı vb.)",
       "name": "Uyarılar"
+    },
+    "waypoint": {
+      "description": "Sonraki yol noktası: numara, yön ve mesafe",
+      "name": "Yol noktası"
     },
     "wind_horizontal": {
       "description": "Yatay rüzgar hızı ve yönü",

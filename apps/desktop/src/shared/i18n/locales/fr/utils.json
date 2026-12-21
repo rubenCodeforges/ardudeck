@@ -189,6 +189,10 @@
       "description": "Coordonnée de latitude actuelle",
       "name": "Latitude"
     },
+    "link_quality": {
+      "description": "Qualité de liaison du récepteur en pourcentage (CRSF/ELRS LQ)",
+      "name": "Qualité de liaison"
+    },
     "longitude": {
       "description": "Coordonnée de longitude actuelle",
       "name": "Longitude"
@@ -264,6 +268,10 @@
     "warnings": {
       "description": "Alertes système (batterie faible, GPS perdu, etc.)",
       "name": "Alertes"
+    },
+    "waypoint": {
+      "description": "Prochain waypoint : numéro, direction et distance",
+      "name": "Waypoint"
     },
     "wind_horizontal": {
       "description": "Vitesse et direction du vent horizontal",

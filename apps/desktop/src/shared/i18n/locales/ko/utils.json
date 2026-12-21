@@ -189,6 +189,10 @@
       "description": "현재 위도 좌표",
       "name": "위도"
     },
+    "link_quality": {
+      "description": "수신기 링크 품질 백분율 (CRSF/ELRS LQ)",
+      "name": "링크 품질"
+    },
     "longitude": {
       "description": "현재 경도 좌표",
       "name": "경도"
@@ -264,6 +268,10 @@
     "warnings": {
       "description": "시스템 경고 (배터리 부족, GPS 끊김 등)",
       "name": "경고"
+    },
+    "waypoint": {
+      "description": "다음 웨이포인트 번호, 방향, 거리",
+      "name": "웨이포인트"
     },
     "wind_horizontal": {
       "description": "수평 풍속 및 풍향",
