@@ -97,7 +97,7 @@ export async function createSignatureAsync(
  * @param packetData - Packet bytes (header + payload + CRC)
  * @param signature - 13-byte signature block from packet
  * @param allowOldTimestamps - Allow signatures with timestamps in the past
- * @param maxTimestampAge - Maximum age of timestamp in 10µs units (default: 6000000 = 60s)
+ * @param maxTimestampAge - How far the timestamp may be from now, either way, in 10µs units (default: 6000000 = 60s)
  * @returns true if signature is valid
  */
 export async function verifySignature(
@@ -128,7 +128,8 @@ export async function verifySignature(
   if (!allowOldTimestamps) {
     const currentTimestamp = getSigningTimestamp();
     const age = currentTimestamp - timestamp;
-    if (age > BigInt(maxTimestampAge) || age < 0n) {
+    // A sender's stamps run slightly ahead of its clock in a burst (see nextSigningTimestamp), and clocks differ.
+    if (age > BigInt(maxTimestampAge) || age < -BigInt(maxTimestampAge)) {
       return false;
     }
   }
