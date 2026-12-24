@@ -248,5 +248,12 @@
   "wind": "Rüzgar",
   "windFrom": "Rüzgar yönü",
   "writing": "Yazılıyor...",
-  "yaw": "Yaw"
+  "yaw": "Yaw",
+  "flashGuard": {
+    "title": "Bir kart flaşlanıyor",
+    "text": "Şimdi çıkarsan işlem kesilebilir ve kart çalışan bir yazılım olmadan kalabilir. Flaşlama bitince bu mesaj kapanır.",
+    "quiet": "İki dakikadır hiçbir bildirim yok, flaşlama takılmış olabilir.",
+    "leave": "Yine de çık",
+    "stay": "Flaşlamaya devam et"
+  }
 }

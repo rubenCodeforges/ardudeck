@@ -7,6 +7,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { InavReadProblem } from './InavReadProblem';
 import { pendingDraft, usePendingWritesStore } from '../../stores/msp-pending-writes-store';
 import { INAV_NAV_NUMERIC_SETTINGS } from '@ardudeck/msp-ts';
 import { DraftNumberInput } from '../../hooks/useNumericDraft';
@@ -108,19 +109,36 @@ interface NavDraft {
   navConfig: Partial<MSPNavConfig>;
   gpsConfig: MSPGpsConfig | null;
   wpSettings: WaypointSettings;
-  wpSettingsSupported: boolean;
+  /** As shown after reading the board. */
+  base: NavBase;
+}
+
+interface NavBase {
+  navConfig: Partial<MSPNavConfig>;
+  gpsConfig: MSPGpsConfig | null;
+  wpSettings: WaypointSettings;
+  /** Waypoint settings this board has and answered for. */
+  wpKnown: string[];
+}
+
+const EMPTY_BASE: NavBase = { navConfig: DEFAULT_NAV_CONFIG, gpsConfig: null, wpSettings: DEFAULT_WP_SETTINGS, wpKnown: [] };
+
+function changedFrom<T extends object>(now: T, before: T, keys: string[]): Record<string, unknown> {
+  return Object.fromEntries(keys
+    .filter((key) => now[key as keyof T] !== before[key as keyof T])
+    .map((key) => [key, now[key as keyof T]]));
 }
 
 const PENDING_ID = 'navigation';
 
+// Nothing is sent that the user did not change: an unread field holds our default, not the pilot's value
 async function writeNavigation(d: NavDraft): Promise<boolean> {
-  if (!(await window.electronAPI.mspSetNavConfig(d.navConfig))) return false;
-  if (d.gpsConfig && !(await window.electronAPI.mspSetGpsConfig(d.gpsConfig))) return false;
-  if (d.wpSettingsSupported) {
-    const ok = await window.electronAPI.mspSetSettings({ ...d.wpSettings });
-    if (!ok) return false;
-  }
-  return true;
+  const nav = changedFrom(d.navConfig, d.base.navConfig, Object.keys(d.navConfig));
+  if (Object.keys(nav).length > 0 && !(await window.electronAPI.mspSetNavConfig(nav))) return false;
+  if (d.gpsConfig && JSON.stringify(d.gpsConfig) !== JSON.stringify(d.base.gpsConfig) &&
+    !(await window.electronAPI.mspSetGpsConfig(d.gpsConfig))) return false;
+  const wp = changedFrom(d.wpSettings, d.base.wpSettings, d.base.wpKnown) as Record<string, string | number>;
+  return Object.keys(wp).length === 0 || window.electronAPI.mspSetSettings(wp);
 }
 
 export default function NavigationTab() {
@@ -129,10 +147,12 @@ export default function NavigationTab() {
   const [navConfig, setNavConfig] = useState<Partial<MSPNavConfig>>(draft?.navConfig ?? DEFAULT_NAV_CONFIG);
   const [gpsConfig, setGpsConfig] = useState<MSPGpsConfig | null>(draft?.gpsConfig ?? null);
   const [wpSettings, setWpSettings] = useState<WaypointSettings>(draft?.wpSettings ?? DEFAULT_WP_SETTINGS);
-  const [wpSettingsSupported, setWpSettingsSupported] = useState(draft?.wpSettingsSupported ?? false);
+  const [base, setBase] = useState<NavBase>(draft?.base ?? EMPTY_BASE);
+  const wpSettingsSupported = base.wpKnown.length > 0;
   const [dirty, setDirty] = useState(!!draft);
   const [loading, setLoading] = useState(!draft);
   const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<'unanswered' | 'outdated' | null>(null);
   const [ranges, setRanges] = useState<Record<string, { min: number; max: number } | null>>({});
 
   // Input limits come from the FC itself, so a value it would refuse cannot be typed
@@ -151,55 +171,37 @@ export default function NavigationTab() {
     if (!dirty) return;
     usePendingWritesStore.getState().put<NavDraft>(PENDING_ID, {
       label: t('parameters:navigationTab.pendingLabel'),
-      draft: { navConfig, gpsConfig, wpSettings, wpSettingsSupported },
+      draft: { navConfig, gpsConfig, wpSettings, base },
       write: writeNavigation,
     });
-  }, [dirty, navConfig, gpsConfig, wpSettings, wpSettingsSupported, t]);
+  }, [dirty, navConfig, gpsConfig, wpSettings, base, t]);
 
   // Load navigation configuration
   const loadConfig = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setProblem(null);
     try {
       const nav = await window.electronAPI.mspGetNavConfig();
-      if (nav) {
-        setNavConfig((prev) => ({ ...prev, ...nav }));
+      const navNow: Partial<MSPNavConfig> = { ...DEFAULT_NAV_CONFIG, ...(nav as Partial<MSPNavConfig>) };
+      setNavConfig(navNow);
+
+      const gps = await window.electronAPI.mspGetGpsConfig() as MSPGpsConfig | null;
+      setGpsConfig(gps);
+
+      const read = await window.electronAPI.mspReadSettingSet?.(Object.keys(DEFAULT_WP_SETTINGS));
+      // Our defaults must never pass for values from the board
+      if (!read || !nav || !gps || read.unanswered.length > 0) {
+        setProblem(read ? 'unanswered' : 'outdated');
+        return;
       }
-
-      const gps = await window.electronAPI.mspGetGpsConfig();
-      if (gps) {
-        setGpsConfig(gps as MSPGpsConfig);
+      const found = read.found;
+      const wpNow = { ...DEFAULT_WP_SETTINGS } as unknown as Record<string, string | number>;
+      for (const [name, setting] of Object.entries(found)) {
+        wpNow[name] = typeof wpNow[name] === 'number' ? Number(setting.value) : setting.value;
       }
-
-      // Load extended waypoint settings via generic settings API
-      try {
-        const wpSettingNames = [
-          'nav_wp_load_on_boot',
-          'nav_wp_max_safe_distance',
-          'nav_wp_mission_restart',
-          'nav_mc_wp_slowdown',
-          'nav_fw_wp_turn_smoothing',
-        ];
-        const settings = await window.electronAPI.mspGetSettings(wpSettingNames);
-
-        // Check if we got any valid settings back
-        const hasValidSettings = Object.values(settings).some(v => v !== null);
-        setWpSettingsSupported(hasValidSettings);
-
-        if (hasValidSettings) {
-          setWpSettings({
-            nav_wp_load_on_boot: String(settings.nav_wp_load_on_boot ?? 'OFF'),
-            nav_wp_max_safe_distance: Number(settings.nav_wp_max_safe_distance ?? 100),
-            nav_wp_mission_restart: String(settings.nav_wp_mission_restart ?? 'RESUME'),
-            nav_mc_wp_slowdown: String(settings.nav_mc_wp_slowdown ?? 'ON'),
-            nav_fw_wp_turn_smoothing: String(settings.nav_fw_wp_turn_smoothing ?? 'OFF'),
-          });
-          console.log('[Navigation] Loaded waypoint settings:', settings);
-        }
-      } catch (wpErr) {
-        console.log('[Navigation] Extended waypoint settings not available:', wpErr);
-        setWpSettingsSupported(false);
-      }
+      setWpSettings(wpNow as unknown as WaypointSettings);
+      setBase({ navConfig: navNow, gpsConfig: gps, wpSettings: wpNow as unknown as WaypointSettings, wpKnown: Object.keys(found) });
     } catch (err) {
       setError(err instanceof Error ? err.message : t('parameters:navigationTab.loadFailed'));
     } finally {
@@ -211,6 +213,14 @@ export default function NavigationTab() {
     // unsaved edits from before a tab switch stay on screen instead of the FC values
     if (!pendingDraft(PENDING_ID)) loadConfig();
   }, [loadConfig]);
+
+  // Once the main Save has written the edits, the board's values are the new starting point
+  const unsaved = usePendingWritesStore((s) => PENDING_ID in s.pending);
+  useEffect(() => {
+    if (!dirty || unsaved) return;
+    setDirty(false);
+    void loadConfig();
+  }, [unsaved]);
 
   const refresh = () => {
     usePendingWritesStore.getState().drop(PENDING_ID);
@@ -256,6 +266,8 @@ export default function NavigationTab() {
       </div>
     );
   }
+
+  if (problem) return <InavReadProblem problem={problem} onRetry={() => void loadConfig()} />;
 
   return (
     <div className="space-y-6">
@@ -498,6 +510,7 @@ export default function NavigationTab() {
                 <span className="text-sm text-content-secondary">{t('parameters:navigationTab.mcSlowdown')}</span>
               </label>
 
+              {base.wpKnown.includes('nav_fw_wp_turn_smoothing') && (
               <label className="flex items-center gap-2 cursor-pointer">
                 <select
                   value={wpSettings.nav_fw_wp_turn_smoothing}
@@ -510,6 +523,7 @@ export default function NavigationTab() {
                 </select>
                 <span className="text-sm text-content-secondary">{t('parameters:navigationTab.turnSmoothing')}</span>
               </label>
+              )}
             </div>
           </>
         )}

@@ -52,6 +52,8 @@
     "waitingTitle": "正在等待 Bootloader..."
   },
   "firmwareFlashView": {
+    "fullChipEraseSettings": "飛控上的所有設定都會被抹除。已連接的飛控會先提示備份；處於 DFU 模式的飛控無法備份。",
+    "writtenNotVerified": "已寫入飛控，但無法回讀驗證。",
     "alreadyInBootloader": "(機板已在 bootloader 中)",
     "autoDetect": "自動偵測",
     "autoDetectBoard": "自動偵測機板",
@@ -146,7 +148,6 @@
   "radioSdView": {
     "afterInstallNote": "安裝後:退出 SD 磁碟區、拔掉 USB,然後在遙控器上將小工具加入型號畫面(長按 TELE,全螢幕小工具)。套件會在安裝時從其官方儲存庫下載。",
     "bwInstallNote": "單色遙控器沒有小工具,因此安裝時也會將每個型號的遙測畫面指向該腳本。遙控器上不需設定任何東西:退出、拔掉,在主畫面按 <b>PAGE</b>。",
-    "configureInHud": "在 <link>無線電 HUD</link> 檢視中設定並預覽此小工具。",
     "detectedFromCard": " · 由記憶卡偵測",
     "ejectPressPage": "退出、拔掉,然後在主畫面按 <b>PAGE</b>。",
     "installFailed": "安裝失敗",
@@ -169,11 +170,21 @@
     "removeTip": "移除此套件安裝的所有檔案",
     "screensSetUp_one": "Set up on the radio: telemetry screen pointed at the HUD on {{count}} model.",
     "screensSetUp_other": "遙控器上的設定:{{count}} 個型號的遙測畫面已指向 HUD。",
-    "sdVersionMismatch": "SD 卡內容來自 EdgeTX {{sdVersion}},但遙控器執行的是 {{fwVersion}}。在依賴音效或主題之前,請從 EdgeTX sdcard 發行版更新記憶卡。",
     "title": "遙控器 SD 卡",
     "update": "更新",
     "versionUnknown": "版本未知",
-    "working": "處理中…"
+    "working": "處理中…",
+    "hudLine": "在遙控器上用大號數字顯示飛行資訊，一眼看清。",
+    "yaapuLine": "ArduPilot 遙測，含 HUD、GPS、電池和語音提醒。",
+    "hudLive": "即時顯示電池、高度、返航點和訊息",
+    "hudWhy": "告訴你遙測缺失的原因",
+    "hudOwn": "在 ArduDeck 中排布你自己的畫面",
+    "installAndSetUp": "安裝並設定",
+    "setUp": "設定",
+    "connectToSee": "連接遙控器以查看已安裝的內容",
+    "removeAsk": "要從遙控器中移除 {{name}} 嗎？",
+    "removeSettings": "同時刪除我的相關設定",
+    "phaseRemove": "正在移除，請保持遙控器連接。剩餘檔案：{{left}}"
   },
   "customBuild": {
     "addedTag": "已新增",
@@ -294,5 +305,259 @@
     "freeKb": "剩餘 {{kb}} KB",
     "sizeKb": "{{kb}} KB",
     "changedFromDefaults": "已相對於預設修改 {{count}} 項"
+  },
+  "elrsView": {
+    "what": "你想更新什麼？",
+    "group": {
+      "rx": {
+        "title": "接收機",
+        "sub": "裝在飛行器上",
+        "name": "接收機",
+        "waiting": "正在等待接收機",
+        "read": "讀取接收機",
+        "update": "更新接收機"
+      },
+      "module": {
+        "title": "發射模組",
+        "sub": "Ranger 等",
+        "name": "模組",
+        "waiting": "正在等待模組",
+        "read": "讀取模組",
+        "update": "更新模組"
+      },
+      "radio": {
+        "title": "內建 ELRS 的遙控器",
+        "sub": "TX15、TX16S 等",
+        "name": "遙控器",
+        "waiting": "正在等待遙控器",
+        "read": "讀取遙控器",
+        "update": "更新 ExpressLRS"
+      }
+    },
+    "way": {
+      "wifi": "Wi-Fi",
+      "usb": "USB 轉接器",
+      "usbCable": "USB 線",
+      "file": "儲存檔案"
+    },
+    "connectTitle": "連接裝置",
+    "connectSub": "請依照以下步驟操作",
+    "saveTitle": "儲存檔案",
+    "saveSub": "由你自行上傳，步驟無需連網。",
+    "noConnection": "無需連接",
+    "notConnected": "未連接",
+    "thisComputer": "這台電腦",
+    "noPort": "找不到 USB 裝置",
+    "steps": {
+      "rx": {
+        "wifi": {
+          "1": "關閉遙控器。",
+          "2": "為飛行器通電並等待一分鐘，接收機會開啟自己的 Wi-Fi。",
+          "3": "連接 Wi-Fi ExpressLRS RX，密碼是 expresslrs。"
+        },
+        "usb": {
+          "1": "將接收機接到 USB 序列轉接器：5V、地線、RX 和 TX。",
+          "2": "插入轉接器時按住接收機按鈕。",
+          "3": "在下方選擇轉接器並讀取接收機，大約需要一分鐘。"
+        },
+        "file": {
+          "1": "在設定中選擇你的準確型號並儲存檔案。",
+          "2": "關閉遙控器，為飛行器通電。一分鐘後接收機會開啟 Wi-Fi。",
+          "3": "連接 Wi-Fi ExpressLRS RX，密碼是 expresslrs。",
+          "4": "在瀏覽器中開啟 10.0.0.1 並上傳檔案。"
+        }
+      },
+      "module": {
+        "usb": {
+          "1": "將 USB 線插到模組本身，而不是遙控器。",
+          "2": "在下方選擇它並讀取模組，大約需要一分鐘。"
+        },
+        "wifi": {
+          "1": "在遙控器上開啟 ExpressLRS 腳本，選擇 Wi-Fi Connectivity，再選 Enable WiFi。",
+          "2": "連接 Wi-Fi ExpressLRS TX，密碼是 expresslrs。"
+        },
+        "file": {
+          "1": "在設定中選擇你的準確型號並儲存檔案。",
+          "2": "在遙控器上開啟 ExpressLRS 腳本，選擇 Wi-Fi Connectivity，再選 Enable WiFi。",
+          "3": "連接 Wi-Fi ExpressLRS TX，密碼是 expresslrs。",
+          "4": "在瀏覽器中開啟 10.0.0.1 並上傳檔案。"
+        }
+      },
+      "radio": {
+        "wifi": {
+          "1": "在遙控器上開啟 ExpressLRS 腳本，選擇 Wi-Fi Connectivity，再選 Enable WiFi。",
+          "2": "連接 Wi-Fi ExpressLRS TX，密碼是 expresslrs。"
+        },
+        "etx": {
+          "1": "開啟遙控器。",
+          "2": "將 USB 線插到遙控器。",
+          "3": "在遙控器上選擇 USB Serial (VCP)，然後在下方讀取，大約需要一分鐘。"
+        },
+        "file": {
+          "1": "在設定中選擇你的準確型號並儲存檔案。",
+          "2": "在遙控器上開啟 ExpressLRS 腳本，選擇 Wi-Fi Connectivity，再選 Enable WiFi。",
+          "3": "連接 Wi-Fi ExpressLRS TX，密碼是 expresslrs。",
+          "4": "在瀏覽器中開啟 10.0.0.1 並上傳檔案。"
+        }
+      }
+    },
+    "settingsFile": "會寫入檔案",
+    "settingsUpdate": "隨更新一起寫入",
+    "showAdvanced": "進階選項",
+    "hideAdvanced": "隱藏進階選項",
+    "showSettings": "變更版本或設定",
+    "hideSettings": "隱藏設定",
+    "model": "型號",
+    "pickOne": "請選擇",
+    "latest": "{{version}}，最新穩定版",
+    "testVersion": "{{version}}，測試版",
+    "region": "地區",
+    "region24": "地區，2.4 GHz",
+    "region900": "地區，900 MHz",
+    "regionEu": "歐洲 (EU CE)",
+    "regionIsm": "全球 (ISM)",
+    "phrase": "對頻短語",
+    "unchanged": "保持不變",
+    "required": "必填",
+    "optional": "選填",
+    "ssid": "家用 Wi-Fi 名稱",
+    "wifiPassword": "家用 Wi-Fi 密碼",
+    "wifiAfter": "Wi-Fi 啟動延遲，秒",
+    "telemetry": "遙測回報間隔，毫秒",
+    "baud": "到飛控的序列埠速率",
+    "lock": "首次連線後鎖定封包速率",
+    "rxAsTx": "將此接收機用作發射機",
+    "rxAsTxOff": "否",
+    "rxAsTxInternal": "是，兩線（全雙工）",
+    "rxAsTxExternal": "是，單線（半雙工）",
+    "now": "目前",
+    "new": "新版",
+    "stage": {
+      "download": "下載",
+      "check": "檢查",
+      "write": "寫入",
+      "restart": "重新啟動",
+      "save": "儲存"
+    },
+    "state": {
+      "reading": "正在讀取，{{percent}}%",
+      "readingSub": "ArduDeck 會複製設定以便保留",
+      "updating": "正在更新",
+      "keepPower": "請保持通電和連接",
+      "saving": "正在準備檔案",
+      "saved": "檔案已儲存",
+      "done": "已更新",
+      "pickModel": "選擇你的型號",
+      "found": "已找到，可以更新",
+      "upToDate": "已是最新",
+      "settingsLeft": "在左側的設定中",
+      "stepsLeft": "請依左側步驟操作",
+      "haveLatest": "您已經是最新版本",
+      "reinstalled": "已重新安裝",
+      "sameInstalled": "此版本已安裝"
+    },
+    "restart": {
+      "self": "裝置會檢查檔案並自行重新啟動，恢復之前請勿斷電。",
+      "power": "斷開後重新通電即可啟動新版本。",
+      "radio": "拔掉線材，然後關閉並重新開啟遙控器。"
+    },
+    "fileSecret": "此檔案包含你的對頻短語和 Wi-Fi 密碼，請勿分享。",
+    "firmwareReady": "{{version}} 已在這台電腦上，無需連網",
+    "firmwareLoading": "正在下載 {{version}}，{{percent}}%。完成前請保持連網。",
+    "firmwareFailed": "無法下載 {{version}}。",
+    "settingsKept": "對頻短語、地區和所有設定保持不變",
+    "settingsChanged": "寫入你的變更，其餘保持不變",
+    "radioMajor": "遙控器也必須使用 {{major}}.x，否則無法連線",
+    "receiversMajor": "接收機也必須使用 {{major}}.x，否則無法連線",
+    "isTransmitter": "這是發射機，請在上方選擇模組或遙控器。",
+    "isReceiver": "這是接收機，請在上方選擇接收機。",
+    "missing": {
+      "model": "請在設定中選擇準確型號。",
+      "region": "請在設定中選擇地區。",
+      "domain": "請在設定中選擇 900 MHz 地區。",
+      "phrase": "請在設定中輸入對頻短語，否則接收機無法連線。"
+    },
+    "edgetxHint": "遙控器本身的系統在另一個分頁更新",
+    "saveButton": "儲存韌體檔案",
+    "savedButton": "已儲存",
+    "installAgain": "重新安裝",
+    "another": "更新另一個",
+    "anotherFile": "儲存另一個檔案",
+    "error": {
+      "offline": "無法連接 ExpressLRS 伺服器，請連網後重試。",
+      "badDownload": "下載已損壞，未寫入任何內容，請重試。",
+      "unknownModel": "此型號沒有該版本或選項，未寫入任何內容。",
+      "wrongFirmware": "此型號與執行 {{detail}} 的裝置不符，未寫入任何內容。",
+      "settingsTooLong": "Wi-Fi 名稱或密碼過長。",
+      "needSettings": "請先輸入對頻短語。",
+      "badPhrase": "對頻短語的開頭或結尾有空格。",
+      "noDevice": "連線已中斷：{{device}}，請重新連接。",
+      "notElrs": "找不到 ExpressLRS 3 或更新版本，請嘗試 Wi-Fi 或其他連接埠。",
+      "portBusy": "連接埠被其他程式佔用。{{detail}}",
+      "noTool": "無法下載或啟動燒錄工具，請連網後重試。",
+      "noConnect": "晶片沒有回應，請拔下後重新依步驟操作。",
+      "noCli": "此連接埠沒有回應。遙控器必須處於 USB Serial (VCP) 模式，請拔下後重試。",
+      "rejected": "裝置拒絕了檔案：{{detail}}",
+      "writeFailed": "寫入中斷：{{detail}} 請重新連接並再次更新。",
+      "cancelled": "已取消。",
+      "busy": "另一個更新仍在進行。",
+      "other": "發生問題：{{detail}}",
+      "unreadable": "無法讀取已儲存的設定，因此未寫入任何內容。此裝置請使用 Wi-Fi。",
+      "phraseForOlder": "舊版本會遺失對頻資訊，請先在設定中輸入對頻短語。",
+      "readFailed": "讀取中斷，未寫入任何內容。請拔下線材，關機再開機，然後重新讀取。"
+    },
+    "goingBack": "這是較舊的版本，可能會重設模型和針腳等其他設定。",
+    "radioPaused": "現在不更新？請拔下線材，將遙控器關機再開機，在此之前 ELRS 處於暫停狀態。",
+    "listChecked": "{{version}} 是最新版本。檢查時間：{{time}}。",
+    "listOld": "無法連線至 ExpressLRS 伺服器。此版本清單來自 {{time}}。",
+    "checkAgain": "重新檢查"
+  },
+  "edgetxUpdate": {
+    "title": "此遙控器上的 EdgeTX",
+    "upToDate": "EdgeTX 及其 SD 卡已是最新",
+    "newFirmware": "有新版本可用",
+    "newCard": "還差一步：SD 卡",
+    "offline": "目前無法存取 EdgeTX 下載",
+    "unknown": "此卡沒有說明屬於哪個遙控器",
+    "written": "EdgeTX 已寫入，遙控器正在重新啟動",
+    "afterWrite": "恢復後請再次選擇 USB Storage (SD)，ArduDeck 會檢查 SD 卡。",
+    "modelsFirst": "會先將你的模型儲存到這台電腦",
+    "cable": "請使用 USB-A 轉 USB-C 線，C 對 C 線在這裡常常失敗。",
+    "cardKeeps": "模型、設定和你的小工具會保留在卡上",
+    "backupAt": "你的模型已儲存在 {{path}}",
+    "uf2": {
+      "1": "關閉遙控器並拔下線材。",
+      "2": "將下方兩個微調按鍵向內按住，然後按電源鍵。",
+      "3": "重新插上線材，其餘由 ArduDeck 完成，隨後遙控器會重新啟動。"
+    },
+    "bin": {
+      "1": "退出記憶卡，拔下線材並關閉遙控器。",
+      "2": "將下方兩個微調按鍵向內按住，然後按電源鍵。",
+      "3": "選擇 Write Firmware，選取 {{file}} 並按住 ENTER。"
+    },
+    "step": {
+      "backup": "正在儲存你的模型",
+      "download": "正在下載，{{percent}}%",
+      "check": "正在檢查下載",
+      "wait": "正在等待遙控器進入更新模式",
+      "write": "正在寫入 EdgeTX，{{percent}}%。請勿拔線。",
+      "card": "正在更新 SD 卡，{{percent}}%"
+    },
+    "update": "更新 EdgeTX",
+    "updateCard": "更新 SD 卡",
+    "tryAgain": "重新尋找遙控器",
+    "error": {
+      "offline": "無法存取 EdgeTX 下載，請檢查網路後重試。",
+      "badDownload": "下載已損壞，未寫入任何內容，請重試。",
+      "noCard": "遙控器的 SD 卡已中斷，請在遙控器上重新選擇 USB Storage (SD)。",
+      "boardUnknown": "EdgeTX 沒有適用於此遙控器的更新，未寫入任何內容。{{detail}}",
+      "wrongBoard": "這是另一個遙控器（{{detail}}），未寫入任何內容。",
+      "noSpace": "遙控器上的可用空間不足。",
+      "timeout": "遙控器未完成，請重複步驟並重新尋找。",
+      "other": "發生問題：{{detail}}"
+    },
+    "testVersion": "您使用的是測試版，比最新穩定版 {{latest}} 更新",
+    "cardDiffers": "SD 卡適用於 {{sd}}，您的遙控器執行 {{fw}}",
+    "noCardPack": "EdgeTX 尚無適合此版本的 SD 卡套件"
   }
 }

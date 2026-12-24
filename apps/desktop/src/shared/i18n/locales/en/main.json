@@ -37,6 +37,12 @@
     "sixPointNotInProgress": "6-point calibration not in progress"
   },
   "calibrationHandlers": {
+    "opflowNotConfirmed": "The board kept its old optical flow scale. Run it again and tilt the vehicle while it counts down.",
+    "sideNotCaptured": "The board did not capture this side. Hold it still in the position shown and confirm again.",
+    "startLevel": "Start with the vehicle level and still, then confirm.",
+    "compassNotConfirmed": "The board did not report new compass values. Run it again and turn the vehicle through every direction.",
+    "opflowRejected": "The board refused to start the optical flow calibration.",
+    "saveFailed": "The calibration could not be saved on the board.",
     "accCommandFailed": "ACC calibration command failed - ensure FC is connected",
     "accelFailed": "Calibration failed - ensure vehicle is level and still",
     "calibratingAccel": "Calibrating accelerometer...",
@@ -68,6 +74,11 @@
     "valueNotAccepted": "{{value}} is not a value this camera accepts for {{id}}."
   },
   "cliHandlers": {
+    "restoreOtherBuild": "This backup is from {{from}}, the connected board is {{to}}. Pins and settings can end up in the wrong place even if the board accepts every line.",
+    "backupTitle": "Back up settings",
+    "restoreTitle": "Restore settings",
+    "restoreButton": "Restore",
+    "restoreConfirm": "Send {{total}} lines from this file to the board? They replace the current settings, then the board reboots.",
     "enterCliFailed": "Failed to enter CLI mode",
     "notInCliMode": "Not in CLI mode",
     "saveOutputTitle": "Save CLI Output",
@@ -166,6 +177,18 @@
     "usingCached": "Using cached firmware"
   },
   "flasher": {
+    "otherDfuDevice": "More than one device is in DFU mode. Unplug the others (radios use the same mode) and try again.",
+    "eraseAsk": "Full chip erase deletes all settings on the board.",
+    "eraseBackupFirst": "Back up first",
+    "eraseWithoutBackup": "Erase without backup",
+    "backupNotSaved": "The settings backup was not saved, so nothing was flashed.",
+    "imageTooBig": "This firmware is larger than the board's flash memory. Check the target.",
+    "dfuRadioWarning": "This can be a flight controller or a radio transmitter. Check that only your flight controller is plugged in.",
+    "dfuEraseNoBackup": "All settings on the board will be erased. A board already in DFU cannot be backed up.",
+    "dfuContinue": "Flash",
+    "bfListUnavailable": "The Betaflight release list could not be loaded. Check the internet connection and try again, or flash a .hex file for your board.",
+    "inavListUnavailable": "The iNav release list could not be loaded. Check the internet connection and try again, or flash a .hex file for your board.",
+    "damagedHex": "The .hex file is damaged (a checksum does not match). Download it again.",
     "aborted": "Aborted",
     "anotherInProgress": "Another flash operation is already in progress. Please wait for it to complete.",
     "boardIdMismatch": "Board ID mismatch: firmware is for board {{expected}}, but connected board reports ID {{actual}}.\n\nPlease select the correct firmware for your board.",
@@ -243,6 +266,12 @@
     "noCompatibleFirmware": "No compatible firmware detected",
     "noDjiWaypoints": "No waypoints found in the DJI mission",
     "noExportableWaypoints": "No exportable waypoints (DJI KMZ needs plain waypoints with coordinates)",
+    "auxNotSupported": "This flight controller keeps no separate geofence or rally list over MAVLink. Nothing was changed, so your mission is safe.",
+    "inavStickOrderNeeded": "Confirm this INAV board's stick order before using the sticks",
+    "inavThrottleHigh": "Lower the throttle first",
+    "inavNoCommand": "This INAV version ignores that command over MAVLink. Nothing was done: use your transmitter.",
+    "stickWaitVehicle": "Waiting for the vehicle's parameters before sending any control",
+    "inavButtonNeedsSticks": "On INAV a button works only while the joystick is flying",
     "noFenceItems": "No fence items to upload",
     "noMissionItems": "No mission items to upload",
     "noMspResponse": "No MSP response",
@@ -519,6 +548,9 @@
     "appFailed": "Cargo installed, but its app {{slug}} could not be installed: {{msg}}"
   },
   "msp": {
+    "eepromHeld": "Not stored on the board: {{names}} could not be restored. Your other changes are active but not stored yet. Restart the board to discard them, or set these values again and save.",
+    "stillActive": "{{names}} stay changed until the board restarts.",
+    "inavFontOff": "Font upload is switched off for INAV: it would overwrite the first half of the font.",
     "notConnected": "Not connected"
   },
   "ntrip": {

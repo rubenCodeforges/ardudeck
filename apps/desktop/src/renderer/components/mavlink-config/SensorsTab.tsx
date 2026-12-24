@@ -30,6 +30,7 @@ import { useTelemetryStore } from '../../stores/telemetry-store';
 import { useConnectionStore } from '../../stores/connection-store';
 import { SENSOR_BITS } from '../../../shared/telemetry-types';
 import { GpsOffsetSection } from './sensors/GpsOffsetSection';
+import { RangefinderLiveCard } from './sensors/RangefinderCard';
 import { resolveSensorHealthStatus, type SensorHealthStatus } from './sensors/sensor-health';
 
 const SENSOR_STATUS_STYLE: Record<
@@ -401,6 +402,8 @@ const SensorsTab: React.FC = () => {
           </div>
         </div>
       </div>
+
+      <RangefinderLiveCard />
 
       {/* Sensor Health */}
       <div className="bg-surface rounded-xl border border-subtle p-4 space-y-4">

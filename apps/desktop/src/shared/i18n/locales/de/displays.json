@@ -196,7 +196,9 @@
       "button": "Taster am Board",
       "rc": "Schalter am RC-Sender",
       "stay": "Auf der ersten Seite bleiben"
-    }
+    },
+    "follows": "Zeigt die Seite, die das Board gerade anzeigt. Klicke auf eine Seite, um sie dort zu zeigen.",
+    "noShow": "Das Board hat diese Seite nicht gezeigt. Prüfe die Verbindung."
   },
   "alerts": {
     "battery": "Akku-Failsafe",
@@ -238,16 +240,10 @@
     "wifiFailed": "Kein ArduDeck-Display hat unter {{address}} geantwortet.",
     "savedHint": "Hier gespeichert, wird gesendet, sobald das Board verbunden ist",
     "howTo": "Stecke einen ESP32 per USB ein, um ein Display einzurichten, oder sende ein beliebiges Instrument mit seiner blauen Taste an ein Display.",
-    "noAnswer": "{{link}}, antwortet nicht"
-  },
-  "housing": {
-    "title": "Gehäuse drucken",
-    "subtitle": "Gehäuse für die unterstützten Boards. STL-Dateien speichern und drucken.",
-    "files_one": "{{count}} STL-Datei",
-    "files_other": "{{count}} STL-Dateien",
-    "save": "STL-Dateien speichern",
-    "saved": "{{count}} gespeichert in {{folder}}",
-    "failed": "Die Dateien konnten nicht gespeichert werden."
+    "noAnswer": "{{link}}, antwortet nicht",
+    "useAs": "Als {{name}} verwenden",
+    "addBoard": "Dieses Display hinzufügen",
+    "notAdded": "Noch nicht in Ihren Displays"
   },
   "wifi": {
     "joining": "Verbinde mit dem WLAN {{ssid}}",
@@ -268,14 +264,13 @@
     "text": "Mach ein Display zur Doom-Maschine. Spiel mit deinem Controller und wechsle dann zurück zu den Instrumenten.",
     "running": "{{name}} läuft mit Doom",
     "ready": "{{name}} an USB",
-    "plug": "Schließ ein ESP32 DevKitC per USB an, um zu spielen",
+    "plug": "Schließ ein Display mit ESP32, ESP32-C3 oder ESP32-S3 per USB an, um zu spielen",
     "play": "Doom spielen",
     "back": "Zurück zu den Instrumenten",
     "restart": "Verfügbar nach einem Neustart von ArduDeck.",
-    "boards": "Jetzt DevKitC. C3 SuperMini und XIAO S3 folgen.",
     "license": "Doom-Engine: GPL. Die Spieldaten bleiben auf diesem Computer und dem Board.",
     "dialogTitle": "Doom auf {{name}} spielen",
-    "dialogSub": "ESP32 DevKitC an {{port}}",
+    "dialogSub": "ESP32 an {{port}}",
     "flashing": "Doom wird geflasht. Deine Instrument-Einstellungen bleiben erhalten.",
     "restoring": "Die Instrument-Firmware wird zurückgeflasht. Seiten, Eingänge und Warnungen werden wiederhergestellt.",
     "flashed": "Doom-Firmware geflasht. Deine Instrument-Einstellungen bleiben erhalten.",
@@ -311,7 +306,7 @@
       "tooLarge": "Diese WAD passt nicht aufs Board. Nimm doom1.wad.",
       "noFirmware": "Die Doom-Firmware ist in diesem ArduDeck-Build nicht enthalten.",
       "noData": "Hol zuerst die Spieldaten.",
-      "notDevkit": "Doom braucht ein ESP32 DevKitC. Dieses Board ist ein {{chip}}."
+      "notDevkit": "Doom braucht einen ESP32, ESP32-C3 oder ESP32-S3. Dieses Board ist ein {{chip}}."
     },
     "step": {
       "flash": "Doom flashen",
@@ -343,24 +338,16 @@
   "empty": {
     "title": "Fluginstrumente auf einem eigenen Display",
     "text": "Ein ESP32 mit kleinem Bildschirm zeigt Lage, Geschwindigkeit, Höhe und Warnungen vom Fahrzeug, direkt neben deiner Fernsteuerung.",
-    "setUp": "Display einrichten",
     "plan": "Ohne Board planen",
-    "noBoard": "Kein ESP32 gefunden. Schließ das Board per USB an und versuch es erneut.",
     "board": "ESP32-Board",
     "boardText": "DevKitC, C3 SuperMini oder XIAO S3",
     "screen": "Bildschirm",
     "screenText": "Jetzt 1,28 Zoll, weitere Größen folgen",
     "housing": "Gehäuse",
-    "housingText": "STL-Dateien zum Drucken",
-    "gettingTool": "ESP32-Werkzeug wird geladen...",
-    "looking": "Suche nach dem Board...",
-    "noTool": "Das ESP32-Werkzeug ließ sich nicht laden. Prüf die Internetverbindung und versuch es erneut."
+    "housingText": "STL-Dateien zum Drucken"
   },
   "case": {
-    "title": "Gehäuse aus dem 3D-Drucker",
-    "text": "Für alle drei Boards, für den 57-mm-Luftfahrtausschnitt oder zum Einbau in ein Panel",
-    "soon": "STL-Dateien folgen bald",
-    "open": "STL-Dateien auf GitHub"
+    "title": "Gehäuse aus dem 3D-Drucker"
   },
   "cockpit": {
     "style": "Stil",

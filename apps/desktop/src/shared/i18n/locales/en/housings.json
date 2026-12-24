@@ -1,0 +1,208 @@
+{
+  "tab": "Housings",
+  "back": "All housings",
+  "gallery": {
+    "title": "Housings and FPV cockpits",
+    "subtitle": "Print a housing for your display, or a whole cockpit for an FPV model. See it in 3D with your instruments, then save the files and wire it.",
+    "forYou": "For your setup",
+    "size": "{{y}} × {{z}} × {{x}} mm",
+    "missing": "The housing files are not in this copy of ArduDeck.",
+    "none": "Nothing matches these filters."
+  },
+  "group": {
+    "cockpits": "Cockpits",
+    "housings": "Instrument housings"
+  },
+  "filter": {
+    "display": "Display",
+    "board": "Board",
+    "use": "Use",
+    "all": "All",
+    "mineHint": "Yours: from Your displays and the Cockpit page"
+  },
+  "use": {
+    "desk": "desk stand",
+    "panel": "panel mount",
+    "panel57": "57 mm instrument hole",
+    "cockpit": "in the model"
+  },
+  "build": {
+    "compact": "Compact, wired board on the back",
+    "normal": "Normal, DevKitC with pin headers"
+  },
+  "option": {
+    "cockpit": "Version",
+    "housing": "Build",
+    "screens_one": "{{count}} screen, {{boards}}",
+    "screens_other": "{{count}} screens, {{boards}}",
+    "boards_one": "{{count}} board",
+    "boards_other": "{{count}} boards",
+    "build": "Build",
+    "mount": "Mount",
+    "board": "Board",
+    "compact": "Compact",
+    "normal": "With pins"
+  },
+  "cockpit": {
+    "fighter": {
+      "name": "Fighter cockpit",
+      "text": "Jet glass cockpit: radar, main flight display and systems on three screens, one board."
+    },
+    "cessna": {
+      "name": "Light aircraft six-pack",
+      "text": "Six round gauges like a light aircraft panel, on two boards with three screens each."
+    },
+    "heli": {
+      "name": "Helicopter cockpit",
+      "text": "Narrow pedestal: helicopter flight display on top, map and systems below, one board."
+    },
+    "micro": {
+      "name": "Micro cockpit",
+      "text": "One round gauge for small planes and flying wings."
+    }
+  },
+  "view": {
+    "loading": "Loading the model...",
+    "failed": "The model could not be loaded.",
+    "pilot": "Pilot view",
+    "reset": "Reset view",
+    "hint": "Drag to turn, scroll to zoom"
+  },
+  "data": {
+    "live": "Live: your aircraft",
+    "sample": "Simulated: sample flight",
+    "useSample": "Show the sample flight",
+    "useLive": "Show your aircraft"
+  },
+  "print": {
+    "title": "Print settings",
+    "material": "Material",
+    "quality": "Quality",
+    "level": {
+      "draft": "Draft",
+      "prototype": "Normal",
+      "finish": "Fine"
+    },
+    "nozzle": "Nozzle",
+    "mm": "{{n}} mm",
+    "layer": "Layer height",
+    "walls": "Walls",
+    "infill": "Infill",
+    "infillValue": "{{n}} %, {{pattern}}",
+    "supports": "Supports",
+    "none": "None",
+    "temps": "Temperatures",
+    "tempsValue": "{{nozzle}} °C nozzle, {{bed}} °C bed",
+    "filament": "Filament",
+    "grams": "about {{n}} g",
+    "enclosure": "ASA prints best in a closed printer.",
+    "estimate": "Estimates from the part shapes. Your slicer gives the exact numbers.",
+    "parts_one": "{{count}} printed part",
+    "parts_other": "{{count}} printed parts",
+    "size": "{{x}} × {{y}} × {{z}} mm",
+    "buy": "To buy",
+    "saveStl_one": "Save {{count}} STL file",
+    "saveStl_other": "Save {{count}} STL files",
+    "saveTemplate": "Save the cut template",
+    "saveCutout": "Save the panel cutout",
+    "hole": "Panel hole: {{size}} mm",
+    "hole57": "Panel hole: {{size}} mm standard instrument hole",
+    "saveHint": "Each part lies on its bed face already. Print without supports.",
+    "saved_one": "Saved {{count}} file to {{folder}}",
+    "saved_other": "Saved {{count}} files to {{folder}}",
+    "failed": "Could not save the files."
+  },
+  "hardware": {
+    "insert": "Brass heat-set insert {{size}} mm",
+    "screw": "Screw {{size}} mm",
+    "panelScrew": "{{size}} panel screw",
+    "dockScrew": "{{size}} screw for the dock, or glue",
+    "siliconeWire": "28 to 30 AWG silicone wire, 35 to 50 mm per lead",
+    "kapton": "Kapton tape",
+    "dupont": "Female-to-female DuPont jumpers, 100 mm",
+    "velcro": "Velcro strap, 15 mm"
+  },
+  "wiring": {
+    "title": "Wiring",
+    "board": "Board",
+    "boards_one": "{{count}} board, up to {{per}} screens each",
+    "boards_other": "{{count}} boards, up to {{per}} screens each",
+    "boardN_one": "Board {{letter}}: {{count}} screen",
+    "boardN_other": "Board {{letter}}: {{count}} screens",
+    "fcTitle": "Flight controller",
+    "fcOne": "Wire the flight controller telemetry port to the board: FC TX to GPIO {{rx}}, FC RX to GPIO {{tx}}, and ground.",
+    "fcTwo": "FC TX goes to GPIO {{rx}} on both boards. FC RX comes from GPIO {{tx}} on board A only: never join two TX pins. Share ground.",
+    "compactTitle": "Compact build",
+    "normalTitle": "Normal build",
+    "note": {
+      "noHeaders": "No pin headers: solder wires straight to the board and the display, and remove the display pins if it has them.",
+      "wire": "Use 28 to 30 AWG silicone wire, 35 to 50 mm long, so the cover opens without pinching.",
+      "flat": "The board lies flat on the back in its tray, USB-C at the side opening.",
+      "kapton": "Put Kapton tape over the solder joints before closing.",
+      "usb": "Flash and power through the USB-C port without opening the housing.",
+      "dupont": "Plug female-to-female DuPont jumpers onto the display and DevKitC headers.",
+      "bay": "Tuck the jumpers into the wiring bay before closing the cover."
+    }
+  },
+  "row": {
+    "title": "3D printed housing",
+    "text": "See it in 3D with your instrument, choose stand or panel mount and save the print files",
+    "open": "Choose a housing",
+    "cockpitTitle": "3D printed cockpit",
+    "cockpitText": "See it in 3D with your screens and save the print files",
+    "all": "All housings and cockpits"
+  },
+  "part": {
+    "aviation-57-mm-compact-bezel": "Aviation 57 mm compact bezel",
+    "axial-devkitc-rear-barrel": "Axial DevKitC rear barrel",
+    "axial-desk-stand-leg-left": "Axial desk stand leg (left)",
+    "axial-desk-stand-leg-right": "Axial desk stand leg (right)",
+    "axial-rear-end-cap": "Axial rear end cap",
+    "cockpit-base-tray": "Cockpit base tray",
+    "compact-rear-cover": "Compact rear cover",
+    "compact-round-bezel": "Compact round bezel",
+    "compact-round-clamp-ring": "Compact round clamp ring",
+    "compact-round-rear-cover": "Compact round rear cover",
+    "desk-stand-leg-left": "Desk stand leg (left)",
+    "desk-stand-leg-right": "Desk stand leg (right)",
+    "devkitc-sled": "DevKitC sled",
+    "display-and-mcu-backplate": "Display & MCU backplate",
+    "display-retainer-frame": "Display retainer frame",
+    "front-bezel-desk": "Front bezel (desk)",
+    "front-bezel-panel": "Front bezel (panel)",
+    "fuselage-slide-in-dock": "Fuselage slide-in dock",
+    "glare-shield": "Glare shield",
+    "instrument-panel-bezel": "Instrument panel bezel",
+    "insulating-spacer-and-mcu-tray": "Insulating spacer & MCU tray",
+    "left-side-gusset": "Left side gusset",
+    "normal-rear-cover-devkitc": "Normal rear cover (DevKitC)",
+    "panel-clamp-bar-bottom": "Panel clamp bar (bottom)",
+    "panel-clamp-bar-top": "Panel clamp bar (top)",
+    "panel-compact-round-bezel": "Panel compact round bezel",
+    "right-side-gusset": "Right side gusset",
+    "round-desk-stand-leg-left": "Round desk stand leg (left)",
+    "round-desk-stand-leg-right": "Round desk stand leg (right)",
+    "round-insulating-spacer-and-mcu-tray": "Round insulating spacer & MCU tray"
+  },
+  "bed": {
+    "bottom-flat-face-down": "Bottom flat face down",
+    "bottom-glue-face-down": "Bottom glue face down",
+    "display-side-flat-face-down": "Display-side flat face down",
+    "flat-side-down": "Flat side down",
+    "front-face-down": "Front face down",
+    "front-flange-down": "Front flange down",
+    "outer-left-face-down": "Outer left face down",
+    "outer-rear-face-down": "Outer rear face down",
+    "outer-right-face-down": "Outer right face down",
+    "panel-facing-side-down": "Panel-facing side down",
+    "rear-flat-face-down": "Rear flat face down",
+    "top-outer-brow-down": "Top outer brow down"
+  },
+  "bezel": {
+    "lineUp": "Line up with this bezel",
+    "offer": "This cockpit has a printed bezel with one hole per instrument. Line up puts each instrument of your cockpit in its hole.",
+    "done": "Your cockpit now uses this bezel. Move anything you like on the Cockpit page.",
+    "openCockpit": "Open the Cockpit page",
+    "note": "The grey parts are covered by the printed bezel."
+  }
+}

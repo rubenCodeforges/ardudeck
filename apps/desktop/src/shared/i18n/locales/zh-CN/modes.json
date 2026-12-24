@@ -148,7 +148,6 @@
     "noModesConfigured": "尚未设置任何模式",
     "noModesFound": "找不到模式",
     "noModesHint": "新增模式，以控制你的飞行器如何回应开关位置。",
-    "noMoreModes": "没有更多可用的模式",
     "pwmRange": "PWM 范围",
     "searchModes": "搜索模式...",
     "useMainSave": "请使用主要的保存按钮来保存变更"

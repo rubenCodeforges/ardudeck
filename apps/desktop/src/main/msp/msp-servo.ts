@@ -5,6 +5,7 @@
  * iNav uses MSP2_INAV_SERVO_CONFIG / SET_SERVO_CONFIG; Betaflight uses MSP 120 / 212.
  */
 
+import { stopMotorTest } from './msp-motor-test.js';
 import {
   MSP,
   MSP2,
@@ -99,6 +100,7 @@ export async function setServoConfigViaCli(index: number, config: MSPServoConfig
   try {
     // Enter CLI mode if not already in it
     if (!ctx.servoCliModeActive) {
+      await stopMotorTest(1500);
       // CRITICAL: Set CLI mode flag FIRST to block all incoming MSP requests
       ctx.servoCliModeActive = true;
       ctx.usesCliServoFallback = true; // Mark that we're using CLI fallback

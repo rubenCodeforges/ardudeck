@@ -37,6 +37,12 @@
     "sixPointNotInProgress": "6 noktalı kalibrasyon sürmüyor"
   },
   "calibrationHandlers": {
+    "opflowNotConfirmed": "Kart eski optik akış ölçeğini korudu. Geri sayım sırasında aracı eğerek yeniden deneyin.",
+    "sideNotCaptured": "Kart bu yüzü kaydetmedi. Gösterilen konumda sabit tutup yeniden onaylayın.",
+    "startLevel": "Araç düz ve hareketsizken başlayın, sonra onaylayın.",
+    "compassNotConfirmed": "Kart yeni pusula değerleri bildirmedi. Aracı her yöne çevirerek yeniden deneyin.",
+    "opflowRejected": "Kart optik akış kalibrasyonunu başlatmayı reddetti.",
+    "saveFailed": "Kalibrasyon karta kaydedilemedi.",
     "accCommandFailed": "ACC kalibrasyon komutu başarısız - FC'nin bağlı olduğundan emin ol",
     "accelFailed": "Kalibrasyon başarısız - aracın düz ve sabit olduğundan emin ol",
     "calibratingAccel": "İvmeölçer kalibre ediliyor...",
@@ -68,6 +74,11 @@
     "valueNotAccepted": "{{value}}, bu kameranın {{id}} için kabul ettiği bir değer değil."
   },
   "cliHandlers": {
+    "restoreOtherBuild": "Bu yedek {{from}} kaynaklı, bağlı kart ise {{to}}. Kart her satırı kabul etse bile pinler ve ayarlar yanlış yere gidebilir.",
+    "backupTitle": "Ayarları yedekle",
+    "restoreTitle": "Ayarları geri yükle",
+    "restoreButton": "Geri yükle",
+    "restoreConfirm": "Bu dosyadaki {{total}} satır karta gönderilsin mi? Mevcut ayarların yerini alır, ardından kart yeniden başlar.",
     "enterCliFailed": "CLI moduna girilemedi",
     "notInCliMode": "CLI modunda değil",
     "saveOutputTitle": "CLI Çıktısını Kaydet",
@@ -166,6 +177,18 @@
     "usingCached": "Önbellekteki firmware kullanılıyor"
   },
   "flasher": {
+    "otherDfuDevice": "DFU modunda birden fazla cihaz var. Diğerlerini çıkarın (kumandalar da aynı modu kullanır) ve yeniden deneyin.",
+    "eraseAsk": "Tam çip silme karttaki tüm ayarları siler.",
+    "eraseBackupFirst": "Önce yedekle",
+    "eraseWithoutBackup": "Yedeklemeden sil",
+    "backupNotSaved": "Ayar yedeği kaydedilmediği için hiçbir şey yüklenmedi.",
+    "imageTooBig": "Bu yazılım kartın flash belleğinden büyük. Hedefi kontrol edin.",
+    "dfuRadioWarning": "Bu bir uçuş kontrol kartı ya da bir kumanda olabilir. Yalnızca uçuş kontrol kartınızın takılı olduğunu kontrol edin.",
+    "dfuEraseNoBackup": "Karttaki tüm ayarlar silinecek. Zaten DFU modundaki bir kart yedeklenemez.",
+    "dfuContinue": "Yükle",
+    "bfListUnavailable": "Betaflight sürüm listesi yüklenemedi. İnternet bağlantısını kontrol edip yeniden deneyin veya kartınız için bir .hex dosyası yükleyin.",
+    "inavListUnavailable": "iNav sürüm listesi yüklenemedi. İnternet bağlantısını kontrol edip yeniden deneyin veya kartınız için bir .hex dosyası yükleyin.",
+    "damagedHex": ".hex dosyası bozuk (bir sağlama toplamı uyuşmuyor). Yeniden indirin.",
     "aborted": "İptal edildi",
     "anotherInProgress": "Başka bir yükleme işlemi zaten sürüyor. Lütfen bitmesini bekle.",
     "boardIdMismatch": "Kart ID uyuşmazlığı: firmware {{expected}} kartı için, ancak bağlı kart {{actual}} ID'sini bildiriyor.\n\nLütfen kartın için doğru firmware'i seç.",
@@ -243,6 +266,12 @@
     "noCompatibleFirmware": "Uyumlu firmware algılanmadı",
     "noDjiWaypoints": "DJI görevinde rota noktası bulunamadı",
     "noExportableWaypoints": "Dışa aktarılabilir rota noktası yok (DJI KMZ için koordinatlı düz rota noktaları gerekir)",
+    "auxNotSupported": "Bu uçuş kontrolcüsü MAVLink üzerinden ayrı bir coğrafi sınır veya toplanma noktası listesi tutmuyor. Hiçbir şey değiştirilmedi, göreviniz güvende.",
+    "inavStickOrderNeeded": "Kumanda kollarını kullanmadan önce bu INAV kartının kanal sırasını onaylayın",
+    "inavThrottleHigh": "Önce gazı indirin",
+    "inavNoCommand": "Bu INAV sürümü MAVLink üzerinden bu komutu yok sayıyor. Hiçbir şey yapılmadı: kumandanızı kullanın.",
+    "stickWaitVehicle": "Herhangi bir kumanda göndermeden önce aracın parametreleri bekleniyor",
+    "inavButtonNeedsSticks": "INAV'da bir düğme yalnızca joystick uçururken çalışır",
     "noFenceItems": "Yüklenecek fence öğesi yok",
     "noMissionItems": "Yüklenecek görev öğesi yok",
     "noMspResponse": "MSP yanıtı yok",
@@ -519,6 +548,9 @@
     "appFailed": "Cargo kuruldu, ancak uygulaması {{slug}} kurulamadı: {{msg}}"
   },
   "msp": {
+    "eepromHeld": "Karta kaydedilmedi: {{names}} geri yüklenemedi. Diğer değişiklikleriniz etkin ama henüz kaydedilmedi. Bunları atmak için kartı yeniden başlatın ya da bu değerleri yeniden ayarlayıp kaydedin.",
+    "stillActive": "{{names}} kart yeniden başlayana kadar değişmiş kalır.",
+    "inavFontOff": "INAV için yazı tipi yükleme kapalı: yazı tipinin ilk yarısının üzerine yazardı.",
     "notConnected": "Bağlı değil"
   },
   "ntrip": {

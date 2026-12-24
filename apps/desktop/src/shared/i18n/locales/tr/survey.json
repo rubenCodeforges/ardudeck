@@ -358,6 +358,7 @@
     "buttonTitle": "Bir tarama planla: alan (çokgen ızgara) veya koridor (merkez hat şeritleri)",
     "corridorSurvey": "Koridor taraması",
     "corridorSurveyDesc": "Bir merkez hattı çiz (yollar, demiryolu, enerji hatları), şeritler paralel uzanır",
+    "fromWaypointsDesc": "Görevin waypoint'lerini sırayla sınır olarak kullan (en az 3)",
     "newBadge": "Yeni",
     "panoramaCapture": "Panorama yakalama",
     "panoramaCaptureDesc": "KONUYU çiz (kıyı, uçurum, cephe); uçuş yolu, kamera yaw'ı ve tetikleyiciler senin için hesaplanır",

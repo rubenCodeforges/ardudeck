@@ -38,6 +38,7 @@ export function cleanupMspConnection(): void {
 
   // Reset cached box names
   ctx.cachedBoxNames = [];
+  ctx.stuckSettings.clear();
 
   // Reset mutex, config lock, and RC poll state
   ctx.requestMutex = Promise.resolve();

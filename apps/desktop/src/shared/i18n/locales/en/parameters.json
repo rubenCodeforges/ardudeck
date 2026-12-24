@@ -1,4 +1,66 @@
 {
+  "inavTuning": {
+    "autotuneHow": "Assign AUTO TUNE to a switch, fly level, turn it on, then make full roll and pitch inputs, one axis at a time, until the response settles. Land, and save the result.",
+    "autotuneAssigned": "AUTO TUNE is assigned to a switch.",
+    "autotuneUnassigned": "AUTO TUNE is not on any switch yet. Add it under Modes.",
+    "setting": {
+      "gyro_main_lpf_hz": "Gyro low-pass (Hz)",
+      "gyro_filter_mode": "Gyro low-pass type",
+      "dterm_lpf_hz": "D-term low-pass (Hz)",
+      "dterm_lpf_type": "D-term low-pass type",
+      "dynamic_gyro_notch_enabled": "Dynamic notch",
+      "dynamic_gyro_notch_mode": "Dynamic notch type",
+      "dynamic_gyro_notch_q": "Dynamic notch Q",
+      "dynamic_gyro_notch_min_hz": "Dynamic notch minimum (Hz)",
+      "setpoint_kalman_enabled": "Setpoint Kalman filter",
+      "setpoint_kalman_q": "Kalman filter Q",
+      "rpm_gyro_filter_enabled": "RPM filter (needs ESC telemetry)",
+      "rpm_gyro_harmonics": "RPM filter harmonics",
+      "rpm_gyro_min_hz": "RPM filter minimum (Hz)",
+      "rpm_gyro_q": "RPM filter Q",
+      "fw_autotune_min_stick": "Minimum stick to record (%)",
+      "fw_autotune_rate_adjustment": "Rate adjustment",
+      "fw_autotune_max_rate_deflection": "Target mixer output for rates (%)"
+    }
+  },
+  "inavSetup": {
+    "restartNeeded": "Restart ArduDeck to use this.",
+    "motorStillRunning": "Motor may still be running, unplug the battery",
+    "batteryUnplugged": "Battery is unplugged",
+    "refused": {"reversible": "Motor test is not available while reversible motors are enabled on the board.", "armed": "The board is armed. Disarm it to test motors.", "unreadable": "Could not read the board state, so no motor was started.", "stopPending": "The last motor stop is not confirmed yet."},
+    "reading": "Reading the board...",
+    "readFailed": "The board did not answer. Reconnect and open this page again.",
+    "alignmentTitle": "Board alignment",
+    "outputsTitle": "Outputs",
+    "batteryTitle": "Battery",
+    "motorTitle": "Motor test",
+    "motorWarning": "Remove all propellers. If the connection drops while a motor turns, unplug the battery.",
+    "outputsOff": "Outputs are disabled on the board. Enable them above and save first.",
+    "propsOff": "All propellers are removed",
+    "testThrottle": "Test throttle: {{percent}} %",
+    "motor": "Motor {{number}}",
+    "stopAll": "Stop all",
+    "field": {
+      "roll": "Roll (degrees)",
+      "pitch": "Pitch (degrees)",
+      "yaw": "Yaw (degrees)",
+      "outputsEnabled": "Motor and servo outputs enabled",
+      "escProtocol": "ESC protocol",
+      "pwmRate": "Motor update rate (Hz)",
+      "voltageMonitor": "Measure battery voltage",
+      "currentMonitor": "Measure current",
+      "cells": "Cell count (0 = detect)",
+      "voltageScale": "Voltage scale",
+      "currentScale": "Current scale",
+      "currentOffset": "Current offset",
+      "cellMin": "Minimum cell voltage (V)",
+      "cellWarning": "Warning cell voltage (V)",
+      "cellMax": "Maximum cell voltage (V)",
+      "capacity": "Capacity",
+      "capacityWarning": "Capacity warning",
+      "capacityCritical": "Capacity critical"
+    }
+  },
   "autoLaunchTab": {
     "accel": "Threshold Acceleration",
     "accelHint": "1G = 981. Higher = harder throw needed. Default: 1863",
@@ -388,6 +450,8 @@
       }
     },
     "pidTab": {
+      "ffHint": "Higher = follows sticks harder",
+      "ffLabel": "FF - Stick response",
       "dHelp": "Dampens overshooting. Too high = hot motors and noise. Too low = bouncy stops.",
       "dHint": "Higher = smoother",
       "dLabel": "D - Smoothness",
@@ -506,6 +570,8 @@
       "sats": "{{count}} sats"
     },
     "tabs": {
+      "autotune": "Autotune",
+      "setup": "Setup",
       "autoLaunch": "Auto Launch",
       "filters": "Filters",
       "launchControl": "Launch Control",
@@ -781,6 +847,7 @@
     "title": "UART Port Configuration"
   },
   "receiverTab": {
+    "otherProtocol": "Other protocol",
     "altHoldDeadband": "Alt Hold Deadband",
     "boardMapping": "Board mapping:",
     "changeToPreset": "Change to preset",
@@ -844,6 +911,8 @@
     "title": "Receiver Setup"
   },
   "safetyTab": {
+    "motorOffDelay": "Motor-off Delay",
+    "motorOffDelayHint": "Motors stop {{seconds}}s into a failsafe landing",
     "activationDelay": "Activation Delay",
     "activationDelayHint": "{{seconds}}s before failsafe triggers",
     "advancedParen": "(Advanced)",

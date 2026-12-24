@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Check, Gamepad2, Keyboard, Loader2, Volume2, VolumeX, X } from 'lucide-react';
 import type { FlashProgress } from '../../../../shared/firmware-types';
+import { DOOM_IMAGES } from '../../../../shared/doom-types';
 import type { DoomError, DoomFrame, DoomGameData, DoomPrepareStep } from '../../../../shared/doom-types';
 import { useInstrumentDisplayStore, type InstrumentDisplay } from '../../../stores/instrument-display-store';
+import { leaveUnlessFlashing, useFlashGuard, whileFlashing } from '../../../stores/flash-guard-store';
 import { useConnectionStore } from '../../../stores/connection-store';
-import { findBoard, looksLikeEsp32Port } from '../catalog';
+import { useUsbBoards } from '../../../stores/usb-board-store';
+import { chipId, findBoard, looksLikeEsp32Port } from '../catalog';
 import { firmwarePath, sendConfig, syncUsbFeed } from '../display-api';
 import { doomApi, setDoomPlaying } from './doom-api';
 import { subscribeUsbChanges } from '../usb-events';
@@ -55,7 +58,7 @@ function Bar({ label, row }: { label: string; row: RowState | undefined }): JSX.
   );
 }
 
-/** ESP32 USB ports, polled while the tile is on screen, so any plugged DevKit can play. */
+/** ESP32 USB ports, polled while the tile is on screen, so any plugged board can play. */
 function useEsp32Ports(): { path: string; serial?: string }[] {
   const [ports, setPorts] = useState<{ path: string; serial?: string }[]>([]);
   useEffect(() => {
@@ -79,6 +82,8 @@ function useEsp32Ports(): { path: string; serial?: string }[] {
   return ports;
 }
 
+const runsDoom = (chip: string) => (chipId(chip) ?? '') in DOOM_IMAGES;
+
 export interface DoomTarget { port: string; name: string; display: InstrumentDisplay | null }
 
 export function DoomCard(): JSX.Element | null {
@@ -94,24 +99,34 @@ export function DoomCard(): JSX.Element | null {
   // A saved display on USB first (its settings come back after), else any ESP32 on USB. Doom checks the chip before flashing.
   const usable = ports.filter((p) => p.path !== vehiclePort);
   const ownerOf = (p: { path: string; serial?: string }) => displays.find((d) => !d.pending && (d.port === p.path || (p.serial && d.usbSerial === p.serial))) ?? null;
-  const pick = usable.find((p) => ownerOf(p)?.id === onBoard) ?? usable.find((p) => ownerOf(p)) ?? usable[0] ?? null;
+  const boards = useUsbBoards((s) => s.boards);
+  /** The chip where it is known and cannot run Doom. */
+  const unfitOf = (p: { path: string; serial?: string }) => { const chip = boards.find((b) => b.port === p.path)?.chip ?? ownerOf(p)?.chip; return chip && !runsDoom(chip) ? chip.toUpperCase().replace(/^ESP32(?=[A-Z])/, 'ESP32-') : null; };
+  const able = usable.filter((p) => !unfitOf(p));
+  const pick = able.find((p) => ownerOf(p)?.id === onBoard) ?? able.find((p) => ownerOf(p)) ?? able[0] ?? usable[0] ?? null;
+  const unfit = pick && unfitOf(pick);
   const owner = pick ? ownerOf(pick) : null;
   const target: DoomTarget | null = pick ? { port: pick.path, name: owner?.config.name ?? 'ESP32', display: owner } : null;
-  const running = !!target && !!onBoard && (target.display?.id ?? target.port) === onBoard;
+  // Flashed with something else since, from this page or another.
+  const runsNow = useUsbBoards((s) => s.boards.find((b) => b.port === pick?.path)?.fw);
+  const running = !!target && !!onBoard && (target.display?.id ?? target.port) === onBoard && (!runsNow || runsNow === 'doom');
+  // The dialog has the serial link to itself.
+  useEffect(() => { useUsbBoards.setState({ held: open !== null }); return () => useUsbBoards.setState({ held: false }); }, [open]);
 
   return (
     <>
-      <div className="flex items-center gap-4 rounded-xl border border-subtle bg-surface px-4 py-3">
+      <div className="flex items-center gap-4 rounded-2xl border border-subtle bg-surface px-4 py-3">
         <DoomScreen size={56} picture={picture} />
         <div className="min-w-0 flex-1">
           <div className="text-sm font-semibold text-content">{t('displays:doom.title', 'Yes, it runs Doom')}</div>
           <div className="mt-0.5 flex items-center gap-1.5 text-[11px] text-content-secondary">
-            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${target ? 'bg-green-500' : 'bg-content-tertiary'}`} />
+            <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${unfit ? 'bg-amber-500' : target ? 'bg-green-500' : 'bg-content-tertiary'}`} />
             <span className="truncate">
               {!api ? t('displays:doom.restart', 'Available after ArduDeck restarts.')
+                : unfit ? t('displays:doom.err.notDevkit', { chip: unfit })
                 : running ? t('displays:doom.running', { name: target!.name, defaultValue: '{{name}} runs Doom' })
                 : target ? t('displays:doom.ready', { name: target.name, defaultValue: '{{name}} on USB' })
-                : t('displays:doom.plug', 'Plug an ESP32 DevKitC into USB to play')}
+                : t('displays:doom.plug', 'Plug an ESP32, ESP32-C3 or ESP32-S3 display into USB to play')}
             </span>
           </div>
           <div className="mt-0.5 text-[10px] text-content-tertiary">{t('displays:doom.license', 'Doom engine: GPL. Game data stays on this computer and the board.')}</div>
@@ -121,7 +136,7 @@ export function DoomCard(): JSX.Element | null {
             {t('displays:doom.back', 'Back to instruments')}
           </button>
         )}
-        <button type="button" disabled={!target || !api} onClick={() => setOpen(running ? 'play' : 'flash')}
+        <button type="button" disabled={!target || !api || !!unfit} onClick={() => setOpen(running ? 'play' : 'flash')}
           className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-500 disabled:opacity-40">
           {t('displays:doom.play', 'Play Doom')}
         </button>
@@ -219,6 +234,7 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
   const [error, setError] = useState<string | null>(null);
   const [flashPct, setFlashPct] = useState(0);
   const [flashMsg, setFlashMsg] = useState('');
+  const flashing = useFlashGuard((s) => s.running > 0);
   const [source, setSource] = useState<Source>('shareware');
   const [kept, setKept] = useState<DoomGameData | null>(null);
   const [rows, setRows] = useState<Partial<Record<DoomPrepareStep | 'send', RowState>>>({});
@@ -240,6 +256,7 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
   const soundRef = useRef<DoomSound | null>(null);
   const [picture, setPicture] = useState<string | null>(null);
   const started = useRef(false);
+  const chipRef = useRef<string>();
 
   const errorText = (e: DoomError | string | undefined) => {
     const known: Record<string, string> = {
@@ -270,7 +287,7 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
   const withFlashProgress = async (fn: () => Promise<{ success: boolean; error?: string; settingsKept?: boolean }>, onPct: (p: number) => void) => {
     setFlashMsg('');
     const off = window.electronAPI.onFlashProgress((p: FlashProgress) => { onPct(Math.round(p.progress)); if (p.message) setFlashMsg(p.message); });
-    try { return await fn(); } finally { off(); }
+    try { return await whileFlashing(fn); } finally { off(); }
   };
 
   const flashDoom = async () => {
@@ -279,14 +296,15 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
     setBusy(true);
     setError(null);
     setFlashPct(0);
-    const chip = await window.electronAPI.esp32Detect(port).catch(() => null);
-    if (chip && /ESP32-(C|S|H|P)\d/i.test(chip.chip)) {
+    const chip = await window.electronAPI.esp32Detect(port, true).catch(() => null);
+    chipRef.current = chip?.chip;
+    if (chip && !runsDoom(chip.chip)) {
       setBusy(false);
       started.current = false;
-      setError(t('displays:doom.err.notDevkit', { chip: chip.chip, defaultValue: 'Doom needs an ESP32 DevKitC. This board is an {{chip}}.' }));
+      setError(t('displays:doom.err.notDevkit', { chip: chip.chip, defaultValue: 'Doom needs an ESP32, ESP32-C3 or ESP32-S3. This board is an {{chip}}.' }));
       return;
     }
-    const r = await withFlashProgress(() => api.doomFlash(port, 'firmware'), setFlashPct);
+    const r = await withFlashProgress(() => api.doomFlash(port, 'firmware', chipRef.current), setFlashPct);
     setBusy(false);
     started.current = false;
     if (!r.success) { setError(errorText(r.error)); return; }
@@ -311,7 +329,7 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
       setKept(r.data);
     }
     setRows({ [first]: { percent: 100, done: true }, convert: { percent: 100, done: true }, send: { percent: 0, done: false } });
-    const f = await withFlashProgress(() => api.doomFlash(port, 'data'),
+    const f = await withFlashProgress(() => api.doomFlash(port, 'data', chipRef.current),
       (pct) => setRows((x) => ({ ...x, send: { percent: pct, done: false } })));
     setBusy(false);
     if (!f.success) { setError(errorText(f.error)); return; }
@@ -367,7 +385,7 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
     if (!display) {
       // No saved display on this board: the setup wizard flashes the instruments and asks for the settings.
       setBusy(true);
-      const chip = await window.electronAPI.esp32Detect(port).catch(() => null);
+      const chip = await window.electronAPI.esp32Detect(port, true).catch(() => null);
       setBusy(false);
       onRestored();
       onClose();
@@ -401,7 +419,7 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
         <div className="flex items-center gap-6 border-b border-subtle px-6 py-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-semibold text-content">{t('displays:doom.dialogTitle', { name: target.name, defaultValue: 'Play Doom on {{name}}' })}</h2>
-            <p className="mt-0.5 truncate text-[11px] text-content-secondary">{t('displays:doom.dialogSub', { port, defaultValue: 'ESP32 DevKitC on {{port}}' })}</p>
+            <p className="mt-0.5 truncate text-[11px] text-content-secondary">{t('displays:doom.dialogSub', { port, defaultValue: 'ESP32 on {{port}}' })}</p>
           </div>
           {step !== 'restore' && (
             <div className="flex items-center gap-2">
@@ -415,7 +433,7 @@ function DoomDialog({ target, start, onBoard, onFlashed, onRestored, onClose }: 
               ))}
             </div>
           )}
-          <button type="button" disabled={busy} onClick={onClose} aria-label={t('common:close')} className="rounded-lg p-1.5 text-content-secondary hover:bg-surface hover:text-content disabled:opacity-30"><X className="h-4 w-4" /></button>
+          <button type="button" disabled={busy && !flashing} onClick={() => leaveUnlessFlashing(onClose)} aria-label={t('common:close')} className="rounded-lg p-1.5 text-content-secondary hover:bg-surface hover:text-content disabled:opacity-30"><X className="h-4 w-4" /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">

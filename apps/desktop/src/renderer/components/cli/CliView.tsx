@@ -32,6 +32,41 @@ export default function CliView() {
   const [isSaving, setIsSaving] = useState(false);
   const [isSavingJson, setIsSavingJson] = useState(false);
   const [showExportConfirm, setShowExportConfirm] = useState(false);
+  const [settingsBusy, setSettingsBusy] = useState(false);
+  const [settingsNote, setSettingsNote] = useState<string | null>(null);
+
+  const handleBackup = async () => {
+    if (!window.electronAPI.cliBackup) {
+      setSettingsNote(t('parameters:inavSetup.restartNeeded'));
+      return;
+    }
+    setSettingsBusy(true);
+    setSettingsNote(null);
+    try {
+      const status = await window.electronAPI.cliBackup();
+      if (status !== 'cancelled') setSettingsNote(t(status === 'done' ? 'cli:cliView.backupDone' : 'cli:cliView.backupFailed'));
+    } finally {
+      setSettingsBusy(false);
+    }
+  };
+
+  const handleRestore = async () => {
+    if (!window.electronAPI.cliRestore) {
+      setSettingsNote(t('parameters:inavSetup.restartNeeded'));
+      return;
+    }
+    setSettingsBusy(true);
+    setSettingsNote(null);
+    try {
+      const { status, errors } = await window.electronAPI.cliRestore();
+      if (status === 'done') setSettingsNote(t('cli:cliView.restoreDone'));
+      else if (status === 'empty') setSettingsNote(t('cli:cliView.restoreEmpty'));
+      else if (status === 'failed') setSettingsNote(t('cli:cliView.restoreFailed'));
+      else if (status === 'errors') setSettingsNote(`${t('cli:cliView.restoreErrors')}\n${(errors ?? []).join('\n')}`);
+    } finally {
+      setSettingsBusy(false);
+    }
+  };
 
   const handleSaveOutput = async () => {
     if (!output) return;
@@ -137,6 +172,16 @@ export default function CliView() {
             {t('common:clear')}
           </button>
 
+          {isCliMode && ([['backup', handleBackup], ['restore', handleRestore]] as const).map(([id, run]) => (
+            <button key={id} {...ui('button', { variant: 'secondary' })}
+              onClick={() => void run()}
+              disabled={settingsBusy}
+              className="px-3 py-1.5 text-xs font-medium text-content bg-surface-raised border border-subtle rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {t(id === 'backup' ? 'cli:cliView.backup' : 'cli:cliView.restore')}
+            </button>
+          ))}
+
           {/* Load config for autocomplete */}
           {!hasDumpData && isCliMode && (
             <button {...ui('button', { variant: 'secondary' })}
@@ -154,6 +199,10 @@ export default function CliView() {
           )}
         </div>
       </div>
+
+      {settingsNote && (
+        <p className="whitespace-pre-line px-4 py-2 text-xs text-content-secondary border-b border-subtle max-h-32 overflow-auto">{settingsNote}</p>
+      )}
 
       {/* Connection warning */}
       {!connectionState.isConnected && (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Gamepad2 } from 'lucide-react';
+import { ShieldAlert, Gamepad2 } from 'lucide-react';
 import { needsTeaching, rcFunctionsFromParams, teach, useInputWatch, usePseudoTxStore } from '../../stores/pseudo-tx-store';
 import type { AxisCalibration, RcFunctionMap } from '../../utils/pseudo-tx';
 import {
@@ -72,7 +72,22 @@ export function ControllersPage(): JSX.Element {
       {key && controllers[key]
         ? <ControllerSetup key={key} deviceKey={key} profile={controllers[key]} awake={plugged.includes(key) && !asleep.includes(key)} />
         : <><div className="cu-empty"><b>{t('input:ctrl.empty')}</b>{t('input:ctrl.emptyHint')}</div>{hidAvailable() && <PairHidButton />}</>}
+      <FlyBehindSetting />
     </>
+  );
+}
+
+function FlyBehindSetting(): JSX.Element {
+  const { t } = useTranslation();
+  const on = usePseudoTxStore((s) => s.settings.flyBehind);
+  return (
+    <div className="cu-card mt-3 p-[13px]">
+      <label className="cu-chk">
+        <input type="checkbox" checked={on} onChange={(e) => usePseudoTxStore.getState().updateSettings({ flyBehind: e.target.checked })} />
+        <span>{t('input:behind.title')}<small className="mt-0.5 block">{t('input:behind.hint')}</small></span>
+      </label>
+      {on && <p role="alert" className="mt-3 flex gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-content"><ShieldAlert className="h-4 w-4 shrink-0 text-amber-500" aria-hidden />{t('input:behind.warning')}</p>}
+    </div>
   );
 }
 

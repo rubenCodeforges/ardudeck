@@ -56,10 +56,10 @@ const MOTOR_PRESETS: Record<string, {
     recommended: true,
     platform: 'multirotor',
     positions: [
-      { x: 25, y: 35, rotation: 'ccw' },  // Front-left (M0)
-      { x: 75, y: 75, rotation: 'ccw' },  // Rear-right (M1)
-      { x: 75, y: 35, rotation: 'cw' },   // Front-right (M2)
-      { x: 25, y: 75, rotation: 'cw' },   // Rear-left (M3)
+      { x: 75, y: 75, rotation: 'cw' },  // Rear-right (M0)
+      { x: 75, y: 35, rotation: 'ccw' },  // Front-right (M1)
+      { x: 25, y: 75, rotation: 'ccw' },  // Rear-left (M2)
+      { x: 25, y: 35, rotation: 'cw' },  // Front-left (M3)
     ],
     motors: [
       { throttle: 1.0, roll: -1.0, pitch: 1.0, yaw: -1.0 },
@@ -75,10 +75,10 @@ const MOTOR_PRESETS: Record<string, {
     icon: Plus,
     platform: 'multirotor',
     positions: [
-      { x: 50, y: 32, rotation: 'ccw' },  // Front (M0)
-      { x: 15, y: 55, rotation: 'cw' },   // Left (M1)
-      { x: 50, y: 78, rotation: 'ccw' },  // Rear (M2)
-      { x: 85, y: 55, rotation: 'cw' },   // Right (M3)
+      { x: 50, y: 78, rotation: 'cw' },  // Rear (M0)
+      { x: 85, y: 55, rotation: 'ccw' },  // Right (M1)
+      { x: 50, y: 32, rotation: 'cw' },  // Front (M2)
+      { x: 15, y: 55, rotation: 'ccw' },  // Left (M3)
     ],
     motors: [
       { throttle: 1.0, roll: 0.0, pitch: 1.0, yaw: -1.0 },
@@ -94,12 +94,12 @@ const MOTOR_PRESETS: Record<string, {
     icon: Cog,
     platform: 'multirotor',
     positions: [
-      { x: 30, y: 32, rotation: 'ccw' },  // Front-left
-      { x: 15, y: 55, rotation: 'cw' },   // Left
-      { x: 30, y: 78, rotation: 'ccw' },  // Rear-left
-      { x: 70, y: 78, rotation: 'cw' },   // Rear-right
-      { x: 85, y: 55, rotation: 'ccw' },  // Right
-      { x: 70, y: 32, rotation: 'cw' },   // Front-right
+      { x: 70, y: 78, rotation: 'cw' },  // Rear-right (M0)
+      { x: 85, y: 55, rotation: 'ccw' },  // Right (M1)
+      { x: 70, y: 32, rotation: 'cw' },  // Front-right (M2)
+      { x: 30, y: 32, rotation: 'ccw' },  // Front-left (M3)
+      { x: 15, y: 55, rotation: 'cw' },  // Left (M4)
+      { x: 30, y: 78, rotation: 'ccw' },  // Rear-left (M5)
     ],
     motors: [
       { throttle: 1.0, roll: -0.5, pitch: 1.0, yaw: -1.0 },
@@ -445,7 +445,7 @@ export default function MotorMixerTab() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div className="space-y-6">
       {/* Header with actions */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -511,7 +511,7 @@ export default function MotorMixerTab() {
         </div>
 
         {/* Preset Cards - all same size, expandable grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] gap-4">
           {(showMorePresets ? filteredPresets : mainPresets).map(([key, preset]) => {
             const IconComponent = preset.icon;
             const isSelected = motors.length === preset.motors.length &&

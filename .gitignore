@@ -7,6 +7,8 @@ node_modules/
 
 # Build outputs
 dist/
+# Merged display firmware: the installer packs it from here
+!hardware/esp32-display/dist/
 build/
 out/
 *.tsbuildinfo

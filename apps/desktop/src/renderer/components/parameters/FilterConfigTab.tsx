@@ -170,6 +170,8 @@ export default function FilterConfigTab({ setModified }: Props) {
   useEffect(() => {
     setModified?.(hasChanges);
   }, [hasChanges, setModified]);
+  // Edits are dropped with the tab, so the main view must not stay marked as changed
+  useEffect(() => () => setModified?.(false), [setModified]);
 
   // Update field helper
   const updateConfig = (field: keyof FilterConfig, value: number) => {

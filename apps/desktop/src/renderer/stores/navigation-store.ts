@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { leaveUnlessFlashing } from './flash-guard-store';
 
 // Single source of truth for view ids. The ViewId type is derived from it so a
 // runtime guard (isViewId) can validate untrusted strings (e.g. a deep-link
@@ -30,10 +31,14 @@ interface NavigationStore {
   clearScrollTarget: () => void;
 }
 
-export const useNavigationStore = create<NavigationStore>((set) => ({
+export const useNavigationStore = create<NavigationStore>((set, get) => ({
   currentView: 'telemetry',
   scrollTarget: null,
 
-  setView: (view, scrollTarget) => set({ currentView: view, scrollTarget: scrollTarget ?? null }),
+  setView: (view, scrollTarget) => {
+    const go = () => set({ currentView: view, scrollTarget: scrollTarget ?? null });
+    if (view === get().currentView) go();
+    else leaveUnlessFlashing(go);
+  },
   clearScrollTarget: () => set({ scrollTarget: null }),
 }));

@@ -103,6 +103,13 @@
     "osdCrosshair": "Artı işareti",
     "osdFlightHud": "Uçuş HUD",
     "osdHorizon": "Ufuk",
+    "hudStyle": "HUD stili",
+    "hudPanels": "HUD panelleri",
+    "hudPanel": {
+      "guidePanel": "Kılavuz göstergesi",
+      "roiPanel": "ROI göstergesi",
+      "fps": "Kare hızı rozeti"
+    },
     "osdLayers": "OSD katmanları",
     "overlaysTip": "Bindirmeler: OSD katmanları, bağlantı istatistikleri, arazi",
     "quality": {

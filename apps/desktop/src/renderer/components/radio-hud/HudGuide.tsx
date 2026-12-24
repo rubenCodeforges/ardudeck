@@ -16,7 +16,7 @@ export function HudGuide({ renderState }: { renderState: (state: GuideState) => 
   const states: GuideState[] = ['no-link', 'no-mavlink', 'streams-off'];
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 p-6">
+    <div className="space-y-6 p-6">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         {steps.map((s, i) => (
           <section key={s.id} className="rounded-xl border border-subtle bg-surface-input p-5">

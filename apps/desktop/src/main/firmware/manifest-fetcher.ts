@@ -796,7 +796,9 @@ export async function getBetaflightVersions(boardId: string): Promise<FirmwareVe
     return versions;
   } catch (err) {
     console.warn(`[manifest-fetcher] BF versions API failed for ${boardId}, using curated fallback:`, err);
-    return getBetaflightCuratedVersions(boardId);
+    const legacy = getBetaflightCuratedVersions(boardId);
+    if (legacy.length > 0) return legacy;
+    throw new Error(t('main:flasher.bfListUnavailable'));
   }
 }
 
@@ -933,8 +935,11 @@ export async function getInavVersions(vehicleType: FirmwareVehicleType, boardId:
 
     // No matching assets found — fall back to curated
     return getInavCuratedVersions(vehicleType, boardId);
-  } catch {
-    return getInavCuratedVersions(vehicleType, boardId);
+  } catch (error) {
+    const legacy = getInavCuratedVersions(vehicleType, boardId);
+    if (legacy.length > 0) return legacy;
+    console.error('[manifest-fetcher] iNav release list unavailable:', error);
+    throw new Error(t('main:flasher.inavListUnavailable'));
   }
 }
 
@@ -1369,113 +1374,14 @@ function getBetaflightCuratedVersions(boardId: string): FirmwareVersion[] {
     ];
   }
 
-  // Use the board ID directly - Betaflight uses uppercase board names
-  // Map common variations to correct target names
-  let targetBoard = boardIdUpper;
-
-  // Handle specific board name mappings
-  if (boardIdUpper.includes('SPRACING')) {
-    // SPRacing H7/F7/F4 boards
-    if (boardIdUpper.includes('H7EXTREME')) targetBoard = 'SPRACINGH7EXTREME';
-    else if (boardIdUpper.includes('H7RF')) targetBoard = 'SPRACINGH7RF';
-    else if (boardIdUpper.includes('F7DUAL')) targetBoard = 'SPRACINGF7DUAL';
-    else if (boardIdUpper.includes('F4EVO')) targetBoard = 'SPRACINGF4EVO';
-    else if (boardIdUpper.includes('F4NEO')) targetBoard = 'SPRACINGF4NEO';
-    else targetBoard = boardIdUpper;
-  } else if (boardIdUpper.includes('SPEEDYBEE')) {
-    if (boardIdUpper.includes('F7V3')) targetBoard = 'SPEEDYBEEF7V3';
-    else if (boardIdUpper.includes('F7MINI')) targetBoard = 'SPEEDYBEEF7MINI';
-    else if (boardIdUpper.includes('F7')) targetBoard = 'SPEEDYBEEF7';
-    else if (boardIdUpper.includes('F405V4')) targetBoard = 'SPEEDYBEEF405V4';
-    else if (boardIdUpper.includes('F405V3')) targetBoard = 'SPEEDYBEEF405V3';
-    else if (boardIdUpper.includes('F405WING')) targetBoard = 'SPEEDYBEEF405WING';
-    else targetBoard = 'SPEEDYBEEF405';
-  } else if (boardIdUpper.includes('MATEK')) {
-    if (boardIdUpper.includes('H743')) targetBoard = 'MATEKH743';
-    else if (boardIdUpper.includes('F722SE')) targetBoard = 'MATEKF722SE';
-    else if (boardIdUpper.includes('F722')) targetBoard = 'MATEKF722';
-    else if (boardIdUpper.includes('F411')) targetBoard = 'MATEKF411';
-    else if (boardIdUpper.includes('F405SE')) targetBoard = 'MATEKF405SE';
-    else if (boardIdUpper.includes('F405TE')) targetBoard = 'MATEKF405TE';
-    else targetBoard = 'MATEKF405';
-  } else if (boardIdUpper.includes('KAKUTE')) {
-    if (boardIdUpper.includes('H7V2')) targetBoard = 'KAKUTEH7V2';
-    else if (boardIdUpper.includes('H7MINI')) targetBoard = 'KAKUTEH7MINI';
-    else if (boardIdUpper.includes('H7')) targetBoard = 'KAKUTEH7';
-    else if (boardIdUpper.includes('F7MINI')) targetBoard = 'KAKUTEF7MINI';
-    else if (boardIdUpper.includes('F7')) targetBoard = 'KAKUTEF7';
-    else if (boardIdUpper.includes('F4V2')) targetBoard = 'KAKUTEF4V2';
-    else targetBoard = 'KAKUTEF4';
-  } else if (boardIdUpper.includes('MAMBA')) {
-    if (boardIdUpper.includes('H743')) targetBoard = 'MAMBAH743';
-    else if (boardIdUpper.includes('F722S')) targetBoard = 'MAMBAF722S';
-    else if (boardIdUpper.includes('F722')) targetBoard = 'MAMBAF722';
-    else if (boardIdUpper.includes('F405MK2')) targetBoard = 'MAMBAF405MK2';
-    else if (boardIdUpper.includes('F405US')) targetBoard = 'MAMBAF405US';
-    else targetBoard = 'MAMBAF405';
-  } else if (boardIdUpper.includes('OMNIBUS')) {
-    if (boardIdUpper.includes('F7')) targetBoard = 'OMNIBUSF7';
-    else if (boardIdUpper.includes('F4SD')) targetBoard = 'OMNIBUSF4SD';
-    else if (boardIdUpper.includes('F4V6')) targetBoard = 'OMNIBUSF4V6';
-    else targetBoard = 'OMNIBUSF4';
-  } else if (boardIdUpper.includes('IFLIGHT') || boardIdUpper.includes('BLITZ') || boardIdUpper.includes('SUCCEX')) {
-    if (boardIdUpper.includes('BLITZF7')) targetBoard = 'IFLIGHT_BLITZ_F7_AIO';
-    else if (boardIdUpper.includes('BLITZF722')) targetBoard = 'IFLIGHT_BLITZ_F722';
-    else if (boardIdUpper.includes('SUCCEXEF7')) targetBoard = 'IFLIGHT_SUCCEX_E_F7';
-    else if (boardIdUpper.includes('SUCCEXEF4')) targetBoard = 'IFLIGHT_SUCCEX_E_F4';
-    else targetBoard = 'IFLIGHT_F405_AIO';
-  } else if (boardIdUpper.includes('FLYWOO')) {
-    if (boardIdUpper.includes('H743')) targetBoard = 'FLYWOOH743';
-    else if (boardIdUpper.includes('F745NANO')) targetBoard = 'FLYWOOF745NANO';
-    else if (boardIdUpper.includes('F745')) targetBoard = 'FLYWOOF745';
-    else if (boardIdUpper.includes('F405HD')) targetBoard = 'FLYWOOF405HD';
-    else targetBoard = 'FLYWOOF405';
-  }
-
-  // Betaflight 4.x uses Unified Targets - firmware files are by MCU, not board
-  // Map board to MCU type for download URL
-  let mcuTarget = 'STM32F405'; // Default
-  if (targetBoard.includes('H7')) mcuTarget = 'STM32H743';
-  else if (targetBoard.includes('G4')) mcuTarget = 'STM32G47x';
-  else if (targetBoard.includes('F7')) mcuTarget = 'STM32F7X2';
-  else if (targetBoard.includes('F411')) mcuTarget = 'STM32F411';
-  else if (targetBoard.includes('F405') || targetBoard.includes('F4')) mcuTarget = 'STM32F405';
-
-  // Betaflight 4.x tags don't have 'v' prefix
-  return [
-    {
-      version: '4.5.1',
-      releaseType: 'stable',
-      releaseDate: '2024-06-01',
-      downloadUrl: `${baseUrl}/4.5.1/betaflight_4.5.1_${mcuTarget}.hex`,
-      boardId: targetBoard,
-      vehicleType: 'Copter',
-      releaseNotes: `Unified target for ${mcuTarget}`,
-    },
-    {
-      version: '4.4.3',
-      releaseType: 'stable',
-      releaseDate: '2024-01-15',
-      downloadUrl: `${baseUrl}/4.4.3/betaflight_4.4.3_${mcuTarget}.hex`,
-      boardId: targetBoard,
-      vehicleType: 'Copter',
-    },
-    {
-      version: '4.3.2',
-      releaseType: 'stable',
-      releaseDate: '2023-06-01',
-      downloadUrl: `${baseUrl}/4.3.2/betaflight_4.3.2_${mcuTarget}.hex`,
-      boardId: targetBoard,
-      vehicleType: 'Copter',
-    },
-  ];
+  // For every other board the right target is only known from the release list: guessing one bricks
+  return [];
 }
 
 /**
  * Curated iNav firmware versions
  */
 function getInavCuratedVersions(vehicleType: FirmwareVehicleType, boardId: string): FirmwareVersion[] {
-  let targetBoard = 'SPEEDYBEEF405V3';
   const boardIdUpper = boardId.toUpperCase().replace(/[^A-Z0-9]/g, '');
   const baseUrl = 'https://github.com/iNavFlight/inav/releases/download';
 
@@ -1550,33 +1456,8 @@ function getInavCuratedVersions(vehicleType: FirmwareVehicleType, boardId: strin
     ];
   }
 
-  // Modern boards (F4/F7/H7)
-  if (boardIdUpper.includes('SPEEDYBEE')) {
-    targetBoard = 'SPEEDYBEEF405V3';
-  } else if (boardIdUpper.includes('MATEK')) {
-    targetBoard = boardIdUpper.includes('H7') ? 'MATEKH743' : 'MATEKF405SE';
-  }
-
-  return [
-    {
-      version: '7.1.2',
-      releaseType: 'stable',
-      releaseDate: '2024-03-15',
-      downloadUrl: `${baseUrl}/7.1.2/inav_7.1.2_${targetBoard}.hex`,
-      boardId: targetBoard,
-      vehicleType: vehicleType === 'plane' ? 'Plane' : 'Copter',
-      fileSize: hexToBinarySize(1200000), // ~522KB binary
-    },
-    {
-      version: '7.0.1',
-      releaseType: 'stable',
-      releaseDate: '2023-12-01',
-      downloadUrl: `${baseUrl}/7.0.1/inav_7.0.1_${targetBoard}.hex`,
-      boardId: targetBoard,
-      vehicleType: vehicleType === 'plane' ? 'Plane' : 'Copter',
-      fileSize: hexToBinarySize(1170000), // ~509KB binary
-    },
-  ];
+  // For every other board the right target is only known from the release list: guessing one bricks
+  return [];
 }
 
 /**

@@ -18,6 +18,8 @@ export interface InstrumentDisplay {
   wifi?: DisplayWifiState;
   /** Pages its firmware can draw, from HELLO. */
   fwPages?: string[];
+  /** Page on its screen now, as the board reports it. */
+  page?: string;
   /** Page change modes its firmware knows, from HELLO. */
   fwPageModes?: string[];
   lastSeen: number;
@@ -110,7 +112,7 @@ export const useInstrumentDisplayStore = create<InstrumentDisplayState>()(
     }),
     {
       name: 'ardudeck-instrument-displays',
-      partialize: (s) => ({ displays: s.displays, ignoredPorts: s.ignoredPorts, wifiSsid: s.wifiSsid }),
+      partialize: (s) => ({ displays: s.displays.map(({ page: _page, ...d }) => d), ignoredPorts: s.ignoredPorts, wifiSsid: s.wifiSsid }),
     },
   ),
 );

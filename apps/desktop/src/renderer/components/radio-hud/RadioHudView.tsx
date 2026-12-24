@@ -22,7 +22,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { BwGuide } from './BwGuide';
-import {
+import { DEFAULT_LAYOUT, LAYOUT_PRESETS,
   MAV_TYPE_SURFACE_BOAT, MAX_PAGES,
   REF_SCREEN, SCREEN_MODELS, TILE_META, TILE_TOP, firstRunPages, fitTile, hudVehicleKind,
   type HudVehicleKind, type ScreenModel, type TileDef,
@@ -1272,7 +1272,7 @@ function HudPreview({
     const banner = mode === 'no-link'
       ? { state: 'NO LINK', hint: 'radio link down - check RX power / binding', color: C.danger } // i18n-exempt
       : mode === 'no-mavlink'
-        ? { state: 'NO MAVLINK', hint: 'link up, no telemetry frames - ELRS MAVLink mode?', color: C.warn } // i18n-exempt
+        ? { state: 'NO DATA', hint: 'link up, no telemetry - discover sensors on this model', color: C.warn } // i18n-exempt
         : { state: 'STREAMS OFF', hint: 'FC not streaming - connect ArduDeck to fix rates', color: C.warn }; // i18n-exempt
     return (
       <div style={{ position: 'relative', width: SCREEN_W, height: SCREEN_H, ...gridBg, fontFamily: 'Roboto, system-ui, sans-serif' }}>
@@ -1664,7 +1664,8 @@ const DEFAULT_BW_LAYOUT: BwLayout = {
  *  pixels on light LCD glass (that's what these displays ARE), fixed
  *  chrome + editable data slots, click flips pages like the radio's
  *  rotary. Keep positions in sync with the script's drawFly/drawNav. */
-function BwPreview({ mode, data, cfg, screenW, editing, layout, onLayout }: {
+function BwPreview({ mode, data, cfg, screenW, editing, layout, onLayout, hint = true }: {
+  hint?: boolean;
   mode: PreviewMode; data: PreviewData; cfg: HudCfg; screenW: number;
   editing: boolean; layout: BwLayout;
   onLayout: (next: BwLayout) => void;
@@ -1703,7 +1704,7 @@ function BwPreview({ mode, data, cfg, screenW, editing, layout, onLayout }: {
   };
   const timer = `${String(Math.floor(data.flightSecs / 60)).padStart(2, '0')}:${String(data.flightSecs % 60).padStart(2, '0')}`;
   const ladder = mode === 'no-link' ? ['NO LINK', 'check RX power / binding'] // i18n-exempt
-    : mode === 'no-mavlink' ? ['NO MAVLINK', 'ELRS MAVLink mode off?'] // i18n-exempt
+    : mode === 'no-mavlink' ? ['NO DATA', 'discover sensors on radio'] // i18n-exempt
     : mode === 'streams-off' ? ['STREAMS OFF', 'connect ArduDeck once'] : null; // i18n-exempt
   // horizon geometry, same math as the Lua
   const wide = screenW > 150;
@@ -1890,10 +1891,10 @@ function BwPreview({ mode, data, cfg, screenW, editing, layout, onLayout }: {
           />
         )}
       </div>
-      <p className="mt-1.5 text-[11px] text-content-tertiary" style={{ maxWidth: screenW * s + 12 }}>
+      {hint && <p className="mt-1.5 text-[11px] text-content-tertiary" style={{ maxWidth: screenW * s + 12 }}>
         {t('radio-hud:bwPreview.pageHint', { page })}
         {editing && t('radio-hud:bwPreview.editingHint')}
-      </p>
+      </p>}
     </div>
   );
 }
@@ -1926,6 +1927,16 @@ function loadPersistedStudio(): PersistedStudio | null {
   } catch {
     return null;
   }
+}
+
+/** The widget as it looks on a radio, for the page that installs it. Only while this studio is not on screen: both set the screen size. */
+export function HudShowcase({ screen, page }: { screen: { w: number; h: number; bw?: boolean }; page: 'flight' | 'systems' }) {
+  if (screen.bw) return <BwPreview mode="sample" data={SAMPLE} cfg={DEFAULT_CFG} screenW={screen.w} editing={false} layout={DEFAULT_BW_LAYOUT} onLayout={() => undefined} hint={false} />;
+  SCREEN_W = screen.w;
+  SCREEN_H = screen.h;
+  TICKER_TOP = screen.h - 66;
+  const preset = LAYOUT_PRESETS[page === 'flight' ? 'Classic copter' : 'Systems'] ?? DEFAULT_LAYOUT; // i18n-exempt: preset keys
+  return <ScaledScreen tiles={preset.map((tile) => fitTile(tile, REF_SCREEN, screen))} data={SAMPLE} cfg={DEFAULT_CFG} kind="copter" />;
 }
 
 export function RadioHudView() {

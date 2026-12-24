@@ -4,7 +4,6 @@ import { SSEServerTransport } from '@modelcontextprotocol/sdk/server/sse.js';
 import { z } from 'zod';
 import { AI_TOOLS } from '../../shared/ai-tools/definitions.js';
 import http from 'http';
-import { displaysEnabled } from '../instrument-display/enabled.js';
 import {
   screenshot,
   findElementsTool,
@@ -182,29 +181,27 @@ function buildServer(): McpServer {
     async (params) => asText(await fcLogDownloadTool(params)),
   );
 
-  if (displaysEnabled()) {
-    server.tool(
-      'display_serial',
-      'Send one "#AD" command to an ArduDeck instrument board over USB (HELLO, SHOW <page>, SHOT [<page> [sample]], IDENTIFY, BENCH, SET {json}, see hardware/esp32-display/PROTOCOL.md) and read its reply. Uses the open telemetry feed, so ArduDeck keeps running. SHOT is saved as a PNG and the raw RGB565 next to it; takes about 10 s.',
-      {
-        command: z.string().describe('For example "HELLO" or "SHOT battery sample"; "#AD " is added when missing'),
-        port: z.string().optional().describe('Default: the one connected display board'),
-        collectMs: z.number().int().min(100).max(120000).optional().describe('Keep reading this long, for replies of many lines; BENCH defaults to 45000'),
-      },
-      async (params) => asText(await (await import('./display-tools.js')).displaySerialTool(params)),
-    );
+  server.tool(
+    'display_serial',
+    'Send one "#AD" command to an ArduDeck instrument board over USB (HELLO, SHOW <page>, SHOT [<page> [sample]], IDENTIFY, BENCH, SET {json}, see hardware/esp32-display/PROTOCOL.md) and read its reply. Uses the open telemetry feed, so ArduDeck keeps running. SHOT is saved as a PNG and the raw RGB565 next to it; takes about 10 s.',
+    {
+      command: z.string().describe('For example "HELLO" or "SHOT battery sample"; "#AD " is added when missing'),
+      port: z.string().optional().describe('Default: the one connected display board'),
+      collectMs: z.number().int().min(100).max(120000).optional().describe('Keep reading this long, for replies of many lines; BENCH defaults to 45000'),
+    },
+    async (params) => asText(await (await import('./display-tools.js')).displaySerialTool(params)),
+  );
 
-    server.tool(
-      'display_flash',
-      'Flash a merged firmware image to an ArduDeck instrument board with ArduDeck\'s own flasher: pauses the telemetry feed, flashes, restarts the board, reads the boot log and HELLO, and puts the feed back. Takes about a minute. Returns the log.',
-      {
-        bin: z.string().optional().describe('Absolute path of a merged image (hardware/esp32-display/dist). Default: the repo image for the detected chip'),
-        keepSettings: z.boolean().optional().describe('Default true. False erases the whole chip, Wi-Fi included'),
-        port: z.string().optional().describe('Default: the one connected display board'),
-      },
-      async (params) => asText(await (await import('./display-tools.js')).displayFlashTool(params)),
-    );
-  }
+  server.tool(
+    'display_flash',
+    'Flash a merged firmware image to an ArduDeck instrument board with ArduDeck\'s own flasher: pauses the telemetry feed, flashes, restarts the board, reads the boot log and HELLO, and puts the feed back. Takes about a minute. Returns the log.',
+    {
+      bin: z.string().optional().describe('Absolute path of a merged image (hardware/esp32-display/dist). Default: the repo image for the detected chip'),
+      keepSettings: z.boolean().optional().describe('Default true. False erases the whole chip, Wi-Fi included'),
+      port: z.string().optional().describe('Default: the one connected display board'),
+    },
+    async (params) => asText(await (await import('./display-tools.js')).displayFlashTool(params)),
+  );
 
   // --- Interaction tools ---
 

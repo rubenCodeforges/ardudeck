@@ -1,4 +1,6 @@
 import { create } from 'zustand';
+import { isNewVehicleIdentity, vehicleIdentityOf } from '../utils/connection-reset';
+import { useConnectionStore } from './connection-store';
 
 // Unsaved config-tab edits, outside the tabs so a tab switch keeps them and Save All writes them.
 export interface PendingWrite<D = unknown> {
@@ -71,3 +73,15 @@ export async function writeAllPending(explain?: () => Promise<string | null | un
   }
   return result;
 }
+
+// Edits belong to the board they were made on
+let boardIdentity: string | null = null;
+useConnectionStore.subscribe(({ connectionState }) => {
+  const identity = vehicleIdentityOf(connectionState);
+  const swapped = isNewVehicleIdentity(boardIdentity, identity);
+  if (identity !== null) boardIdentity = identity;
+  if (swapped || !connectionState.isConnected) {
+    const store = usePendingWritesStore.getState();
+    if (Object.keys(store.pending).length > 0) store.clearAll();
+  }
+});

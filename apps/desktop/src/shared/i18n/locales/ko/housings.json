@@ -1,0 +1,208 @@
+{
+  "tab": "하우징",
+  "back": "모든 하우징",
+  "gallery": {
+    "title": "하우징 및 FPV 조종석",
+    "subtitle": "디스플레이용 하우징이나 FPV 모델용 조종석 전체를 출력하세요. 내 계기를 넣은 모습을 3D로 확인한 다음 파일을 저장하고 배선하세요.",
+    "forYou": "내 구성에 맞는 항목",
+    "size": "{{y}} × {{z}} × {{x}} mm",
+    "missing": "이 ArduDeck에는 하우징 파일이 포함되어 있지 않습니다.",
+    "none": "이 필터와 일치하는 항목이 없습니다."
+  },
+  "group": {
+    "cockpits": "조종석",
+    "housings": "계기 하우징"
+  },
+  "filter": {
+    "display": "디스플레이",
+    "board": "보드",
+    "use": "용도",
+    "all": "모두",
+    "mineHint": "내 항목: 내 디스플레이와 조종석 페이지 기준"
+  },
+  "use": {
+    "desk": "탁상 스탠드",
+    "panel": "패널 장착",
+    "panel57": "57 mm 계기 구멍",
+    "cockpit": "모형 기체 내부"
+  },
+  "build": {
+    "compact": "소형, 뒷면에 보드를 직접 배선",
+    "normal": "일반, 핀 헤더가 있는 DevKitC"
+  },
+  "option": {
+    "cockpit": "버전",
+    "housing": "조립 방식",
+    "screens_one": "화면 {{count}}개, {{boards}}",
+    "screens_other": "화면 {{count}}개, {{boards}}",
+    "boards_one": "보드 {{count}}개",
+    "boards_other": "보드 {{count}}개",
+    "build": "조립 방식",
+    "mount": "장착",
+    "board": "보드",
+    "compact": "소형",
+    "normal": "핀 있음"
+  },
+  "cockpit": {
+    "fighter": {
+      "name": "전투기 조종석",
+      "text": "제트기 글라스 콕핏: 레이더, 주 비행 표시 장치, 시스템을 화면 3개에 표시하며 보드 1개를 사용합니다."
+    },
+    "cessna": {
+      "name": "경비행기 식스팩",
+      "text": "경비행기 패널 같은 원형 계기 6개. 화면이 3개씩 연결된 보드 2개를 사용합니다."
+    },
+    "heli": {
+      "name": "헬리콥터 조종석",
+      "text": "좁은 페데스탈: 위에는 헬리콥터 비행 표시 장치, 아래에는 지도와 시스템. 보드 1개를 사용합니다."
+    },
+    "micro": {
+      "name": "초소형 조종석",
+      "text": "소형 비행기와 전익기용 원형 계기 1개."
+    }
+  },
+  "view": {
+    "loading": "모델 불러오는 중...",
+    "failed": "모델을 불러오지 못했습니다.",
+    "pilot": "조종사 시점",
+    "reset": "시점 초기화",
+    "hint": "끌어서 회전, 스크롤하여 확대/축소"
+  },
+  "data": {
+    "live": "실시간: 내 기체",
+    "sample": "시뮬레이션: 샘플 비행",
+    "useSample": "샘플 비행 표시",
+    "useLive": "내 기체 표시"
+  },
+  "print": {
+    "title": "출력 설정",
+    "material": "재료",
+    "quality": "품질",
+    "level": {
+      "draft": "초안",
+      "prototype": "일반",
+      "finish": "고품질"
+    },
+    "nozzle": "노즐",
+    "mm": "{{n}} mm",
+    "layer": "레이어 높이",
+    "walls": "벽",
+    "infill": "내부 채움",
+    "infillValue": "{{n}} %, {{pattern}}",
+    "supports": "서포트",
+    "none": "없음",
+    "temps": "온도",
+    "tempsValue": "노즐 {{nozzle}} °C, 베드 {{bed}} °C",
+    "filament": "필라멘트",
+    "grams": "약 {{n}} g",
+    "enclosure": "ASA는 밀폐형 프린터에서 가장 잘 출력됩니다.",
+    "estimate": "부품 형상으로 계산한 추정치입니다. 정확한 값은 슬라이서에서 확인하세요.",
+    "parts_one": "출력 부품 {{count}}개",
+    "parts_other": "출력 부품 {{count}}개",
+    "size": "{{x}} × {{y}} × {{z}} mm",
+    "buy": "구매할 부품",
+    "saveStl_one": "STL 파일 {{count}}개 저장",
+    "saveStl_other": "STL 파일 {{count}}개 저장",
+    "saveTemplate": "절단 템플릿 저장",
+    "saveCutout": "패널 컷아웃 저장",
+    "hole": "패널 구멍: {{size}} mm",
+    "hole57": "패널 구멍: {{size}} mm 표준 계기 구멍",
+    "saveHint": "각 부품은 이미 베드에 닿는 면이 아래로 놓여 있습니다. 서포트 없이 출력하세요.",
+    "saved_one": "{{folder}}에 파일 {{count}}개를 저장했습니다",
+    "saved_other": "{{folder}}에 파일 {{count}}개를 저장했습니다",
+    "failed": "파일을 저장하지 못했습니다."
+  },
+  "hardware": {
+    "insert": "황동 열압입 인서트 {{size}} mm",
+    "screw": "나사 {{size}} mm",
+    "panelScrew": "{{size}} 패널 나사",
+    "dockScrew": "도크용 {{size}} 나사 또는 접착제",
+    "siliconeWire": "28~30 AWG 실리콘 전선, 선당 35~50 mm",
+    "kapton": "캡톤 테이프",
+    "dupont": "암-암 DuPont 점퍼선, 100 mm",
+    "velcro": "벨크로 스트랩, 15 mm"
+  },
+  "wiring": {
+    "title": "배선",
+    "board": "보드",
+    "boards_one": "보드 {{count}}개, 보드당 화면 최대 {{per}}개",
+    "boards_other": "보드 {{count}}개, 보드당 화면 최대 {{per}}개",
+    "boardN_one": "보드 {{letter}}: 화면 {{count}}개",
+    "boardN_other": "보드 {{letter}}: 화면 {{count}}개",
+    "fcTitle": "FC",
+    "fcOne": "FC의 Telemetry 포트를 보드에 배선하세요. FC TX는 GPIO {{rx}}, FC RX는 GPIO {{tx}}에 연결하고 GND도 연결합니다.",
+    "fcTwo": "FC TX는 두 보드의 GPIO {{rx}}에 모두 연결합니다. FC RX는 보드 A의 GPIO {{tx}}에만 연결합니다. TX 핀 두 개를 서로 연결하지 마세요. GND는 공통으로 연결합니다.",
+    "compactTitle": "소형 구성",
+    "normalTitle": "일반 구성",
+    "note": {
+      "noHeaders": "핀 헤더 없음: 전선을 보드와 디스플레이에 직접 납땜하고, 디스플레이에 핀이 있으면 제거하세요.",
+      "wire": "덮개를 열 때 전선이 끼지 않도록 길이 35~50 mm의 28~30 AWG 실리콘 전선을 사용하세요.",
+      "flat": "보드는 뒷면 트레이에 평평하게 놓이며, USB-C는 측면 개구부에 위치합니다.",
+      "kapton": "닫기 전에 납땜 부위에 캡톤 테이프를 붙이세요.",
+      "usb": "하우징을 열지 않고 USB-C 포트로 Flash하고 전원을 공급할 수 있습니다.",
+      "dupont": "암-암 DuPont 점퍼선을 디스플레이와 DevKitC 헤더에 꽂으세요.",
+      "bay": "덮개를 닫기 전에 점퍼선을 배선 공간에 넣어 정리하세요."
+    }
+  },
+  "row": {
+    "title": "3D 출력 하우징",
+    "text": "내 계기를 넣은 모습을 3D로 확인하고, 스탠드나 패널 마운트를 선택한 다음 출력 파일을 저장하세요",
+    "open": "하우징 선택",
+    "cockpitTitle": "3D 출력 조종석",
+    "cockpitText": "내 화면을 넣은 모습을 3D로 확인하고 출력 파일을 저장하세요",
+    "all": "모든 하우징 및 조종석"
+  },
+  "part": {
+    "aviation-57-mm-compact-bezel": "항공용 57 mm 소형 베젤",
+    "axial-devkitc-rear-barrel": "축형 DevKitC 후면 배럴",
+    "axial-desk-stand-leg-left": "축형 탁상 스탠드 다리 (왼쪽)",
+    "axial-desk-stand-leg-right": "축형 탁상 스탠드 다리 (오른쪽)",
+    "axial-rear-end-cap": "축형 후면 엔드 캡",
+    "cockpit-base-tray": "조종석 베이스 트레이",
+    "compact-rear-cover": "소형 후면 덮개",
+    "compact-round-bezel": "소형 원형 베젤",
+    "compact-round-clamp-ring": "소형 원형 클램프 링",
+    "compact-round-rear-cover": "소형 원형 후면 덮개",
+    "desk-stand-leg-left": "탁상 스탠드 다리 (왼쪽)",
+    "desk-stand-leg-right": "탁상 스탠드 다리 (오른쪽)",
+    "devkitc-sled": "DevKitC 슬레드",
+    "display-and-mcu-backplate": "디스플레이 및 MCU 백플레이트",
+    "display-retainer-frame": "디스플레이 고정 프레임",
+    "front-bezel-desk": "전면 베젤 (탁상)",
+    "front-bezel-panel": "전면 베젤 (패널)",
+    "fuselage-slide-in-dock": "동체 슬라이드인 도크",
+    "glare-shield": "글레어 실드",
+    "instrument-panel-bezel": "계기 패널 베젤",
+    "insulating-spacer-and-mcu-tray": "절연 스페이서 및 MCU 트레이",
+    "left-side-gusset": "왼쪽 보강판",
+    "normal-rear-cover-devkitc": "일반 후면 덮개 (DevKitC)",
+    "panel-clamp-bar-bottom": "패널 클램프 바 (아래)",
+    "panel-clamp-bar-top": "패널 클램프 바 (위)",
+    "panel-compact-round-bezel": "패널용 소형 원형 베젤",
+    "right-side-gusset": "오른쪽 보강판",
+    "round-desk-stand-leg-left": "원형 탁상 스탠드 다리 (왼쪽)",
+    "round-desk-stand-leg-right": "원형 탁상 스탠드 다리 (오른쪽)",
+    "round-insulating-spacer-and-mcu-tray": "원형 절연 스페이서 및 MCU 트레이"
+  },
+  "bed": {
+    "bottom-flat-face-down": "바닥 평면이 아래로",
+    "bottom-glue-face-down": "바닥 접착면이 아래로",
+    "display-side-flat-face-down": "디스플레이 쪽 평면이 아래로",
+    "flat-side-down": "평평한 면이 아래로",
+    "front-face-down": "앞면이 아래로",
+    "front-flange-down": "앞쪽 플랜지가 아래로",
+    "outer-left-face-down": "바깥 왼쪽 면이 아래로",
+    "outer-rear-face-down": "바깥 뒷면이 아래로",
+    "outer-right-face-down": "바깥 오른쪽 면이 아래로",
+    "panel-facing-side-down": "패널을 향하는 면이 아래로",
+    "rear-flat-face-down": "뒤쪽 평면이 아래로",
+    "top-outer-brow-down": "위쪽 바깥 차양면이 아래로"
+  },
+  "bezel": {
+    "lineUp": "이 베젤에 맞추기",
+    "offer": "이 조종석에는 계기마다 구멍이 하나씩 있는 출력용 베젤이 있습니다. 맞추기를 사용하면 조종석의 각 계기가 해당 구멍에 배치됩니다.",
+    "done": "이제 조종석이 이 베젤을 사용합니다. 조종석 페이지에서 원하는 대로 옮길 수 있습니다.",
+    "openCockpit": "조종석 페이지 열기",
+    "note": "회색 부분은 출력된 베젤에 가려집니다."
+  }
+}

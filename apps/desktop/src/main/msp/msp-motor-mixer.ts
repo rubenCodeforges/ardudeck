@@ -4,6 +4,7 @@
  * Motor mixer MSP + CLI readers (mmix/smix).
  */
 
+import { stopMotorTest } from './msp-motor-test.js';
 import {
   MSP2,
   deserializeMotorMixerRules,
@@ -113,6 +114,7 @@ export async function setServoMixerRulesViaCli(
     }
 
     // DO NOT exit CLI mode - save needs to happen in CLI mode!
+    await stopMotorTest(1500);
     ctx.servoCliModeActive = true;
 
     ctx.sendLog('info', 'Servo mixer rules set via CLI', `${rules.length} rules`); // i18n-exempt
@@ -141,6 +143,7 @@ export async function readSmixViaCli(): Promise<Array<{ index: number; target: n
       return null;
     }
 
+    await stopMotorTest(1500);
     ctx.servoCliModeActive = true;
 
     let response = '';
@@ -212,6 +215,7 @@ export async function readMmixViaCli(): Promise<Array<{ index: number; throttle:
       return null;
     }
 
+    await stopMotorTest(1500);
     ctx.servoCliModeActive = true;
 
     let response = '';

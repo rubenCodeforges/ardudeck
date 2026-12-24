@@ -229,8 +229,8 @@ export function createTacticalVehicleIcon(opts: TacticalIconOptions): L.DivIcon 
         </g>
       </svg>
       ${arrowHtml}
-      ${windHtml}
       ${labelHtml}
+      ${windHtml}
     </div>
   `;
 

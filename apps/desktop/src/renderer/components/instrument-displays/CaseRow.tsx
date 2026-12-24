@@ -1,26 +1,32 @@
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, ExternalLink } from 'lucide-react';
+import { ArrowRight, Box } from 'lucide-react';
+import type { HousingCatalog } from '../../../shared/instrument-display-types';
+import { HousingDialog, bestOptions, useHousingFor, type HousingFor } from '../housings/HousingDialog';
+import { useHousingPicture } from '../housings/housing-picture';
+import { picturesFor } from '../housings/housing-model';
+import { housingCatalog } from './display-api';
 
-/** Set to the hardware/esp32-display/case folder on GitHub once the print-tested STL files are in it. */
-export const CASE_URL: string | null = null;
-
-export function CaseRow(): JSX.Element {
-  const { t } = useTranslation();
+/** The printed housing for what is set up on this page, with its picture; it opens right here. */
+export function CaseRow({ what, browse = true }: { what: HousingFor; /** Off inside another dialog. */ browse?: boolean }): JSX.Element | null {
+  const { t } = useTranslation(); const mine = useHousingFor(what);
+  const [catalog, setCatalog] = useState<HousingCatalog | null>(null); const [open, setOpen] = useState(false);
+  useEffect(() => { void housingCatalog().then(setCatalog); }, []);
+  const item = useMemo(() => (catalog ? bestOptions(catalog, mine, what.kind)[0] : undefined), [catalog, mine, what.kind]);
+  const pictures = useMemo(() => (item ? picturesFor(item, mine) : []), [item, mine]);
+  const { frame, picture } = useHousingPicture(item, pictures);
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-subtle bg-surface px-4 py-3">
-      <Box className="h-5 w-5 shrink-0 text-content-secondary" />
+    <div className="flex items-center gap-4 rounded-2xl border border-subtle bg-surface px-4 py-3">
+      <div ref={frame} className="flex h-16 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-raised">{picture ? <img src={picture} alt="" className="h-full w-full object-cover object-[50%_33%]" /> : <Box className="h-5 w-5 text-content-tertiary" />}</div>
       <div className="min-w-0 flex-1">
-        <div className="text-sm font-medium text-content">{t('displays:case.title', '3D printed case')}</div>
-        <div className="text-[11px] text-content-secondary">{t('displays:case.text', 'For all three boards, as a 57 mm aviation or panel mount')}</div>
+        <div className="text-sm font-medium text-content">{t(`housings:row.${what.kind === 'cockpit' ? 'cockpitTitle' : 'title'}`)}</div>
+        <div className="text-[11px] text-content-secondary">{t(`housings:row.${what.kind === 'cockpit' ? 'cockpitText' : 'text'}`)}</div>
       </div>
-      {CASE_URL ? (
-        <a href={CASE_URL} target="_blank" rel="noopener noreferrer" className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-blue-500 hover:text-blue-400">
-          {t('displays:case.open', 'STL files on GitHub')}
-          <ExternalLink className="h-3.5 w-3.5" />
-        </a>
-      ) : (
-        <span className="shrink-0 rounded-full bg-surface-raised px-2.5 py-0.5 text-[11px] font-medium text-content-secondary">{t('displays:case.soon', 'STL files coming soon')}</span>
-      )}
+      <button type="button" disabled={!item} onClick={() => setOpen(true)} className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-blue-600 hover:underline disabled:opacity-40 dark:text-blue-400">
+        {t('housings:row.open')}
+        <ArrowRight className="h-3.5 w-3.5" />
+      </button>
+      {open && catalog && <HousingDialog what={what} catalog={catalog} browse={browse} onClose={() => setOpen(false)} />}
     </div>
   );
 }

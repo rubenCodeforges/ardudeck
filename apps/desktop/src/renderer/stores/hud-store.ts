@@ -10,6 +10,8 @@ import {
   type HudConfig,
   type HudWidgetId,
   type HudColor,
+  type HudStyle,
+  type HudOverlays,
   type HudUnits,
   type HudProfile,
   type BuiltinHudPresetId,
@@ -57,6 +59,8 @@ interface HudStore {
   isModuleInstrumentEnabled: (id: string) => boolean;
   setProfile: (p: HudProfile) => void;
   setDesignGround: (g: boolean) => void;
+  setStyle: (s: HudStyle) => void;
+  setOverlay: (key: keyof HudOverlays, on: boolean) => void;
   setColor: (c: HudColor) => void;
   setLineWeight: (w: number) => void;
   setGlow: (g: boolean) => void;
@@ -104,6 +108,8 @@ export const useHudStore = create<HudStore>((set, get) => ({
   isModuleInstrumentEnabled: (id) => !!get().config.moduleInstruments[id],
   setProfile: (profile) => { set((s) => ({ config: { ...s.config, profile } })); persist(get); },
   setDesignGround: (designGround) => set({ designGround }),
+  setOverlay: (key, on) => { set((s) => ({ config: { ...s.config, overlays: { ...s.config.overlays, [key]: on } } })); persist(get); },
+  setStyle: (style) => { set((s) => ({ config: { ...s.config, style } })); persist(get); },
   setColor: (color) => { set((s) => ({ config: { ...s.config, color } })); persist(get); },
   setLineWeight: (lineWeight) => { set((s) => ({ config: { ...s.config, lineWeight } })); persist(get); },
   setGlow: (glow) => { set((s) => ({ config: { ...s.config, glow } })); persist(get); },

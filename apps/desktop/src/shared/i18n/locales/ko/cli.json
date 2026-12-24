@@ -15,6 +15,14 @@
     "previousSession": "--- 이전 세션 출력 ---"
   },
   "cliView": {
+    "backup": "설정 백업",
+    "restore": "설정 복원",
+    "backupDone": "설정을 파일에 저장했습니다.",
+    "backupFailed": "백업이 작성되지 않았습니다. 보드가 설정을 끝까지 보내지 않았습니다.",
+    "restoreDone": "설정을 복원하고 저장했습니다. 보드가 재부팅됩니다.",
+    "restoreEmpty": "이 파일에는 설정이 없습니다.",
+    "restoreFailed": "복원이 끝나기 전에 중단되어 아무것도 저장되지 않았습니다. 다른 것을 저장하기 전에 보드를 재부팅하세요.",
+    "restoreErrors": "아무것도 저장되지 않았으며 보드가 이전 설정으로 재부팅됩니다. 거부된 줄:",
     "autocompleteActive": "자동 완성 활성",
     "clearTitle": "터미널 출력 지우기",
     "cliModeInfo": "<b>CLI 모드</b> - CLI에 있는 동안 MSP Telemetry가 일시 중지됩니다.",

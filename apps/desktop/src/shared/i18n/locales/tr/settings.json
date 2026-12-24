@@ -386,8 +386,6 @@
       "advancedCommandsHint": "Harita komut penceresinde <b>Orbit</b> ve <b>Noktaya iniş</b> seçeneklerinin kilidini açar (pencere varsayılan olarak yalnızca <b>Taşı</b> gösterir). Ayrıca yerel CIRCLE modu olmayan uçuş kontrolcüleri için isteğe bağlı <b>Lua betik yükleyiciyi</b> etkinleştirir - ArduDeck, açık onay ve kaynak kod önizlemesinden sonra FC'nin SD kartına küçük bir betik yazabilir.",
       "advancedCommandsWarning": "Uçuş modu değişikliklerini tetikler ve parametreleri değiştirebilir. Her komutu uçuştan önce tezgahta test et.",
       "altFrameHint": "Harita komut penceresinde girdiğin irtifanın neye göre ölçüldüğü. Arazi için araçta arazi verisi veya mesafe ölçer gerekir.",
-      "companion": "Yardımcı Bilgisayar",
-      "companionHint": "Yardımcı kartları (Raspberry Pi, ESP32, Jetson) uzak terminal, metrikler ve servis kontrolüyle izle ve yönet",
       "heading": "Deneysel Özellikler",
       "hint": "Bu özellikler aktif geliştirme aşamasındadır ve pürüzleri olabilir. Yalnızca ArduPilot/MAVLink.",
       "risky": "RİSKLİ",

@@ -321,6 +321,29 @@ export async function rebootToBootloader(
   }
 }
 
+async function readCliDiff(transport: SerialTransport): Promise<string | null> {
+  let out = '';
+  let lastAt = Date.now();
+  const onData = (data: Uint8Array) => {
+    out += new TextDecoder().decode(data);
+    lastAt = Date.now();
+  };
+  transport.on('data', onData);
+  try {
+    await transport.write(new TextEncoder().encode('diff all\n'));
+    const until = Date.now() + 15000;
+    while (Date.now() < until) {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+      if (out.includes('diff all') && /\n#\s*$/.test(out) && Date.now() - lastAt > 700) {
+        return out.replace(/\r/g, '').replace(/\n#\s*$/, '\n');
+      }
+    }
+    return null;
+  } finally {
+    transport.off('data', onData);
+  }
+}
+
 /**
  * Reboot into bootloader via CLI 'dfu' command.
  * This is the method iNav Configurator uses:
@@ -335,6 +358,8 @@ export async function rebootToBootloaderCli(
   port: string,
   baudRate: number = 115200,
   log?: (msg: string) => void,
+  /** Gets the board's `diff all` (null if it did not arrive whole); false leaves the board as it was. */
+  beforeDfu?: (diff: string | null) => Promise<boolean>,
 ): Promise<boolean> {
   let transport: SerialTransport | null = null;
   const info = log || ((msg: string) => console.log(`[MSP] ${msg}`));
@@ -371,6 +396,15 @@ export async function rebootToBootloaderCli(
       info('CLI mode entered successfully');
     } else {
       info('CLI prompt not received — trying dfu command anyway...');
+    }
+
+    if (beforeDfu) {
+      const diff = gotCli ? await readCliDiff(transport) : null;
+      if (!(await beforeDfu(diff))) {
+        await transport.write(new TextEncoder().encode('exit\r\n'));
+        await transport.close();
+        return false;
+      }
     }
 
     // Step 3: Send 'dfu\r\n' to trigger bootloader

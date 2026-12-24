@@ -1,0 +1,208 @@
+{
+  "tab": "Kasalar",
+  "back": "Tüm kasalar",
+  "gallery": {
+    "title": "Kasalar ve FPV kokpitleri",
+    "subtitle": "Ekranın için bir kasa ya da bir FPV modeli için bütün bir kokpit bas. Göstergelerinle 3B olarak gör, sonra dosyaları kaydet ve kablola.",
+    "forYou": "Senin düzenine uygun",
+    "size": "{{y}} × {{z}} × {{x}} mm",
+    "missing": "Kasa dosyaları bu ArduDeck kopyasında yok.",
+    "none": "Bu filtrelere uyan bir şey yok."
+  },
+  "group": {
+    "cockpits": "Kokpitler",
+    "housings": "Gösterge kutuları"
+  },
+  "filter": {
+    "display": "Ekran",
+    "board": "Kart",
+    "use": "Kullanım",
+    "all": "Tümü",
+    "mineHint": "Seninkiler: Ekranların ve Kokpit sayfasından"
+  },
+  "use": {
+    "desk": "masa standı",
+    "panel": "panel montajı",
+    "panel57": "57 mm gösterge deliği",
+    "cockpit": "model içinde"
+  },
+  "build": {
+    "compact": "Kompakt, kart arkada kablolu",
+    "normal": "Normal, pin başlıklı DevKitC"
+  },
+  "option": {
+    "cockpit": "Sürüm",
+    "housing": "Yapı",
+    "screens_one": "{{count}} ekran, {{boards}}",
+    "screens_other": "{{count}} ekran, {{boards}}",
+    "boards_one": "{{count}} kart",
+    "boards_other": "{{count}} kart",
+    "build": "Yapı",
+    "mount": "Montaj",
+    "board": "Kart",
+    "compact": "Kompakt",
+    "normal": "Pinli"
+  },
+  "cockpit": {
+    "fighter": {
+      "name": "Savaş uçağı kokpiti",
+      "text": "Jet cam kokpiti: radar, ana uçuş ekranı ve sistemler üç ekranda, tek kart."
+    },
+    "cessna": {
+      "name": "Hafif uçak altılı göstergesi",
+      "text": "Hafif uçak paneli gibi altı yuvarlak gösterge, her biri üç ekranlı iki kartta."
+    },
+    "heli": {
+      "name": "Helikopter kokpiti",
+      "text": "Dar konsol: üstte helikopter uçuş ekranı, altta harita ve sistemler, tek kart."
+    },
+    "micro": {
+      "name": "Mikro kokpit",
+      "text": "Küçük uçaklar ve uçan kanatlar için tek yuvarlak gösterge."
+    }
+  },
+  "view": {
+    "loading": "Model yükleniyor...",
+    "failed": "Model yüklenemedi.",
+    "pilot": "Pilot görünümü",
+    "reset": "Görünümü sıfırla",
+    "hint": "Döndürmek için sürükle, yakınlaştırmak için kaydır"
+  },
+  "data": {
+    "live": "Canlı: hava aracın",
+    "sample": "Simüle: örnek uçuş",
+    "useSample": "Örnek uçuşu göster",
+    "useLive": "Hava aracını göster"
+  },
+  "print": {
+    "title": "Baskı ayarları",
+    "material": "Malzeme",
+    "quality": "Kalite",
+    "level": {
+      "draft": "Taslak",
+      "prototype": "Normal",
+      "finish": "İnce"
+    },
+    "nozzle": "Nozül",
+    "mm": "{{n}} mm",
+    "layer": "Katman yüksekliği",
+    "walls": "Duvarlar",
+    "infill": "Doluluk",
+    "infillValue": "%{{n}}, {{pattern}}",
+    "supports": "Destekler",
+    "none": "Yok",
+    "temps": "Sıcaklıklar",
+    "tempsValue": "nozül {{nozzle}} °C, tabla {{bed}} °C",
+    "filament": "Filament",
+    "grams": "yaklaşık {{n}} g",
+    "enclosure": "ASA en iyi kapalı bir yazıcıda basılır.",
+    "estimate": "Parça şekillerinden tahmin. Kesin değerleri dilimleyicin verir.",
+    "parts_one": "{{count}} basılı parça",
+    "parts_other": "{{count}} basılı parça",
+    "size": "{{x}} × {{y}} × {{z}} mm",
+    "buy": "Satın alınacaklar",
+    "saveStl_one": "{{count}} STL dosyasını kaydet",
+    "saveStl_other": "{{count}} STL dosyasını kaydet",
+    "saveTemplate": "Kesim şablonunu kaydet",
+    "saveCutout": "Panel kesimini kaydet",
+    "hole": "Panel deliği: {{size}} mm",
+    "hole57": "Panel deliği: {{size}} mm standart gösterge deliği",
+    "saveHint": "Her parça zaten baskı yüzünün üzerinde duruyor. Desteksiz bas.",
+    "saved_one": "{{count}} dosya {{folder}} klasörüne kaydedildi",
+    "saved_other": "{{count}} dosya {{folder}} klasörüne kaydedildi",
+    "failed": "Dosyalar kaydedilemedi."
+  },
+  "hardware": {
+    "insert": "Pirinç ısıl dişli insert {{size}} mm",
+    "screw": "Vida {{size}} mm",
+    "panelScrew": "{{size}} panel vidası",
+    "dockScrew": "Yuva için {{size}} vida ya da yapıştırıcı",
+    "siliconeWire": "28 ile 30 AWG silikon kablo, her uç 35 ile 50 mm",
+    "kapton": "Kapton bant",
+    "dupont": "Dişi-dişi DuPont kablolar, 100 mm",
+    "velcro": "Cırt bant, 15 mm"
+  },
+  "wiring": {
+    "title": "Kablolama",
+    "board": "Kart",
+    "boards_one": "{{count}} kart, her biri en fazla {{per}} ekran",
+    "boards_other": "{{count}} kart, her biri en fazla {{per}} ekran",
+    "boardN_one": "Kart {{letter}}: {{count}} ekran",
+    "boardN_other": "Kart {{letter}}: {{count}} ekran",
+    "fcTitle": "Uçuş kontrolcüsü",
+    "fcOne": "Uçuş kontrolcüsünün telemetri portunu karta bağla: FC TX, GPIO {{rx}} pinine; FC RX, GPIO {{tx}} pinine; bir de toprak.",
+    "fcTwo": "FC TX iki kartta da GPIO {{rx}} pinine gider. FC RX yalnızca A kartındaki GPIO {{tx}} pininden gelir: iki TX pinini asla birleştirme. Toprak ortak.",
+    "compactTitle": "Kompakt yapı",
+    "normalTitle": "Normal yapı",
+    "note": {
+      "noHeaders": "Pin başlığı yok: kabloları doğrudan karta ve ekrana lehimle, ekranda pin varsa sök.",
+      "wire": "Kapak sıkıştırmadan açılsın diye 35 ile 50 mm uzunlukta 28 ile 30 AWG silikon kablo kullan.",
+      "flat": "Kart arkadaki tepsisinde düz yatar, USB-C yan açıklığa bakar.",
+      "kapton": "Kapatmadan önce lehim noktalarının üstüne Kapton bant yapıştır.",
+      "usb": "Kasayı açmadan USB-C portundan yazılım yükle ve besle.",
+      "dupont": "Dişi-dişi DuPont kabloları ekranın ve DevKitC kartının pinlerine tak.",
+      "bay": "Kapağı kapatmadan önce kabloları kablo bölmesine yerleştir."
+    }
+  },
+  "row": {
+    "title": "3B baskı kasa",
+    "text": "Göstergenle 3B olarak gör, stant ya da panel montajını seç ve baskı dosyalarını kaydet",
+    "open": "Kasa seç",
+    "cockpitTitle": "3B baskı kokpit",
+    "cockpitText": "Ekranlarınla 3B olarak gör ve baskı dosyalarını kaydet",
+    "all": "Tüm kasalar ve kokpitler"
+  },
+  "part": {
+    "aviation-57-mm-compact-bezel": "57 mm delik için kompakt çerçeve",
+    "axial-devkitc-rear-barrel": "Eksenel DevKitC arka gövdesi",
+    "axial-desk-stand-leg-left": "Eksenel masa ayağı (sol)",
+    "axial-desk-stand-leg-right": "Eksenel masa ayağı (sağ)",
+    "axial-rear-end-cap": "Eksenel arka kapak ucu",
+    "cockpit-base-tray": "Kokpit taban tepsisi",
+    "compact-rear-cover": "Kompakt arka kapak",
+    "compact-round-bezel": "Kompakt yuvarlak çerçeve",
+    "compact-round-clamp-ring": "Kompakt yuvarlak sıkma halkası",
+    "compact-round-rear-cover": "Kompakt yuvarlak arka kapak",
+    "desk-stand-leg-left": "Masa ayağı (sol)",
+    "desk-stand-leg-right": "Masa ayağı (sağ)",
+    "devkitc-sled": "DevKitC kızağı",
+    "display-and-mcu-backplate": "Ekran ve MCU arka plakası",
+    "display-retainer-frame": "Ekran tutma çerçevesi",
+    "front-bezel-desk": "Ön çerçeve (masa)",
+    "front-bezel-panel": "Ön çerçeve (panel)",
+    "fuselage-slide-in-dock": "Gövde içi kayar yuva",
+    "glare-shield": "Parlama siperi",
+    "instrument-panel-bezel": "Gösterge paneli çerçevesi",
+    "insulating-spacer-and-mcu-tray": "MCU tepsili yalıtkan ara parça",
+    "left-side-gusset": "Sol yan destek",
+    "normal-rear-cover-devkitc": "Normal arka kapak (DevKitC)",
+    "panel-clamp-bar-bottom": "Panel sıkma çubuğu (alt)",
+    "panel-clamp-bar-top": "Panel sıkma çubuğu (üst)",
+    "panel-compact-round-bezel": "Panel için kompakt yuvarlak çerçeve",
+    "right-side-gusset": "Sağ yan destek",
+    "round-desk-stand-leg-left": "Yuvarlak masa ayağı (sol)",
+    "round-desk-stand-leg-right": "Yuvarlak masa ayağı (sağ)",
+    "round-insulating-spacer-and-mcu-tray": "MCU tepsili yuvarlak yalıtkan ara parça"
+  },
+  "bed": {
+    "bottom-flat-face-down": "Alt düz yüz aşağıda",
+    "bottom-glue-face-down": "Alt yapıştırma yüzü aşağıda",
+    "display-side-flat-face-down": "Ekran tarafındaki düz yüz aşağıda",
+    "flat-side-down": "Düz yan aşağıda",
+    "front-face-down": "Ön yüz aşağıda",
+    "front-flange-down": "Ön flanş aşağıda",
+    "outer-left-face-down": "Sol dış yüz aşağıda",
+    "outer-rear-face-down": "Arka dış yüz aşağıda",
+    "outer-right-face-down": "Sağ dış yüz aşağıda",
+    "panel-facing-side-down": "Panel tarafı aşağıda",
+    "rear-flat-face-down": "Arka düz yüz aşağıda",
+    "top-outer-brow-down": "Üst dış kenar aşağıda"
+  },
+  "bezel": {
+    "lineUp": "Bu çerçeveye hizala",
+    "offer": "Bu kokpitin her gösterge için bir deliği olan basılı bir çerçevesi var. Hizala, kokpitindeki her göstergeyi kendi deliğine yerleştirir.",
+    "done": "Kokpitin artık bu çerçeveyi kullanıyor. Kokpit sayfasında istediğini taşıyabilirsin.",
+    "openCockpit": "Kokpit sayfasını aç",
+    "note": "Gri kısımlar basılı çerçevenin altında kalır."
+  }
+}

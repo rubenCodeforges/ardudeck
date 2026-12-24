@@ -8,12 +8,15 @@
  * No commands are sent — the serial output is passive/read-only.
  */
 
+import { closePort, startBoard, trackPort } from '../firmware/board-port.js';
 import { SerialPort } from 'serialport';
 import type { DroneBridgeInfo, DroneBridgeSettings } from '../../shared/dronebridge-types.js';
 
 const CONSOLE_BAUD = 115200;
 
 export interface DroneBridgeSerialInfo {
+  /** Set when other firmware than DroneBridge answered */
+  firmware?: string;
   /** Parsed settings from the boot log (SSID, password, AP IP, mode, etc.) */
   settings: Partial<DroneBridgeSettings> | null;
   /** AP IP address (shortcut from settings) */
@@ -22,6 +25,19 @@ export interface DroneBridgeSerialInfo {
   ssid: string | null;
   /** Raw boot log text */
   rawLog: string;
+}
+
+/** The line the ArduDeck MAVLink Bridge prints every 2 seconds in its first minute. */
+export function parseBridgeAnnouncement(log: string): DroneBridgeSerialInfo | null {
+  const m = /#BRIDGE ver=\S+ ip=(\S+) tx=(\d+) rx=(\d+) pass=(\S*) ssid=([^\r\n]+)[\r\n]/.exec(log);
+  if (!m) return null;
+  return {
+    firmware: 'ardudeck-bridge',
+    apIp: m[1]!,
+    ssid: m[5]!,
+    settings: { gpio_tx: Number(m[2]), gpio_rx: Number(m[3]), ...(m[4] ? { wifi_pass: m[4] } : {}) },
+    rawLog: log,
+  };
 }
 
 /**
@@ -55,25 +71,25 @@ function readSerial(
   let finished = false;
 
   return new Promise((resolve) => {
-    const port = new SerialPort({
+    const port = trackPort(new SerialPort({
       path: portPath,
       baudRate: CONSOLE_BAUD,
       autoOpen: false,
-    });
+    }));
 
     const finish = () => {
       if (finished) return;
       finished = true;
-      try { port.close(); } catch { /* already closed */ }
-      const parsed = parseBootLog(collected);
-      resolve(parsed);
+      const closed = closePort(port);
+      const parsed = parseBridgeAnnouncement(collected) ?? parseBootLog(collected);
+      void closed.then(() => resolve(parsed));
     };
 
     const timeout = setTimeout(finish, durationMs);
 
     // If we detect the "app_main finished" marker, we can stop early
     const checkDone = () => {
-      if (collected.includes('app_main finished') || collected.includes('Rest Server started')) { // i18n-exempt
+      if (collected.includes('app_main finished') || collected.includes('Rest Server started') || parseBridgeAnnouncement(collected)) { // i18n-exempt
         clearTimeout(timeout);
         // Give a tiny bit more time for any trailing output
         setTimeout(finish, 500);
@@ -97,16 +113,8 @@ function readSerial(
         return;
       }
 
-      if (resetFirst) {
-        // Toggle DTR+RTS to reset the ESP32 (same as pressing the EN/RST button)
-        port.set({ dtr: false, rts: true }, () => {
-          setTimeout(() => {
-            port.set({ dtr: false, rts: false }, () => {
-              // ESP32 now reboots and prints boot log
-            });
-          }, 100);
-        });
-      }
+      // A fresh start, so the boot log is complete.
+      void startBoard(port);
     });
   });
 }

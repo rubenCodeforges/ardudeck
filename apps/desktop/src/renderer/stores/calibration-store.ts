@@ -473,6 +473,7 @@ export const useCalibrationStore = create<CalibrationState>((set, get) => ({
     const { calibrationType, currentPosition } = get();
     if (calibrationType !== 'accel-6point') return;
 
+    set({ error: null });
     try {
       const result = await window.electronAPI?.calibrationConfirmPosition(currentPosition);
 
@@ -600,20 +601,13 @@ export const useCalibrationStore = create<CalibrationState>((set, get) => ({
   },
 
   saveCalibrationData: async () => {
-    const { calibrationData } = get();
-    if (!calibrationData) return;
-
     set({ isSaving: true, saveError: null, saveSuccess: false });
 
     try {
-      const result = await window.electronAPI?.calibrationSetData(calibrationData);
-
-      if (!result?.success) {
-        throw new Error(result?.error || i18nT('stores:calibrationStore.saveDataFailed'));
+      // Over MSP the board already holds the values; only the write to EEPROM is left
+      if (!await window.electronAPI?.mspSaveEeprom?.()) {
+        throw new Error(i18nT('stores:calibrationStore.saveDataFailed'));
       }
-
-      // Save to EEPROM
-      await window.electronAPI?.mspSaveEeprom?.();
 
       // Track this calibration as completed this session
       // (arming flags may not clear until reboot, so we track it locally)

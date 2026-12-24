@@ -161,7 +161,7 @@
     "sharedLayout": "ortak düzen",
     "sharesLayout": " - düzeni paylaşıyor",
     "stateNoLink": "Durum: NO LINK",
-    "stateNoMavlink": "Durum: NO MAVLINK",
+    "stateNoMavlink": "Durum: NO DATA",
     "stateStreamsOff": "Durum: STREAMS OFF",
     "subtitle": "EdgeTX radyolar için ArduDeck widget'ı",
     "theme": "Tema",
@@ -430,12 +430,12 @@
     "placeTitle": "Widget'ı yerleştir",
     "placeBody": "Model başına bir kez, radyoda: <b>Screens</b> kurulumunu aç, tek büyük alanlı bir düzen seç ve ona <b>ArduDeck</b> widget'ını ekle. Tam ekranda ekranların arasında kaydırabilirsin.",
     "telemetryTitle": "Telemetri gönder",
-    "telemetryBody": "Widget ArduPilot passthrough telemetrisini okur. FrSky ile alıcının seri portunu <b>SERIALn_PROTOCOL = 10</b> yap. CRSF veya ExpressLRS ile <b>RC_OPTIONS</b> bit 8'i aç (CRSF telemetrisi için passthrough). Sonra radyonun <b>yeni sensörleri keşfetmesini</b> sağla.",
+    "telemetryBody": "Widget ArduPilot, INAV ve Betaflight ile çalışır. Önce radyonun <b>yeni sensörleri keşfetmesini</b> sağla: INAV ve Betaflight için bu yeterlidir. ArduPilot daha fazlasını gönderebilir (mesajlar, rüzgar, görev): CRSF veya ExpressLRS ile <b>RC_OPTIONS</b> bit 8'i aç, FrSky ile alıcının seri portunu <b>SERIALn_PROTOCOL = 10</b> yap.",
     "statesTitle": "Bir şey eksik olduğunda",
     "statesHint": "Radyonun ekranlarının yerine gösterdikleri ve neyi kontrol etmen gerektiği.",
     "state": {
       "no-link": "<b>NO LINK</b>: radyo alıcıdan hiçbir şey duymuyor. Alıcının beslendiğini ve bind edildiğini kontrol et.",
-      "no-mavlink": "<b>NO MAVLINK</b>: bağlantı var ama telemetri çerçeveleri gelmiyor. Passthrough ayarını veya ELRS MAVLink modunu kontrol et.",
+      "no-mavlink": "<b>NO DATA</b>: bağlantı var ama telemetri gelmiyor. Bu modelde yeni sensörleri keşfet ve uçuş kontrolcüsünde telemetrinin açık olduğunu kontrol et.",
       "streams-off": "<b>STREAMS OFF</b>: çerçeveler geliyor ama uçuş kontrolcüsü çok az gönderiyor. Telemetri hızlarını ayarlamak için ArduDeck'i bir kez bağla."
     }
   },

@@ -196,7 +196,9 @@
       "button": "Karttaki buton",
       "rc": "RC kumandasındaki anahtar",
       "stay": "İlk sayfada kal"
-    }
+    },
+    "follows": "Kartın gösterdiği sayfayı gösterir. Kartta göstermek için bir sayfaya tıkla.",
+    "noShow": "Kart o sayfayı göstermedi. Bağlantısını kontrol et."
   },
   "alerts": {
     "battery": "Batarya failsafe",
@@ -238,16 +240,10 @@
     "wifiFailed": "{{address}} adresinde hiçbir ArduDeck ekranı yanıt vermedi.",
     "savedHint": "Burada kaydedildi, kart bağlanınca gönderilir",
     "howTo": "Kurmak için USB'ye bir ESP32 takın veya herhangi bir göstergeyi mavi düğmesiyle bir ekrana gönderin.",
-    "noAnswer": "{{link}}, yanıt vermiyor"
-  },
-  "housing": {
-    "title": "Kutu yazdır",
-    "subtitle": "Desteklenen kartlar için kutular. STL dosyalarını kaydedip yazdırın.",
-    "files_one": "{{count}} STL dosyası",
-    "files_other": "{{count}} STL dosyası",
-    "save": "STL dosyalarını kaydet",
-    "saved": "{{count}} dosya {{folder}} klasörüne kaydedildi",
-    "failed": "Dosyalar kaydedilemedi."
+    "noAnswer": "{{link}}, yanıt vermiyor",
+    "useAs": "{{name}} olarak kullan",
+    "addBoard": "Bu ekranı ekle",
+    "notAdded": "Henüz ekranlarının arasında değil"
   },
   "wifi": {
     "joining": "{{ssid}} Wi-Fi ağına bağlanılıyor",
@@ -268,14 +264,13 @@
     "text": "Bir ekranı Doom makinesine çevir. Kumandanla oyna, sonra göstergelere geri dön.",
     "running": "{{name}} Doom çalıştırıyor",
     "ready": "{{name}} USB'de",
-    "plug": "Oynamak için bir ESP32 DevKitC'yi USB'ye tak",
+    "plug": "Oynamak için ESP32, ESP32-C3 veya ESP32-S3 bir ekranı USB'ye tak",
     "play": "Doom oyna",
     "back": "Göstergelere dön",
     "restart": "ArduDeck yeniden başladıktan sonra kullanılabilir.",
-    "boards": "Şimdilik DevKitC. C3 SuperMini ve XIAO S3 sonra.",
     "license": "Doom motoru: GPL. Oyun verileri bu bilgisayarda ve kartta kalır.",
     "dialogTitle": "{{name}} üzerinde Doom oyna",
-    "dialogSub": "{{port}} üzerinde ESP32 DevKitC",
+    "dialogSub": "{{port}} üzerinde ESP32",
     "flashing": "Doom yükleniyor. Gösterge ayarların sonrası için saklanıyor.",
     "restoring": "Gösterge yazılımı geri yükleniyor. Sayfalar, girişler ve uyarılar geri gelir.",
     "flashed": "Doom yazılımı yüklendi. Gösterge ayarların sonrası için saklandı.",
@@ -311,7 +306,7 @@
       "tooLarge": "Bu WAD karta sığmıyor. doom1.wad kullan.",
       "noFirmware": "Doom yazılımı bu ArduDeck sürümünde yok.",
       "noData": "Önce oyun verisini al.",
-      "notDevkit": "Doom bir ESP32 DevKitC gerektirir. Bu kart bir {{chip}}."
+      "notDevkit": "Doom bir ESP32, ESP32-C3 veya ESP32-S3 gerektirir. Bu kart bir {{chip}}."
     },
     "step": {
       "flash": "Doom yükle",
@@ -343,24 +338,16 @@
   "empty": {
     "title": "Kendi ekranında uçuş göstergeleri",
     "text": "Küçük ekranlı bir ESP32, aracın duruşunu, hızını, irtifasını ve uyarılarını kumandanın yanında gösterir.",
-    "setUp": "Ekran kur",
     "plan": "Kart olmadan planla",
-    "noBoard": "ESP32 bulunamadı. Kartı USB'ye takıp tekrar dene.",
     "board": "ESP32 kartı",
     "boardText": "DevKitC, C3 SuperMini veya XIAO S3",
     "screen": "Ekran",
     "screenText": "Şimdilik 1,28 inç, başka boyutlar geliyor",
     "housing": "Kutu",
-    "housingText": "Basılacak STL dosyaları",
-    "gettingTool": "ESP32 aracı alınıyor...",
-    "looking": "Kart aranıyor...",
-    "noTool": "ESP32 aracı indirilemedi. İnternet bağlantısını kontrol edip tekrar dene."
+    "housingText": "Basılacak STL dosyaları"
   },
   "case": {
-    "title": "3D baskı kasa",
-    "text": "Üç kart için de, 57 mm havacılık veya panel montajlı",
-    "soon": "STL dosyaları yakında",
-    "open": "GitHub'daki STL dosyaları"
+    "title": "3D baskı kasa"
   },
   "cockpit": {
     "style": "Stil",

@@ -29,7 +29,7 @@ export function usePageCycle(pages: DisplayPageId[], ms = 3000): DisplayPageId {
   return pages[i % Math.max(1, pages.length)] ?? 'attitude';
 }
 
-export function PagesEditor({ config, onChange, previewSize = 180, draws = () => true, port, canRc = true, input }: { config: DisplayConfig; input?: DisplayInputId | 'none'; onChange: (patch: Partial<DisplayConfig>) => void; previewSize?: number; draws?: (id: DisplayPageId) => boolean; port?: string; canRc?: boolean }): JSX.Element {
+export function PagesEditor({ config, onChange, previewSize = 180, draws = () => true, port, canRc = true, input, shown, onShow }: { config: DisplayConfig; shown?: string; onShow?: (id: DisplayPageId) => Promise<boolean>; input?: DisplayInputId | 'none'; onChange: (patch: Partial<DisplayConfig>) => void; previewSize?: number; draws?: (id: DisplayPageId) => boolean; port?: string; canRc?: boolean }): JSX.Element {
   const { t } = useTranslation();
   const cycling = usePageCycle(config.pages);
   // A click in the list holds that page in the preview and on the board; a second click lets it cycle again.
@@ -37,8 +37,21 @@ export function PagesEditor({ config, onChange, previewSize = 180, draws = () =>
   const [style, setStyle] = useState<CockpitStyle | null>(() => cockpitOf(config.pages[0] ?? '')?.style ?? null);
   // A gauge this board's firmware cannot draw yet can still be looked at here.
   const [tried, setTried] = useState<DisplayPageId | null>(null);
-  const current = tried ?? (picked && config.pages.includes(picked) ? picked : cycling);
+  const onBoard = config.pages.find((p) => p === shown);
+  const [noShow, setNoShow] = useState(false);
+  const current = tried ?? (picked && config.pages.includes(picked) ? picked : onBoard ?? cycling);
   const pick = (id: DisplayPageId) => {
+    if (onShow) {
+      // The row lights at once; after the board's answer the list follows the board again.
+      setPicked(id);
+      setTried(null);
+      setNoShow(false);
+      void onShow(id).then((ok) => {
+        setPicked((p) => (p === id ? null : p));
+        setNoShow(!ok);
+      });
+      return;
+    }
     const next = picked === id ? null : id;
     setPicked(next);
     setTried(null);
@@ -107,7 +120,7 @@ export function PagesEditor({ config, onChange, previewSize = 180, draws = () =>
             return (
               <div key={id} className={`flex items-center gap-1.5 rounded-lg border px-2 py-1.5 ${id === current ? 'border-blue-500/60 bg-blue-600/10' : 'border-subtle bg-surface'}`}>
                 <span className="w-4 text-[10px] font-mono text-content-tertiary">{i + 1}</span>
-                <button type="button" onClick={() => pick(id)} title={t('displays:pages.showThis', 'Show this page')}
+                <button type="button" onClick={() => pick(id)} aria-current={id === current} data-tip={t('displays:pages.showThis', 'Show this page')}
                   className="flex-1 truncate text-left text-xs text-content hover:text-blue-600 dark:hover:text-blue-400">{cockpit ? `${t(cockpit.gauge.labelKey)}, ${t(`displays:cockpit.${cockpit.style}`)}` : def ? t(def.labelKey, def.labelValues) : id}</button>
                 <button type="button" aria-label={t('displays:moveUp')} disabled={i === 0} onClick={() => onChange({ pages: move(config.pages, i, -1) })} className="p-0.5 text-content-tertiary hover:text-content disabled:opacity-30"><ArrowUp className="h-3 w-3" /></button>
                 <button type="button" aria-label={t('displays:moveDown')} disabled={i === config.pages.length - 1} onClick={() => onChange({ pages: move(config.pages, i, 1) })} className="p-0.5 text-content-tertiary hover:text-content disabled:opacity-30"><ArrowDown className="h-3 w-3" /></button>
@@ -115,6 +128,7 @@ export function PagesEditor({ config, onChange, previewSize = 180, draws = () =>
               </div>
             );
           })}
+          {noShow && <p className="pt-1 text-[11px] text-amber-600 dark:text-amber-400">{t('displays:pages.noShow')}</p>}
           {config.pages.length === 0 && <p className="text-xs text-content-tertiary">{t('displays:pages.empty')}</p>}
         </div>
         <div className="text-[10px] font-semibold uppercase tracking-wider text-content-tertiary mt-4 mb-1.5">{t('displays:pages.change')}</div>
@@ -122,7 +136,7 @@ export function PagesEditor({ config, onChange, previewSize = 180, draws = () =>
       </div>
       <div className="flex flex-col items-center gap-2">
         <RoundPreview page={current} size={previewSize} input={input ?? config.order.find((i) => !config.off.includes(i)) ?? 'none'} board={!!input && input !== 'none'} />
-        <span className="max-w-[180px] text-center text-[10px] text-content-tertiary">{tried ? t('displays:pages.needsFirmware') : picked && current === picked ? t('displays:pages.held', 'Held on this page. Click it again to cycle.') : t('displays:preview')}</span>
+        <span className="max-w-[180px] text-center text-[10px] text-content-tertiary">{tried ? t('displays:pages.needsFirmware') : onBoard ? t('displays:pages.follows') : picked && current === picked ? t('displays:pages.held', 'Held on this page. Click it again to cycle.') : t('displays:preview')}</span>
       </div>
     </div>
   );

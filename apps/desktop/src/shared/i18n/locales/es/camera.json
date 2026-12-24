@@ -103,6 +103,13 @@
     "osdCrosshair": "Mira",
     "osdFlightHud": "HUD de vuelo",
     "osdHorizon": "Horizonte",
+    "hudStyle": "Estilo del HUD",
+    "hudPanels": "Paneles del HUD",
+    "hudPanel": {
+      "guidePanel": "Lectura de guías",
+      "roiPanel": "Lectura de ROI",
+      "fps": "Indicador de FPS"
+    },
     "osdLayers": "Capas del OSD",
     "overlaysTip": "Superposiciones: capas del OSD, estadísticas del enlace, terreno",
     "quality": {

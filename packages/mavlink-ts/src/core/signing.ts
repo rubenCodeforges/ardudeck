@@ -16,6 +16,15 @@ export function getSigningTimestamp(): bigint {
   return BigInt(Date.now() - MAVLINK_SIGNATURE_TIMESTAMP_EPOCH) * 100n;
 }
 
+let lastTimestamp = 0n;
+
+/** A receiver drops a signed packet whose timestamp is not newer than the last, so packets of the same millisecond each get their own. */
+function nextSigningTimestamp(): bigint {
+  const now = getSigningTimestamp();
+  lastTimestamp = now > lastTimestamp ? now : lastTimestamp + 1n;
+  return lastTimestamp;
+}
+
 /**
  * Create signature block for a MAVLink packet
  * Returns 13-byte signature block: linkId (1) + timestamp (6) + SHA256_48 (6)
@@ -34,7 +43,7 @@ export function createSignature(
     throw new Error('Signing key must be 32 bytes');
   }
 
-  const timestamp = getSigningTimestamp();
+  const timestamp = nextSigningTimestamp();
   const signatureBlock = new Uint8Array(13);
 
   // Link ID (1 byte)
@@ -139,14 +148,6 @@ export async function verifySignature(
     if (hashArray[i] !== signature[7 + i]) {
       valid = false;
     }
-  }
-
-  if (!valid) {
-    const received = Array.from(signature.slice(7, 13)).map(b => b.toString(16).padStart(2, '0')).join('');
-    const computed = Array.from(hashArray.slice(0, 6)).map(b => b.toString(16).padStart(2, '0')).join('');
-    const linkId = signature[0];
-    const keyFp = Array.from(secretKey.slice(0, 4)).map(b => b.toString(16).padStart(2, '0')).join('');
-    console.log(`[Signing] MISMATCH: received=${received} computed=${computed} linkId=${linkId} pktLen=${packetData.length} key=${keyFp}...`);
   }
 
   return valid;

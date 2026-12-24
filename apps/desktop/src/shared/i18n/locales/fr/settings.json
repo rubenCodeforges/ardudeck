@@ -386,8 +386,6 @@
       "advancedCommandsHint": "Débloque <b>Orbit</b> et <b>Land at point</b> dans le menu de commande de la carte (qui n'affiche par défaut que <b>Move</b>). Active aussi l'<b>installateur de scripts Lua</b> facultatif pour les contrôleurs de vol sans mode CIRCLE natif - ArduDeck peut écrire un petit script sur la carte SD du contrôleur de vol après un consentement explicite et un aperçu du code source.",
       "advancedCommandsWarning": "Déclenche des changements de mode de vol et peut modifier des paramètres. Testez chaque commande au banc avant le vol.",
       "altFrameHint": "La référence de l'altitude saisie dans le menu de commande de la carte. Le terrain nécessite des données de terrain ou un télémètre sur le véhicule.",
-      "companion": "Ordinateur de bord",
-      "companionHint": "Surveillez et gérez les cartes compagnon (Raspberry Pi, ESP32, Jetson) avec terminal distant, métriques et contrôle des services",
       "heading": "Fonctionnalités expérimentales",
       "hint": "Ces fonctionnalités sont en cours de développement et peuvent présenter des défauts. ArduPilot/MAVLink uniquement.",
       "risky": "RISQUÉ",

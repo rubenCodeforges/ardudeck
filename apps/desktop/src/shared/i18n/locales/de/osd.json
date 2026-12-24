@@ -44,7 +44,8 @@
     "units": "Einheiten",
     "vehicleProfile": "Fahrzeugprofil",
     "presetClean": "Clean",
-    "presetFighter": "Fighter"
+    "presetFighter": "Fighter",
+    "presetGlass": "Glas-PFD"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "Höhe & Geschwindigkeit",
@@ -105,6 +106,7 @@
     "on": "EIN"
   },
   "osdSyncBar": {
+    "inavFontOff": "Der Schrift-Upload ist für INAV abgeschaltet: Er würde die erste Hälfte der Schrift überschreiben.",
     "autoArrange": "Automatisch an Fläche anordnen",
     "confirmFont": "Schriftart bestätigen",
     "confirmLayout": "Layout bestätigen",
@@ -148,7 +150,7 @@
     "noFont": "Keine Schriftart geladen",
     "rcLink": "RC LINK",
     "rubyHint": "Elemente pro Bildschirm umschalten · RubyFPV ordnet sie automatisch an und zeichnet sie über Ihr Video · Export schreibt den .mdl-OSD-Block",
-    "rubyTip": "OSD, das RubyFPV auf seiner Bodeneinheit zeichnet. Hier erstellt, über den ArduDeck Agent an das Board übertragen.",
+    "rubyTip": "OSD, das RubyFPV auf seiner Bodeneinheit zeichnet. Hier erstellt, über den ArduDeck Companion an das Board übertragen.",
     "textHint": "Elemente zum Positionieren ziehen · zum Auswählen klicken",
     "textHintDigital": "· digitales OSD wird von Ihrer Brille mit eigener HD-Schriftart gezeichnet - dies ist eine Vorschau des Layouts",
     "textHintDimmed": "· abgeblendete Elemente gibt es auf diesem Board nicht",
@@ -161,7 +163,7 @@
     "authorHere": "Hier erstellen",
     "drawnOverVideo": "Über Video gezeichnet",
     "exportBlock": "OSD-Block exportieren",
-    "exportTip": "Einen RubyFPV-v12-OSD-Block speichern (exakt der Text, der in ctrl-N.mdl eingefügt wird). Direktes Übertragen an ein gekoppeltes Board über den Agent folgt.",
+    "exportTip": "Einen RubyFPV-v12-OSD-Block speichern (exakt der Text, der in ctrl-N.mdl eingefügt wird). Direktes Übertragen an ein gekoppeltes Board über ArduDeck Companion folgt.",
     "fcNotInvolved": "Flugcontroller nicht beteiligt (bodenseitiges OSD)",
     "groundBoard": "RubyFPV-Bodenboard",
     "groundOsd": "RubyFPV-Boden-OSD"

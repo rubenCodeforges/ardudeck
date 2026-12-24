@@ -1,4 +1,28 @@
 {
+  "inavSticks": {
+    "title": "INAV-Kanalreihenfolge",
+    "intro": "INAV teilt ArduDeck die Kanalbelegung über MAVLink nicht mit. Wähle sie hier; ArduDeck prüft sie am Board, bevor ein Stickwert gesendet wird.",
+    "propsOff": "Nimm die Propeller ab. Ruder können sich bei der Prüfung leicht bewegen.",
+    "choose": "Kanalbelegung auf diesem Board",
+    "other": "Andere",
+    "roll": "Roll",
+    "pitch": "Nick",
+    "throttle": "Gas",
+    "yaw": "Gier",
+    "channel": "Kanal {{n}}",
+    "check": "Am Board prüfen",
+    "checking": "Wird geprüft...",
+    "cancel": "Abbrechen",
+    "mismatch": "Das Board liest die Kanäle in anderer Reihenfolge: {{order}}",
+    "useReported": "Diese Reihenfolge verwenden",
+    "silent": "Das Board hat die Testwerte nicht zurückgemeldet. In INAV muss der Empfänger auf MAVLink stehen.",
+    "armed": "Erst disarmen. Die Reihenfolge kann nur disarmt geprüft werden.",
+    "verified": "Die Reihenfolge stimmt. Schalte die Sticks wieder ein, wenn du bereit bist.",
+    "releaseWarning": "Wenn du die Steuerung abgibst, wird nichts mehr gesendet und INAV geht in den Failsafe.",
+    "armedMismatch": "Die Kanalreihenfolge passt nicht mehr zu dem, was das Board liest. Lande und prüfe die Belegung.",
+    "done": "Fertig",
+    "offTitle": "Kanalreihenfolge nicht bestätigt"
+  },
   "title": "Eingabe",
   "vehicleOwnRadio": "Fahrzeug: eigene Fernsteuerung",
   "tabs": {
@@ -43,7 +67,7 @@
   "release": {
     "noDevice": "Kein Controller verbunden.",
     "deviceLostNamed": "{{name}} wurde getrennt, das Fahrzeug hört wieder auf seine eigene Fernsteuerung.",
-    "focusLost": "ArduDeck hat den Fokus verloren und kann den Controller nicht mehr lesen. Steuerung abgegeben.",
+    "focusLost": "Ein anderes Programm ist in den Vordergrund gekommen, daher hat ArduDeck die Steuerung abgegeben.",
     "byButton": "Mit der Controller-Taste abgegeben.",
     "trainer": "Eine Lehrer-Schüler-Sitzung hat die Steuerung übernommen.",
     "deviceLost": "{{name}} wurde getrennt."
@@ -334,5 +358,10 @@
     "twist": "Drehung"
   },
   "experimental": "Experimentell",
-  "experimentalTip": "Neu und noch nicht mit vielen Controllern getestet. Sag uns, wie es mit deinem funktioniert."
+  "experimentalTip": "Neu und noch nicht mit vielen Controllern getestet. Sag uns, wie es mit deinem funktioniert.",
+  "behind": {
+    "title": "Steuerung behalten, wenn ein anderes Programm vorne ist",
+    "hint": "Für ein eigenes Videofenster. Die Fenster von ArduDeck behalten die Steuerung immer.",
+    "warning": "Deine Sticks steuern das Fahrzeug weiter, während du ein anderes Programm benutzt. Prüfe vor dem Flug im deaktivierten Zustand, ob die Sticks noch reagieren, wenn dieses Programm vorne ist. Wird der Controller abgezogen, gibt ArduDeck die Steuerung ab."
+  }
 }

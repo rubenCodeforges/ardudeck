@@ -100,9 +100,14 @@ const DISPLAY_MODES: ReadonlySet<string> = new Set<string>([
   ...MAP_INSTRUMENTS.flatMap((i) => (i.variants ?? []).map((v) => v.id)),
 ]);
 
+/** Pixel size of an instrument the pilot dragged to a size of their own (see freeSize in the registry). */
+export interface InstrumentSize { w: number; h: number }
+
 export interface InstrumentLayoutSnapshot {
   visible: Record<string, boolean>;
   scale: Record<string, number>;
+  /** Free pixel sizes (missing = the instrument's own small/medium/large size). */
+  size?: Record<string, InstrumentSize>;
   opacity: number;
   /** Per-instrument opacity overrides (missing = follow global opacity). */
   instrumentOpacity?: Record<string, number>;
@@ -145,6 +150,19 @@ function sanitizeScale(parsed: unknown): Record<string, number> {
   if (parsed && typeof parsed === 'object') {
     for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
       if (typeof v === 'number' && Number.isFinite(v)) out[k] = clampScale(v);
+    }
+  }
+  return out;
+}
+
+function sanitizeSize(parsed: unknown): Record<string, InstrumentSize> {
+  const out: Record<string, InstrumentSize> = {};
+  if (parsed && typeof parsed === 'object') {
+    for (const [k, v] of Object.entries(parsed as Record<string, unknown>)) {
+      const r = v as { w?: unknown; h?: unknown } | null;
+      if (r && typeof r.w === 'number' && typeof r.h === 'number' && Number.isFinite(r.w) && Number.isFinite(r.h) && r.w >= 40 && r.h >= 40 && r.w <= 4000 && r.h <= 4000) {
+        out[k] = { w: Math.round(r.w), h: Math.round(r.h) };
+      }
     }
   }
   return out;
@@ -210,6 +228,7 @@ export function migrateProximityVariant(parsed: Record<string, unknown>): Record
 interface PersistedMain {
   visible: Record<string, boolean>;
   scale: Record<string, number>;
+  size: Record<string, InstrumentSize>;
   opacity: number;
   instrumentOpacity: Record<string, number>;
   displayMode: Record<string, InstrumentDisplayMode>;
@@ -219,7 +238,7 @@ interface PersistedMain {
 // Payload v4 adds { groups }; v3 { opacity, instrumentOpacity, displayMode };
 // v2 was { visible, scale }; v1 the flat visible map itself.
 function readStored(): PersistedMain {
-  const fallback: PersistedMain = { visible: {}, scale: {}, opacity: 1, instrumentOpacity: {}, displayMode: {}, groups: {} };
+  const fallback: PersistedMain = { visible: {}, scale: {}, size: {}, opacity: 1, instrumentOpacity: {}, displayMode: {}, groups: {} };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return fallback;
@@ -233,6 +252,7 @@ function readStored(): PersistedMain {
       const main: PersistedMain = {
         visible: sanitizeVisible(parsed.visible),
         scale: sanitizeScale(parsed.scale),
+        size: sanitizeSize(parsed.size),
         opacity: typeof parsed.opacity === 'number' && Number.isFinite(parsed.opacity) ? clampOpacity(parsed.opacity) : 1,
         instrumentOpacity: sanitizeInstrumentOpacity(parsed.instrumentOpacity),
         displayMode: sanitizeDisplayMode(parsed.displayMode),
@@ -262,6 +282,7 @@ export function sanitizeLayout(parsed: unknown): InstrumentLayoutSnapshot | null
   return {
     visible: sanitizeVisible(p.visible),
     scale: sanitizeScale(p.scale),
+    size: sanitizeSize(p.size),
     opacity: typeof p.opacity === 'number' && Number.isFinite(p.opacity) ? clampOpacity(p.opacity) : 1,
     instrumentOpacity: sanitizeInstrumentOpacity(p.instrumentOpacity),
     displayMode: sanitizeDisplayMode(p.displayMode),
@@ -306,6 +327,8 @@ interface MapInstrumentsStore {
   visible: Record<string, boolean>;
   /** Per-instrument zoom factor; missing entry = 1 (natural size). */
   scale: Record<string, number>;
+  /** Free pixel size per instrument that supports it; missing = its small/medium/large size. */
+  size: Record<string, InstrumentSize>;
   /** Idle opacity of all on-map instruments (hover always restores 1). */
   opacity: number;
   /** Per-instrument opacity override; missing entry = follow global. */
@@ -321,6 +344,8 @@ interface MapInstrumentsStore {
   activePreset: string | null;
   toggle: (id: string) => void;
   setScale: (id: string, v: number) => void;
+  /** Set (or with null clear) a free pixel size. persist=false is for live drag frames. */
+  setSize: (id: string, size: InstrumentSize | null, persist?: boolean) => void;
   setOpacity: (v: number) => void;
   /** null clears the override so the instrument follows the global opacity. */
   setInstrumentOpacity: (id: string, v: number | null) => void;
@@ -394,8 +419,8 @@ const initial = readStored();
 
 export const useMapInstrumentsStore = create<MapInstrumentsStore>((set, get) => {
   const persistMain = () => {
-    const { visible, scale, opacity, instrumentOpacity, displayMode, groups } = get();
-    persist({ visible, scale, opacity, instrumentOpacity, displayMode, groups });
+    const { visible, scale, size, opacity, instrumentOpacity, displayMode, groups } = get();
+    persist({ visible, scale, size, opacity, instrumentOpacity, displayMode, groups });
   };
 
   // Dissolving a pair hands the group's stored spot to the survivor so it
@@ -410,6 +435,7 @@ export const useMapInstrumentsStore = create<MapInstrumentsStore>((set, get) => 
   return {
     visible: initial.visible,
     scale: initial.scale,
+    size: initial.size,
     opacity: initial.opacity,
     instrumentOpacity: initial.instrumentOpacity,
     displayMode: initial.displayMode,
@@ -445,6 +471,14 @@ export const useMapInstrumentsStore = create<MapInstrumentsStore>((set, get) => 
       persistMain();
     },
 
+    setSize: (id, size, persistNow = true) => {
+      const next = { ...get().size };
+      if (size) next[id] = { w: Math.round(size.w), h: Math.round(size.h) };
+      else delete next[id];
+      set({ size: next });
+      if (persistNow) persistMain();
+    },
+
     setOpacity: (v) => {
       set({ opacity: clampOpacity(v) });
       persistMain();
@@ -459,7 +493,9 @@ export const useMapInstrumentsStore = create<MapInstrumentsStore>((set, get) => 
     },
 
     setDisplayMode: (id, mode) => {
-      set({ displayMode: { ...get().displayMode, [id]: mode } });
+      // Picking small/medium/large puts a dragged size back to that preset.
+      const { [id]: _custom, ...size } = get().size;
+      set({ displayMode: { ...get().displayMode, [id]: mode }, size });
       persistMain();
     },
 
@@ -577,7 +613,7 @@ export const useMapInstrumentsStore = create<MapInstrumentsStore>((set, get) => 
     },
 
     captureLayoutSnapshot: () => {
-      const { visible, scale, opacity, instrumentOpacity, displayMode, groups } = get();
+      const { visible, scale, size, opacity, instrumentOpacity, displayMode, groups } = get();
       const positions: Record<string, unknown> = {};
       for (const key of layoutPosKeys(groups)) {
         const payload = readOverlayPosPayload(key);
@@ -591,6 +627,7 @@ export const useMapInstrumentsStore = create<MapInstrumentsStore>((set, get) => 
       return {
         visible: resolvedVisible,
         scale: { ...scale },
+        size: { ...size },
         opacity,
         instrumentOpacity: { ...instrumentOpacity },
         displayMode: { ...displayMode },
@@ -656,6 +693,7 @@ export const useMapInstrumentsStore = create<MapInstrumentsStore>((set, get) => 
       set({
         visible,
         scale: { ...layout.scale },
+        size: { ...(layout.size ?? {}) },
         opacity: layout.opacity,
         instrumentOpacity: { ...(layout.instrumentOpacity ?? {}) },
         displayMode: { ...(layout.displayMode ?? {}) },

@@ -3,12 +3,13 @@
  * Native STM32 DFU flashing using @ardudeck/stm32-dfu
  */
 
+import { writeFile } from 'fs/promises';
+import { listSerialPorts } from '@ardudeck/comms';
 import * as fs from 'fs/promises';
 import * as zlib from 'zlib';
-import { BrowserWindow } from 'electron';
+import { BrowserWindow, dialog } from 'electron';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
 import type { DetectedBoard, FlashOptions, FlashProgress, FlashResult } from '../../shared/firmware-types.js';
-import { hasBootloaderImage } from '../../shared/flash-route.js';
 import {
   DfuDevice,
   parseDfuFile,
@@ -130,11 +131,6 @@ export async function flashWithDfu(
   let device: DfuDevice | null = null;
   const fullErase = !!options?.fullChipErase;
 
-  // A mass erase also removes the bootloader; only an image that brings its own may follow it.
-  if (fullErase && !hasBootloaderImage(firmwarePath)) {
-    return { success: false, error: t('main:flasher.fullEraseNeedsBootloaderImage'), duration: Date.now() - startTime };
-  }
-
   // BSOD FIX: Acquire flash lock to prevent concurrent operations
   if (!acquireFlashLock('dfu')) {
     return {
@@ -157,6 +153,14 @@ export async function flashWithDfu(
     const firmware = await loadFirmware(firmwarePath);
     sendLog(window, 'info', `Loaded firmware: ${firmware.totalSize} bytes, ${firmware.segments.length} segment(s)`);
 
+    // Mass erase removes the bootloader: only a hex that starts at flash start may follow (downloads are renamed, so check the image)
+    const startsAtFlashStart = /\.hex$/i.test(firmwarePath) && Math.min(...firmware.segments.map((s) => s.address)) === 0x08000000;
+    if (fullErase && !startsAtFlashStart) {
+      return { success: false, error: t('main:flasher.fullEraseNeedsBootloaderImage'), duration: Date.now() - startTime };
+    }
+
+    let verifiedSegments = 0;
+
     // Check for abort
     if (abortController?.signal.aborted) {
       return {
@@ -172,6 +176,41 @@ export async function flashWithDfu(
       message: t('main:flasher.findingDfu'),
     });
     sendLog(window, 'info', 'Searching for DFU device...'); // i18n-exempt
+
+    // ST's DFU ID is shared with radios: never pick one of several. Alt 0 is one entry per device
+    const stDfuCount = () => DfuDevice.findAll(0x0483).filter((d) => d.info.alternateSetting === 0).length;
+    const refuse = (key: string): FlashResult => ({ success: false, error: t(key), duration: Date.now() - startTime });
+    const portStillThere = !!board.port && (await listSerialPorts()).some((p) => p.path === board.port);
+    if (stDfuCount() > (portStillThere ? 0 : 1)) return refuse('main:flasher.otherDfuDevice');
+
+    let backupFirst = false;
+    if (fullErase && window && board.port && board.detectionMethod === 'msp') {
+      const { response } = await dialog.showMessageBox(window, {
+        type: 'warning',
+        message: t('main:flasher.eraseAsk'),
+        buttons: [t('common:cancel'), t('main:flasher.eraseBackupFirst'), t('main:flasher.eraseWithoutBackup')],
+        defaultId: 1,
+        cancelId: 0,
+      });
+      if (response === 0) return refuse('main:flasher.operationAborted');
+      backupFirst = response === 1;
+    }
+    let backupRefused = false;
+    const saveBackup = async (diff: string | null): Promise<boolean> => {
+      if (diff && window) {
+        const result = await dialog.showSaveDialog(window, {
+          title: t('main:cliHandlers.backupTitle'),
+          defaultPath: `settings-backup-${new Date().toISOString().slice(0, 10)}.txt`,
+          filters: [{ name: t('main:fileFilters.textFiles'), extensions: ['txt'] }],
+        });
+        if (!result.canceled && result.filePath) {
+          await writeFile(result.filePath, diff, 'utf-8');
+          return true;
+        }
+      }
+      backupRefused = true;
+      return false;
+    };
 
     // Find DFU device
     if (board.usbVid && board.usbPid) {
@@ -200,7 +239,8 @@ export async function flashWithDfu(
 
       const rebooted = board.detectionMethod === 'mavlink'
         ? await rebootToBootloaderMavlink(board.port)
-        : await rebootToBootloaderCli(board.port, 115200, (msg) => sendLog(window, 'info', msg));
+        : await rebootToBootloaderCli(board.port, 115200, (msg) => sendLog(window, 'info', msg), backupFirst ? saveBackup : undefined);
+      if (backupRefused) return refuse('main:flasher.backupNotSaved');
 
       if (rebooted) {
         sendLog(window, 'info', 'Reboot command sent, waiting for DFU device to appear...'); // i18n-exempt
@@ -283,6 +323,25 @@ export async function flashWithDfu(
     // Flash with progress callback
     sendLog(window, 'info', 'Starting flash operation...'); // i18n-exempt
     if (fullErase) sendLog(window, 'warn', 'Full chip erase: bootloader and parameter storage are wiped'); // i18n-exempt
+    if (stDfuCount() > 1) return refuse('main:flasher.otherDfuDevice');
+
+    const flashEnd = Math.max(0, ...(device.memoryLayout?.segments ?? []).map((s) => s.address + s.pageCount * s.pageSize));
+    const imageEnd = Math.max(...firmware.segments.filter((s) => s.address < 0x10000000).map((s) => s.address + s.data.length));
+    if (flashEnd > 0x08000000 && imageEnd > flashEnd) return refuse('main:flasher.imageTooBig');
+
+    // Found already in DFU: nothing has said what this device is
+    if (!board.port && window) {
+      const { response } = await dialog.showMessageBox(window, {
+        type: 'warning',
+        message: t('main:flasher.dfuRadioWarning'),
+        detail: fullErase ? t('main:flasher.dfuEraseNoBackup') : undefined,
+        buttons: [t('common:cancel'), t('main:flasher.dfuContinue')],
+        defaultId: 0,
+        cancelId: 0,
+      });
+      if (response !== 1) return refuse('main:flasher.operationAborted');
+    }
+
     await device.flash(firmware, {
       verify: true,
       forceFullErase: fullErase,
@@ -297,6 +356,7 @@ export async function flashWithDfu(
             overallProgress = 35 + (progress.percent * 0.45);
             break;
           case 'verify':
+            if (progress.current === progress.total) verifiedSegments++;
             overallProgress = 80 + (progress.percent * 0.15);
             break;
           case 'manifest':
@@ -329,7 +389,8 @@ export async function flashWithDfu(
       success: true,
       message: t('main:flasher.flashedSuccessfully'),
       duration,
-      verified: true,
+      // One full read-back per segment, or the image was only written
+      verified: verifiedSegments === firmware.segments.length,
     };
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);

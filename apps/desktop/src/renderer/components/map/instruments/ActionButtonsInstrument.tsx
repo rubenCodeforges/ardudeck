@@ -12,6 +12,7 @@ import { useConnectionStore } from '../../../stores/connection-store';
 import { useParameterStore } from '../../../stores/parameter-store';
 import { useTelemetryStore } from '../../../stores/telemetry-store';
 import { GAUGE_COLORS } from './RoundGauge';
+import { MspNoCommands, useIsMspLink } from './MspNoCommands';
 import { useInDock } from './dock-context';
 import { useLinkUp } from './useLinkUp';
 import { STRIP_HEIGHT } from './stripMetrics';
@@ -759,6 +760,7 @@ export function ActionButtonsInstrument({ id = BASE_ID, variant = 'card' }: { id
   }, [tourPromptsOn]);
   const { t } = useTranslation();
   const inDock = useInDock();
+  const mspLink = useIsMspLink();
   const buttons = useActionButtonsStore((s) => s.byId[id] ?? NO_BUTTONS);
   const run = useActionRunner();
   const chrome = inDock ? {} : { background: GAUGE_COLORS.face, border: `1.5px solid ${GAUGE_COLORS.bezelEdge}` };
@@ -774,6 +776,8 @@ export function ActionButtonsInstrument({ id = BASE_ID, variant = 'card' }: { id
       {t(short ? 'map:actionButtons.emptyShort' : 'map:actionButtons.empty')}
     </span>
   );
+
+  if (mspLink) return <MspNoCommands bare={inDock} />;
 
   if (variant === 'strip') {
     return (

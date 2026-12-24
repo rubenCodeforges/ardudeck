@@ -22,6 +22,7 @@ import { useMessagesStore } from '../../stores/messages-store';
 import { currentPrearmFailures } from './prearm-status';
 import { hasNewVehicleWizard, openNewVehicleWizard, type WizardEntry } from './new-vehicle-wizard-entry';
 import { GpsCompassCard, RangefinderCard, TelemetryRadioCard } from './quick-setup-hardware-cards';
+import { useRangefinderHeight } from '../../hooks/useRangefinderHeight';
 import { HardwareSetupWizard } from './hardware-setup/HardwareSetupWizard';
 import { VibrationFilterCard } from './VibrationFilterCard';
 import { Card, Chips, EnumChips, Toggle, TONE_DOT, TONE_TEXT, useParam, type Tone } from './quick-setup-ui';
@@ -82,7 +83,7 @@ function TerrainCard({ plane, onGoTo }: { plane: boolean; onGoTo: (tab: string) 
   const setServe = useSettingsStore((s) => s.setServeTerrain);
   const uplink = useTerrainStatusStore((s) => s.uplink[sysid]);
   const report = useTerrainStatusStore((s) => s.bySysid[sysid]);
-  const range = useTelemetryStore((s) => s.rangefinder);
+  const range = useRangefinderHeight();
   const locus = useTileSourceStore((s) => s.entries.find((e) => e.slug === LOCUS_SLUG && e.kind === 'dem'));
   if (!p.has('TERRAIN_ENABLE')) return null;
 
@@ -350,7 +351,7 @@ function DepthSounderCard() {
   const k = 'mavlink-config:quickSetup.depth';
   const parameters = useParameterStore((s) => s.parameters);
   const connected = useConnectionStore((s) => s.connectionState.isConnected);
-  const range = useTelemetryStore((s) => s.rangefinder);
+  const range = useRangefinderHeight();
   const state = useMemo(() => {
     const values: Record<string, number | undefined> = {};
     for (const name of SONAR_PARAMS) values[name] = parameters.get(name)?.value;

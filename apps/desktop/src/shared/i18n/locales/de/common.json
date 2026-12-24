@@ -248,5 +248,12 @@
   "wind": "Wind",
   "windFrom": "Wind aus",
   "writing": "Wird geschrieben...",
-  "yaw": "Gieren"
+  "yaw": "Gieren",
+  "flashGuard": {
+    "title": "Ein Board wird gerade geflasht",
+    "text": "Wenn Sie jetzt gehen, kann das Flashen abbrechen und das Board ohne funktionierende Firmware zurückbleiben. Diese Meldung schließt sich, wenn das Flashen fertig ist.",
+    "quiet": "Seit zwei Minuten kam keine Meldung, das Flashen hängt vielleicht.",
+    "leave": "Trotzdem verlassen",
+    "stay": "Weiter flashen"
+  }
 }

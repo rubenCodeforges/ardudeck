@@ -358,6 +358,7 @@
     "buttonTitle": "規劃測繪:區域(多邊形網格)或廊道(中心線條帶)",
     "corridorSurvey": "廊道測繪",
     "corridorSurveyDesc": "畫一條中心線(道路、鐵路、電力線),條帶平行延伸",
+    "fromWaypointsDesc": "依序使用任務航點作為邊界（至少 3 個）",
     "newBadge": "新",
     "panoramaCapture": "全景拍攝",
     "panoramaCaptureDesc": "畫出拍攝對象(海岸線、懸崖、臨街面);飛行路徑、相機偏航與觸發都會為你計算",

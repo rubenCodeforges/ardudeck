@@ -5,7 +5,10 @@ import { createSocket } from 'dgram';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { DisplayHello, DisplayConfig, DisplayTarget, DisplayWifiNetwork } from '../../shared/instrument-display-types.js';
+import { COCKPIT_WAYPOINTS, type CockpitHello, type CockpitWaypoint } from '../../shared/cockpit-types.js';
 import { displayAssetRoots } from './housings.js';
+import { closePort, releasePort, startBoard, trackPort } from '../firmware/board-port.js';
+import { firmwareOf, type BoardFirmware } from '../../shared/board-firmware.js';
 import { FeedFilter } from './feed-filter.js';
 
 const SERIAL_BAUD = 115200;
@@ -32,29 +35,48 @@ function parseReply(line: string): Reply | null {
   if (body.startsWith('ERR')) return { ok: false, hello: null, error: body.slice(3).trim() };
   if (body.startsWith('{')) {
     try {
-      const parsed = JSON.parse(body) as DisplayHello & { networks?: DisplayWifiNetwork[]; wifiTest?: { ip: string; rssi: number } };
+      // Control bytes are invalid in JSON; a crash record from uninitialised memory can carry them.
+      const parsed = JSON.parse(body.replace(/[\x00-\x1f]/g, '')) as DisplayHello & { networks?: DisplayWifiNetwork[]; wifiTest?: { ip: string; rssi: number } };
       if (Array.isArray(parsed.networks)) return { ok: true, hello: null, networks: parsed.networks };
       if (parsed.wifiTest) return { ok: true, hello: null, wifiTest: parsed.wifiTest };
-      if (parsed.fw === 'ardudeck-display') return { ok: true, hello: parsed };
+      if ((parsed.fw as string) === 'ardudeck-cockpit') return { ok: false, hello: null, error: 'cockpit', cockpit: parsed as unknown as CockpitHello };
+      if (parsed.fw === 'ardudeck-display') return { ok: true, hello: { ...parsed, mac: parsed.mac?.toLowerCase() } };
     } catch { /* partial line, keep reading */ }
   }
   return null;
 }
 
-type Reply = { ok: boolean; hello: DisplayHello | null; error?: string; networks?: DisplayWifiNetwork[]; wifiTest?: { ip: string; rssi: number } };
+/** Other firmware than a display or cockpit, which will not answer as one. */
+function otherFirmware(line: string): Reply | null {
+  const other = firmwareOf(line);
+  return other && other.fw !== 'display' && other.fw !== 'cockpit' ? { ok: false, hello: null, error: other.fw, other } : null;
+}
+
+type Reply = { ok: boolean; hello: DisplayHello | null; /** The board runs the cockpit firmware instead. */ cockpit?: CockpitHello; other?: BoardFirmware; error?: string; networks?: DisplayWifiNetwork[]; wifiTest?: { ip: string; rssi: number } };
 
 /** Ports the desktop streams vehicle MAVLink into, for displays on the USB input. */
 const feeds = new Map<string, SerialPort>();
 
-const CLOSE_TIMEOUT_MS = 3000;
+/** Feeds being opened; everyone who asks meanwhile gets the same answer. */
+const opening = new Map<string, Promise<boolean>>();
 
-/** Resolves once the port is closed. A driver that never calls back must not hold up a flash: its port check reports a port that is still open. */
-export function closePort(port: SerialPort): Promise<void> {
-  if (!port.isOpen) return Promise.resolve();
-  return new Promise((resolve) => {
-    const timer = setTimeout(resolve, CLOSE_TIMEOUT_MS);
-    const done = () => { clearTimeout(timer); resolve(); };
-    try { port.close(done); } catch { done(); }
+const PAGE_LINE = /^#AD PAGE ([a-z0-9-]+)\s*$/;
+let onPage: ((port: string, page: string | null) => void) | null = null;
+
+/** Boards on a running feed say by themselves which page came on screen. */
+export function setPageListener(listener: typeof onPage): void {
+  onPage = listener;
+}
+
+function watchPages(portPath: string, port: SerialPort): void {
+  let rest = '';
+  port.on('data', (chunk: Buffer) => {
+    const lines = (rest + chunk.toString('latin1')).split('\n');
+    rest = lines.pop()!.slice(-256);
+    for (const line of lines) {
+      const id = PAGE_LINE.exec(line.trim())?.[1];
+      if (id) onPage?.(portPath, id === 'none' ? null : id);
+    }
   });
 }
 
@@ -66,6 +88,10 @@ export function hasUsbFeed(portPath: string): boolean {
   return paused.has(portPath) || feeds.get(portPath)?.isOpen === true;
 }
 
+export function isUsbFeedPaused(portPath: string): boolean {
+  return paused.has(portPath);
+}
+
 export function usbFeedPorts(): string[] {
   return [...new Set([...feeds.keys(), ...paused.keys()])];
 }
@@ -73,9 +99,11 @@ export function usbFeedPorts(): string[] {
 /** Frees the port for `work`, then puts the feed back if it was on or was asked for meanwhile. */
 export async function withFeedPaused<T>(portPath: string, work: () => Promise<T>): Promise<{ result: T; feedResumed: boolean }> {
   if (paused.has(portPath)) throw new Error(`${portPath} is being flashed`);
-  const wasOn = feeds.get(portPath)?.isOpen === true;
-  await setUsbFeed(portPath, false);
+  const wasOn = feeds.get(portPath)?.isOpen === true || opening.has(portPath);
+  // From here on nothing new opens the port; then everything that has it open is closed.
   paused.set(portPath, wasOn);
+  feeds.delete(portPath);
+  await releasePort(portPath);
   let wanted = wasOn;
   let result: T;
   try {
@@ -88,33 +116,49 @@ export async function withFeedPaused<T>(portPath: string, work: () => Promise<T>
   return { result, feedResumed: wanted };
 }
 
-export function setUsbFeed(portPath: string, on: boolean): Promise<boolean> {
+export async function setUsbFeed(portPath: string, on: boolean): Promise<boolean> {
   if (paused.has(portPath)) {
     paused.set(portPath, on);
-    return Promise.resolve(true);
+    return true;
   }
-  const open = feeds.get(portPath);
   if (!on) {
-    if (open) {
-      feeds.delete(portPath);
-      // The next user of the port can only open it once this has closed.
-      return closePort(open).then(() => true);
-    }
-    return Promise.resolve(true);
+    await opening.get(portPath);
+    const open = feeds.get(portPath);
+    feeds.delete(portPath);
+    // The next user of the port can only open it once this has closed.
+    if (open) await closePort(open);
+    return true;
   }
-  if (open) return Promise.resolve(true);
+  if (feeds.get(portPath)) return true;
+  const started = opening.get(portPath) ?? openFeed(portPath).finally(() => opening.delete(portPath));
+  opening.set(portPath, started);
+  return started;
+}
+
+function openFeed(portPath: string): Promise<boolean> {
   return new Promise((resolve) => {
-    const port = new SerialPort({ path: portPath, baudRate: SERIAL_BAUD, autoOpen: false });
-    port.on('close', () => { if (feeds.get(portPath) === port) feeds.delete(portPath); });
-    port.on('error', () => { if (feeds.get(portPath) === port) feeds.delete(portPath); });
-    port.open((err) => {
+    const port = trackPort(new SerialPort({ path: portPath, baudRate: SERIAL_BAUD, autoOpen: false, hupcl: false }));
+    closesOnError(port);
+    port.open(async (err) => {
       if (err) { resolve(false); return; }
-      port.set({ dtr: false, rts: false }, () => undefined);
-      feeds.set(portPath, port);
-      // Opening resets most DevKits: answer once the firmware is up, so the next command lands.
+      if (!paused.has(portPath)) await startBoard(port);
+      if (paused.has(portPath) || !port.isOpen) { void closePort(port).then(() => resolve(false)); return; }
+      becomeFeed(port);
+      // Answer once the firmware is up, so the next command lands.
       setTimeout(() => resolve(true), BOOT_WAIT_MS);
     });
   });
+}
+
+const dropFeed = (port: SerialPort) => { if (feeds.get(port.path) === port) feeds.delete(port.path); };
+function closesOnError(port: SerialPort): void {
+  port.on('close', () => dropFeed(port));
+  // A failed write leaves the port open: without closing it, nobody could open it again until ArduDeck restarts.
+  port.on('error', () => { dropFeed(port); void closePort(port); });
+}
+function becomeFeed(port: SerialPort): void {
+  feeds.set(port.path, port);
+  watchPages(port.path, port);
 }
 
 /** More than this waiting means the board is behind: newer values follow anyway, and a command must not queue behind old ones. */
@@ -136,6 +180,35 @@ export function forwardToUsbFeeds(data: Uint8Array): void {
 /** Called with one complete packet from another link, which must not land inside a half-received chunk. */
 export function forwardPacketToUsbFeeds(packet: Uint8Array): void {
   if (feeds.size > 0) sendToFeeds(new FeedFilter().take(packet));
+}
+
+const ROI_REPEAT_MS = 2000;
+let roi: { lat: number; lon: number } | null = null;
+let roiTimer: ReturnType<typeof setInterval> | undefined;
+/** Boards that do not know the line would answer it with an error, which a waiting command could take for its own. */
+function sendRoi(): void {
+  const line = `\n${PREFIX}ROI ${JSON.stringify(roi)}\n`;
+  for (const [path, port] of feeds) if (cockpitAnswers.get(path)?.bearings && port.isOpen && port.writableLength < FEED_QUEUE_BYTES) port.write(line);
+}
+/** What the camera was told to look at, for cockpit boards. They forget it when it stops coming, so a set one is repeated. */
+export function setFeedRoi(next: { lat: number; lon: number } | null): void {
+  roi = next && Number.isFinite(next.lat) && Number.isFinite(next.lon) ? { lat: next.lat, lon: next.lon } : null;
+  clearInterval(roiTimer); roiTimer = roi ? setInterval(sendRoi, ROI_REPEAT_MS) : undefined;
+  sendRoi();
+}
+
+const MISSION_REPEAT_MS = 5000;
+let missionLine = '';
+let missionTimer: ReturnType<typeof setInterval> | undefined;
+function sendMission(): void {
+  for (const [path, port] of feeds) if (cockpitAnswers.get(path)?.mission && port.isOpen && port.writableLength < FEED_QUEUE_BYTES) port.write(missionLine);
+}
+/** The vehicle's waypoints, for cockpit boards: the feed only goes one way, so they cannot ask. Repeated, as a board may restart. */
+export function setFeedMission(points: CockpitWaypoint[]): void {
+  const good = Array.isArray(points) ? points.filter((p) => Array.isArray(p) && p.length === 3 && p.every(Number.isInteger)).slice(0, COCKPIT_WAYPOINTS) : [];
+  missionLine = `\n${PREFIX}MISSION ${JSON.stringify(good)}\n`;
+  clearInterval(missionTimer); missionTimer = setInterval(sendMission, MISSION_REPEAT_MS);
+  sendMission();
 }
 
 function feedCommand(port: SerialPort, line: string, expectHello: boolean, waitMs = REPLY_TIMEOUT_MS): Promise<Reply> {
@@ -166,12 +239,12 @@ function feedCommand(port: SerialPort, line: string, expectHello: boolean, waitM
 }
 
 /** One command over USB serial. Opening the port resets most DevKits, so wait for the boot first. */
-function serialCommand(portPath: string, line: string, expectHello: boolean, waitMs = REPLY_TIMEOUT_MS): Promise<Reply> {
+function serialCommand(portPath: string, line: string, expectHello: boolean, waitMs = REPLY_TIMEOUT_MS, keepOpen = false, restart = false): Promise<Reply> {
   if (paused.has(portPath)) return Promise.resolve({ ok: false, hello: null, error: 'busy' });
   const feed = feeds.get(portPath);
   if (feed?.isOpen) return feedCommand(feed, line, expectHello, waitMs);
   return new Promise((resolve) => {
-    const port = new SerialPort({ path: portPath, baudRate: SERIAL_BAUD, autoOpen: false });
+    const port = trackPort(new SerialPort({ path: portPath, baudRate: SERIAL_BAUD, autoOpen: false }));
     let buffer = '';
     let done = false;
     let sendTimer: ReturnType<typeof setTimeout> | undefined;
@@ -182,16 +255,24 @@ function serialCommand(portPath: string, line: string, expectHello: boolean, wai
       done = true;
       if (sendTimer) clearTimeout(sendTimer);
       if (timeout) clearTimeout(timeout);
+      // One of our boards keeps its port: closing and opening it again would restart it.
+      if (keepOpen && (result.hello || result.cockpit) && port.isOpen && !paused.has(portPath) && !feeds.has(portPath)) {
+        port.off('data', onData);
+        closesOnError(port);
+        becomeFeed(port);
+        resolve(result);
+        return;
+      }
       // Answer only once the port is free: the caller may open the telemetry feed on it next.
-      if (port.isOpen) port.close(() => resolve(result));
-      else resolve(result);
+      void closePort(port).then(() => resolve(result));
     };
 
-    port.on('data', (chunk: Buffer) => {
+    const onData = (chunk: Buffer) => {
       buffer += chunk.toString('latin1');
       let nl = buffer.indexOf('\n');
       while (nl >= 0) {
-        const reply = parseReply(buffer.slice(0, nl));
+        const text = buffer.slice(0, nl);
+        const reply = parseReply(text) ?? (expectHello ? otherFirmware(text) : null);
         buffer = buffer.slice(nl + 1);
         if (reply && (!expectHello || reply.hello || reply.networks || reply.wifiTest || !reply.ok)) {
           finish(reply);
@@ -200,17 +281,18 @@ function serialCommand(portPath: string, line: string, expectHello: boolean, wai
         nl = buffer.indexOf('\n');
       }
       if (buffer.length > 8192) buffer = buffer.slice(-2048);
-    });
+    };
+    port.on('data', onData);
     port.on('error', (err) => finish({ ok: false, hello: null, error: err.message }));
+    port.on('close', () => finish({ ok: false, hello: null, error: 'closed' }));
 
     port.open((err) => {
       if (err) {
         finish({ ok: false, hello: null, error: err.message });
         return;
       }
-      // Release the auto-reset lines so the board boots and stays up.
-      port.set({ dtr: false, rts: false }, () => undefined);
-      const send = () => port.write(line + '\n');
+      void startBoard(port, restart);
+      const send = () => port.write('\n' + line + '\n');
       sendTimer = setTimeout(() => {
         send();
         // A second try covers a slow boot that missed the first line.
@@ -235,32 +317,28 @@ const SHOT_HEADER = /#AD SHOT (\d+)\r?\n/;
 const captures = new Map<string, Promise<unknown>>();
 
 /** Sends one "#AD" line and returns what the board wrote back. `collectMs` keeps reading that long, for replies of many lines. */
-export function serialCapture(portPath: string, line: string | null, opts: { waitMs?: number; collectMs?: number; reset?: boolean; duringFlash?: boolean } = {}): Promise<SerialCapture> {
+export function serialCapture(portPath: string, line: string | null, opts: { waitMs?: number; collectMs?: number; duringFlash?: boolean } = {}): Promise<SerialCapture> {
   const before = captures.get(portPath) ?? Promise.resolve();
   const run = before.then(() => captureNow(portPath, line, opts));
   captures.set(portPath, run.catch(() => undefined));
   return run;
 }
 
-async function captureNow(portPath: string, line: string | null, opts: { waitMs?: number; collectMs?: number; reset?: boolean; duringFlash?: boolean }): Promise<SerialCapture> {
+async function captureNow(portPath: string, line: string | null, opts: { waitMs?: number; collectMs?: number; duringFlash?: boolean }): Promise<SerialCapture> {
   if (paused.has(portPath) && !opts.duringFlash) return { text: '', viaFeed: false, error: 'the board is being flashed' };
   const feed = feeds.get(portPath);
   if (feed?.isOpen) return { ...await readReply(feed, line, opts, 0), viaFeed: true };
 
-  const port = new SerialPort({ path: portPath, baudRate: SERIAL_BAUD, autoOpen: false });
+  const port = trackPort(new SerialPort({ path: portPath, baudRate: SERIAL_BAUD, autoOpen: false }));
   port.on('error', () => undefined);
   const openError = await new Promise<Error | null>((resolve) => port.open((err) => resolve(err)));
   if (openError) return { text: '', viaFeed: false, error: openError.message };
   try {
     const reading = readReply(port, line, opts, BOOT_WAIT_MS);
-    if (opts.reset) {
-      await new Promise<void>((resolve) => port.set({ dtr: false, rts: true }, () => resolve()));
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    port.set({ dtr: false, rts: false }, () => undefined);
+    await startBoard(port);
     return { ...await reading, viaFeed: false };
   } finally {
-    if (port.isOpen) await new Promise<void>((resolve) => port.close(() => resolve()));
+    await closePort(port);
   }
 }
 
@@ -290,7 +368,7 @@ function readReply(port: SerialPort, line: string | null, opts: { waitMs?: numbe
       if (sentAt < 0 || opts.collectMs) return;
       const reply = bytes.toString('latin1', sentAt);
       const header = SHOT_HEADER.exec(reply);
-      if (header ? bytes.length - sentAt < header.index + header[0].length + Number(header[1]) : !/#AD [^\n]*\n/.test(reply)) return;
+      if (header ? bytes.length - sentAt < header.index + header[0].length + Number(header[1]) : !/#AD (?!PAGE )[^\n]*\n/.test(reply)) return;
       if (quiet) clearTimeout(quiet);
       quiet = setTimeout(() => finish(), header ? 0 : QUIET_MS);
     };
@@ -336,16 +414,51 @@ function udpCommand(host: string, line: string, expectHello: boolean): Promise<R
   });
 }
 
-function command(target: DisplayTarget, line: string, expectHello: boolean, waitMs?: number) {
-  if (target.port) return serialCommand(target.port, line, expectHello, waitMs);
+function command(target: DisplayTarget, line: string, expectHello: boolean, waitMs?: number, keepOpen = false): Promise<Reply> {
+  if (target.port) return serialCommand(target.port, line, expectHello, waitMs, keepOpen);
   if (target.ip) return udpCommand(target.ip, line, expectHello);
   return Promise.resolve({ ok: false, hello: null, error: 'no target' });
 }
 
+/** What a cockpit board answered when it was asked as an instrument display, so it is not asked twice. */
+export const cockpitAnswers = new Map<string, CockpitHello>();
+/** Other firmware heard while asked as a display. */
+export const otherAnswers = new Map<string, BoardFirmware>();
+
+const HELLO_TRIES = 5;
+const HELLO_AGAIN_MS = 700;
+const RESTART_AGAIN_MS = 60_000;
+const restartedAt = new Map<string, number>();
+/**
+ * A board that was just plugged in may refuse its port or lose it once more while it starts, and one on its own USB can be
+ * left waiting for a flash tool. So it counts as silent only after a second full wait, from a clean start.
+ */
+async function askAgain(port: string, first: Reply): Promise<Reply> {
+  let reply = first;
+  let waits = 0;
+  for (let i = 1; i < HELLO_TRIES; i++) {
+    if (reply.hello || reply.cockpit || reply.other || paused.has(port)) break;
+    if (reply.error === 'timeout' && ++waits === 2) break;
+    if (feeds.has(port)) await setUsbFeed(port, false);
+    await new Promise((r) => setTimeout(r, HELLO_AGAIN_MS));
+    // A restart can make the port come back as if it was just plugged in, so not every time.
+    const restart = waits > 0 && Date.now() - (restartedAt.get(port) ?? -Infinity) > RESTART_AGAIN_MS;
+    if (restart) restartedAt.set(port, Date.now());
+    reply = await serialCommand(port, PREFIX + 'HELLO', true, undefined, true, restart);
+  }
+  return reply;
+}
+
+export const NO_OPEN_FEED = 'no open feed'; // i18n-exempt: internal
 export async function displayHello(target: DisplayTarget): Promise<DisplayHello | null> {
   // Opening the port resets most boards, so a background check only uses a feed that is running. A flash or Doom may have the port.
-  if (target.port && target.openOnly && (paused.has(target.port) || !feeds.get(target.port)?.isOpen)) throw new Error('no open feed'); // i18n-exempt: internal
-  const reply = await command(target, PREFIX + 'HELLO', true);
+  if (target.port && target.openOnly && (paused.has(target.port) || !feeds.get(target.port)?.isOpen)) throw new Error(NO_OPEN_FEED);
+  const first = await command(target, PREFIX + 'HELLO', true, undefined, true);
+  const reply = target.port && !target.openOnly ? await askAgain(target.port, first) : first;
+  if (target.port && reply.other) otherAnswers.set(target.port, reply.other);
+  else if (target.port) otherAnswers.delete(target.port);
+  if (target.port && reply.cockpit) cockpitAnswers.set(target.port, reply.cockpit);
+  else if (target.port) cockpitAnswers.delete(target.port);
   return reply.hello;
 }
 

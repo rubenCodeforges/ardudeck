@@ -11,6 +11,8 @@ import type { MSPModeRange } from '@ardudeck/msp-ts';
 import { PRESETS, type ModePreset } from '../components/modes/presets/mode-presets';
 import { useSettingsStore } from './settings-store';
 import { preferredRcChannels } from './pseudo-tx-store';
+import { useConnectionStore } from './connection-store';
+import { modeSlotCount } from '../components/modes/mode-slots';
 
 // Wizard steps
 export type WizardStep =
@@ -403,9 +405,9 @@ export const useModesWizardStore = create<ModesWizardState>((set, get) => ({
 
     try {
 
-      // First, clear existing modes by setting empty ranges
-      // We need to clear up to 20 mode slots
-      for (let i = 0; i < 20; i++) {
+      // First, clear every mode slot by setting empty ranges
+      const slots = modeSlotCount(useConnectionStore.getState().connectionState.fcVariant);
+      for (let i = 0; i < slots; i++) {
         const success = await window.electronAPI?.mspSetModeRange(i, {
           boxId: 0,
           auxChannel: 0,

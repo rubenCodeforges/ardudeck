@@ -3,7 +3,11 @@
  * Exposes safe APIs to the renderer process
  */
 
-import type { DisplayTarget, DisplayConfig, DisplayHello, DisplayHousing, DisplayWifiNetwork } from '../shared/instrument-display-types.js';
+import type { SettingSet } from '../shared/msp-setting-set-types.js';
+import type { MotorTestResult } from '../shared/msp-motor-test-types.js';
+import type { DisplayTarget, DisplayConfig, DisplayHello, HousingCatalog, DisplayPageReport, DisplayWifiNetwork } from '../shared/instrument-display-types.js';
+import type { BoardFirmware } from '../shared/board-firmware.js';
+import type { CockpitAsk, CockpitConfig, CockpitHello } from '../shared/cockpit-types.js';
 import type { DoomFrame, DoomGameData, DoomPrepareProgress, DoomPrepareResult } from '../shared/doom-types.js';
 import type { FleetParamReadResult, FleetParamWrite, FleetParamWriteResult, FleetParamProgress } from '../shared/fleet-param-types.js';
 import type { OsIntegrationInfo, OsLinksState, OsDiscoveredVehicle } from '../shared/ardudeck-os-types.js';
@@ -12,6 +16,8 @@ import type { GpsDiagEvent } from '../shared/gps-diagnostics-types.js';
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { UserModel, UserModelsApi } from '../shared/scene-models/user-models.js';
 import { IPC_CHANNELS, type ConnectOptions, type ConnectionState, type ConsoleLogEntry, type SavedLayout, type SettingsStoreSchema, type MSPConnectOptions, type MSPConnectionState, type MSPTelemetryData, type SitlConfig, type SitlStatus, type SitlExitData, type VirtualRCState, type ArduPilotSitlConfig, type ArduPilotSitlStatus, type ArduPilotSitlExitData, type ArduPilotSitlStartedData, type ArduPilotFlightGearConfig, type ArduPilotSitlDownloadProgress, type ArduPilotSitlBinaryInfo, type ArduPilotFrameCatalog, type ArduPilotVehicleType, type ArduPilotSitlBuild, type ArduPilotReleaseTrack, type Px4SitlConfig, type Px4SitlStatus, type Px4SitlExitData, type Px4SitlStartedData, type Px4SitlDownloadProgress, type Px4SitlBinaryInfo, type Px4ReleaseTrack, type SwarmSitlConfig, type SwarmSitlStatus, type SwarmInstanceStatus, type SwarmSitlLogLine, type AppUpdateInfo, type SigningStatus, type TelemetrySpeed, type LegacyStreamConsentRequest, type StatusMessage, type TileCacheStats, type TileCacheDownloadProgress, type TileCacheSettings, type TileCacheDownloadRegion, type CompanionConnectOptions, type CompanionConnectionIpcState, type CompanionDiscoveryResult, type MeshScanOptions, type MeshSettings, type RemoteDeckStatus, type RemoteDeckLayout, type PhonePairStatus, type LinkStation, type LinkStationTarget, type LinkClientStatus, type LinkBondStatus, type LinkBondNotice, type CameraFeedbackIpc, type ViewSettingsMirrorSnapshot, type MeshNodeFound, type MeshTopology, type TransportInfoIpc, type VehicleInfoIpc, type SetActiveSelectionPayload, type VehicleCommand, type MissionVehicleProgress, type OrchestrationIntentIpc, type OrchestrationStatusIpc, type OrchestratorSource, type OrchestratorStatus, type CameraSourceConfig, type CameraStartResult, type CameraMediaActionResult, type CameraMediaItem, type MediaEngineStatus, type GimbalCommand, type CameraCommand, type VideoStreamInfoIpc, type GimbalAttitudeIpc, type GimbalInfoIpc, type FrameBlueprintResult, type FrameBlueprintRequest } from '../shared/ipc-channels.js';
+import type { StickChannelMap } from '../shared/rc-map.js';
+import type { InavStickCheck, InavStickEvent } from '../shared/inav-stick-order.js';
 import type { SigningAuditSnapshot } from '../shared/signing-audit-types.js';
 import type { LanguageState } from './i18n-main.js';
 import type { DroneCanParam, DroneCanParamValue, DroneCanResult, DroneCanState } from '../shared/dronecan-types.js';
@@ -50,7 +56,7 @@ import type { VaultMission, VaultSurveyArea } from '../shared/ipc-channels.js';
 import { AI_TOOL_CHANNELS, type AiToolCallResult, type AiMcpStatus, type AiClaudeDesktopResult } from '../shared/ai-tools/channels.js';
 import type { ReplayControl, ReplayStatusIpc } from '../shared/ipc-channels.js';
 import type { VehicleProfile } from '../shared/vehicle-profile.js';
-import type { DroneBridgeInfo, DroneBridgeStats, DroneBridgeSettings, DroneBridgeClients, DroneBridgeDetected } from '../shared/dronebridge-types.js';
+import type { DroneBridgeInfo, DroneBridgeStats, DroneBridgeSettings, DroneBridgeClients, DroneBridgeDetected, DroneBridgeProblem } from '../shared/dronebridge-types.js';
 import type { RainViewerMeta, AirspaceData, AirportData, GeocodeResult } from '../shared/overlay-types.js';
 import type {
   TrainerBakeDone,
@@ -59,7 +65,7 @@ import type {
   TrainerLocusSurvey,
   TrainerCatalogue,
   TrainerLaunchInput,
-  TrainerLive,
+  TrainerLinkState, TrainerLive,
   TrainerStatus,
 } from '../shared/trainer-types.js';
 import type { UdpVehicleSighting } from '../shared/udp-vehicle-types.js';
@@ -439,6 +445,22 @@ const api = {
   // Full-channel joystick override: pwm per channel, 65535 = leave channel alone.
   rcOverrideSetChannels: (channels: number[]): Promise<{ success: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.RC_OVERRIDE_SET_CHANNELS, channels),
+  inavStickCheck: (map: StickChannelMap): Promise<InavStickCheck> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INAV_STICK_CHECK, map),
+  onInavStickEvent: (callback: (event: InavStickEvent) => void): (() => void) => {
+    const handler = (_: unknown, event: InavStickEvent) => callback(event);
+    ipcRenderer.on(IPC_CHANNELS.INAV_STICK_EVENT, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.INAV_STICK_EVENT, handler);
+  },
+  joystickKeepAwake: (on: boolean): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.JOYSTICK_KEEP_AWAKE, on),
+  /** Whether any ArduDeck window is in front: now, and on every change. */
+  onAppInFront: (callback: (inFront: boolean) => void): (() => void) => {
+    const handler = (_: unknown, inFront: boolean) => callback(inFront);
+    ipcRenderer.on(IPC_CHANNELS.APP_IN_FRONT, handler);
+    void ipcRenderer.invoke(IPC_CHANNELS.APP_IN_FRONT_GET).then(callback).catch(() => {});
+    return () => { ipcRenderer.removeListener(IPC_CHANNELS.APP_IN_FRONT, handler); };
+  },
   trainerSessionActive: (): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.TRAINER_SESSION_ACTIVE),
   onTrainerSession: (callback: (active: boolean) => void): (() => void) => {
@@ -1451,8 +1473,8 @@ const api = {
   edgetxInstall: (volumePath: string, packageId: string, variantId: string): Promise<{ success: boolean; record?: import('../shared/edgetx-types.js').InstalledPackageRecord; screens?: import('../shared/edgetx-types.js').TelemetryScreenSummary; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.EDGETX_INSTALL, volumePath, packageId, variantId),
 
-  edgetxRemove: (volumePath: string, packageId: string): Promise<{ success: boolean; error?: string }> =>
-    ipcRenderer.invoke(IPC_CHANNELS.EDGETX_REMOVE, volumePath, packageId),
+  edgetxRemove: (volumePath: string, packageId: string, dropSettings?: boolean): Promise<{ success: boolean; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.EDGETX_REMOVE, volumePath, packageId, dropSettings),
 
   edgetxHudConfigGet: (volumePath: string, modelName?: string): Promise<Record<string, string> | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.EDGETX_HUD_CONFIG_GET, volumePath, modelName),
@@ -1480,6 +1502,43 @@ const api = {
 
   edgetxModelsList: (volumePath: string): Promise<{ file: string; name: string; current: boolean; hasLayout: boolean }[]> =>
     ipcRenderer.invoke(IPC_CHANNELS.EDGETX_MODELS_LIST, volumePath),
+
+  edgetxFwCheck: (firmwareVersion: string | null): Promise<import('../shared/elrs-types.js').EdgeTxResult<import('../shared/elrs-types.js').EdgeTxFirmwareInfo>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.EDGETX_FW_CHECK, firmwareVersion),
+  /** Saves the models on this computer, downloads and checks the firmware. */
+  edgetxFwPrepare: (volumePath: string): Promise<import('../shared/elrs-types.js').EdgeTxResult<import('../shared/elrs-types.js').EdgeTxPrepared>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.EDGETX_FW_PREPARE, volumePath),
+  /** Waits for the radio's update drive and copies the firmware onto it. */
+  edgetxFwWrite: (): Promise<import('../shared/elrs-types.js').EdgeTxResult<null>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.EDGETX_FW_WRITE),
+  edgetxFwSdCard: (volumePath: string): Promise<import('../shared/elrs-types.js').EdgeTxResult<{ version: string }>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.EDGETX_FW_SDCARD, volumePath),
+  edgetxFwCancel: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.EDGETX_FW_CANCEL),
+  onEdgetxFwProgress: (callback: (p: import('../shared/elrs-types.js').EdgeTxUpdateProgress) => void) => {
+    const handler = (_: unknown, p: import('../shared/elrs-types.js').EdgeTxUpdateProgress) => callback(p);
+    ipcRenderer.on(IPC_CHANNELS.EDGETX_FW_PROGRESS, handler);
+    return () => { ipcRenderer.removeListener(IPC_CHANNELS.EDGETX_FW_PROGRESS, handler); };
+  },
+
+  elrsCatalog: (refresh?: boolean): Promise<import('../shared/elrs-types.js').ElrsResult<import('../shared/elrs-types.js').ElrsCatalog>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.ELRS_CATALOG, refresh),
+  /** Puts a version on this computer, so the update works without internet. */
+  elrsFetchFirmware: (version: string): Promise<import('../shared/elrs-types.js').ElrsResult<null>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.ELRS_FETCH_FIRMWARE, version),
+  elrsFindWifi: (kind: import('../shared/elrs-types.js').ElrsKind): Promise<import('../shared/elrs-types.js').ElrsDevice | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.ELRS_FIND_WIFI, kind),
+  elrsReadUsb: (way: 'usb' | 'etx', port: string): Promise<import('../shared/elrs-types.js').ElrsResult<import('../shared/elrs-types.js').ElrsDevice>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.ELRS_READ_USB, way, port),
+  elrsUpdate: (job: import('../shared/elrs-types.js').ElrsJob): Promise<import('../shared/elrs-types.js').ElrsResult<import('../shared/elrs-types.js').ElrsWritten>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.ELRS_UPDATE, job),
+  elrsSaveFile: (job: import('../shared/elrs-types.js').ElrsJob, name: string): Promise<import('../shared/elrs-types.js').ElrsResult<{ path: string } | null>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.ELRS_SAVE_FILE, job, name),
+  elrsUpdateCancel: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.ELRS_UPDATE_CANCEL),
+  onElrsUpdateProgress: (callback: (p: import('../shared/elrs-types.js').ElrsProgress) => void) => {
+    const handler = (_: unknown, p: import('../shared/elrs-types.js').ElrsProgress) => callback(p);
+    ipcRenderer.on(IPC_CHANNELS.ELRS_UPDATE_PROGRESS, handler);
+    return () => { ipcRenderer.removeListener(IPC_CHANNELS.ELRS_UPDATE_PROGRESS, handler); };
+  },
 
   edgetxEject: (volumePath: string): Promise<{ ok: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.EDGETX_EJECT, volumePath),
@@ -1608,20 +1667,29 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.ESP32_CHECK_ESPTOOL),
   esp32DownloadEsptool: (): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.ESP32_DOWNLOAD_ESPTOOL),
-  esp32Detect: (port: string): Promise<{ chip: string; mac: string } | null> =>
-    ipcRenderer.invoke(IPC_CHANNELS.ESP32_DETECT, port),
+  esp32Detect: (port: string, pauseFeed?: boolean): Promise<{ chip: string; mac: string } | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.ESP32_DETECT, port, pauseFeed),
+  /** ArduDeck was asked to close while a board is being flashed, and stayed open. */
+  onFlashCloseHeld: (callback: () => void) => {
+    const handler = () => callback();
+    ipcRenderer.on(IPC_CHANNELS.FLASH_CLOSE_HELD, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.FLASH_CLOSE_HELD, handler);
+  },
+  quitDuringFlash: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.FLASH_QUIT_ANYWAY),
   esp32Flash: (options: { port: string; chip: string; firmwarePath: string; flashOffset?: string; baudRate?: number; eraseAll?: boolean; displaySettings?: 'keep' | 'restore'; mac?: string }): Promise<FlashResult> =>
     ipcRenderer.invoke(IPC_CHANNELS.ESP32_FLASH, options),
-  esp32FlashTemplate: (options: { templateId: string; port: string; detectedChip?: string; eraseAll?: boolean }): Promise<FlashResult> =>
+  esp32FlashTemplate: (options: { templateId: string; port: string; detectedChip?: string; eraseAll?: boolean; saveDisplay?: boolean }): Promise<FlashResult> =>
     ipcRenderer.invoke(IPC_CHANNELS.ESP32_FLASH_TEMPLATE, options),
 
   // ArduDeck instrument displays
   instrumentDisplayFirmware: (firmware?: string): Promise<string | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_FIRMWARE, firmware),
-  instrumentDisplayHousing: (board: string): Promise<DisplayHousing | null> =>
-    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING, board),
-  instrumentDisplayHousingSave: (board: string): Promise<{ success: boolean; folder?: string; count?: number; error?: string }> =>
-    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING_SAVE, board),
+  instrumentDisplayHousings: (): Promise<HousingCatalog | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSINGS),
+  instrumentDisplayHousingFile: (rel: string): Promise<Uint8Array | null> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING_FILE, rel),
+  instrumentDisplayHousingSave: (id: string, what: 'stl' | 'cutout'): Promise<{ success: boolean; folder?: string; count?: number; error?: string }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING_SAVE, id, what),
   instrumentDisplayHello: (target: DisplayTarget): Promise<DisplayHello | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_HELLO, target),
   instrumentDisplaySet: (target: DisplayTarget, config: DisplayConfig): Promise<{ ok: boolean; error?: string }> =>
@@ -1634,6 +1702,11 @@ const api = {
   },
   instrumentDisplayWifiTest: (target: DisplayTarget, ssid: string, pass: string): Promise<{ ok: boolean; ip?: string; rssi?: number; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_WIFI_TEST, target, ssid, pass),
+  onInstrumentDisplayPage: (callback: (report: DisplayPageReport) => void) => {
+    const handler = (_: unknown, report: DisplayPageReport) => callback(report);
+    ipcRenderer.on(IPC_CHANNELS.INSTRUMENT_DISPLAY_PAGE, handler);
+    return () => { ipcRenderer.removeListener(IPC_CHANNELS.INSTRUMENT_DISPLAY_PAGE, handler); };
+  },
   instrumentDisplayShow: (target: DisplayTarget, page: string): Promise<{ ok: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_SHOW, target, page),
   instrumentDisplayScanWifi: (target: DisplayTarget): Promise<DisplayWifiNetwork[] | null> =>
@@ -1644,8 +1717,20 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_IDENTIFY, target),
   instrumentDisplayUsbFeed: (port: string, on: boolean): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_USB_FEED, port, on),
+  instrumentDisplayRoi: (target: { lat: number; lon: number } | null): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_ROI, target),
+  instrumentDisplayMission: (points: [number, number, number][]): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_MISSION, points),
   instrumentDisplayAlert: (target: DisplayTarget, word: string, detail: string): Promise<{ ok: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_ALERT, target, word, detail),
+
+  // FPV cockpit board
+  cockpitHello: (port: string, how?: CockpitAsk): Promise<CockpitHello | null> => ipcRenderer.invoke(IPC_CHANNELS.COCKPIT_HELLO, port, how),
+  cockpitSet: (port: string, config: Partial<CockpitConfig>): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke(IPC_CHANNELS.COCKPIT_SET, port, config),
+  /** Other firmware than a display or cockpit, as heard by the last hello on this port. */
+  boardFirmware: (port: string): Promise<BoardFirmware | null> => ipcRenderer.invoke(IPC_CHANNELS.BOARD_FIRMWARE, port),
+  cockpitPair: (port: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke(IPC_CHANNELS.COCKPIT_PAIR, port),
+  cockpitIdentify: (port: string): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke(IPC_CHANNELS.COCKPIT_IDENTIFY, port),
 
   // ESP32 Doom on a display board
   doomFirmwareAvailable: (): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_FIRMWARE),
@@ -1656,7 +1741,7 @@ const api = {
     ipcRenderer.on(IPC_CHANNELS.DOOM_PROGRESS, handler);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.DOOM_PROGRESS, handler);
   },
-  doomFlash: (port: string, part: 'firmware' | 'data'): Promise<FlashResult> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_FLASH, port, part),
+  doomFlash: (port: string, part: 'firmware' | 'data', chip?: string): Promise<FlashResult> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_FLASH, port, part, chip),
   doomWad: (): Promise<Uint8Array | null> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_WAD),
   doomOpen: (port: string): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_OPEN, port),
   doomSend: (body: string): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.DOOM_SEND, body),
@@ -1670,6 +1755,8 @@ const api = {
   // DroneBridge ESP32
   dronebridgeDetect: (ip?: string): Promise<DroneBridgeDetected | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.DRONEBRIDGE_DETECT, ip),
+  dronebridgeDiagnose: (ip: string): Promise<DroneBridgeProblem> =>
+    ipcRenderer.invoke(IPC_CHANNELS.DRONEBRIDGE_DIAGNOSE, ip),
   dronebridgeGetInfo: (ip: string): Promise<DroneBridgeInfo | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.DRONEBRIDGE_GET_INFO, ip),
   dronebridgeGetStats: (ip: string): Promise<DroneBridgeStats | null> =>
@@ -1697,7 +1784,7 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.DRONEBRIDGE_CLEAR_UDP_CLIENTS, ip),
   dronebridgeReadSerial: (port: string): Promise<{ settings: Record<string, unknown> | null; apIp: string | null; ssid: string | null; rawLog: string } | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.DRONEBRIDGE_READ_SERIAL, port),
-  dronebridgeReadSerialReset: (port: string): Promise<{ settings: Record<string, unknown> | null; apIp: string | null; ssid: string | null; rawLog: string } | null> =>
+  dronebridgeReadSerialReset: (port: string): Promise<{ firmware?: string; settings: Record<string, unknown> | null; apIp: string | null; ssid: string | null; rawLog: string } | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.DRONEBRIDGE_READ_SERIAL_RESET, port),
   onDroneBridgeDetected: (callback: (data: DroneBridgeDetected) => void) => {
     const handler = (_: unknown, data: DroneBridgeDetected) => callback(data);
@@ -2122,6 +2209,10 @@ const api = {
   mspGetSettings: (names: string[]): Promise<Record<string, string | number | null>> =>
     ipcRenderer.invoke(IPC_CHANNELS.MSP_GET_SETTINGS, names),
 
+  /** Which of these settings the board has, telling "not there" from "no answer". */
+  mspReadSettingSet: (names: string[]): Promise<SettingSet> =>
+    ipcRenderer.invoke(IPC_CHANNELS.MSP_READ_SETTING_SET, names),
+
   /** Why the last setting write was refused, e.g. a value outside the FC's range; cleared once read. */
   mspLastWriteError: (): Promise<string | null> => ipcRenderer.invoke(IPC_CHANNELS.MSP_LAST_WRITE_ERROR),
   mspGetSettingRanges: (names: string[]): Promise<Record<string, { min: number; max: number } | null>> =>
@@ -2130,6 +2221,17 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.MSP_SET_SETTINGS, settings),
 
   // MSP Commands
+  /** Spin one motor for two seconds, or stop a running test with null. */
+  mspMotorTest: (motor: number | null, pulse: number): Promise<MotorTestResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.MSP_MOTOR_TEST, motor, pulse),
+
+  /** True while a motor stop has not been confirmed by the board. */
+  onMspMotorTestUnsafe: (callback: (unsafe: boolean) => void) => {
+    const handler = (_: unknown, unsafe: boolean) => callback(unsafe);
+    ipcRenderer.on(IPC_CHANNELS.MSP_MOTOR_TEST_STATE, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.MSP_MOTOR_TEST_STATE, handler);
+  },
+
   mspSaveEeprom: (): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.MSP_SAVE_EEPROM),
 
@@ -2176,6 +2278,12 @@ const api = {
 
   cliGetDump: (): Promise<string> =>
     ipcRenderer.invoke(IPC_CHANNELS.CLI_GET_DUMP),
+
+  cliBackup: (): Promise<'done' | 'cancelled' | 'failed'> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CLI_BACKUP),
+
+  cliRestore: (): Promise<{ status: 'done' | 'cancelled' | 'empty' | 'errors' | 'failed'; errors?: string[] }> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CLI_RESTORE),
 
   cliSaveOutput: (content: string): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.CLI_SAVE_OUTPUT, content),
@@ -3203,6 +3311,16 @@ const api = {
 
   // ─── ArduDeck Trainer ───
   trainerStatus: (): Promise<TrainerStatus> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_STATUS),
+  trainerLinkOpen: (): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_LINK_OPEN),
+  trainerLinkClose: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_LINK_CLOSE),
+  trainerLinkGet: (): Promise<TrainerLinkState> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_LINK_GET),
+  trainerLinkSitlStarted: (result: { success: boolean; error?: string }): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.TRAINER_LINK_SITL_STARTED, result),
+  onTrainerLinkState: (callback: (state: TrainerLinkState) => void): (() => void) => {
+    const handler = (_: unknown, state: TrainerLinkState) => callback(state);
+    ipcRenderer.on(IPC_CHANNELS.TRAINER_LINK_STATE, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.TRAINER_LINK_STATE, handler);
+  },
   trainerLive: (): Promise<TrainerLive | null> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_LIVE),
   udpVehicleSeen: (): Promise<UdpVehicleSighting | null> => ipcRenderer.invoke(IPC_CHANNELS.UDP_VEHICLE_SEEN),
   trainerBake: (request: TrainerBakeRequest): Promise<TrainerBakeDone> =>

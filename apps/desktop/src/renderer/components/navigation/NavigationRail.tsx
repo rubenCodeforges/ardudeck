@@ -11,7 +11,6 @@ import { useActiveCargoTheme } from '../../hooks/useTheme';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { isViewAvailable, useEnabledCapabilitySlugs, CARGO_VIEWS } from '../../modules/capabilities';
 import { viewBodyRegistry } from '../../modules/module-extension-registries';
-import { useTrainerAvailable, useTrainerStore } from '../../stores/trainer-store';
 import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
 import { useVehicleProfileStore } from '../../stores/vehicle-profile-store';
 import { viewAllowedForVehicle } from '../../../shared/vehicle-profile';
@@ -220,7 +219,6 @@ const calibrationNavItem: NavItem = {
   ),
 };
 
-// Companion nav item - only shown when a companion is detected
 const companionNavItem: NavItem = {
   id: 'companion',
   labelKey: 'navigation:navigationRail.companionComputer',
@@ -268,10 +266,7 @@ export function NavigationRail({ onViewChange }: NavigationRailProps) {
   if (showCli) {
     allNavItems.push(cliNavItem);
   }
-  const companionUnlocked = useSettingsStore((s) => s.companionUnlocked);
-  if (companionUnlocked) {
-    allNavItems.push(companionNavItem);
-  }
+  allNavItems.push(companionNavItem);
   allNavItems.push(logsNavItem);
 
   // OSD config and Lua scripting are ArduPilot-only features (no PX4 param
@@ -284,13 +279,6 @@ export function NavigationRail({ onViewChange }: NavigationRailProps) {
   // Hide views gated behind an activatable module that isn't enabled. With no
   // gated capabilities defined this is a no-op (every view stays visible).
   const enabledCapabilitySlugs = useEnabledCapabilitySlugs();
-  // The Trainer answers for itself: its cargo is one way in, a local path override is the
-  // other, and only the main process can see the second.
-  const trainerAvailable = useTrainerAvailable();
-  const refreshTrainer = useTrainerStore((s) => s.refresh);
-  useEffect(() => {
-    void refreshTrainer();
-  }, [refreshTrainer]);
   // A vehicle running the ArduDeck Vehicle SDK says which of these it can serve. One
   // that never says keeps every screen, so this changes nothing for ArduPilot or PX4.
   const activeVehicleKey = useActiveVehicleStore((s) => s.activeVehicleKey);
@@ -300,7 +288,6 @@ export function NavigationRail({ onViewChange }: NavigationRailProps) {
 
   const viewBodies = viewBodyRegistry.useEntries();
   const available = (id: ViewId) => {
-    if (id === 'trainer') return trainerAvailable;
     if (CARGO_VIEWS[id]) return viewBodies.some((e) => e.id === id);
     return isViewAvailable(id, enabledCapabilitySlugs);
   };

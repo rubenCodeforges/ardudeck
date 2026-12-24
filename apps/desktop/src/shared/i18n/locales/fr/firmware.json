@@ -52,6 +52,8 @@
     "waitingTitle": "En attente du bootloader..."
   },
   "firmwareFlashView": {
+    "fullChipEraseSettings": "Tous les réglages de la carte sont effacés. Une carte connectée se voit d'abord proposer une sauvegarde ; une carte en DFU ne peut pas être sauvegardée.",
+    "writtenNotVerified": "Écrit sur la carte, mais la relecture de contrôle a été impossible.",
     "alreadyInBootloader": "(carte déjà en bootloader)",
     "autoDetect": "Détection auto",
     "autoDetectBoard": "Détecter la carte automatiquement",
@@ -146,7 +148,6 @@
   "radioSdView": {
     "afterInstallNote": "Après l'installation : éjectez le volume SD, débranchez l'USB, puis sur la radio ajoutez le widget à un écran de modèle (appui long sur TELE, widget plein écran). Les paquets sont téléchargés depuis leurs dépôts officiels au moment de l'installation.",
     "bwInstallNote": "Les radios monochromes n'ont pas de widgets : l'installation redirige donc aussi l'écran de télémétrie de chaque modèle vers le script. Rien à configurer sur la radio : éjectez, débranchez, appuyez sur <b>PAGE</b> depuis la vue principale.",
-    "configureInHud": "Configurez et prévisualisez ce widget dans la vue <link>HUD radio</link>.",
     "detectedFromCard": " · détecté depuis la carte",
     "ejectPressPage": "Éjectez, débranchez, puis appuyez sur <b>PAGE</b> depuis la vue principale.",
     "installFailed": "Échec de l'installation",
@@ -169,11 +170,21 @@
     "removeTip": "Supprimer tous les fichiers installés par ce paquet",
     "screensSetUp_one": "Configuré sur la radio : écran de télémétrie dirigé vers le HUD sur {{count}} modèle.",
     "screensSetUp_other": "Configuré sur la radio : écran de télémétrie dirigé vers le HUD sur {{count}} modèles.",
-    "sdVersionMismatch": "Le contenu de la carte SD provient d'EdgeTX {{sdVersion}} mais la radio exécute {{fwVersion}}. Mettez à jour la carte depuis la release sdcard d'EdgeTX avant de vous fier aux sons ou aux thèmes.",
     "title": "Carte SD de la radio",
     "update": "Mettre à jour",
     "versionUnknown": "version inconnue",
-    "working": "En cours…"
+    "working": "En cours…",
+    "hudLine": "Ton vol sur la radio, en grands chiffres lisibles d'un coup d'œil.",
+    "yaapuLine": "Télémétrie ArduPilot avec HUD, GPS, batterie et alertes vocales.",
+    "hudLive": "Batterie, altitude, home et messages en direct",
+    "hudWhy": "Te dit pourquoi la télémétrie manque",
+    "hudOwn": "Tes propres écrans, composés dans ArduDeck",
+    "installAndSetUp": "Installer et configurer",
+    "setUp": "Configurer",
+    "connectToSee": "Connectez la radio pour voir ce qui est installé",
+    "removeAsk": "Supprimer {{name}} de la radio ?",
+    "removeSettings": "Supprimer aussi mes réglages",
+    "phaseRemove": "Suppression, laissez la radio connectée. Fichiers restants : {{left}}"
   },
   "customBuild": {
     "addedTag": "Ajoute",
@@ -294,5 +305,259 @@
     "freeKb": "{{kb}} Ko libre",
     "sizeKb": "{{kb}} Ko",
     "changedFromDefaults": "{{count}} modifiees par rapport aux valeurs par defaut"
+  },
+  "elrsView": {
+    "what": "Que veux-tu mettre à jour ?",
+    "group": {
+      "rx": {
+        "title": "Récepteur",
+        "sub": "Dans ton appareil",
+        "name": "récepteur",
+        "waiting": "En attente du récepteur",
+        "read": "Lire le récepteur",
+        "update": "Mettre à jour le récepteur"
+      },
+      "module": {
+        "title": "Module émetteur",
+        "sub": "Ranger et autres",
+        "name": "module",
+        "waiting": "En attente du module",
+        "read": "Lire le module",
+        "update": "Mettre à jour le module"
+      },
+      "radio": {
+        "title": "Radio avec ELRS intégré",
+        "sub": "TX15, TX16S et autres",
+        "name": "radio",
+        "waiting": "En attente de la radio",
+        "read": "Lire la radio",
+        "update": "Mettre à jour ExpressLRS"
+      }
+    },
+    "way": {
+      "wifi": "Wi-Fi",
+      "usb": "Adaptateur USB",
+      "usbCable": "Câble USB",
+      "file": "Enregistrer le fichier"
+    },
+    "connectTitle": "Connecter",
+    "connectSub": "Suis ces étapes",
+    "saveTitle": "Enregistrer le fichier",
+    "saveSub": "Tu l'envoies toi-même. Les étapes marchent sans internet.",
+    "noConnection": "Aucune connexion requise",
+    "notConnected": "Non connecté",
+    "thisComputer": "Cet ordinateur",
+    "noPort": "Aucun appareil USB trouvé",
+    "steps": {
+      "rx": {
+        "wifi": {
+          "1": "Éteins ta radio.",
+          "2": "Alimente l'appareil et attends une minute. Le récepteur ouvre son propre Wi-Fi.",
+          "3": "Rejoins le Wi-Fi ExpressLRS RX. Le mot de passe est expresslrs."
+        },
+        "usb": {
+          "1": "Relie le récepteur à un adaptateur USB série : 5V, masse, RX et TX.",
+          "2": "Maintiens le bouton du récepteur en branchant l'adaptateur.",
+          "3": "Choisis l'adaptateur ci-dessous et lis le récepteur. Cela prend environ une minute."
+        },
+        "file": {
+          "1": "Choisis ton modèle exact dans Réglages et enregistre le fichier.",
+          "2": "Radio éteinte, appareil alimenté. Après une minute, le récepteur ouvre son Wi-Fi.",
+          "3": "Rejoins le Wi-Fi ExpressLRS RX. Le mot de passe est expresslrs.",
+          "4": "Ouvre 10.0.0.1 dans ton navigateur et envoie le fichier."
+        }
+      },
+      "module": {
+        "usb": {
+          "1": "Branche le câble USB sur le module lui-même, pas sur la radio.",
+          "2": "Choisis-le ci-dessous et lis le module. Cela prend environ une minute."
+        },
+        "wifi": {
+          "1": "Sur la radio, ouvre le script ExpressLRS et choisis Wi-Fi Connectivity, puis Enable WiFi.",
+          "2": "Rejoins le Wi-Fi ExpressLRS TX. Le mot de passe est expresslrs."
+        },
+        "file": {
+          "1": "Choisis ton modèle exact dans Réglages et enregistre le fichier.",
+          "2": "Sur la radio, ouvre le script ExpressLRS et choisis Wi-Fi Connectivity, puis Enable WiFi.",
+          "3": "Rejoins le Wi-Fi ExpressLRS TX. Le mot de passe est expresslrs.",
+          "4": "Ouvre 10.0.0.1 dans ton navigateur et envoie le fichier."
+        }
+      },
+      "radio": {
+        "wifi": {
+          "1": "Sur la radio, ouvre le script ExpressLRS et choisis Wi-Fi Connectivity, puis Enable WiFi.",
+          "2": "Rejoins le Wi-Fi ExpressLRS TX. Le mot de passe est expresslrs."
+        },
+        "etx": {
+          "1": "Allume la radio.",
+          "2": "Branche le câble USB sur la radio.",
+          "3": "Sur la radio, choisis USB Serial (VCP). Lis ensuite la radio ci-dessous, cela prend environ une minute."
+        },
+        "file": {
+          "1": "Choisis ton modèle exact dans Réglages et enregistre le fichier.",
+          "2": "Sur la radio, ouvre le script ExpressLRS et choisis Wi-Fi Connectivity, puis Enable WiFi.",
+          "3": "Rejoins le Wi-Fi ExpressLRS TX. Le mot de passe est expresslrs.",
+          "4": "Ouvre 10.0.0.1 dans ton navigateur et envoie le fichier."
+        }
+      }
+    },
+    "settingsFile": "Ils sont écrits dans le fichier",
+    "settingsUpdate": "Ils sont écrits avec la mise à jour",
+    "showAdvanced": "Options avancées",
+    "hideAdvanced": "Masquer les options avancées",
+    "showSettings": "Changer la version ou les réglages",
+    "hideSettings": "Masquer les réglages",
+    "model": "Modèle",
+    "pickOne": "Choisir",
+    "latest": "{{version}}, dernière stable",
+    "testVersion": "{{version}}, version de test",
+    "region": "Région",
+    "region24": "Région, 2,4 GHz",
+    "region900": "Région, 900 MHz",
+    "regionEu": "Europe (EU CE)",
+    "regionIsm": "Monde (ISM)",
+    "phrase": "Phrase d'appairage",
+    "unchanged": "Reste inchangé",
+    "required": "Requis",
+    "optional": "Facultatif",
+    "ssid": "Nom du Wi-Fi maison",
+    "wifiPassword": "Mot de passe du Wi-Fi maison",
+    "wifiAfter": "Le Wi-Fi démarre après, secondes",
+    "telemetry": "Rapport de télémétrie, millisecondes",
+    "baud": "Vitesse série vers le contrôleur de vol",
+    "lock": "Verrouiller la fréquence de paquets après la première connexion",
+    "rxAsTx": "Utiliser ce récepteur comme émetteur",
+    "rxAsTxOff": "Non",
+    "rxAsTxInternal": "Oui, deux fils (full duplex)",
+    "rxAsTxExternal": "Oui, un fil (half duplex)",
+    "now": "Actuel",
+    "new": "Nouveau",
+    "stage": {
+      "download": "Télécharger",
+      "check": "Vérifier",
+      "write": "Écrire",
+      "restart": "Redémarrer",
+      "save": "Enregistrer"
+    },
+    "state": {
+      "reading": "Lecture, {{percent}} %",
+      "readingSub": "ArduDeck copie ses réglages pour les remettre",
+      "updating": "Mise à jour",
+      "keepPower": "Laisse-le alimenté et connecté",
+      "saving": "Préparation du fichier",
+      "saved": "Fichier enregistré",
+      "done": "Mis à jour",
+      "pickModel": "Choisis ton modèle",
+      "found": "Trouvé, prêt à mettre à jour",
+      "upToDate": "Déjà à jour",
+      "settingsLeft": "Dans Réglages, à gauche",
+      "stepsLeft": "Suis les étapes à gauche",
+      "haveLatest": "Vous avez déjà la dernière version",
+      "reinstalled": "Réinstallé",
+      "sameInstalled": "Cette version est déjà installée"
+    },
+    "restart": {
+      "self": "Il vérifie le fichier et redémarre seul. Laisse-le alimenté jusqu'à son retour.",
+      "power": "Débranche-le et rallume-le pour démarrer la nouvelle version.",
+      "radio": "Débranche le câble, puis éteins et rallume la radio."
+    },
+    "fileSecret": "Ta phrase d'appairage et ton mot de passe Wi-Fi sont dans ce fichier. Ne le partage pas.",
+    "firmwareReady": "{{version}} est sur cet ordinateur, internet inutile",
+    "firmwareLoading": "Téléchargement de {{version}}, {{percent}} %. Reste en ligne jusqu'à la fin.",
+    "firmwareFailed": "{{version}} n'a pas pu être téléchargé.",
+    "settingsKept": "Phrase d'appairage, région et réglages restent inchangés",
+    "settingsChanged": "Tes changements sont écrits, le reste ne change pas",
+    "radioMajor": "Ta radio doit aussi être en {{major}}.x, sinon la liaison ne marche plus",
+    "receiversMajor": "Tes récepteurs doivent aussi être en {{major}}.x, sinon la liaison ne marche plus",
+    "isTransmitter": "C'est un émetteur. Choisis module ou radio en haut.",
+    "isReceiver": "C'est un récepteur. Choisis Récepteur en haut.",
+    "missing": {
+      "model": "Choisis ton modèle exact dans Réglages.",
+      "region": "Choisis ta région dans Réglages.",
+      "domain": "Choisis ta région 900 MHz dans Réglages.",
+      "phrase": "Saisis ta phrase d'appairage dans Réglages, sinon tes récepteurs ne se connecteront pas."
+    },
+    "edgetxHint": "Le système de la radio se met à jour dans l'autre onglet",
+    "saveButton": "Enregistrer le firmware",
+    "savedButton": "Enregistré",
+    "installAgain": "Réinstaller",
+    "another": "En mettre un autre à jour",
+    "anotherFile": "Enregistrer un autre fichier",
+    "error": {
+      "offline": "Le serveur ExpressLRS est injoignable. Connecte-toi à internet, puis réessaie.",
+      "badDownload": "Le téléchargement est endommagé. Rien n'a été écrit. Réessaie.",
+      "unknownModel": "Cette version ou option n'existe pas pour ce modèle. Rien n'a été écrit.",
+      "wrongFirmware": "Ce modèle ne correspond pas à l'appareil, qui utilise {{detail}}. Rien n'a été écrit.",
+      "settingsTooLong": "Le nom ou le mot de passe Wi-Fi est trop long.",
+      "needSettings": "Saisis d'abord ta phrase d'appairage.",
+      "badPhrase": "La phrase d'appairage commence ou finit par un espace.",
+      "noDevice": "Connexion perdue : {{device}}. Reconnecte l'appareil.",
+      "notElrs": "Aucun ExpressLRS 3 ou plus récent trouvé dessus. Essaie le Wi-Fi ou un autre port.",
+      "portBusy": "Le port est utilisé par un autre programme. {{detail}}",
+      "noTool": "L'outil de flash n'a pas pu être téléchargé ou lancé. Connecte-toi et réessaie.",
+      "noConnect": "La puce n'a pas répondu. Débranche, reprends les étapes et réessaie.",
+      "noCli": "Aucune réponse sur ce port. La radio doit être sur USB Serial (VCP). Débranche et réessaie.",
+      "rejected": "L'appareil a refusé le fichier : {{detail}}",
+      "writeFailed": "L'écriture s'est arrêtée : {{detail}} Reconnecte l'appareil et recommence.",
+      "cancelled": "Annulé.",
+      "busy": "Une autre mise à jour est en cours.",
+      "other": "Un problème est survenu : {{detail}}",
+      "unreadable": "Ses réglages n'ont pas pu être lus, rien n'a donc été écrit. Utilise le Wi-Fi pour celui-ci.",
+      "phraseForOlder": "Une version plus ancienne oublie l'appairage. Saisis d'abord ta phrase dans Réglages.",
+      "readFailed": "La lecture s'est interrompue. Rien n'a été écrit. Débranche, éteins et rallume, puis relis."
+    },
+    "goingBack": "C'est une version plus ancienne. Elle peut réinitialiser d'autres réglages, comme les modèles et les broches.",
+    "radioPaused": "Pas de mise à jour maintenant ? Débranche la radio, éteins-la et rallume-la. ELRS est en pause jusque-là.",
+    "listChecked": "{{version}} est la version la plus récente. Vérifié : {{time}}.",
+    "listOld": "Le serveur ExpressLRS est injoignable. Cette liste de versions date du {{time}}.",
+    "checkAgain": "Vérifier à nouveau"
+  },
+  "edgetxUpdate": {
+    "title": "EdgeTX sur cette radio",
+    "upToDate": "EdgeTX et sa carte SD sont à jour",
+    "newFirmware": "Une nouvelle version est prête",
+    "newCard": "Dernière étape : la carte SD",
+    "offline": "Les téléchargements EdgeTX sont injoignables",
+    "unknown": "Cette carte n'indique pas sa radio",
+    "written": "EdgeTX est écrit, la radio redémarre",
+    "afterWrite": "À son retour, choisis à nouveau USB Storage (SD). ArduDeck vérifie alors la carte SD.",
+    "modelsFirst": "Tes modèles sont d'abord sauvegardés sur cet ordinateur",
+    "cable": "Utilise un câble USB-A vers USB-C. C vers C échoue souvent ici.",
+    "cardKeeps": "Modèles, réglages et widgets restent sur la carte",
+    "backupAt": "Tes modèles sont enregistrés dans {{path}}",
+    "uf2": {
+      "1": "Éteins la radio et débranche-la.",
+      "2": "Maintiens les deux trims du bas vers l'intérieur et appuie sur marche.",
+      "3": "Rebranche le câble. ArduDeck fait le reste et la radio redémarre."
+    },
+    "bin": {
+      "1": "Éjecte la carte, débranche la radio et éteins-la.",
+      "2": "Maintiens les deux trims du bas vers l'intérieur et appuie sur marche.",
+      "3": "Choisis Write Firmware, puis {{file}}, et maintiens ENTER."
+    },
+    "step": {
+      "backup": "Sauvegarde des modèles",
+      "download": "Téléchargement, {{percent}} %",
+      "check": "Vérification du téléchargement",
+      "wait": "En attente du mode mise à jour de la radio",
+      "write": "Écriture d'EdgeTX, {{percent}} %. Laisse le câble branché.",
+      "card": "Mise à jour de la carte SD, {{percent}} %"
+    },
+    "update": "Mettre à jour EdgeTX",
+    "updateCard": "Mettre à jour la carte SD",
+    "tryAgain": "Rechercher à nouveau la radio",
+    "error": {
+      "offline": "Les téléchargements EdgeTX sont injoignables. Vérifie internet et réessaie.",
+      "badDownload": "Le téléchargement est endommagé. Rien n'a été écrit. Réessaie.",
+      "noCard": "La carte SD a disparu. Choisis à nouveau USB Storage (SD) sur la radio.",
+      "boardUnknown": "EdgeTX n'a pas de mise à jour pour cette radio. Rien n'a été écrit. {{detail}}",
+      "wrongBoard": "C'est une autre radio ({{detail}}). Rien n'a été écrit.",
+      "noSpace": "Il n'y a pas assez d'espace libre sur la radio.",
+      "timeout": "La radio n'a pas terminé. Reprends les étapes et recherche-la à nouveau.",
+      "other": "Un problème est survenu : {{detail}}"
+    },
+    "testVersion": "Vous utilisez une version de test, plus récente que la dernière stable {{latest}}",
+    "cardDiffers": "La carte SD est pour {{sd}}, votre radio utilise {{fw}}",
+    "noCardPack": "EdgeTX n'a pas encore de contenu de carte SD pour cette version"
   }
 }

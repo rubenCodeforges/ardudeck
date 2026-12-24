@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeHudConfig, unitProfile, resolveHudProfile, DEFAULT_HUD_CONFIG, DEFAULT_POSITIONS, DEFAULT_GROUND_WIDGETS } from './hud-config';
+import { normalizeHudConfig, unitProfile, resolveHudProfile, BUILTIN_HUD_PRESETS, DEFAULT_HUD_CONFIG, DEFAULT_POSITIONS, DEFAULT_GROUND_WIDGETS } from './hud-config';
 
 describe('normalizeHudConfig', () => {
   it('fills defaults from an empty/partial config', () => {
@@ -68,5 +68,22 @@ describe('unitProfile', () => {
     expect(im.speed(10)).toBeCloseTo(22.37, 1);
     expect(im.distUnit).toBe('ft');
     expect(im.speedUnit).toBe('mph');
+  });
+});
+
+describe('HUD style', () => {
+  it('defaults to the fighter look, also for configs saved before styles existed', () => {
+    expect(DEFAULT_HUD_CONFIG.style).toBe('fighter');
+    expect(normalizeHudConfig({ color: 'cyan' } as Parameters<typeof normalizeHudConfig>[0]).style).toBe('fighter');
+  });
+
+  it('only the glass preset turns the glass PFD on; the other presets turn it off again', () => {
+    expect(BUILTIN_HUD_PRESETS.glass.style).toBe('glass');
+    expect(BUILTIN_HUD_PRESETS.fighter.style).toBe('fighter');
+    expect(BUILTIN_HUD_PRESETS.clean.style).toBe('fighter');
+  });
+
+  it('keeps a saved glass style through normalize', () => {
+    expect(normalizeHudConfig({ style: 'glass' } as Parameters<typeof normalizeHudConfig>[0]).style).toBe('glass');
   });
 });

@@ -1,7 +1,7 @@
 // Cuts the raw vehicle stream into whole MAVLink packets and keeps the ones a display board reads.
 // The USB link is only 115200 baud: everything else would queue up in front of commands like HELLO.
 
-/** The messages hardware/esp32-display/src/main.cpp decodes. A new one there needs its id here. */
+/** The messages hardware/esp32-display/src/main.cpp and hardware/esp32-cockpit/src/telemetry.cpp decode. A new one there needs its id here. */
 export const DISPLAY_MESSAGE_IDS: ReadonlySet<number> = new Set([
   0, // HEARTBEAT
   1, // SYS_STATUS
@@ -19,6 +19,7 @@ export const DISPLAY_MESSAGE_IDS: ReadonlySet<number> = new Set([
   132, // DISTANCE_SENSOR
   147, // BATTERY_STATUS
   168, // WIND
+  180, // CAMERA_FEEDBACK
   193, // EKF_STATUS_REPORT
   231, // WIND_COV
   242, // HOME_POSITION

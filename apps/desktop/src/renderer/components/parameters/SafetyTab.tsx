@@ -114,7 +114,7 @@ interface FailsafeConfig {
   failsafeFwPitchAngle: number;
   failsafeFwYawRate: number;
   failsafeStickMotionThreshold: number;
-  failsafeMinDistance: number;
+  failsafeMinDistance: number; // cm
   failsafeMinDistanceProcedure: number;
 }
 
@@ -485,10 +485,10 @@ export default function SafetyTab({ isInav }: Props) {
   }
 
   return (
-    <div className="space-y-4 p-4 max-w-4xl mx-auto">
+    <div className="grid items-start gap-4 p-4 2xl:grid-cols-2">
       {/* Messages */}
       {error && (
-        <div className="flex items-center gap-3 p-4 bg-red-500/10 border-red-500/30 rounded-xl text-red-400">
+        <div className="col-span-full flex items-center gap-3 p-4 bg-red-500/10 border-red-500/30 rounded-xl text-red-400">
           <AlertTriangle className="w-5 h-5 shrink-0" />
           <span className="text-sm">{error}</span>
           <button onClick={() => setError(null)} className="ml-auto p-1 hover:bg-red-500/20 rounded">
@@ -497,7 +497,7 @@ export default function SafetyTab({ isInav }: Props) {
         </div>
       )}
       {success && (
-        <div className="flex items-center gap-3 p-4 bg-green-500/10 border-green-500/30 rounded-xl text-green-400">
+        <div className="col-span-full flex items-center gap-3 p-4 bg-green-500/10 border-green-500/30 rounded-xl text-green-400">
           <Check className="w-5 h-5 shrink-0" />
           <span className="text-sm">{success}</span>
         </div>
@@ -559,16 +559,30 @@ export default function SafetyTab({ isInav }: Props) {
               color="#F59E0B"
               hint={t('parameters:safetyTab.activationDelayHint', { seconds: (failsafe.failsafeDelay / 10).toFixed(1) })}
             />
+            {/* Betaflight's message has no recovery delay, only the motor-off delay */}
+            {isInav && (
+              <DraggableSlider
+                label={t('parameters:safetyTab.recoveryDelay')}
+                value={failsafe.failsafeRecoveryDelay}
+                onChange={(v) => setFailsafe(prev => ({ ...prev, failsafeRecoveryDelay: v }))}
+                min={0}
+                max={200}
+                step={1}
+                unit="×0.1s"
+                color="#10B981"
+                hint={t('parameters:safetyTab.recoveryDelayHint', { seconds: (failsafe.failsafeRecoveryDelay / 10).toFixed(1) })}
+              />
+            )}
             <DraggableSlider
-              label={t('parameters:safetyTab.recoveryDelay')}
+              label={t('parameters:safetyTab.motorOffDelay')}
               value={failsafe.failsafeOffDelay}
               onChange={(v) => setFailsafe(prev => ({ ...prev, failsafeOffDelay: v }))}
               min={0}
               max={200}
               step={1}
               unit="×0.1s"
-              color="#10B981"
-              hint={t('parameters:safetyTab.recoveryDelayHint', { seconds: (failsafe.failsafeOffDelay / 10).toFixed(1) })}
+              color="#14B8A6"
+              hint={t('parameters:safetyTab.motorOffDelayHint', { seconds: (failsafe.failsafeOffDelay / 10).toFixed(1) })}
             />
           </div>
 
@@ -588,11 +602,11 @@ export default function SafetyTab({ isInav }: Props) {
           {isInav && failsafe.failsafeProcedure === 2 && (
             <DraggableSlider
               label={t('parameters:safetyTab.minRthDistance')}
-              value={failsafe.failsafeMinDistance}
-              onChange={(v) => setFailsafe(prev => ({ ...prev, failsafeMinDistance: v }))}
+              value={failsafe.failsafeMinDistance / 100}
+              onChange={(v) => setFailsafe(prev => ({ ...prev, failsafeMinDistance: v * 100 }))}
               min={0}
-              max={1000}
-              step={10}
+              max={650}
+              step={1}
               unit="m"
               color="#8B5CF6"
               hint={t('parameters:safetyTab.minRthDistanceHint')}

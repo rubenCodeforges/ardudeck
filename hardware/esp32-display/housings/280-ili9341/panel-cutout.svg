@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" width="420mm" height="297mm"><style>path{fill:none;stroke-linecap:round;stroke-linejoin:round}.fill{fill:#000;fill-rule:evenodd}text{font-family:Helvetica,Arial,sans-serif;fill:#000}
+.visible{stroke:rgb(0,0,0);stroke-width:0.3}
+.hidden{stroke:rgb(89,89,89);stroke-width:0.2;stroke-dasharray:2.4 1.2}
+.cut{stroke:rgb(0,0,0);stroke-width:0.6}
+.hatch{stroke:rgb(63,63,63);stroke-width:0.13}
+.centre{stroke:rgb(76,76,76);stroke-width:0.15;stroke-dasharray:7 1.2 1 1.2}
+.dim{stroke:rgb(0,0,0);stroke-width:0.16}
+.frame{stroke:rgb(0,0,0);stroke-width:0.5}
+.thin{stroke:rgb(0,0,0);stroke-width:0.16}
+</style><rect width="420" height="297" fill="#fff"/>
+<path class="visible" d="M160.2 97.2L160.2 97.17L160.19 97.14L160.18 97.12L160.17 97.09L160.15 97.07L160.13 97.05L160.11 97.03L160.08 97.02L160.06 97.01L160.03 97L160 97L102 97L101.97 97L101.94 97.01L101.92 97.02L101.89 97.03L101.87 97.05L101.85 97.07L101.83 97.09L101.82 97.12L101.81 97.14L101.8 97.17L101.8 97.2L101.8 140.8L101.8 140.83L101.81 140.86L101.82 140.88L101.83 140.91L101.85 140.93L101.87 140.95L101.89 140.97L101.92 140.98L101.94 140.99L101.97 141L102 141L160 141L160.03 141L160.06 140.99L160.08 140.98L160.11 140.97L160.13 140.95L160.15 140.93L160.17 140.91L160.18 140.88L160.19 140.86L160.2 140.83L160.2 140.8L160.2 97.2M334 106.4L337.5 106.4L337.5 43.6L334 43.6L334 106.4M316.15 102.4L334 102.4L334 47.6L316.15 47.6L316.15 102.4M334 216.4L337.5 216.4L337.5 153.6L334 153.6L334 216.4M303.4 212.4L334 212.4L334 157.6L303.4 157.6L303.4 212.4"/>
+<path class="hidden" d="M182.2 91.6L182.16 91.03L182.04 90.47L181.84 89.94L181.57 89.44L181.22 88.98L180.82 88.58L180.36 88.23L179.86 87.96L179.33 87.76L178.77 87.64L178.2 87.6L77.8 87.6L77.23 87.64L76.67 87.76L76.14 87.96L75.64 88.23L75.18 88.58L74.78 88.98L74.43 89.44L74.16 89.94L73.96 90.47L73.84 91.03L73.8 91.6L73.8 146.4L73.84 146.97L73.96 147.53L74.16 148.06L74.43 148.56L74.78 149.02L75.18 149.42L75.64 149.77L76.14 150.04L76.67 150.24L77.23 150.36L77.8 150.4L178.2 150.4L178.77 150.36L179.33 150.24L179.86 150.04L180.36 149.77L180.82 149.42L181.22 149.02L181.57 148.56L181.84 148.06L182.04 147.53L182.16 146.97L182.2 146.4L182.2 91.6"/>
+<path class="cut" d="M178.7 94.1L178.67 93.67L178.58 93.25L178.43 92.85L178.22 92.48L177.97 92.14L177.66 91.83L177.32 91.58L176.95 91.37L176.55 91.22L176.13 91.13L175.7 91.1L80.3 91.1L79.87 91.13L79.45 91.22L79.05 91.37L78.68 91.58L78.34 91.83L78.03 92.14L77.78 92.48L77.57 92.85L77.42 93.25L77.33 93.67L77.3 94.1L77.3 143.9L77.33 144.33L77.42 144.75L77.57 145.15L77.78 145.52L78.03 145.86L78.34 146.17L78.68 146.42L79.05 146.63L79.45 146.78L79.87 146.87L80.3 146.9L175.7 146.9L176.13 146.87L176.55 146.78L176.95 146.63L177.32 146.42L177.66 146.17L177.97 145.86L178.22 145.52L178.43 145.15L178.58 144.75L178.67 144.33L178.7 143.9L178.7 94.1"/>
+<path class="centre" d="M66.8 119L189.2 119M128 157.4L128 80.6M334 110.4L334 39.6M334 220.4L334 149.6M382.5 283L393.5 283M396.4 283L403.6 283"/>
+<path class="dim" d="M77.3 89.9L77.3 74.8M178.7 89.9L178.7 74.8M77.3 76.6L178.7 76.6M73.8 86.4L73.8 64.8M182.2 86.4L182.2 64.8M73.8 66.6L182.2 66.6M179.9 146.9L197 146.9M179.9 91.1L197 91.1M195.2 146.9L195.2 91.1M183.4 150.4L209 150.4M183.4 87.6L209 87.6M207.2 150.4L207.2 87.6M101.8 142.2L101.8 163.2M160.2 142.2L160.2 163.2M101.8 161.4L160.2 161.4M160.2 161.4L236.18 161.4M316.15 46.4L316.15 31.8M337.5 46.4L337.5 31.8M316.15 33.6L337.5 33.6M337.5 33.6L385.05 33.6M303.4 156.4L303.4 141.8M337.5 156.4L337.5 141.8M303.4 143.6L337.5 143.6M337.5 143.6L385.05 143.6"/>
+<path class="frame" d="M10 287L410 287L410 10L10 10L10 287M220 287L410 287L410 249L220 249L220 287"/>
+<path class="thin" d="M178.2 94.6L178.17 94.17L178.08 93.75L177.93 93.35L177.72 92.98L177.47 92.64L177.16 92.33L176.82 92.08L176.45 91.87L176.05 91.72L175.63 91.63L175.2 91.6L80.8 91.6L80.37 91.63L79.95 91.72L79.55 91.87L79.18 92.08L78.84 92.33L78.53 92.64L78.28 92.98L78.07 93.35L77.92 93.75L77.83 94.17L77.8 94.6L77.8 143.4L77.83 143.83L77.92 144.25L78.07 144.65L78.28 145.02L78.53 145.36L78.84 145.67L79.18 145.92L79.55 146.13L79.95 146.28L80.37 146.37L80.8 146.4L175.2 146.4L175.63 146.37L176.05 146.28L176.45 146.13L176.82 145.92L177.16 145.67L177.47 145.36L177.72 145.02L177.93 144.65L178.08 144.25L178.17 143.83L178.2 143.4L178.2 94.6M220 261L350 261L350 249L220 249L220 261M350 261L410 261L410 249L350 249L350 261M220 270L350 270L350 261L220 261L220 270M350 270L380 270L380 261L350 261L350 270M380 270L410 270L410 261L380 261L380 270M220 279L310 279L310 270L220 270L220 279M310 279L350 279L350 270L310 270L310 279M350 279L380 279L380 270L350 270L350 279M380 279L410 279L410 270L380 270L380 279M220 287L350 287L350 279L220 279L220 287M350 287L380 287L380 279L350 279L350 287M380 287L410 287L410 279L380 279L380 287M384 284.4L392 285.6L392 280.4L384 281.6L384 284.4M401.4 283L401.38 282.76L401.32 282.52L401.21 282.3L401.07 282.1L400.9 281.93L400.7 281.79L400.48 281.68L400.24 281.62L400 281.6L399.76 281.62L399.52 281.68L399.3 281.79L399.1 281.93L398.93 282.1L398.79 282.3L398.68 282.52L398.62 282.76L398.6 283L398.62 283.24L398.68 283.48L398.79 283.7L398.93 283.9L399.1 284.07L399.3 284.21L399.52 284.32L399.76 284.38L400 284.4L400.24 284.38L400.48 284.32L400.7 284.21L400.9 284.07L401.07 283.9L401.21 283.7L401.32 283.48L401.38 283.24L401.4 283M402.6 283L402.56 282.55L402.44 282.11L402.25 281.7L401.99 281.33L401.67 281.01L401.3 280.75L400.89 280.56L400.45 280.44L400 280.4L399.55 280.44L399.11 280.56L398.7 280.75L398.33 281.01L398.01 281.33L397.75 281.7L397.56 282.11L397.44 282.55L397.4 283L397.44 283.45L397.56 283.89L397.75 284.3L398.01 284.67L398.33 284.99L398.7 285.25L399.11 285.44L399.55 285.56L400 285.6L400.45 285.56L400.89 285.44L401.3 285.25L401.67 284.99L401.99 284.67L402.25 284.3L402.44 283.89L402.56 283.45L402.6 283"/>
+<path class="fill" d="M77.3 76.6L79.9 77.03L79.9 76.17Z"/>
+<path class="fill" d="M178.7 76.6L176.1 76.17L176.1 77.03Z"/>
+<path class="fill" d="M73.8 66.6L76.4 67.03L76.4 66.17Z"/>
+<path class="fill" d="M182.2 66.6L179.6 66.17L179.6 67.03Z"/>
+<path class="fill" d="M195.2 146.9L195.63 144.3L194.77 144.3Z"/>
+<path class="fill" d="M195.2 91.1L194.77 93.7L195.63 93.7Z"/>
+<path class="fill" d="M207.2 150.4L207.63 147.8L206.77 147.8Z"/>
+<path class="fill" d="M207.2 87.6L206.77 90.2L207.63 90.2Z"/>
+<path class="fill" d="M101.8 161.4L104.4 161.83L104.4 160.97Z"/>
+<path class="fill" d="M160.2 161.4L157.6 160.97L157.6 161.83Z"/>
+<path class="fill" d="M316.15 33.6L318.75 34.03L318.75 33.17Z"/>
+<path class="fill" d="M337.5 33.6L334.9 33.17L334.9 34.03Z"/>
+<path class="fill" d="M303.4 143.6L306 144.03L306 143.17Z"/>
+<path class="fill" d="M337.5 143.6L334.9 143.17L334.9 144.03Z"/>
+<text x="128" y="75.4" font-size="4.45" text-anchor="middle">101.4 PANEL CUTOUT (R3)</text>
+<text x="128" y="65.4" font-size="4.45" text-anchor="middle">108.4 PANEL BEZEL</text>
+<text x="194" y="119" font-size="4.45" text-anchor="middle" transform="rotate(-90 194 119)">55.8 CUTOUT</text>
+<text x="206" y="119" font-size="4.45" text-anchor="middle" transform="rotate(-90 206 119)">62.8 BEZEL</text>
+<text x="202.19" y="160.2" font-size="4.45" text-anchor="middle">58.4 x 44.0 VIEWING APERTURE</text>
+<text x="128" y="172.4" font-size="4.73" text-anchor="middle" font-weight="700">FRONT VIEW &amp; 1:1 PANEL CUTOUT (LANDSCAPE)</text>
+<text x="128" y="177.9" font-size="3.61" text-anchor="middle">Desk body: 100.4 x 54.8 mm | PCB pocket: 86.8 x 50.8 mm</text>
+<text x="365.28" y="32.4" font-size="4.45" text-anchor="middle">21.4 (17.9 BEHIND)</text>
+<text x="325.07" y="115.4" font-size="4.17" text-anchor="middle" font-weight="700">COMPACT WIRED PROFILE (1:1)</text>
+<text x="365.28" y="142.4" font-size="4.45" text-anchor="middle">34.1 (30.6 BEHIND)</text>
+<text x="318.7" y="225.4" font-size="4.17" text-anchor="middle" font-weight="700">NORMAL DEVKITC PROFILE - FLAT (1:1)</text>
+<text x="16" y="257" font-size="3.34" text-anchor="start">1. ALL DIMENSIONS IN MILLIMETRES. SCALE 1:1 (DXF READY FOR LASER/CNC PANEL CUTOUT).</text>
+<text x="16" y="262.2" font-size="3.34" text-anchor="start">2. DISPLAY: 2.8" ILI9341 240x320. Source: LCD Wiki MSP2807 / TJCTM24028-SPI spec.</text>
+<text x="16" y="267.4" font-size="3.34" text-anchor="start">3. COMPACT: C3 SuperMini / XIAO S3 flat on back (21.4 mm thick). NORMAL: DevKitC 38-pin (34.1 mm).</text>
+<text x="16" y="272.6" font-size="3.34" text-anchor="start">4. WALL THICKNESS >= 1.70 mm EVERYWHERE (PETG / PLA, 0.4 mm NOZZLE, ZERO SUPPORTS). M2 x 3.0 BRASS INSERTS.</text>
+<text x="16" y="277.8" font-size="3.34" text-anchor="start">5. [CALIPER-CHECK] Verify PCB dimensions, glass thickness, and AA offset against your batch before printing.</text>
+<text x="221.6" y="252.1" font-size="2.36" text-anchor="start">Title</text>
+<text x="221.6" y="259.1" font-size="5.84" text-anchor="start" font-weight="700">Main Dimensions &amp; 1:1 Panel Cutout</text>
+<text x="351.6" y="252.1" font-size="2.36" text-anchor="start">Drawing</text>
+<text x="351.6" y="259.1" font-size="4.86" text-anchor="start" font-weight="700">280-CUTOUT</text>
+<text x="221.6" y="264.1" font-size="2.36" text-anchor="start">Project</text>
+<text x="221.6" y="268.1" font-size="4.45" text-anchor="start">ArduDeck 2.8" ILI9341 240x320</text>
+<text x="351.6" y="264.1" font-size="2.36" text-anchor="start">Revision</text>
+<text x="351.6" y="268.1" font-size="4.45" text-anchor="start">A</text>
+<text x="381.6" y="264.1" font-size="2.36" text-anchor="start">Sheet</text>
+<text x="381.6" y="268.1" font-size="4.45" text-anchor="start">1 of 1</text>
+<text x="221.6" y="273.1" font-size="2.36" text-anchor="start">Material</text>
+<text x="221.6" y="277.1" font-size="4.45" text-anchor="start">PETG / PLA (FDM 0.4 mm)</text>
+<text x="311.6" y="273.1" font-size="2.36" text-anchor="start">Mass</text>
+<text x="311.6" y="277.1" font-size="4.45" text-anchor="start">Display 42 g</text>
+<text x="351.6" y="273.1" font-size="2.36" text-anchor="start">Scale</text>
+<text x="351.6" y="277.1" font-size="4.45" text-anchor="start">1:1</text>
+<text x="381.6" y="273.1" font-size="2.36" text-anchor="start">Size</text>
+<text x="381.6" y="277.1" font-size="4.45" text-anchor="start">A3</text>
+<text x="221.6" y="282.1" font-size="2.36" text-anchor="start">Status</text>
+<text x="221.6" y="285.1" font-size="3.34" text-anchor="start">For review. Drawn from the 3D model, sizes in mm.</text>
+<text x="351.6" y="282.1" font-size="2.36" text-anchor="start">Date</text>
+<text x="351.6" y="285.1" font-size="3.34" text-anchor="start">2026-12-18</text></svg>

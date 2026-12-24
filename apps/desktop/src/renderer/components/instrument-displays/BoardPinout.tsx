@@ -1,32 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { LAYOUTS, type Pin } from './board-layouts';
 import { CAN_COLORS, type DisplayBoard } from './catalog';
-
-// Component side up, antenna left, USB right; silk is what the board prints, shown false when the front has no label (sources: Espressif DevKitC V4 pin layout, Seeed XIAO ESP32-S3 front pinout, C3 SuperMini front photo).
-interface Pin { silk: string; gpio?: number; power?: '3V3' | 'GND' | '5V'; shown: boolean }
-interface Layout { top: Pin[]; bottom: Pin[]; noteKey: string }
-
-const io = (gpio: number, silk = String(gpio), shown = true): Pin => ({ silk, gpio, shown });
-const pw = (power: Pin['power'] & string, silk: string, shown = true): Pin => ({ silk, power, shown });
-const other = (silk: string): Pin => ({ silk, shown: true });
-
-// i18n-exempt: pin names are printed on the hardware
-const LAYOUTS: Record<string, Layout> = {
-  devkitc38: {
-    top: [pw('GND', 'GND'), io(23), io(22), io(1, 'TX'), io(3, 'RX'), io(21), pw('GND', 'GND'), io(19), io(18), io(5), io(17), io(16), io(4), io(0), io(2), io(15), other('D1'), other('D0'), other('CLK')],
-    bottom: [pw('3V3', '3V3'), other('EN'), io(36, 'VP'), io(39, 'VN'), io(34), io(35), io(32), io(33), io(25), io(26), io(27), io(14), io(12), pw('GND', 'GND'), io(13), other('D2'), other('D3'), other('CMD'), pw('5V', '5V')],
-    noteKey: 'displays:pinout.devkit',
-  },
-  'c3-supermini': {
-    top: [io(21), io(20, '20', false), io(10, '10', false), io(9, '9', false), io(8, '8', false), io(7, '7', false), io(6, '6', false), io(5, '5', false)],
-    bottom: [io(0), io(1, '1', false), io(2, '2', false), io(3, '3', false), io(4, '4', false), pw('3V3', '3.3'), pw('GND', 'G'), pw('5V', '5V')],
-    noteKey: 'displays:pinout.c3',
-  },
-  'xiao-s3': {
-    top: [io(43, 'D6', false), io(6, 'D5', false), io(5, 'D4', false), io(4, 'D3', false), io(3, 'D2', false), io(2, 'D1', false), io(1, 'D0', false)],
-    bottom: [io(44, 'D7', false), io(7, 'D8', false), io(8, 'D9', false), io(9, 'D10', false), pw('3V3', '3V3', false), pw('GND', 'GND', false), pw('5V', 'VUSB', false)],
-    noteKey: 'displays:pinout.xiao',
-  },
-};
 
 /** "GPIO 18", "D8 (GPIO 7)", "3V3" or "GND" as the catalog writes them. */
 function gpioOf(text: string): number | undefined {

@@ -103,6 +103,13 @@
     "osdCrosshair": "Réticule",
     "osdFlightHud": "HUD de vol",
     "osdHorizon": "Horizon",
+    "hudStyle": "Style du HUD",
+    "hudPanels": "Panneaux du HUD",
+    "hudPanel": {
+      "guidePanel": "Affichage des guides",
+      "roiPanel": "Affichage ROI",
+      "fps": "Indicateur d'images par seconde"
+    },
     "osdLayers": "Couches OSD",
     "overlaysTip": "Surimpressions : couches OSD, stats de liaison, terrain",
     "quality": {

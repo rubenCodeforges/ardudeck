@@ -103,8 +103,14 @@ export class SafetyMonitorEngine {
     this.dangerPendingSince = null;
   }
 
+  private readonly repeated = new Map<string, number>();
+
   /** Fold a STATUSTEXT into the timeline (crash / disarm / failsafe markers). */
   recordStatusText(_severity: number, text: string, t: number): void {
+    // A warning repeated every second (iNav) is one event
+    const last = this.repeated.get(text) ?? -Infinity;
+    this.repeated.set(text, t);
+    if (t - last < 2000) return;
     const lower = text.toLowerCase();
     let kind: TimelineEventKind | null = null;
     if (lower.includes('crash')) kind = 'crash';

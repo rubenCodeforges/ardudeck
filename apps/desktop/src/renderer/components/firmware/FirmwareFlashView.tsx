@@ -4,12 +4,13 @@ import { useFirmwareStore, type BoardInfo } from '../../stores/firmware-store';
 import { useConnectionStore } from '../../stores/connection-store';
 import type { FirmwareVehicleType, FirmwareSource, FlashState } from '../../../shared/firmware-types';
 import { FIRMWARE_SOURCE_NAMES, KNOWN_BOARDS, firmwareSourceName } from '../../../shared/firmware-types';
-import { flashRoute, fullEraseMode, type FullEraseMode } from '../../../shared/flash-route';
+import { flashRoute, fullEraseMode, hasBootloaderImage, type FullEraseMode } from '../../../shared/flash-route';
 import { firmwareSourceRegistry } from '../../modules/module-extension-registries';
 import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { BoardPicker } from './BoardPicker';
 import { BootPadWizard } from './BootPadWizard';
 import { RadioSdView } from './RadioSdView';
+import { ElrsView } from './ElrsView';
 import { CustomBuildPanel } from './CustomBuildPanel';
 import { computeFeatureDiff } from './custom-build-presets';
 import { useCustomBuildStore } from '../../stores/custom-build-store';
@@ -527,7 +528,7 @@ export function FirmwareFlashView() {
   const [moduleSourceKey, setModuleSourceKey] = useState<string | null>(null);
   const activeModuleSource = moduleSources.find((e) => `${e.slug}:${e.id}` === moduleSourceKey) ?? null;
   const { t } = useTranslation();
-  const [activeTab, setActiveTab] = useState<'fc' | 'radio'>('fc');
+  const [activeTab, setActiveTab] = useState<'fc' | 'radio' | 'elrs'>('fc');
   const [logEntries, setLogEntries] = useState<FlashLogEntry[]>([]);
   const [logOpen, setLogOpen] = useState(false);
   const logSeqRef = useRef(0);
@@ -727,7 +728,8 @@ export function FirmwareFlashView() {
     const unsubProgress = window.electronAPI?.onFlashProgress?.(setFlashProgress);
     const unsubComplete = window.electronAPI?.onFlashComplete?.((result) => {
       if (result.success) {
-        setFlashProgress({ state: 'complete', progress: 100, message: t('common:flashComplete') });
+        const message = result.verified === false ? t('firmware:firmwareFlashView.writtenNotVerified') : t('common:flashComplete');
+        setFlashProgress({ state: 'complete', progress: 100, message });
         startPostFlashConfig();
       } else {
         setFlashError(result.error || t('common:flashFailed'));
@@ -909,7 +911,7 @@ export function FirmwareFlashView() {
       : flashState === 'error'
         ? t('common:flashFailed')
         : flashState === 'complete'
-          ? t('common:flashComplete')
+          ? flashProgress?.message || t('common:flashComplete')
           : isFlashing
             ? flashProgress?.message || t('firmware:bootPadWizard.flashing')
             : isSerialConnected
@@ -983,6 +985,17 @@ export function FirmwareFlashView() {
               >
                 {t('firmware:firmwareFlashView.tabRadio')}
               </button>
+              <button
+                {...ui('tab', { active: activeTab === 'elrs' })}
+                onClick={() => setActiveTab('elrs')}
+                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors ${
+                  activeTab === 'elrs'
+                    ? 'bg-surface-input text-content shadow-sm'
+                    : 'text-content-secondary hover:text-content'
+                }`}
+              >
+                ExpressLRS
+              </button>
             </div>
           </div>
 
@@ -1017,11 +1030,13 @@ export function FirmwareFlashView() {
 
       {activeTab === 'radio' ? (
         <RadioSdView />
+      ) : activeTab === 'elrs' ? (
+        <ElrsView onOpenEdgeTx={() => setActiveTab('radio')} />
       ) : (
         <>
           {/* Two-column Hardware Workbench (stacks cleanly below xl / ~1280px) */}
           <div className="flex-1 overflow-auto">
-            <div className="max-w-[1280px] mx-auto px-5 py-4 space-y-4">
+            <div className="px-5 py-4 space-y-4">
               {/* Connected-board warning banner (USB/serial FC only, not TCP/UDP SITL) */}
               {isSerialConnected && (
                 <div
@@ -1091,7 +1106,7 @@ export function FirmwareFlashView() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_390px] gap-5 items-start">
+              <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_clamp(390px,27vw,520px)] gap-5 items-start">
                 {/* LEFT COLUMN: Configuration Workbench */}
                 <div className="space-y-4 min-w-0">
                   {/* Step 01: Hardware & Board */}
@@ -2182,7 +2197,7 @@ export function FirmwareFlashView() {
                                 {t('firmware:firmwareFlashView.fullChipErase')}
                               </span>
                               <span className="block text-[11px] text-content-tertiary leading-snug">
-                                {t(ERASE_HINT_KEYS[eraseMode])}
+                                {t(eraseMode === 'optional' && !hasBootloaderImage(flashImage) ? 'firmware:firmwareFlashView.fullChipEraseSettings' : ERASE_HINT_KEYS[eraseMode])}
                               </span>
                             </div>
                           </label>

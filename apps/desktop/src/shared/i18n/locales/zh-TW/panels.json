@@ -205,7 +205,9 @@
       "lengthShort": "短",
       "lengthSpeed": "30 秒",
       "lengthEdge": "到邊緣",
-      "vehicleMenuHint": "右鍵：飛行器選單和線條"
+      "vehicleMenuHint": "右鍵：飛行器選單和線條",
+      "trailMinutes": "{{minutes}} 分鐘",
+      "trailWhole": "全程"
     },
     "height": "高度",
     "hideControls": "隱藏地圖控制項",

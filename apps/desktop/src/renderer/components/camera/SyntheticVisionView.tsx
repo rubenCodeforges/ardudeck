@@ -22,6 +22,8 @@ import { useConnectionStore } from '../../stores/connection-store';
 import { getVehicleClass } from '../../../shared/telemetry-types';
 import { useFleetTelemetryStore } from '../../stores/fleet-telemetry-store';
 import { useCameraStore } from '../../stores/camera-store';
+import { useHudStore } from '../../stores/hud-store';
+import { COMPACT_BELOW_PX, useBoxSize } from './hud/use-box-size';
 import { useMapKeysStore } from '../../stores/map-keys-store';
 import { CameraOverlays } from './CameraOverlays';
 import { createSvtScene, type SvtScene, type SvtPose } from './svt/svt-scene';
@@ -336,6 +338,9 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   });
   const [geoidUndulationM, setGeoidUndulationM] = useState(0);
   const [renderFps, setRenderFps] = useState(0);
+  const showFps = useHudStore((st) => st.config.overlays.fps);
+  const [fpsBoxRef, fpsBox] = useBoxSize();
+  const smallView = fpsBox.h > 0 && Math.min(fpsBox.w, fpsBox.h) < COMPACT_BELOW_PX;
   const googleTilesActive = tiles3dMode === 'google' && google3dTilesKey.length > 0;
   const customTilesActive = tiles3dMode === 'custom' && isValidCustomTilesUrl(customTilesUrl);
   const any3dTilesActive = googleTilesActive || customTilesActive;
@@ -981,8 +986,10 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       <canvas ref={canvasRef} className="block h-full w-full" />
       {streamSlot?.({ canvasRef, containerRef })}
 
+      <div ref={fpsBoxRef} className="pointer-events-none absolute inset-0" />
+
       {/* Live SVT frame-rate readout tucked below the top-right battery indicator. */}
-      {renderFps > 0 && (
+      {renderFps > 0 && showFps && (
         <div
           className={`pointer-events-none absolute right-2 top-7 z-20 select-none rounded border border-white/10 bg-black/65 px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${
             renderFps >= 50 ? 'text-emerald-300' : renderFps >= 30 ? 'text-amber-300' : 'text-red-400'
@@ -990,7 +997,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
           data-testid="svt-fps-counter"
         >
           {/* i18n-exempt: FPS diagnostic readout */}
-          SVT {renderFps} fps
+          {smallView ? `${renderFps} fps` : `SVT ${renderFps} fps`}
         </div>
       )}
 

@@ -67,6 +67,7 @@ export function HudPanel() {
   const setColor = useHudStore((s) => s.setColor);
   const setLineWeight = useHudStore((s) => s.setLineWeight);
   const setGlow = useHudStore((s) => s.setGlow);
+  const setOverlay = useHudStore((s) => s.setOverlay);
   const setUnits = useHudStore((s) => s.setUnits);
   const setScale = useHudStore((s) => s.setScale);
   const resetConfig = useHudStore((s) => s.resetConfig);
@@ -244,6 +245,12 @@ export function HudPanel() {
           <input type="checkbox" checked={config.glow} onChange={(e) => setGlow(e.target.checked)} className="h-3.5 w-3.5 rounded-sm accent-blue-500" />
           {t('osd:hudPanel.holographicGlow')}
         </label>
+        {(['guidePanel', 'roiPanel', 'fps'] as const).map((k) => (
+          <label key={k} className="flex items-center gap-2 px-2 py-1.5 text-[11px] text-content cursor-pointer rounded-md hover:bg-surface-raised">
+            <input type="checkbox" checked={config.overlays[k]} onChange={(e) => setOverlay(k, e.target.checked)} className="h-3.5 w-3.5 rounded-sm accent-blue-500" />
+            {t(`camera:panel.hudPanel.${k}`)}
+          </label>
+        ))}
         <Row label={t('osd:hudPanel.units')}>
           <div {...ui('segmented')} className="inline-flex items-center rounded-lg border border-subtle overflow-hidden bg-surface">
             {(['metric', 'imperial'] as const).map((un) => (
@@ -263,7 +270,7 @@ export function HudPanel() {
             type="button"
             onClick={() => applyBuiltinPreset('clean')}
             className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
-              !config.widgets.energyCues && !config.widgets.wpTargetBox && !config.widgets.traffic && !config.widgets.fenceHome
+              config.style !== 'glass' && !config.widgets.energyCues && !config.widgets.wpTargetBox && !config.widgets.traffic && !config.widgets.fenceHome
                 ? 'border-blue-500 bg-blue-600/20 text-blue-300'
                 : 'border-subtle bg-surface-input text-content-secondary hover:text-content hover:bg-surface-raised'
             }`}
@@ -274,7 +281,7 @@ export function HudPanel() {
             type="button"
             onClick={() => applyBuiltinPreset('fighter')}
             className={`px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-colors ${
-              config.widgets.energyCues && config.widgets.wpTargetBox && config.widgets.wpTunnel && config.widgets.traffic && config.widgets.fenceHome
+              config.style !== 'glass' && config.widgets.energyCues && config.widgets.wpTargetBox && config.widgets.wpTunnel && config.widgets.traffic && config.widgets.fenceHome
                 ? 'border-blue-500 bg-blue-600/20 text-blue-300'
                 : 'border-subtle bg-surface-input text-content-secondary hover:text-content hover:bg-surface-raised'
             }`}

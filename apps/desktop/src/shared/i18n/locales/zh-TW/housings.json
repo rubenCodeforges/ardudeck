@@ -1,0 +1,208 @@
+{
+  "tab": "外殼",
+  "back": "所有外殼",
+  "gallery": {
+    "title": "外殼與 FPV 座艙",
+    "subtitle": "為你的顯示器列印外殼，或為 FPV 模型列印整個座艙。先在 3D 中搭配你的儀表檢視，再儲存檔案並接線。",
+    "forYou": "適合你的設備",
+    "size": "{{y}} × {{z}} × {{x}} 公釐",
+    "missing": "此 ArduDeck 副本中沒有外殼檔案。",
+    "none": "沒有符合這些篩選條件的項目。"
+  },
+  "group": {
+    "cockpits": "座艙",
+    "housings": "儀表外殼"
+  },
+  "filter": {
+    "display": "顯示器",
+    "board": "開發板",
+    "use": "用途",
+    "all": "全部",
+    "mineHint": "你的：來自「你的顯示器」和座艙頁面"
+  },
+  "use": {
+    "desk": "桌面支架",
+    "panel": "面板安裝",
+    "panel57": "57 公釐儀表孔",
+    "cockpit": "裝在模型內"
+  },
+  "build": {
+    "compact": "精簡型，開發板焊線裝在背面",
+    "normal": "標準型，附排針的 DevKitC"
+  },
+  "option": {
+    "cockpit": "版本",
+    "housing": "結構",
+    "screens_one": "{{count}} 塊螢幕，{{boards}}",
+    "screens_other": "{{count}} 塊螢幕，{{boards}}",
+    "boards_one": "{{count}} 塊開發板",
+    "boards_other": "{{count}} 塊開發板",
+    "build": "結構",
+    "mount": "安裝",
+    "board": "開發板",
+    "compact": "精簡型",
+    "normal": "附排針"
+  },
+  "cockpit": {
+    "fighter": {
+      "name": "戰鬥機座艙",
+      "text": "噴射機玻璃座艙：雷達、主飛行顯示與系統分布在三塊螢幕上，一塊開發板。"
+    },
+    "cessna": {
+      "name": "輕型飛機六儀表",
+      "text": "像輕型飛機儀表板一樣的六個圓形儀表，分布在兩塊開發板上，每塊三塊螢幕。"
+    },
+    "heli": {
+      "name": "直升機座艙",
+      "text": "窄型操縱台：上方是直升機飛行顯示，下方是地圖與系統，一塊開發板。"
+    },
+    "micro": {
+      "name": "微型座艙",
+      "text": "一個圓形儀表，適合小型飛機與飛翼。"
+    }
+  },
+  "view": {
+    "loading": "正在載入模型...",
+    "failed": "無法載入模型。",
+    "pilot": "飛行員視角",
+    "reset": "重設視角",
+    "hint": "拖曳旋轉，捲動縮放"
+  },
+  "data": {
+    "live": "即時：你的飛行器",
+    "sample": "模擬：範例飛行",
+    "useSample": "顯示範例飛行",
+    "useLive": "顯示你的飛行器"
+  },
+  "print": {
+    "title": "列印設定",
+    "material": "材料",
+    "quality": "品質",
+    "level": {
+      "draft": "草稿",
+      "prototype": "標準",
+      "finish": "精細"
+    },
+    "nozzle": "噴嘴",
+    "mm": "{{n}} 公釐",
+    "layer": "層高",
+    "walls": "壁數",
+    "infill": "填充",
+    "infillValue": "{{n}}%，{{pattern}}",
+    "supports": "支撐",
+    "none": "無",
+    "temps": "溫度",
+    "tempsValue": "噴嘴 {{nozzle}} °C，熱床 {{bed}} °C",
+    "filament": "線材",
+    "grams": "約 {{n}} 公克",
+    "enclosure": "ASA 最好在封閉式印表機中列印。",
+    "estimate": "依零件形狀估算。準確數值以切片軟體為準。",
+    "parts_one": "{{count}} 個列印件",
+    "parts_other": "{{count}} 個列印件",
+    "size": "{{x}} × {{y}} × {{z}} 公釐",
+    "buy": "需購買",
+    "saveStl_one": "儲存 {{count}} 個 STL 檔案",
+    "saveStl_other": "儲存 {{count}} 個 STL 檔案",
+    "saveTemplate": "儲存切割範本",
+    "saveCutout": "儲存面板開孔圖",
+    "hole": "面板開孔：{{size}} 公釐",
+    "hole57": "面板開孔：{{size}} 公釐標準儀表孔",
+    "saveHint": "每個零件都已擺在列印面上。無需支撐列印。",
+    "saved_one": "已將 {{count}} 個檔案儲存到 {{folder}}",
+    "saved_other": "已將 {{count}} 個檔案儲存到 {{folder}}",
+    "failed": "無法儲存檔案。"
+  },
+  "hardware": {
+    "insert": "黃銅熱熔螺母 {{size}} 公釐",
+    "screw": "螺絲 {{size}} 公釐",
+    "panelScrew": "{{size}} 面板螺絲",
+    "dockScrew": "滑入座用 {{size}} 螺絲或膠水",
+    "siliconeWire": "28 至 30 AWG 矽膠線，每條 35 至 50 公釐",
+    "kapton": "Kapton 膠帶",
+    "dupont": "母對母杜邦線，100 公釐",
+    "velcro": "魔鬼氈綁帶，15 公釐"
+  },
+  "wiring": {
+    "title": "接線",
+    "board": "開發板",
+    "boards_one": "{{count}} 塊開發板，每塊最多 {{per}} 塊螢幕",
+    "boards_other": "{{count}} 塊開發板，每塊最多 {{per}} 塊螢幕",
+    "boardN_one": "開發板 {{letter}}：{{count}} 塊螢幕",
+    "boardN_other": "開發板 {{letter}}：{{count}} 塊螢幕",
+    "fcTitle": "飛控",
+    "fcOne": "將飛控的數傳埠連接到開發板：FC TX 接 GPIO {{rx}}，FC RX 接 GPIO {{tx}}，並連接地線。",
+    "fcTwo": "FC TX 接兩塊開發板的 GPIO {{rx}}。FC RX 只來自開發板 A 的 GPIO {{tx}}：切勿將兩個 TX 腳位接在一起。共用地線。",
+    "compactTitle": "精簡型組裝",
+    "normalTitle": "標準型組裝",
+    "note": {
+      "noHeaders": "不用排針：導線直接焊到開發板和顯示器上，顯示器若附排針請拆下。",
+      "wire": "使用 28 至 30 AWG、長 35 至 50 公釐的矽膠線，後蓋打開時才不會夾線。",
+      "flat": "開發板平放在背面的托盤中，USB-C 對準側面開口。",
+      "kapton": "闔上前在焊點上貼 Kapton 膠帶。",
+      "usb": "不必打開外殼即可透過 USB-C 燒錄韌體與供電。",
+      "dupont": "將母對母杜邦線插到顯示器和 DevKitC 的排針上。",
+      "bay": "闔上後蓋前把導線收進走線槽。"
+    }
+  },
+  "row": {
+    "title": "3D 列印外殼",
+    "text": "在 3D 中搭配你的儀表檢視，選擇支架或面板安裝，然後儲存列印檔案",
+    "open": "選擇外殼",
+    "cockpitTitle": "3D 列印座艙",
+    "cockpitText": "在 3D 中搭配你的螢幕檢視，然後儲存列印檔案",
+    "all": "所有外殼與座艙"
+  },
+  "part": {
+    "aviation-57-mm-compact-bezel": "57 公釐儀表孔精簡面框",
+    "axial-devkitc-rear-barrel": "DevKitC 軸向後筒",
+    "axial-desk-stand-leg-left": "軸向桌面支腳（左）",
+    "axial-desk-stand-leg-right": "軸向桌面支腳（右）",
+    "axial-rear-end-cap": "軸向後端蓋",
+    "cockpit-base-tray": "座艙底托",
+    "compact-rear-cover": "精簡後蓋",
+    "compact-round-bezel": "精簡圓形面框",
+    "compact-round-clamp-ring": "精簡圓形夾緊環",
+    "compact-round-rear-cover": "精簡圓形後蓋",
+    "desk-stand-leg-left": "桌面支腳（左）",
+    "desk-stand-leg-right": "桌面支腳（右）",
+    "devkitc-sled": "DevKitC 滑架",
+    "display-and-mcu-backplate": "顯示器與 MCU 背板",
+    "display-retainer-frame": "顯示器固定框",
+    "front-bezel-desk": "前面框（桌面）",
+    "front-bezel-panel": "前面框（面板）",
+    "fuselage-slide-in-dock": "機身內滑入座",
+    "glare-shield": "遮光罩",
+    "instrument-panel-bezel": "儀表板面框",
+    "insulating-spacer-and-mcu-tray": "附 MCU 托盤的絕緣墊片",
+    "left-side-gusset": "左側補強板",
+    "normal-rear-cover-devkitc": "標準後蓋（DevKitC）",
+    "panel-clamp-bar-bottom": "面板夾緊條（下）",
+    "panel-clamp-bar-top": "面板夾緊條（上）",
+    "panel-compact-round-bezel": "面板用精簡圓形面框",
+    "right-side-gusset": "右側補強板",
+    "round-desk-stand-leg-left": "圓形桌面支腳（左）",
+    "round-desk-stand-leg-right": "圓形桌面支腳（右）",
+    "round-insulating-spacer-and-mcu-tray": "附 MCU 托盤的圓形絕緣墊片"
+  },
+  "bed": {
+    "bottom-flat-face-down": "底部平面朝下",
+    "bottom-glue-face-down": "底部黏貼面朝下",
+    "display-side-flat-face-down": "顯示器側平面朝下",
+    "flat-side-down": "平側朝下",
+    "front-face-down": "正面朝下",
+    "front-flange-down": "前凸緣朝下",
+    "outer-left-face-down": "左外側面朝下",
+    "outer-rear-face-down": "後外側面朝下",
+    "outer-right-face-down": "右外側面朝下",
+    "panel-facing-side-down": "面板側朝下",
+    "rear-flat-face-down": "背部平面朝下",
+    "top-outer-brow-down": "頂部外緣朝下"
+  },
+  "bezel": {
+    "lineUp": "依此面框對齊",
+    "offer": "此座艙附有列印面框，每個儀表一個開孔。對齊會把你座艙中的每個儀表放進對應的開孔。",
+    "done": "你的座艙現在使用此面框。可在座艙頁面隨意移動。",
+    "openCockpit": "開啟座艙頁面",
+    "note": "灰色部分被列印面框遮住。"
+  }
+}

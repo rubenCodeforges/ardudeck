@@ -1,0 +1,208 @@
+{
+  "tab": "Gehäuse",
+  "back": "Alle Gehäuse",
+  "gallery": {
+    "title": "Gehäuse und FPV-Cockpits",
+    "subtitle": "Drucke ein Gehäuse für dein Display oder ein ganzes Cockpit für ein FPV-Modell. Sieh es in 3D mit deinen Instrumenten, speichere dann die Dateien und verdrahte es.",
+    "forYou": "Passt zu dir",
+    "size": "{{y}} × {{z}} × {{x}} mm",
+    "missing": "Die Gehäusedateien fehlen in dieser ArduDeck-Kopie.",
+    "none": "Nichts passt zu diesen Filtern."
+  },
+  "group": {
+    "cockpits": "Cockpits",
+    "housings": "Instrumentengehäuse"
+  },
+  "filter": {
+    "display": "Display",
+    "board": "Board",
+    "use": "Einsatz",
+    "all": "Alle",
+    "mineHint": "Deine: aus Deine Displays und der Cockpit-Seite"
+  },
+  "use": {
+    "desk": "Tischständer",
+    "panel": "Panel-Einbau",
+    "panel57": "57-mm-Instrumentenloch",
+    "cockpit": "im Modell"
+  },
+  "build": {
+    "compact": "Kompakt, Board verdrahtet auf der Rückseite",
+    "normal": "Normal, DevKitC mit Stiftleisten"
+  },
+  "option": {
+    "cockpit": "Version",
+    "housing": "Bauart",
+    "screens_one": "{{count}} Bildschirm, {{boards}}",
+    "screens_other": "{{count}} Bildschirme, {{boards}}",
+    "boards_one": "{{count}} Board",
+    "boards_other": "{{count}} Boards",
+    "build": "Bauart",
+    "mount": "Montage",
+    "board": "Board",
+    "compact": "Kompakt",
+    "normal": "Mit Stiftleisten"
+  },
+  "cockpit": {
+    "fighter": {
+      "name": "Jet-Cockpit",
+      "text": "Glascockpit eines Jets: Radar, Hauptfluganzeige und Systeme auf drei Bildschirmen, ein Board."
+    },
+    "cessna": {
+      "name": "Sechserpack für Leichtflugzeuge",
+      "text": "Sechs runde Instrumente wie im Panel eines Leichtflugzeugs, auf zwei Boards mit je drei Bildschirmen."
+    },
+    "heli": {
+      "name": "Hubschrauber-Cockpit",
+      "text": "Schmaler Sockel: Hubschrauber-Fluganzeige oben, Karte und Systeme unten, ein Board."
+    },
+    "micro": {
+      "name": "Mikro-Cockpit",
+      "text": "Ein rundes Instrument für kleine Flugzeuge und Nurflügler."
+    }
+  },
+  "view": {
+    "loading": "Modell wird geladen...",
+    "failed": "Das Modell konnte nicht geladen werden.",
+    "pilot": "Pilotensicht",
+    "reset": "Ansicht zurücksetzen",
+    "hint": "Ziehen zum Drehen, scrollen zum Zoomen"
+  },
+  "data": {
+    "live": "Live: dein Fluggerät",
+    "sample": "Simuliert: Beispielflug",
+    "useSample": "Beispielflug zeigen",
+    "useLive": "Dein Fluggerät zeigen"
+  },
+  "print": {
+    "title": "Druckeinstellungen",
+    "material": "Material",
+    "quality": "Qualität",
+    "level": {
+      "draft": "Entwurf",
+      "prototype": "Normal",
+      "finish": "Fein"
+    },
+    "nozzle": "Düse",
+    "mm": "{{n}} mm",
+    "layer": "Schichthöhe",
+    "walls": "Wände",
+    "infill": "Füllung",
+    "infillValue": "{{n}} %, {{pattern}}",
+    "supports": "Stützen",
+    "none": "Keine",
+    "temps": "Temperaturen",
+    "tempsValue": "{{nozzle}} °C Düse, {{bed}} °C Bett",
+    "filament": "Filament",
+    "grams": "etwa {{n}} g",
+    "enclosure": "ASA druckt am besten in einem geschlossenen Drucker.",
+    "estimate": "Schätzung aus den Teileformen. Dein Slicer liefert die genauen Werte.",
+    "parts_one": "{{count}} gedrucktes Teil",
+    "parts_other": "{{count}} gedruckte Teile",
+    "size": "{{x}} × {{y}} × {{z}} mm",
+    "buy": "Zu kaufen",
+    "saveStl_one": "{{count}} STL-Datei speichern",
+    "saveStl_other": "{{count}} STL-Dateien speichern",
+    "saveTemplate": "Schnittschablone speichern",
+    "saveCutout": "Panel-Ausschnitt speichern",
+    "hole": "Panel-Loch: {{size}} mm",
+    "hole57": "Panel-Loch: {{size}} mm Standard-Instrumentenloch",
+    "saveHint": "Jedes Teil liegt schon auf seiner Druckfläche. Ohne Stützen drucken.",
+    "saved_one": "{{count}} Datei in {{folder}} gespeichert",
+    "saved_other": "{{count}} Dateien in {{folder}} gespeichert",
+    "failed": "Die Dateien konnten nicht gespeichert werden."
+  },
+  "hardware": {
+    "insert": "Messing-Gewindeeinsatz {{size}} mm",
+    "screw": "Schraube {{size}} mm",
+    "panelScrew": "{{size}} Panel-Schraube",
+    "dockScrew": "{{size}} Schraube für den Halter, oder Kleber",
+    "siliconeWire": "Silikonlitze 28 bis 30 AWG, 35 bis 50 mm je Leitung",
+    "kapton": "Kaptonband",
+    "dupont": "DuPont-Kabel Buchse auf Buchse, 100 mm",
+    "velcro": "Klettband, 15 mm"
+  },
+  "wiring": {
+    "title": "Verdrahtung",
+    "board": "Board",
+    "boards_one": "{{count}} Board, bis zu {{per}} Bildschirme je Board",
+    "boards_other": "{{count}} Boards, bis zu {{per}} Bildschirme je Board",
+    "boardN_one": "Board {{letter}}: {{count}} Bildschirm",
+    "boardN_other": "Board {{letter}}: {{count}} Bildschirme",
+    "fcTitle": "Flugsteuerung",
+    "fcOne": "Verbinde den Telemetrieanschluss der Flugsteuerung mit dem Board: FC TX an GPIO {{rx}}, FC RX an GPIO {{tx}}, dazu Masse.",
+    "fcTwo": "FC TX geht an GPIO {{rx}} auf beiden Boards. FC RX kommt nur von GPIO {{tx}} auf Board A: nie zwei TX-Pins verbinden. Masse gemeinsam.",
+    "compactTitle": "Kompakter Aufbau",
+    "normalTitle": "Normaler Aufbau",
+    "note": {
+      "noHeaders": "Keine Stiftleisten: Drähte direkt an Board und Display löten, vorhandene Display-Pins entfernen.",
+      "wire": "Silikonlitze 28 bis 30 AWG, 35 bis 50 mm lang, damit sich der Deckel ohne Quetschen öffnet.",
+      "flat": "Das Board liegt flach auf der Rückseite in seiner Schale, USB-C an der seitlichen Öffnung.",
+      "kapton": "Vor dem Schließen Kaptonband über die Lötstellen kleben.",
+      "usb": "Flashen und Strom über USB-C, ohne das Gehäuse zu öffnen.",
+      "dupont": "DuPont-Kabel Buchse auf Buchse auf die Stiftleisten von Display und DevKitC stecken.",
+      "bay": "Die Kabel vor dem Schließen im Kabelschacht verstauen."
+    }
+  },
+  "row": {
+    "title": "3D-gedrucktes Gehäuse",
+    "text": "Sieh es in 3D mit deinem Instrument, wähle Ständer oder Panel-Einbau und speichere die Druckdateien",
+    "open": "Gehäuse wählen",
+    "cockpitTitle": "3D-gedrucktes Cockpit",
+    "cockpitText": "Sieh es in 3D mit deinen Bildschirmen und speichere die Druckdateien",
+    "all": "Alle Gehäuse und Cockpits"
+  },
+  "part": {
+    "aviation-57-mm-compact-bezel": "Kompakte Blende für 57-mm-Instrumentenloch",
+    "axial-devkitc-rear-barrel": "Axiales DevKitC-Rückrohr",
+    "axial-desk-stand-leg-left": "Axiales Standbein (links)",
+    "axial-desk-stand-leg-right": "Axiales Standbein (rechts)",
+    "axial-rear-end-cap": "Axiale hintere Endkappe",
+    "cockpit-base-tray": "Cockpit-Bodenwanne",
+    "compact-rear-cover": "Kompakter Rückdeckel",
+    "compact-round-bezel": "Kompakte runde Blende",
+    "compact-round-clamp-ring": "Kompakter runder Klemmring",
+    "compact-round-rear-cover": "Kompakter runder Rückdeckel",
+    "desk-stand-leg-left": "Standbein (links)",
+    "desk-stand-leg-right": "Standbein (rechts)",
+    "devkitc-sled": "DevKitC-Schlitten",
+    "display-and-mcu-backplate": "Display- und MCU-Rückplatte",
+    "display-retainer-frame": "Display-Halterahmen",
+    "front-bezel-desk": "Frontblende (Tisch)",
+    "front-bezel-panel": "Frontblende (Panel)",
+    "fuselage-slide-in-dock": "Einschubhalter im Rumpf",
+    "glare-shield": "Blendschutz",
+    "instrument-panel-bezel": "Instrumentenbrett-Blende",
+    "insulating-spacer-and-mcu-tray": "Isolierender Abstandshalter mit MCU-Schale",
+    "left-side-gusset": "Linkes Seitenblech",
+    "normal-rear-cover-devkitc": "Normaler Rückdeckel (DevKitC)",
+    "panel-clamp-bar-bottom": "Panel-Klemmleiste (unten)",
+    "panel-clamp-bar-top": "Panel-Klemmleiste (oben)",
+    "panel-compact-round-bezel": "Kompakte runde Panel-Blende",
+    "right-side-gusset": "Rechtes Seitenblech",
+    "round-desk-stand-leg-left": "Rundes Standbein (links)",
+    "round-desk-stand-leg-right": "Rundes Standbein (rechts)",
+    "round-insulating-spacer-and-mcu-tray": "Runder isolierender Abstandshalter mit MCU-Schale"
+  },
+  "bed": {
+    "bottom-flat-face-down": "Untere flache Seite nach unten",
+    "bottom-glue-face-down": "Untere Klebefläche nach unten",
+    "display-side-flat-face-down": "Flache Displayseite nach unten",
+    "flat-side-down": "Flache Seite nach unten",
+    "front-face-down": "Vorderseite nach unten",
+    "front-flange-down": "Frontflansch nach unten",
+    "outer-left-face-down": "Linke Außenseite nach unten",
+    "outer-rear-face-down": "Hintere Außenseite nach unten",
+    "outer-right-face-down": "Rechte Außenseite nach unten",
+    "panel-facing-side-down": "Panelseite nach unten",
+    "rear-flat-face-down": "Flache Rückseite nach unten",
+    "top-outer-brow-down": "Obere Außenkante nach unten"
+  },
+  "bezel": {
+    "lineUp": "An dieser Blende ausrichten",
+    "offer": "Dieses Cockpit hat eine gedruckte Blende mit einem Loch pro Instrument. Ausrichten setzt jedes Instrument deines Cockpits in sein Loch.",
+    "done": "Dein Cockpit nutzt jetzt diese Blende. Auf der Cockpit-Seite kannst du alles verschieben.",
+    "openCockpit": "Cockpit-Seite öffnen",
+    "note": "Die grauen Teile verdeckt die gedruckte Blende."
+  }
+}

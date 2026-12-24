@@ -3,7 +3,7 @@
  *
  * RubyFPV renders its OSD on the GROUND unit (a Raspberry Pi / Radxa running
  * RubyFPV), not in the flight controller. ArduDeck authors the layout here and
- * delivers it to that board over the ArduDeck Agent; RubyFPV then draws it over
+ * delivers it to that board over the ArduDeck Companion; RubyFPV then draws it over
  * your video. This bar makes that path unmistakable - Author -> Agent -> ground
  * board -> video overlay, with the flight controller shown as not involved -
  * and offers the layout export (the direct Agent push is the device-gated
@@ -49,7 +49,7 @@ export function RubyOsdDestinationBar() {
         <FlowNode icon={PencilRuler} label={t('osd:rubyOsdDestinationBar.authorHere')} active />
         <ChevronRight className="h-3.5 w-3.5 text-content-tertiary" aria-hidden />
         {/* i18n-exempt */}
-        <FlowNode icon={Radio} label="ArduDeck Agent" />
+        <FlowNode icon={Radio} label="ArduDeck Companion" />
         <ChevronRight className="h-3.5 w-3.5 text-content-tertiary" aria-hidden />
         <FlowNode icon={Cpu} label={t('osd:rubyOsdDestinationBar.groundBoard')} />
         <ChevronRight className="h-3.5 w-3.5 text-content-tertiary" aria-hidden />

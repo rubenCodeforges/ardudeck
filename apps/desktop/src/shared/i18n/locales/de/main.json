@@ -37,6 +37,12 @@
     "sixPointNotInProgress": "6-Punkt-Kalibrierung läuft nicht"
   },
   "calibrationHandlers": {
+    "opflowNotConfirmed": "Das Board hat den alten Skalierungswert des optischen Flusses behalten. Wiederhole den Vorgang und neige das Fahrzeug während des Countdowns.",
+    "sideNotCaptured": "Das Board hat diese Seite nicht erfasst. Halte es still in der gezeigten Lage und bestätige erneut.",
+    "startLevel": "Beginne mit waagerechtem, ruhigem Fahrzeug und bestätige dann.",
+    "compassNotConfirmed": "Das Board hat keine neuen Kompasswerte gemeldet. Wiederhole den Vorgang und drehe das Fahrzeug in alle Richtungen.",
+    "opflowRejected": "Das Board hat die Kalibrierung des optischen Flusses abgelehnt.",
+    "saveFailed": "Die Kalibrierung konnte nicht auf dem Board gespeichert werden.",
     "accCommandFailed": "ACC-Kalibrierbefehl fehlgeschlagen - stellen Sie sicher, dass der FC verbunden ist",
     "accelFailed": "Kalibrierung fehlgeschlagen - stellen Sie sicher, dass das Fahrzeug waagerecht und ruhig steht",
     "calibratingAccel": "Beschleunigungssensor wird kalibriert...",
@@ -68,6 +74,11 @@
     "valueNotAccepted": "{{value}} ist kein Wert, den diese Kamera für {{id}} akzeptiert."
   },
   "cliHandlers": {
+    "restoreOtherBuild": "Diese Sicherung stammt von {{from}}, das verbundene Board ist {{to}}. Pins und Einstellungen können an der falschen Stelle landen, auch wenn das Board jede Zeile annimmt.",
+    "backupTitle": "Einstellungen sichern",
+    "restoreTitle": "Einstellungen wiederherstellen",
+    "restoreButton": "Wiederherstellen",
+    "restoreConfirm": "{{total}} Zeilen aus dieser Datei an das Board senden? Sie ersetzen die aktuellen Einstellungen, danach startet das Board neu.",
     "enterCliFailed": "CLI-Modus konnte nicht aktiviert werden",
     "notInCliMode": "Nicht im CLI-Modus",
     "saveOutputTitle": "CLI-Ausgabe speichern",
@@ -166,6 +177,18 @@
     "usingCached": "Zwischengespeicherte Firmware wird verwendet"
   },
   "flasher": {
+    "otherDfuDevice": "Mehr als ein Gerät ist im DFU-Modus. Ziehe die anderen ab (Funkfernsteuerungen nutzen denselben Modus) und versuche es erneut.",
+    "eraseAsk": "Das vollständige Löschen entfernt alle Einstellungen auf dem Board.",
+    "eraseBackupFirst": "Zuerst sichern",
+    "eraseWithoutBackup": "Ohne Sicherung löschen",
+    "backupNotSaved": "Die Einstellungen wurden nicht gesichert, daher wurde nichts geflasht.",
+    "imageTooBig": "Diese Firmware ist größer als der Flash-Speicher des Boards. Prüfe das Ziel.",
+    "dfuRadioWarning": "Das kann ein Flugcontroller oder eine Fernsteuerung sein. Prüfe, dass nur dein Flugcontroller angeschlossen ist.",
+    "dfuEraseNoBackup": "Alle Einstellungen auf dem Board werden gelöscht. Ein Board, das bereits im DFU-Modus ist, kann nicht gesichert werden.",
+    "dfuContinue": "Flashen",
+    "bfListUnavailable": "Die Liste der Betaflight-Versionen konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut, oder flashe eine .hex-Datei für dein Board.",
+    "inavListUnavailable": "Die Liste der iNav-Versionen konnte nicht geladen werden. Prüfe die Internetverbindung und versuche es erneut, oder flashe eine .hex-Datei für dein Board.",
+    "damagedHex": "Die .hex-Datei ist beschädigt (eine Prüfsumme stimmt nicht). Lade sie erneut herunter.",
     "aborted": "Abgebrochen",
     "anotherInProgress": "Es läuft bereits ein anderer Flashvorgang. Bitte warten Sie, bis er abgeschlossen ist.",
     "boardIdMismatch": "Board-ID stimmt nicht überein: Die Firmware ist für Board {{expected}}, das angeschlossene Board meldet jedoch ID {{actual}}.\n\nBitte wählen Sie die richtige Firmware für Ihr Board.",
@@ -243,6 +266,12 @@
     "noCompatibleFirmware": "Keine kompatible Firmware erkannt",
     "noDjiWaypoints": "Keine Wegpunkte in der DJI-Mission gefunden",
     "noExportableWaypoints": "Keine exportierbaren Wegpunkte (DJI KMZ benötigt einfache Wegpunkte mit Koordinaten)",
+    "auxNotSupported": "Dieser Flugcontroller führt über MAVLink keine eigene Geofence- oder Rally-Liste. Es wurde nichts geändert, deine Mission ist sicher.",
+    "inavStickOrderNeeded": "Bestätige vor dem Steuern die Kanalreihenfolge dieses INAV-Boards",
+    "inavThrottleHigh": "Zuerst das Gas ganz herunternehmen",
+    "inavNoCommand": "Diese INAV-Version ignoriert diesen Befehl über MAVLink. Nichts wurde ausgeführt: benutze deinen Sender.",
+    "stickWaitVehicle": "Warte auf die Parameter des Fahrzeugs, bevor Steuerbefehle gesendet werden",
+    "inavButtonNeedsSticks": "Bei INAV funktioniert eine Taste nur, während der Joystick steuert",
     "noFenceItems": "Keine Geofence-Elemente zum Hochladen",
     "noMissionItems": "Keine Missionselemente zum Hochladen",
     "noMspResponse": "Keine MSP-Antwort",
@@ -519,6 +548,9 @@
     "appFailed": "Cargo installiert, aber die zugehörige App {{slug}} konnte nicht installiert werden: {{msg}}"
   },
   "msp": {
+    "eepromHeld": "Nicht auf dem Board gespeichert: {{names}} konnte nicht wiederhergestellt werden. Deine anderen Änderungen sind aktiv, aber noch nicht gespeichert. Starte das Board neu, um sie zu verwerfen, oder setze diese Werte neu und speichere.",
+    "stillActive": "{{names}} bleiben geändert, bis das Board neu startet.",
+    "inavFontOff": "Der Schrift-Upload ist für INAV abgeschaltet: Er würde die erste Hälfte der Schrift überschreiben.",
     "notConnected": "Nicht verbunden"
   },
   "ntrip": {

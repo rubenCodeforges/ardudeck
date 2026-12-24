@@ -402,6 +402,22 @@ export const IPC_CHANNELS = {
   EDGETX_EJECT: 'edgetx:eject',
   EDGETX_HUD_MAPS_WRITE: 'edgetx:hud-maps-write',
   EDGETX_MODELS_LIST: 'edgetx:models-list',
+  EDGETX_FW_CHECK: 'edgetx:fw-check',
+  EDGETX_FW_PREPARE: 'edgetx:fw-prepare',
+  EDGETX_FW_WRITE: 'edgetx:fw-write',
+  EDGETX_FW_SDCARD: 'edgetx:fw-sdcard',
+  EDGETX_FW_CANCEL: 'edgetx:fw-cancel',
+  EDGETX_FW_PROGRESS: 'edgetx:fw-progress',
+
+  // ExpressLRS updater
+  ELRS_CATALOG: 'elrs-update:catalog',
+  ELRS_FETCH_FIRMWARE: 'elrs-update:fetch-firmware',
+  ELRS_FIND_WIFI: 'elrs-update:find-wifi',
+  ELRS_READ_USB: 'elrs-update:read-usb',
+  ELRS_UPDATE: 'elrs-update:update',
+  ELRS_SAVE_FILE: 'elrs-update:save-file',
+  ELRS_UPDATE_CANCEL: 'elrs-update:cancel',
+  ELRS_UPDATE_PROGRESS: 'elrs-update:progress',
 
   // Voice announcer (desktop): pre-generated phrase wavs shared with the
   // EdgeTX widget bundle
@@ -439,8 +455,15 @@ export const IPC_CHANNELS = {
   ESP32_FLASH_TEMPLATE: 'esp32:flash-template',
   ESP32_CHECK_ESPTOOL: 'esp32:check-esptool',
   ESP32_DOWNLOAD_ESPTOOL: 'esp32:download-esptool',
+  FLASH_CLOSE_HELD: 'flash:close-held',
+  FLASH_QUIT_ANYWAY: 'flash:quit-anyway',
 
   // ArduDeck instrument displays (hardware/esp32-display)
+  COCKPIT_HELLO: 'cockpit:hello',
+  COCKPIT_SET: 'cockpit:set',
+  COCKPIT_IDENTIFY: 'cockpit:identify',
+  COCKPIT_PAIR: 'cockpit:pair',
+  BOARD_FIRMWARE: 'board:firmware',
   INSTRUMENT_DISPLAY_HELLO: 'instrument-display:hello',
   INSTRUMENT_DISPLAY_SET: 'instrument-display:set',
   INSTRUMENT_DISPLAY_IDENTIFY: 'instrument-display:identify',
@@ -448,13 +471,17 @@ export const IPC_CHANNELS = {
   INSTRUMENT_DISPLAY_SCAN_WIFI: 'instrument-display:scan-wifi',
   INSTRUMENT_DISPLAY_WIFI_TEST: 'instrument-display:wifi-test',
   INSTRUMENT_DISPLAY_SHOW: 'instrument-display:show',
+  INSTRUMENT_DISPLAY_PAGE: 'instrument-display:page',
   USB_DEVICE_CHANGED: 'usb:device-changed',
   USB_WATCH_START: 'usb:watch-start',
   INSTRUMENT_DISPLAY_ALERT: 'instrument-display:alert',
   INSTRUMENT_DISPLAY_FIRMWARE: 'instrument-display:firmware',
-  INSTRUMENT_DISPLAY_HOUSING: 'instrument-display:housing',
+  INSTRUMENT_DISPLAY_HOUSINGS: 'instrument-display:housings',
+  INSTRUMENT_DISPLAY_HOUSING_FILE: 'instrument-display:housing-file',
   INSTRUMENT_DISPLAY_HOUSING_SAVE: 'instrument-display:housing-save',
   INSTRUMENT_DISPLAY_USB_FEED: 'instrument-display:usb-feed',
+  INSTRUMENT_DISPLAY_ROI: 'instrument-display:roi',
+  INSTRUMENT_DISPLAY_MISSION: 'instrument-display:mission',
   DOOM_FIRMWARE: 'doom:firmware',
   DOOM_GAME_DATA: 'doom:game-data',
   DOOM_PREPARE: 'doom:prepare',
@@ -469,6 +496,7 @@ export const IPC_CHANNELS = {
   // DroneBridge ESP32
   DRONEBRIDGE_DETECT: 'dronebridge:detect',
   DRONEBRIDGE_DETECTED: 'dronebridge:detected',
+  DRONEBRIDGE_DIAGNOSE: 'dronebridge:diagnose',
   DRONEBRIDGE_GET_INFO: 'dronebridge:get-info',
   DRONEBRIDGE_GET_STATS: 'dronebridge:get-stats',
   DRONEBRIDGE_GET_SETTINGS: 'dronebridge:get-settings',
@@ -659,6 +687,11 @@ export const IPC_CHANNELS = {
   CLI_SEND_RAW: 'cli:send-raw',
   CLI_DATA_RECEIVED: 'cli:data-received',
   CLI_GET_DUMP: 'cli:get-dump',
+  CLI_BACKUP: 'cli:backup',
+  MSP_MOTOR_TEST: 'msp:motor-test',
+  MSP_READ_SETTING_SET: 'msp:read-setting-set',
+  MSP_MOTOR_TEST_STATE: 'msp:motor-test-state',
+  CLI_RESTORE: 'cli:restore',
   CLI_SAVE_OUTPUT: 'cli:save-output',
   CLI_SAVE_OUTPUT_JSON: 'cli:save-output-json',
   CLI_RESET_ALL_FLAGS: 'cli:reset-all-flags', // Reset ALL CLI mode flags (both cli-handlers and msp-handlers)
@@ -813,6 +846,11 @@ export const IPC_CHANNELS = {
   RC_OVERRIDE_SET: 'rc-override:set',
   RC_OVERRIDE_RELEASE: 'rc-override:release',
   RC_OVERRIDE_SET_CHANNELS: 'rc-override:set-channels',
+  INAV_STICK_CHECK: 'inav-stick:check',
+  INAV_STICK_EVENT: 'inav-stick:event',
+  JOYSTICK_KEEP_AWAKE: 'joystick:keep-awake',
+  APP_IN_FRONT: 'app:in-front',
+  APP_IN_FRONT_GET: 'app:in-front-get',
 
   // Mission Library (offline storage)
   MISSION_LIBRARY_LIST: 'mission-library:list',
@@ -1009,6 +1047,12 @@ export const IPC_CHANNELS = {
   TRAINER_SESSION_ACTIVE: 'trainer:session-active',
   /** Renderer -> main: a Trainer started on its own, flying its own SITL, or null. */
   TRAINER_LIVE: 'trainer:live',
+  /** ArduPilot SITL flown in the browser Trainer. */
+  TRAINER_LINK_OPEN: 'trainer:link-open',
+  TRAINER_LINK_CLOSE: 'trainer:link-close',
+  TRAINER_LINK_GET: 'trainer:link-get',
+  TRAINER_LINK_STATE: 'trainer:link-state',
+  TRAINER_LINK_SITL_STARTED: 'trainer:link-sitl-started',
   UDP_VEHICLE_SEEN: 'udp-vehicle:seen',
   /** Renderer -> main: Locus surveys on this machine that a region can be baked from. */
   TRAINER_LOCUS_SURVEYS: 'trainer:locus-surveys',
@@ -1714,6 +1758,11 @@ export interface ConnectionState {
   firmware?: FirmwareSource;
   /** MAVLink link answered PARAM_REQUEST_LIST with an empty PARAM_VALUE: no parameter interface (INAV). */
   paramsUnsupported?: boolean;
+  /** The vehicle has returned real parameters on this link */
+  paramsReal?: boolean;
+  answersCommands?: boolean;
+  /** ATTITUDE rates arrive in deg/s instead of rad/s (iNav 9.x) */
+  gyroInDegrees?: boolean;
   vehicleType?: string;
   mavType?: number; // Raw MAV_TYPE for metadata lookup
   // MSP-specific (Betaflight/iNav)
@@ -2299,6 +2348,8 @@ export interface ArduPilotSitlConfig {
   externalPhysics?: { kind: 'json'; host: string; port?: number };
   /** Parameter files appended after the host's own defaults stack, later files win. */
   extraDefaultsFiles?: string[];
+  /** Own folder for this SITL's saved parameters and logs, so it never mixes with the user's other vehicles. */
+  storage?: 'trainer';
   /** Single parameters written on top of everything else. */
   extraParams?: Record<string, number>;
   /** Set by the launcher once the matching aero file is staged in SITL's folder. */

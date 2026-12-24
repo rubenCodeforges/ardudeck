@@ -1,4 +1,66 @@
 {
+  "inavTuning": {
+    "autotuneHow": "Asigna AUTO TUNE a un interruptor, vuela nivelado, actívalo y da órdenes completas de alabeo y cabeceo, un eje cada vez, hasta que la respuesta se estabilice. Aterriza y guarda el resultado.",
+    "autotuneAssigned": "AUTO TUNE está asignado a un interruptor.",
+    "autotuneUnassigned": "AUTO TUNE aún no está en ningún interruptor. Añádelo en Modos.",
+    "setting": {
+      "gyro_main_lpf_hz": "Paso bajo del giroscopio (Hz)",
+      "gyro_filter_mode": "Tipo de paso bajo del giroscopio",
+      "dterm_lpf_hz": "Paso bajo del término D (Hz)",
+      "dterm_lpf_type": "Tipo de paso bajo del término D",
+      "dynamic_gyro_notch_enabled": "Notch dinámico",
+      "dynamic_gyro_notch_mode": "Tipo de notch dinámico",
+      "dynamic_gyro_notch_q": "Q del notch dinámico",
+      "dynamic_gyro_notch_min_hz": "Mínimo del notch dinámico (Hz)",
+      "setpoint_kalman_enabled": "Filtro Kalman de consigna",
+      "setpoint_kalman_q": "Q del filtro Kalman",
+      "rpm_gyro_filter_enabled": "Filtro RPM (requiere telemetría ESC)",
+      "rpm_gyro_harmonics": "Armónicos del filtro RPM",
+      "rpm_gyro_min_hz": "Mínimo del filtro RPM (Hz)",
+      "rpm_gyro_q": "Q del filtro RPM",
+      "fw_autotune_min_stick": "Recorrido mínimo de stick para registrar (%)",
+      "fw_autotune_rate_adjustment": "Ajuste de rates",
+      "fw_autotune_max_rate_deflection": "Salida de mezcla objetivo para rates (%)"
+    }
+  },
+  "inavSetup": {
+    "restartNeeded": "Reinicia ArduDeck para usar esto.",
+    "motorStillRunning": "El motor puede seguir girando, desconecta la batería",
+    "batteryUnplugged": "La batería está desconectada",
+    "refused": {"reversible": "La prueba de motores no está disponible con motores reversibles activados en la placa.", "armed": "La placa está armada. Desármala para probar los motores.", "unreadable": "No se pudo leer el estado de la placa, así que no se arrancó ningún motor.", "stopPending": "La última parada de motores aún no está confirmada."},
+    "reading": "Leyendo la placa...",
+    "readFailed": "La placa no respondió. Vuelve a conectar y abre esta página otra vez.",
+    "alignmentTitle": "Alineación de la placa",
+    "outputsTitle": "Salidas",
+    "batteryTitle": "Batería",
+    "motorTitle": "Prueba de motores",
+    "motorWarning": "Quita todas las hélices. Si se pierde la conexión con un motor girando, desconecta la batería.",
+    "outputsOff": "Las salidas están desactivadas en la placa. Actívalas arriba y guarda primero.",
+    "propsOff": "Todas las hélices están quitadas",
+    "testThrottle": "Acelerador de prueba: {{percent}} %",
+    "motor": "Motor {{number}}",
+    "stopAll": "Parar todos",
+    "field": {
+      "roll": "Alabeo (grados)",
+      "pitch": "Cabeceo (grados)",
+      "yaw": "Guiñada (grados)",
+      "outputsEnabled": "Salidas de motores y servos activadas",
+      "escProtocol": "Protocolo ESC",
+      "pwmRate": "Frecuencia de motores (Hz)",
+      "voltageMonitor": "Medir tensión de batería",
+      "currentMonitor": "Medir corriente",
+      "cells": "Número de celdas (0 = detectar)",
+      "voltageScale": "Escala de tensión",
+      "currentScale": "Escala de corriente",
+      "currentOffset": "Offset de corriente",
+      "cellMin": "Tensión mínima por celda (V)",
+      "cellWarning": "Tensión de aviso por celda (V)",
+      "cellMax": "Tensión máxima por celda (V)",
+      "capacity": "Capacidad",
+      "capacityWarning": "Aviso de capacidad",
+      "capacityCritical": "Capacidad crítica"
+    }
+  },
   "autoLaunchTab": {
     "accel": "Aceleración umbral",
     "accelHint": "1G = 981. Más alto = hace falta un lanzamiento más fuerte. Predeterminado: 1863",
@@ -388,6 +450,8 @@
       }
     },
     "pidTab": {
+      "ffHint": "Más alto = sigue los sticks con más fuerza",
+      "ffLabel": "FF - Respuesta al stick",
       "dHelp": "Amortigua el sobreimpulso. Demasiado alto = motores calientes y ruido. Demasiado bajo = paradas con rebote.",
       "dHint": "Más alto = más suave",
       "dLabel": "D - Suavidad",
@@ -506,6 +570,8 @@
       "sats": "{{count}} sats"
     },
     "tabs": {
+      "autotune": "Autotune",
+      "setup": "Configuración",
       "autoLaunch": "Auto Launch",
       "filters": "Filtros",
       "launchControl": "Launch Control",
@@ -781,6 +847,7 @@
     "title": "Configuración de puertos UART"
   },
   "receiverTab": {
+    "otherProtocol": "Otro protocolo",
     "altHoldDeadband": "Zona muerta de Alt Hold",
     "boardMapping": "Mapeo de la placa:",
     "changeToPreset": "Cambiar al preajuste",
@@ -844,6 +911,8 @@
     "title": "Configuración del receptor"
   },
   "safetyTab": {
+    "motorOffDelay": "Retardo de apagado de motores",
+    "motorOffDelayHint": "Los motores se paran {{seconds}}s después de iniciar el aterrizaje failsafe",
     "activationDelay": "Retardo de activación",
     "activationDelayHint": "{{seconds}}s antes de que se active el failsafe",
     "advancedParen": "(Avanzado)",

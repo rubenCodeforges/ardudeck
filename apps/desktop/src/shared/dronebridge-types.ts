@@ -7,6 +7,8 @@ import { t } from './i18n/index.js';
 
 /** GET /api/system/info */
 export interface DroneBridgeInfo {
+  /** Only other firmware with the same API sets this; DroneBridge itself does not. */
+  firmware?: string;
   idf_version: string;
   db_build_version: number;
   major_version: number;
@@ -35,6 +37,8 @@ export interface DroneBridgeStats {
   current_client_ip: string;
   esp_rssi: number;
   connected_sta: DroneBridgeStation[];
+  /** ArduDeck MAVLink Bridge only */
+  vehicle?: { live: boolean; sysid: number; baud: number; baud_found: boolean };
 }
 
 /** GET /api/system/clients */
@@ -72,7 +76,40 @@ export interface DroneBridgeSettings {
   radio_dis_onarm: number; // 0=keep radio, 1=disable on arm
   udp_client_port: number;
   rep_rssi_dbm: number; // 0=percentage, 1=dBm
+  /** ArduDeck MAVLink Bridge only: its own settings. Sent alone, they are saved instead of the ones above. */
+  ardudeck?: ArduDeckBridgeSettings;
 }
+
+export interface ArduDeckBridgeSettings {
+  station: boolean;
+  apSsid: string;
+  /** The bridge's network still has the password every bridge is shipped with. */
+  apDefaultPass: boolean;
+  apChannel: number;
+  staSsid: string;
+  baud: number; // 0=automatic
+  rx: number;
+  tx: number;
+  led: number; // -1=none
+  ledLow: boolean;
+  screen: boolean;
+  lowPower: boolean;
+  /** Never sent by the bridge. Empty when saving keeps the current one. */
+  apPass?: string;
+  staPass?: string;
+  staOpen?: boolean;
+}
+
+export const ARDUDECK_BRIDGE_NAME = 'ArduDeck MAVLink Bridge';
+export const ARDUDECK_BRIDGE_IP = '192.168.4.1';
+export const DRONEBRIDGE_IP = '192.168.2.1';
+
+export function isArduDeckBridge(info: DroneBridgeInfo | null): boolean {
+  return info?.firmware === 'ardudeck-bridge';
+}
+
+/** Why an address did not answer as a bridge. */
+export type DroneBridgeProblem = 'wrongNetwork' | 'otherFirmware' | 'oldBridge' | 'noAnswer';
 
 /** DroneBridge detection result */
 export interface DroneBridgeDetected {

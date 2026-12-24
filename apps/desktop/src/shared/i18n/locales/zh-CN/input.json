@@ -1,4 +1,28 @@
 {
+  "inavSticks": {
+    "title": "INAV 摇杆顺序",
+    "intro": "INAV 不会通过 MAVLink 向 ArduDeck 报告通道映射。请在此选择，ArduDeck 会在发送任何摇杆数据前先与飞控核对。",
+    "propsOff": "请拆下螺旋桨。检查期间舵面可能会轻微移动。",
+    "choose": "此飞控的通道映射",
+    "other": "其他",
+    "roll": "横滚",
+    "pitch": "俯仰",
+    "throttle": "油门",
+    "yaw": "偏航",
+    "channel": "通道 {{n}}",
+    "check": "与飞控核对",
+    "checking": "正在检查...",
+    "cancel": "取消",
+    "mismatch": "飞控读取通道的顺序不同：{{order}}",
+    "useReported": "使用此顺序",
+    "silent": "飞控没有回传测试值。在 INAV 中接收机必须设置为 MAVLink。",
+    "armed": "请先上锁。只能在上锁状态下检查顺序。",
+    "verified": "顺序一致。准备好后请重新打开摇杆。",
+    "releaseWarning": "松开控制后将不再发送任何数据，INAV 会进入失控保护。",
+    "armedMismatch": "摇杆顺序与飞控读取的不再一致。请降落并检查通道映射。",
+    "done": "完成",
+    "offTitle": "摇杆顺序未确认"
+  },
   "title": "输入设备",
   "vehicleOwnRadio": "飞行器：自有遥控器",
   "tabs": {
@@ -43,7 +67,7 @@
   "release": {
     "noDevice": "未连接控制器。",
     "deviceLostNamed": "{{name}} 已断开，飞行器已交还给自己的遥控器。",
-    "focusLost": "ArduDeck 失去焦点，无法再读取控制器。已释放控制。",
+    "focusLost": "其他程序切换到了前台，ArduDeck 已释放控制。",
     "byButton": "已通过控制器按键释放。",
     "trainer": "教练模式已接管摇杆。",
     "deviceLost": "{{name}} 已断开。"
@@ -331,5 +355,10 @@
     "twist": "扭转"
   },
   "experimental": "实验性",
-  "experimentalTip": "新功能，尚未在许多控制器上测试。请告诉我们它在你的控制器上的表现。"
+  "experimentalTip": "新功能，尚未在许多控制器上测试。请告诉我们它在你的控制器上的表现。",
+  "behind": {
+    "title": "其他程序在前台时保持控制",
+    "hint": "用于单独的视频窗口。ArduDeck 自己的窗口始终保持控制。",
+    "warning": "使用其他程序时，摇杆仍在操控载具。飞行前请先上锁，将该程序切到前台，确认摇杆仍有响应。拔下控制器时会释放控制。"
+  }
 }

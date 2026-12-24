@@ -7,7 +7,7 @@ vi.mock('serialport', async (importOriginal) => {
 vi.mock('./housings.js', () => ({ displayAssetRoots: () => [] }));
 
 import { SerialPort, SerialPortMock } from 'serialport';
-import { displayHello, displaySet, forwardToUsbFeeds, hasUsbFeed, serialCapture, setUsbFeed, withFeedPaused } from './display-link.js';
+import { cockpitAnswers, displayHello, otherAnswers, displaySet, setFeedRoi, forwardToUsbFeeds, hasUsbFeed, serialCapture, setUsbFeed, withFeedPaused } from './display-link.js';
 
 const PORT = '/dev/board';
 const SHOT_BYTES = 240 * 240 * 2;
@@ -29,6 +29,36 @@ function board(reply: (command: string) => Buffer[]): void {
     return (write as (...a: unknown[]) => boolean).call(this, data, ...rest);
   } as never);
 }
+
+describe('a flash gets the port to itself', () => {
+  const openPorts = () => [...made].filter((p) => p.isOpen).length;
+  let made: Set<{ isOpen: boolean }>;
+  beforeEach(() => {
+    made = new Set(); const open = SerialPort.prototype.open;
+    vi.spyOn(SerialPort.prototype, 'open').mockImplementation(function (this: InstanceType<typeof SerialPort>, cb?: (e: Error | null) => void) { made.add(this); return open.call(this, cb); } as never);
+  });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('closes a feed that was still opening, and brings it back', async () => {
+    void setUsbFeed(PORT, true); let during = -1;
+    const { feedResumed } = await withFeedPaused(PORT, async () => { await new Promise((r) => setTimeout(r, 60)); during = openPorts(); });
+    expect(during).toBe(0); expect(feedResumed).toBe(true);
+  });
+  it('closes a command that has the port open, and opens none meanwhile', async () => {
+    void displaySet({ port: PORT }, {} as never); await new Promise((r) => setTimeout(r, 30)); expect(openPorts()).toBe(1); let during = -1;
+    await withFeedPaused(PORT, async () => { void serialCapture(PORT, '#AD HELLO'); void displaySet({ port: PORT }, {} as never); await new Promise((r) => setTimeout(r, 60)); during = openPorts(); });
+    expect(during).toBe(0);
+  });
+  it('leaves no port open after a write error', async () => {
+    await setUsbFeed(PORT, true); expect(openPorts()).toBe(1);
+    (made.values().next().value as unknown as { emit(e: string, x: Error): void }).emit('error', new Error('write failed')); await new Promise((r) => setTimeout(r, 60));
+    expect(openPorts()).toBe(0); expect(hasUsbFeed(PORT)).toBe(false);
+  });
+  it('opens one port for two requests, and none when it was switched off meanwhile', async () => {
+    await Promise.all([setUsbFeed(PORT, true), setUsbFeed(PORT, true)]); expect(made.size).toBe(1);
+    await setUsbFeed(PORT, false); void setUsbFeed(PORT, true); await setUsbFeed(PORT, false); await new Promise((r) => setTimeout(r, 60)); expect(openPorts()).toBe(0);
+  });
+});
 
 describe('display board serial', () => {
   afterEach(() => { vi.restoreAllMocks(); });
@@ -122,4 +152,31 @@ describe('display board serial', () => {
     expect(off.feedResumed).toBe(false);
     expect(hasUsbFeed(PORT)).toBe(false);
   }, 15000);
+});
+
+describe('opening a port', () => {
+  it('starts the board with one clean reset, so it cannot stay halted', async () => {
+    const set = vi.spyOn(SerialPort.prototype, 'set'); await setUsbFeed(PORT, true);
+    expect(set.mock.calls.map((c) => c[0])).toEqual([{ dtr: false, rts: true }, { dtr: false, rts: false }]); set.mockRestore();
+  });
+  it('keeps the port of one of our boards open after HELLO, so it is not restarted again', async () => {
+    board(() => [Buffer.from('#AD {"fw":"ardudeck-display","ver":"1","chip":"ESP32","mac":"AA"}\n')]);
+    expect((await displayHello({ port: PORT }))?.mac).toBe('aa'); expect(hasUsbFeed(PORT)).toBe(true); vi.restoreAllMocks();
+  });
+  it('frees the port of a board with other firmware, and remembers what it runs', async () => {
+    board(() => [Buffer.from('#BRIDGE ver=1.0.0 ip=192.168.4.1 tx=17 rx=16 pass= ssid=Plane\n')]);
+    expect(await displayHello({ port: PORT })).toBeNull(); expect(hasUsbFeed(PORT)).toBe(false); expect(otherAnswers.get(PORT)).toMatchObject({ fw: 'bridge', ssid: 'Plane' }); vi.restoreAllMocks();
+  });
+});
+
+describe('what the camera looks at', () => {
+  afterEach(() => { setFeedRoi(null); cockpitAnswers.delete(PORT); vi.useRealTimers(); });
+  it('is repeated to a cockpit board that can show it, until it is cleared', async () => {
+    await setUsbFeed(PORT, true); const sent: string[] = []; const spy = vi.spyOn(SerialPort.prototype, 'write').mockImplementation(((d: unknown) => { sent.push(String(d).trim()); return true; }) as never);
+    cockpitAnswers.set(PORT, { bearings: 1 } as never); vi.useFakeTimers(); setFeedRoi({ lat: 42.5, lon: 19.25 }); vi.advanceTimersByTime(4100);
+    expect(sent).toEqual(Array(3).fill('#AD ROI {"lat":42.5,"lon":19.25}')); setFeedRoi(null); vi.advanceTimersByTime(4100); expect(sent.slice(3)).toEqual(['#AD ROI null']); spy.mockRestore();
+  });
+  it('is not sent to older firmware', async () => {
+    await setUsbFeed(PORT, true); const spy = vi.spyOn(SerialPort.prototype, 'write').mockImplementation((() => true) as never); cockpitAnswers.set(PORT, {} as never); setFeedRoi({ lat: 1, lon: 2 }); expect(spy).not.toHaveBeenCalled(); spy.mockRestore();
+  });
 });

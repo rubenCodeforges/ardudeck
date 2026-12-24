@@ -26,7 +26,6 @@ export function SourceBadge({ input }: { input?: DisplayInputId | 'none' }): JSX
   const blink = state === 'stale' ? <animate attributeName="opacity" values="1;0.25;1" dur="1s" repeatCount="indefinite" /> : null;
   return (
     <g>
-      {state === 'none' && <path d="M38 38 L202 202 M202 38 L38 202" fill="none" stroke="#ef4444" strokeWidth="16" strokeLinecap="round" />}
       <path d={arc(111, 180 + half, 180 - half)} fill="none" stroke={color} strokeWidth="19" strokeLinecap="round">{blink}</path>
       <path id={pathId} d={TEXT_PATH} fill="none" />
       {label && (

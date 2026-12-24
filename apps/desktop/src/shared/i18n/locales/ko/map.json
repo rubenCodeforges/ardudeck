@@ -1,4 +1,5 @@
 {
+  "mspCommandsUnavailable": "MSP에서는 사용할 수 없습니다. 이 명령은 MAVLink 연결이 필요합니다.",
   "airspaceLegend": {
     "danger": "위험 구역",
     "restricted": "제한 구역"
@@ -234,7 +235,8 @@
     "visionN": "비전 {{n}} (SVT / 카메라)",
     "batteryPacks": "배터리 팩",
     "actionsN": "동작 버튼 {{n}}",
-    "mavlinkFieldsN": "MAVLink 필드 {{n}}"
+    "mavlinkFieldsN": "MAVLink 필드 {{n}}",
+    "navDisplay": "항법 디스플레이"
   },
   "instrumentsCatalog": {
     "arrange": "정렬",
@@ -1217,5 +1219,17 @@
     "pinnedGone": "SYS {{sysid}}이(가) 연결되어 있지 않습니다",
     "noCamera": "{{label}}에 설정된 카메라 스트림이 없습니다. 비전 탭에서 추가하세요.",
     "nextFeedTip": "{{label}} 표시 중. 클릭하여 다음 피드로 전환"
+  },
+  "navDisplay": {
+    "tip": "스크롤하여 범위를 변경하세요. 오른쪽 아래의 범위를 클릭하면 다음 단계로 바뀝니다.",
+    "range": "범위",
+    "km": "km",
+    "m": "m",
+    "orientation": "방향 기준",
+    "headingUp": "기수를 위로",
+    "northUp": "북쪽을 위로",
+    "layers": "표시 항목",
+    "fence": "Fence",
+    "traffic": "항공 교통"
   }
 }

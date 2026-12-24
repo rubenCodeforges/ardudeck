@@ -37,6 +37,12 @@
     "sixPointNotInProgress": "6 點校準未在進行中"
   },
   "calibrationHandlers": {
+    "opflowNotConfirmed": "飛控保留了原本的光流比例。請重新執行，並在倒數期間傾斜載具。",
+    "sideNotCaptured": "飛控未記錄此面。請依所示姿態保持靜止後再次確認。",
+    "startLevel": "請先將載具水平靜置，然後確認。",
+    "compassNotConfirmed": "飛控未回報新的羅盤數值。請重新執行，並將載具朝各個方向轉動。",
+    "opflowRejected": "飛控拒絕啟動光流校正。",
+    "saveFailed": "校正結果無法儲存到飛控。",
     "accCommandFailed": "ACC 校準指令失敗:請確認飛控已連線",
     "accelFailed": "校準失敗:請確認載具水平且靜止",
     "calibratingAccel": "正在校準加速度計...",
@@ -68,6 +74,11 @@
     "valueNotAccepted": "{{value}} 不是此相機對 {{id}} 接受的值。"
   },
   "cliHandlers": {
+    "restoreOtherBuild": "此備份來自 {{from}}，目前連接的飛控是 {{to}}。即使飛控接受了每一行，腳位和設定也可能落到錯誤的位置。",
+    "backupTitle": "備份設定",
+    "restoreTitle": "還原設定",
+    "restoreButton": "還原",
+    "restoreConfirm": "要將此檔案中的 {{total}} 行傳送到飛控嗎？它們會取代目前設定，之後飛控重新啟動。",
     "enterCliFailed": "進入 CLI 模式失敗",
     "notInCliMode": "不在 CLI 模式",
     "saveOutputTitle": "儲存 CLI 輸出",
@@ -166,6 +177,18 @@
     "usingCached": "使用已快取的韌體"
   },
   "flasher": {
+    "otherDfuDevice": "有多個裝置處於 DFU 模式。請拔除其他裝置（遙控器使用相同的模式）後再試一次。",
+    "eraseAsk": "全晶片抹除會刪除飛控上的所有設定。",
+    "eraseBackupFirst": "先備份",
+    "eraseWithoutBackup": "不備份直接抹除",
+    "backupNotSaved": "設定備份未儲存，因此未燒錄任何內容。",
+    "imageTooBig": "此韌體大於飛控的快閃記憶體容量。請檢查目標型號。",
+    "dfuRadioWarning": "這可能是飛控，也可能是遙控器。請確認只插著您的飛控。",
+    "dfuEraseNoBackup": "飛控上的所有設定將被抹除。已處於 DFU 模式的飛控無法備份。",
+    "dfuContinue": "燒錄",
+    "bfListUnavailable": "無法載入 Betaflight 版本清單。請檢查網路連線後重試，或為您的飛控燒錄 .hex 檔案。",
+    "inavListUnavailable": "無法載入 iNav 版本清單。請檢查網路連線後重試，或為您的飛控燒錄 .hex 檔案。",
+    "damagedHex": ".hex 檔案已損壞（校驗和不符）。請重新下載。",
     "aborted": "已中止",
     "anotherInProgress": "另一個燒錄作業正在進行中。請等它完成。",
     "boardIdMismatch": "機板 ID 不符:韌體是為機板 {{expected}} 準備的,但已連線的機板回報 ID 為 {{actual}}。\n\n請為你的機板選擇正確的韌體。",
@@ -243,6 +266,12 @@
     "noCompatibleFirmware": "未偵測到相容的韌體",
     "noDjiWaypoints": "DJI 任務中找不到航點",
     "noExportableWaypoints": "沒有可匯出的航點(DJI KMZ 需要帶座標的一般航點)",
+    "auxNotSupported": "此飛控在 MAVLink 上沒有單獨的地理圍欄或集結點清單。未做任何變更，您的任務是安全的。",
+    "inavStickOrderNeeded": "使用搖桿前請先確認此 INAV 飛控的通道順序",
+    "inavThrottleHigh": "請先將油門拉到最低",
+    "inavNoCommand": "此版本的 INAV 透過 MAVLink 時會忽略該指令。未執行任何動作：請使用遙控器。",
+    "stickWaitVehicle": "在送出任何控制指令前等待載具參數",
+    "inavButtonNeedsSticks": "在 INAV 上，按鍵僅在搖桿操控時有效",
     "noFenceItems": "沒有可上傳的圍欄項目",
     "noMissionItems": "沒有可上傳的任務項目",
     "noMspResponse": "沒有 MSP 回應",
@@ -512,6 +541,9 @@
     "appFailed": "Cargo 已安裝,但其應用程式 {{slug}} 無法安裝:{{msg}}"
   },
   "msp": {
+    "eepromHeld": "未儲存到飛控：無法還原 {{names}}。您的其他變更已生效但尚未儲存。重新啟動飛控可捨棄它們，或重新設定這些數值後儲存。",
+    "stillActive": "{{names}} 在飛控重新啟動前會維持已變更狀態。",
+    "inavFontOff": "INAV 已關閉字型上傳：它會覆蓋字型的前半部分。",
     "notConnected": "未連線"
   },
   "ntrip": {

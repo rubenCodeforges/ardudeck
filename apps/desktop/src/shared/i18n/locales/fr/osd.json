@@ -44,7 +44,8 @@
     "units": "Unités",
     "vehicleProfile": "Profil du véhicule",
     "presetClean": "Epure",
-    "presetFighter": "Chasseur"
+    "presetFighter": "Chasseur",
+    "presetGlass": "PFD verre"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "Altitude et vitesse",
@@ -105,6 +106,7 @@
     "on": "ON"
   },
   "osdSyncBar": {
+    "inavFontOff": "Le téléversement de police est désactivé pour INAV : il écraserait la première moitié de la police.",
     "autoArrange": "Disposer automatiquement sur le canevas",
     "confirmFont": "Confirmer la police",
     "confirmLayout": "Confirmer la disposition",
@@ -148,7 +150,7 @@
     "noFont": "Aucune police chargée",
     "rcLink": "LIAISON RC",
     "rubyHint": "Activez les éléments par écran · RubyFPV les dispose automatiquement et dessine sur votre vidéo · Exporter écrit le bloc OSD .mdl",
-    "rubyTip": "OSD dessiné par RubyFPV sur son unité au sol. Créé ici, transmis à la carte via l'agent ArduDeck.",
+    "rubyTip": "OSD dessiné par RubyFPV sur son unité au sol. Créé ici, transmis à la carte via ArduDeck Companion.",
     "textHint": "Faites glisser les éléments pour les positionner · cliquez pour sélectionner",
     "textHintDigital": "· l'OSD numérique est dessiné par vos lunettes avec leur propre police HD : ceci prévisualise la disposition",
     "textHintDimmed": "· les éléments atténués ne sont pas sur cette carte",
@@ -161,7 +163,7 @@
     "authorHere": "Créer ici",
     "drawnOverVideo": "Dessiné sur la vidéo",
     "exportBlock": "Exporter le bloc OSD",
-    "exportTip": "Enregistrer un bloc OSD RubyFPV v12 (le texte exact inséré dans ctrl-N.mdl). L'envoi direct vers une carte appairée via l'agent arrive bientôt.",
+    "exportTip": "Enregistrer un bloc OSD RubyFPV v12 (le texte exact inséré dans ctrl-N.mdl). L'envoi direct vers une carte appairée via ArduDeck Companion arrive bientôt.",
     "fcNotInvolved": "Contrôleur de vol non concerné (OSD côté sol)",
     "groundBoard": "Carte sol RubyFPV",
     "groundOsd": "OSD sol RubyFPV"

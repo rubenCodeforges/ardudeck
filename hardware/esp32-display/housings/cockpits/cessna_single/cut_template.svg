@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="297.0mm" height="210.0mm" viewBox="0 0 297.0 210.0">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="8" y="8" width="281" height="194" fill="none" stroke="#222" stroke-width="0.4"/>
+<text x="14" y="18" font-family="Helvetica,Arial,sans-serif" font-size="4.4" font-weight="bold" fill="#111">EXPERIMENTAL - 1:1 FUSELAGE CUT TEMPLATE: LIGHT AIRCRAFT SIX-PACK SINGLE-SCREEN COCKPIT (3.5IN) (cessna_single)</text>
+<text x="14" y="24.5" font-family="Helvetica,Arial,sans-serif" font-size="3.4" fill="#333">Outer envelope: L 40.2 x W 112.0 x H 72.6 mm | Base dock width: 92.0 mm | Print at 100% scale (no fit-to-page) and verify 50 mm bar below.</text>
+<text x="90.0" y="38" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="4.0" font-weight="bold" fill="#111">FRONT FUSELAGE PROFILE (YZ CROSS-SECTION, 1:1)</text>
+<polygon points="42.00,170.00 138.00,170.00 138.00,162.85 148.00,153.00 148.00,93.40 32.00,93.40 32.00,153.00 42.00,162.85" fill="#f5f8fc" stroke="#d96b27" stroke-width="0.35" stroke-dasharray="2.5,1.5"/>
+<polygon points="44.00,168.00 136.00,168.00 136.00,162.85 146.00,153.00 146.00,95.40 34.00,95.40 34.00,153.00 44.00,162.85" fill="none" stroke="#111111" stroke-width="0.5"/>
+<line x1="90.00" y1="87.40" x2="90.00" y2="174.00" stroke="#888" stroke-width="0.25" stroke-dasharray="3,2"/>
+<text x="90.0" y="179.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="3.4" fill="#111">Base width: 92.0 mm (dashed +2 mm foam relief: 96.0 mm)</text>
+<text x="90.0" y="91.4" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="3.4" fill="#111">Top width: 112.0 mm | Total height: 72.6 mm</text>
+<text x="220.0" y="38" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="4.0" font-weight="bold" fill="#111">FLOOR SLIDE-IN DOCK FOOTPRINT (XY TOP VIEW, 1:1)</text>
+<polygon points="174.00,91.90 266.00,91.90 266.00,132.10 174.00,132.10" fill="#fff6ef" stroke="#111111" stroke-width="0.5"/>
+<text x="220.0" y="87.9" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="3.4" fill="#111">NOSE / FORWARD (positive stop)</text>
+<text x="220.0" y="138.1" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="3.4" fill="#d96b27">SLIDE COCKPIT OUT AFT FOR USB-C FLASHING</text>
+<text x="220.0" y="113.2" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="3.3" fill="#333">Dock: 92.0 W x 40.2 L mm</text>
+<circle cx="180.68" cy="127.30" r="1.40" fill="#ffffff" stroke="#111" stroke-width="0.35"/>
+<line x1="178.18" y1="127.30" x2="183.18" y2="127.30" stroke="#666" stroke-width="0.2"/>
+<line x1="180.68" y1="124.80" x2="180.68" y2="129.80" stroke="#666" stroke-width="0.2"/>
+<circle cx="259.32" cy="127.30" r="1.40" fill="#ffffff" stroke="#111" stroke-width="0.35"/>
+<line x1="256.82" y1="127.30" x2="261.82" y2="127.30" stroke="#666" stroke-width="0.2"/>
+<line x1="259.32" y1="124.80" x2="259.32" y2="129.80" stroke="#666" stroke-width="0.2"/>
+<circle cx="180.68" cy="96.70" r="1.40" fill="#ffffff" stroke="#111" stroke-width="0.35"/>
+<line x1="178.18" y1="96.70" x2="183.18" y2="96.70" stroke="#666" stroke-width="0.2"/>
+<line x1="180.68" y1="94.20" x2="180.68" y2="99.20" stroke="#666" stroke-width="0.2"/>
+<circle cx="259.32" cy="96.70" r="1.40" fill="#ffffff" stroke="#111" stroke-width="0.35"/>
+<line x1="256.82" y1="96.70" x2="261.82" y2="96.70" stroke="#666" stroke-width="0.2"/>
+<line x1="259.32" y1="94.20" x2="259.32" y2="99.20" stroke="#666" stroke-width="0.2"/>
+<text x="220.0" y="144.1" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="3.1" fill="#444">4x M2.5 mounting holes (dia 2.8 mm) shown true position</text>
+<rect x="185.0" y="185.0" width="50.0" height="4.0" fill="none" stroke="#111" stroke-width="0.4"/>
+<rect x="185.0" y="185.0" width="10.0" height="4.0" fill="#111"/>
+<rect x="205.0" y="185.0" width="10.0" height="4.0" fill="#111"/>
+<rect x="225.0" y="185.0" width="10.0" height="4.0" fill="#111"/>
+<text x="210.0" y="194.0" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="3.4" font-weight="bold" fill="#111">50.0 mm CALIBRATION BAR (MEASURE BEFORE CUTTING)</text>
+</svg>

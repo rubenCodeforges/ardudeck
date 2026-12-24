@@ -29,23 +29,36 @@ import { ContainersPanel } from './panels/ContainersPanel';
 import { ExtensionsPanel } from './panels/ExtensionsPanel';
 import { DroneBridgeStatusPanel } from './panels/DroneBridgeStatusPanel';
 import { DroneBridgeSettingsPanel } from './panels/DroneBridgeSettingsPanel';
+import { ArduDeckBridgeSettingsPanel } from './panels/ArduDeckBridgeSettingsPanel';
+import { ARDUDECK_BRIDGE_IP, ARDUDECK_BRIDGE_NAME, DRONEBRIDGE_IP, isArduDeckBridge } from '../../../shared/dronebridge-types';
 import { MeshNodePanel } from './panels/MeshNodePanel';
 import { Trans, useTranslation } from 'react-i18next';
 import { ui } from '../ui/ui-hooks';
 import type { MeshNodeFound } from '../../../shared/ipc-channels';
 import { useNavigationStore } from '../../stores/navigation-store';
+import { leaveUnlessFlashing } from '../../stores/flash-guard-store';
 import { useInstrumentDisplayStore } from '../../stores/instrument-display-store';
 import { DisplaysSettings } from '../instrument-displays/DisplaysSettings';
-import { DISPLAYS_ENABLED } from '../instrument-displays/enabled';
+import { CockpitSettings } from '../cockpit/CockpitSettings';
+import { ExperimentalBadge } from '../ui/ExperimentalBadge';
+import { useUsbBoards, type UsbBoard } from '../../stores/usb-board-store';
+import { COMPANION_TEMPLATES } from './companion-templates';
+import { TemplateSetupDialog } from './TemplateSetupDialog';
+import { BoardButton, BoardLink, PluggedBoard } from './PluggedBoard';
+import { variantForChip } from './template-flash';
+import { useBoardWatch } from './plugged-boards';
+import { HousingsTab } from '../housings/HousingsTab';
 
 // ─── Tab types ──────────────────────────────────────────────────────────────
 
-type CompanionTab = 'store' | 'dronebridge' | 'displays' | 'dashboard';
+type CompanionTab = 'store' | 'dronebridge' | 'displays' | 'cockpit' | 'housings' | 'dashboard';
 
-const TAB_ITEMS: Array<{ id: CompanionTab; labelKey: string; icon: string }> = [
+const TAB_ITEMS: Array<{ id: CompanionTab; labelKey: string; icon: string; experimental?: boolean }> = [
   { id: 'store', labelKey: 'companion:dashboard.tabTemplates', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
   { id: 'dronebridge', labelKey: 'companion:dashboard.tabDroneBridge', icon: 'M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0' },
-  ...(DISPLAYS_ENABLED ? [{ id: 'displays' as const, labelKey: 'displays:settings.tab', icon: 'M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' }] : []),
+  { id: 'displays', labelKey: 'displays:settings.tab', experimental: true, icon: 'M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' },
+  { id: 'cockpit', labelKey: 'companion:cockpit.tab', experimental: true, icon: 'M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3.5 14.5L9 12h6l5.5 2.5M12 12V9' },
+  { id: 'housings', labelKey: 'housings:tab', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
   { id: 'dashboard', labelKey: 'companion:dashboard.tabDashboard', icon: 'M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z' },
 ];
 
@@ -219,7 +232,7 @@ function CompanionTabBar({ activeTab, onTabChange }: { activeTab: CompanionTab; 
   const { t } = useTranslation();
   return (
     <div {...ui('tabs')} className="flex items-center gap-0.5 px-3 py-1.5 bg-surface border-b border-subtle">
-      {TAB_ITEMS.map(({ id, labelKey, icon }) => (
+      {TAB_ITEMS.map(({ id, labelKey, icon, experimental }) => (
         <button {...ui('tab', { active: activeTab === id })}
           key={id}
           onClick={() => onTabChange(id)}
@@ -233,6 +246,7 @@ function CompanionTabBar({ activeTab, onTabChange }: { activeTab: CompanionTab; 
             <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
           </svg>
           {t(labelKey)}
+          {experimental && <ExperimentalBadge />}
         </button>
       ))}
     </div>
@@ -241,7 +255,34 @@ function CompanionTabBar({ activeTab, onTabChange }: { activeTab: CompanionTab; 
 
 // ─── DroneBridge tab ────────────────────────────────────────────────────────
 
+/** The tab's own firmware for a board that runs something else; DroneBridge itself is in the templates. */
+const BRIDGE_TEMPLATE = COMPANION_TEMPLATES.find((x) => x.id === 'esp32-mavlink-bridge')!;
+
 function DroneBridgeTab() {
+  const { t } = useTranslation();
+  const [setup, setSetup] = useState<UsbBoard | null>(null);
+  useBoardWatch(!!setup);
+  const boards = useUsbBoards((s) => s.boards); const [chosen, setChosen] = useState('');
+  const usb = boards.find((b) => b.port === chosen) ?? boards.find((b) => b.fw === 'bridge' || b.fw === 'dronebridge') ?? boards[0];
+  const own = usb?.fw === 'bridge' || usb?.fw === 'dronebridge';
+  const cannotFlash = !usb || usb.state !== 'read' || (!!usb.chip && !variantForChip(BRIDGE_TEMPLATE.boardVariants, usb.chip));
+  return (
+    <div className="flex h-full flex-col">
+      {usb && (
+        <div className="px-4 pt-4">
+          <PluggedBoard usb={usb} boards={boards} onChoose={setChosen} chips={BRIDGE_TEMPLATE.boardVariants} own={own}
+            actions={own ? <BoardLink disabled={cannotFlash} onClick={() => setSetup(usb)}>{t('companion:plugged.flashBridge')}</BoardLink> : <BoardButton disabled={cannotFlash} onClick={() => setSetup(usb)}>{t('companion:plugged.flashBridge')}</BoardButton>}>
+            {own && usb.ssid && <div className="truncate text-xs text-content-secondary">{usb.ssid}</div>}
+          </PluggedBoard>
+        </div>
+      )}
+      <div className="min-h-0 flex-1"><DroneBridgeContent /></div>
+      {setup && <TemplateSetupDialog template={BRIDGE_TEMPLATE} seen={setup} onClose={() => setSetup(null)} onDone={(apIp) => { setSetup(null); useCompanionStore.getState().setDroneBridgeIp(apIp ?? ARDUDECK_BRIDGE_IP); }} />}
+    </div>
+  );
+}
+
+function DroneBridgeContent() {
   const { t } = useTranslation();
   const droneBridgeIp = useCompanionStore((s) => s.droneBridgeIp);
   const droneBridgeInfo = useCompanionStore((s) => s.droneBridgeInfo);
@@ -288,7 +329,7 @@ function DroneBridgeTab() {
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
               </svg>
-              {t('companion:dashboard.trying', { ip: '192.168.2.1' })}
+              {t('companion:dashboard.trying', { ip: `${DRONEBRIDGE_IP}, ${ARDUDECK_BRIDGE_IP}` })}
             </div>
           ) : (
             <p className="text-xs text-content-secondary">
@@ -317,13 +358,18 @@ function DroneBridgeTab() {
         <DroneBridgeStatusPanel />
       </div>
       <div className="overflow-y-auto">
-        <DroneBridgeSettingsPanel />
+        {!droneBridgeInfo
+          ? <p className="flex h-full items-center justify-center p-6 text-center text-sm text-content-secondary">{t('companion:ownBridge.waiting')}</p>
+          : droneBridgeIp && isArduDeckBridge(droneBridgeInfo)
+          ? <ArduDeckBridgeSettingsPanel key={droneBridgeIp} ip={droneBridgeIp} />
+          : <DroneBridgeSettingsPanel key={droneBridgeIp} />}
       </div>
     </div>
   );
 }
 
 interface SerialReadResult {
+  firmware?: string;
   ssid: string | null;
   apIp: string | null;
   settings: Record<string, unknown> | null;
@@ -362,7 +408,7 @@ function DroneBridgeUsbReader() {
     try {
       const info = await window.electronAPI?.dronebridgeReadSerialReset(selectedPort);
       if (info?.settings) {
-        setResult({ ssid: info.ssid, apIp: info.apIp, settings: info.settings });
+        setResult({ firmware: info.firmware, ssid: info.ssid, apIp: info.apIp, settings: info.settings });
       } else {
         setResult({ ssid: null, apIp: null, settings: null, error: t('companion:dashboard.noData') });
       }
@@ -388,7 +434,7 @@ function DroneBridgeUsbReader() {
         <div className="bg-surface border border-subtle rounded-xl p-4 space-y-3">
           <div className="flex items-center gap-2">
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-400" />
-            <span className="text-sm font-medium text-emerald-400">{t('companion:dashboard.deviceFound')}</span>
+            <span className="text-sm font-medium text-emerald-400">{result.firmware ? ARDUDECK_BRIDGE_NAME : t('companion:dashboard.deviceFound')}</span>
           </div>
 
           <div className="space-y-1.5">
@@ -522,7 +568,7 @@ function DroneBridgeUsbReader() {
 
 function DroneBridgeManualProbe() {
   const { t } = useTranslation();
-  const [ip, setIp] = useState('192.168.2.1');
+  const [ip, setIp] = useState<string>(DRONEBRIDGE_IP);
   const [probing, setProbing] = useState(false);
   const setDroneBridgeIp = useCompanionStore((s) => s.setDroneBridgeIp);
   const setDroneBridgeInfo = useCompanionStore((s) => s.setDroneBridgeInfo);
@@ -1019,9 +1065,10 @@ export function CompanionDashboard() {
 
   // Default to Store tab when nothing is connected, Dashboard when agent is connected
   const scrollTarget = useNavigationStore((s) => s.scrollTarget);
-  // A development run may have saved displays in the profile an installed ArduDeck uses.
-  const hasDisplays = useInstrumentDisplayStore((s) => s.displays.length > 0) && DISPLAYS_ENABLED;
-  const defaultTab: CompanionTab = DISPLAYS_ENABLED && scrollTarget === 'displays' ? 'displays'
+  const hasDisplays = useInstrumentDisplayStore((s) => s.displays.length > 0);
+  const defaultTab: CompanionTab = scrollTarget === 'displays' ? 'displays'
+    : scrollTarget === 'housings' ? 'housings'
+    : scrollTarget === 'cockpit' ? 'cockpit'
     : connectionState.state === 'connected' ? 'dashboard'
     : droneBridgeIp ? 'dronebridge'
     : hasDisplays ? 'displays'
@@ -1030,8 +1077,9 @@ export function CompanionDashboard() {
 
   // Deep link from the display toast, the setup wizard and the send button
   useEffect(() => {
-    if (scrollTarget !== 'displays') return;
-    if (DISPLAYS_ENABLED) setActiveTab('displays');
+    if (scrollTarget !== 'displays' && scrollTarget !== 'housings' && scrollTarget !== 'cockpit') return;
+    const tab = scrollTarget;
+    leaveUnlessFlashing(() => setActiveTab(tab));
     useNavigationStore.getState().clearScrollTarget();
   }, [scrollTarget]);
 
@@ -1039,18 +1087,23 @@ export function CompanionDashboard() {
   const handleFlashComplete = useCallback((templateId: string, apIp?: string) => {
     // DroneBridge templates — auto-set IP (from serial boot log or default) and switch tab
     if (templateId.startsWith('dronebridge')) {
-      setDroneBridgeIp(apIp ?? '192.168.2.1');
+      setDroneBridgeIp(apIp ?? DRONEBRIDGE_IP);
+      setActiveTab('dronebridge');
+    } else if (templateId === 'esp32-mavlink-bridge') {
+      setDroneBridgeIp(apIp ?? ARDUDECK_BRIDGE_IP);
       setActiveTab('dronebridge');
     }
   }, [setDroneBridgeIp]);
 
   return (
     <div className="h-full flex flex-col bg-surface-input">
-      <CompanionTabBar activeTab={activeTab} onTabChange={setActiveTab} />
+      <CompanionTabBar activeTab={activeTab} onTabChange={(tab) => leaveUnlessFlashing(() => setActiveTab(tab))} />
       <div className="flex-1 overflow-hidden">
         {activeTab === 'store' && <CompanionStoreTab onFlashComplete={handleFlashComplete} />}
         {activeTab === 'dronebridge' && <DroneBridgeTab />}
-        {DISPLAYS_ENABLED && activeTab === 'displays' && <div className="h-full overflow-y-auto p-6"><DisplaysSettings /></div>}
+        {activeTab === 'displays' && <div className="h-full overflow-y-auto p-6"><DisplaysSettings /></div>}
+        {activeTab === 'cockpit' && <div className="h-full overflow-auto"><div className="min-w-[1000px] p-6"><CockpitSettings /></div></div>}
+        {activeTab === 'housings' && <div className="h-full overflow-y-auto"><HousingsTab /></div>}
         {activeTab === 'dashboard' && <DashboardTab />}
       </div>
     </div>

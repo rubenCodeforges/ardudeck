@@ -17,6 +17,11 @@ export const useRoiTargetStore = create<RoiTargetStore>((set) => ({
   set: (target) => set({ target }),
 }));
 
+/** Cockpit boards on USB point to it too. Also said at the start, so a reloaded window does not leave an old one there. */
+const tellBoards = (target: RoiTarget | null): void => { if (typeof window !== 'undefined' && typeof window.electronAPI?.instrumentDisplayRoi === 'function') void window.electronAPI.instrumentDisplayRoi(target).catch(() => undefined); };
+tellBoards(null);
+useRoiTargetStore.subscribe((s, was) => { if (s.target !== was.target) tellBoards(s.target); });
+
 /** Same point within about a metre. */
 export function isRoiAt(target: RoiTarget | null, lat: number, lon: number): boolean {
   return !!target && Math.abs(target.lat - lat) < 1e-5 && Math.abs(target.lon - lon) < 1e-5;

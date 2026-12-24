@@ -742,7 +742,7 @@ export const MavlinkConfigView: React.FC = () => {
       case 'modes':
         return <FlightModesTab vehicleCategory={vehicleCategory} />;
       case 'receiver':
-        return <ReceiverTab onSetUpElrs={() => { setQuickFocus('elrs'); setActiveTab('quick-setup'); }} />;
+        return <ReceiverTab onSetUpElrs={() => { setQuickFocus('elrs'); setActiveTab('quick-setup'); }} onReviewWrites={handleWriteToFlashClick} />;
       case 'serial-ports':
         return <SerialPortsTab />;
       case 'telemetry-rates':

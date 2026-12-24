@@ -38,6 +38,7 @@ import {
   type MotorMixerRule,
 } from '../../servo-wizard/presets/servo-presets';
 import { t } from '../../../../shared/i18n/index.js';
+import { modeSlotCount } from '../../modes/mode-slots';
 
 // ============================================================================
 // Type Definitions
@@ -826,8 +827,8 @@ export function generateCliCommands(preset: QuickSetupPreset): string[] {
   }
 
   // Modes (aux) - clear existing modes first, then set new ones
-  // Clear first 20 mode slots
-  for (let i = 0; i < 20; i++) {
+  // Clear every iNav mode slot
+  for (let i = 0; i < modeSlotCount('INAV'); i++) {
     commands.push(`aux ${i} 0 0 900 900 0`);
   }
   // Set new modes

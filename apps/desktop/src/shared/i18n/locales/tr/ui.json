@@ -15,6 +15,10 @@
     "subtitle": "Arayüzü sana göre ayarlamak için deneyim seviyeni seç",
     "title": "ArduDeck'e hoş geldin"
   },
+  "experimentalBadge": {
+    "label": "Deneysel",
+    "tip": "Yeni ve sahada henüz kanıtlanmadı. Pürüzler çıkabilir, gördüklerini bize bildir."
+  },
   "infoCard": {
     "tip": "İpucu:"
   },

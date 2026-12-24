@@ -543,6 +543,10 @@ function parseHexFile(content: string): FirmwareImage {
       bytes.push(parseInt(line.substr(i, 2), 16));
     }
 
+    if (bytes.length < 5 || bytes.reduce((sum, b) => sum + b, 0) % 256 !== 0) {
+      throw new Error(t('main:flasher.damagedHex'));
+    }
+
     const byteCount = bytes[0]!;
     const address = (bytes[1]! << 8) | bytes[2]!;
     const recordType = bytes[3];

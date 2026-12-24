@@ -2679,5 +2679,112 @@
       "trim": "Trimmung",
       "hint": "Manuellen Servomodus auf Mid stellen und jedes Servo trimmen, bis die Taumelscheibe waagerecht ist und die Blätter auf null Pitch stehen. Änderungen werden beim Tippen gesendet."
     }
+  },
+  "rangefinderCard": {
+    "add": "Abstandssensor hinzufügen",
+    "empty": "Kein Abstandssensor eingerichtet. Füge einen hinzu und wähle das Gerät und seinen Anschluss.",
+    "sensorN": "Abstandssensor {{n}}",
+    "noReading": "Noch kein Messwert",
+    "beyond": "Nichts in Reichweite",
+    "tooClose": "Zu nah zum Messen",
+    "range": "Misst {{min}} bis {{max}} m",
+    "more": "Weitere Einstellungen ({{count}})",
+    "removed": "Wird beim Speichern ausgeschaltet.",
+    "typeChanged": "Speichere und starte das Board neu: Danach erscheinen die übrigen Einstellungen für diesen Typ.",
+    "noPort": "Kein serieller Port ist auf Abstandssensor gestellt. Stelle den Port über „Abstandssensor hinzufügen“ oder unter den seriellen Ports ein.",
+    "sameDirection": "Ein weiterer Abstandssensor zeigt in dieselbe Richtung, der Messwert kann von beiden stammen.",
+    "direction": {
+      "25": "Nach unten",
+      "0": "Nach vorn",
+      "4": "Nach hinten",
+      "6": "Nach links",
+      "2": "Nach rechts",
+      "24": "Nach oben",
+      "7": "Vorn links",
+      "1": "Vorn rechts",
+      "5": "Hinten links",
+      "3": "Hinten rechts"
+    },
+    "position": {
+      "title": "Wo der Sensor sitzt",
+      "hint": "Ziehe den orangen Punkt oder gib die Abstände ein. Miss von der Mitte des Flugcontrollers (FC) bis zum Sensor.",
+      "fromAbove": "Von oben gesehen",
+      "fromTheSide": "Von der Seite gesehen",
+      "frontOfVehicle": "VORN",
+      "ground": "Boden",
+      "front": "Davor",
+      "behind": "Dahinter",
+      "right": "Rechts",
+      "left": "Links",
+      "below": "Darunter",
+      "above": "Darüber",
+      "why": "Nötig, weil sich der Sensor beim Neigen des Fahrzeugs hebt und senkt. Je weiter außen er sitzt, desto wichtiger ist es."
+    },
+    "landed": {
+      "label": "Sensorhöhe am Boden",
+      "use": "Aktuellen Messwert übernehmen ({{m}} m)",
+      "useNone": "Aktuellen Messwert übernehmen",
+      "help": "Stelle das Fahrzeug auf den Boden und drücke dann den Knopf. So weiß es, was dieser Sensor im gelandeten Zustand misst. Danach zeigt die Höhe im gelandeten Zustand 0.",
+      "max": "Diese Firmware speichert hier höchstens {{max}} m, also wird dieser Wert gespeichert. Das ist in Ordnung."
+    },
+    "field": {
+      "TYPE": {
+        "label": "Sensormodell",
+        "help": "Welches Gerät angeschlossen ist."
+      },
+      "ORIENT": {
+        "label": "Blickrichtung",
+        "help": "Nach unten für die Höhe über Grund."
+      },
+      "MIN": {
+        "label": "Kürzeste messbare Entfernung",
+        "help": "Aus dem Datenblatt des Sensors."
+      },
+      "MAX": {
+        "label": "Längste messbare Entfernung",
+        "help": "Aus dem Datenblatt des Sensors. Muss größer sein als die Sensorhöhe am Boden."
+      },
+      "ADDR": {
+        "label": "Busadresse",
+        "help": "Nur für I2C-, DroneCAN- und MAVLink-Sensoren. 0 behält den Standard."
+      },
+      "PIN": {
+        "label": "Signalpin",
+        "help": "Nur für Analog- und PWM-Sensoren: der Pin mit dem Signalkabel."
+      },
+      "STOP_PIN": {
+        "label": "Ein/Aus-Pin",
+        "help": "Nur für PWM-Sensoren mit einem Kabel zum Ein- und Ausschalten. -1 bedeutet keiner."
+      },
+      "SCALING": {
+        "label": "Entfernung pro Volt",
+        "help": "Nur für Analogsensoren: rechnet Spannung in Entfernung um."
+      },
+      "OFFSET": {
+        "label": "Nullpunktkorrektur",
+        "help": "Nur für Analog- (Volt) und PWM-Sensoren (Zentimeter): korrigiert einen immer gleichen Messfehler."
+      },
+      "FUNCTION": {
+        "label": "Spannungskurve",
+        "help": "Nur für Analogsensoren: wie sich die Spannung mit der Entfernung ändert."
+      },
+      "RMETRIC": {
+        "label": "Folgt der Versorgungsspannung",
+        "help": "Nur für Analogsensoren: ja, wenn sich das Signal mit der Versorgungsspannung verschiebt, wie bei den meisten."
+      },
+      "PWRRNG": {
+        "label": "Ruhezustand über dieser Höhe",
+        "help": "Schaltet den Sensor über dieser Höhe über Grund ab, um Strom zu sparen. 0 lässt ihn an."
+      },
+      "RECV_ID": {
+        "label": "CAN-Empfangs-ID",
+        "help": "Nur für CAN-Sensoren. 0 nimmt jede ID an."
+      },
+      "SNR_MIN": {
+        "label": "Schwächstes gültiges Signal",
+        "help": "Nur für CAN-Radare: schwächere Messwerte werden ignoriert."
+      }
+    },
+    "aboveGround": "über Grund (Sensor misst {{m}} m)"
   }
 }

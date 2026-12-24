@@ -6,9 +6,10 @@
 
 import { MSP, deserializeCalibrationData, type MSPCalibrationData } from '@ardudeck/msp-ts';
 import { ctx } from './msp-context.js';
-import { sendMspRequest, withConfigLock } from './msp-transport.js';
+import { sendMspRequest, sendMspRequestWithPayload, sendMspV2Request, withConfigLock } from './msp-transport.js';
 import { stopMspTelemetry } from './msp-telemetry.js';
 import { cleanupMspConnection } from './msp-cleanup.js';
+import { stopMotorTest } from './msp-motor-test.js';
 import { enterCliMode, isCliModeActive } from '../cli/cli-handlers.js';
 import { t } from '../../shared/i18n/index.js';
 
@@ -31,6 +32,12 @@ export async function saveEeprom(): Promise<boolean> {
   if (ctx.servoCliModeActive || ctx.tuningCliModeActive) {
     ctx.sendLog('info', 'In CLI mode, will use CLI save'); // i18n-exempt
     return await saveEepromViaCli();
+  }
+
+  if (ctx.stuckSettings.size > 0) {
+    ctx.lastWriteError = t('main:msp.eepromHeld', { names: [...ctx.stuckSettings].join(', ') });
+    ctx.sendLog('error', 'EEPROM save held back', ctx.lastWriteError);
+    return false;
   }
 
   return withConfigLock(async () => {
@@ -170,6 +177,37 @@ export async function calibrateMag(): Promise<boolean> {
   }
 }
 
+/** Which sensors the board has, from MSP_SENSOR_CONFIG: acc, baro, mag, pitot, rangefinder, opflow. */
+export async function readSensorHardware(): Promise<{ mag: boolean; opflow: boolean } | null> {
+  if (!ctx.currentTransport?.isOpen) return null;
+
+  try {
+    const payload = await sendMspRequest(MSP.SENSOR_CONFIG, 2000);
+    return { mag: (payload[2] ?? 0) > 0, opflow: ctx.isInavFirmware && (payload[5] ?? 0) > 0 };
+  } catch (error) {
+    console.error('[MSP] Read sensor config failed:', error);
+    return null;
+  }
+}
+
+const INAV_OPFLOW_CALIBRATION = 0x2032;
+
+export async function calibrateOpflow(): Promise<boolean> {
+  if (!ctx.currentTransport?.isOpen) return false;
+
+  try {
+    await sendMspV2Request(INAV_OPFLOW_CALIBRATION, 5000);
+    return true;
+  } catch (error) {
+    console.error('[MSP] Opflow calibration failed:', error);
+    return false;
+  }
+}
+
+export function isInavConnected(): boolean {
+  return ctx.isInavFirmware;
+}
+
 export const calibrateAccFromHandler = calibrateAcc;
 export const calibrateMagFromHandler = calibrateMag;
 
@@ -284,6 +322,7 @@ export async function saveCalibrationPersistent(): Promise<{ success: boolean; e
 
 export async function reboot(autoReconnect = true): Promise<boolean> {
   if (!ctx.currentTransport?.isOpen) return false;
+  await stopMotorTest(1500);
 
   try {
     if (autoReconnect) {

@@ -15,6 +15,14 @@
     "previousSession": "--- Önceki oturum çıktısı ---"
   },
   "cliView": {
+    "backup": "Ayarları yedekle",
+    "restore": "Ayarları geri yükle",
+    "backupDone": "Ayarlar dosyaya kaydedildi.",
+    "backupFailed": "Yedek yazılmadı: kart ayarlarının tamamını göndermedi.",
+    "restoreDone": "Ayarlar geri yüklendi ve kaydedildi. Kart yeniden başlıyor.",
+    "restoreEmpty": "Bu dosyada ayar yok.",
+    "restoreFailed": "Geri yükleme tamamlanmadan durdu ve hiçbir şey kaydedilmedi. Başka bir şey kaydetmeden önce kartı yeniden başlatın.",
+    "restoreErrors": "Hiçbir şey kaydedilmedi, kart eski ayarlarıyla yeniden başlıyor. Reddedilen satırlar:",
     "autocompleteActive": "Otomatik Tamamlama Etkin",
     "clearTitle": "Terminal çıktısını temizle",
     "cliModeInfo": "<b>CLI Modu</b> - CLI'dayken MSP telemetrisi duraklatılır.",

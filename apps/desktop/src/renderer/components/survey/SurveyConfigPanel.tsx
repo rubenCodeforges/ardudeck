@@ -17,6 +17,7 @@ import { createPortal } from 'react-dom';
 import { Trans, useTranslation } from 'react-i18next';
 import { Lock, LockOpen, Save } from 'lucide-react';
 import { useSurveyStore } from '../../stores/survey-store';
+import { locatedWaypoints, surveyFromWaypoints } from '../mission/polygon-from-waypoints';
 import { useSurveyAreaStore } from '../../stores/survey-area-store';
 import { sourceIsBehind } from '../../../shared/survey-document-types';
 import { useCargoEnabled, MISSION_LIBRARY_CARGO_SLUG } from '../../modules/capabilities';
@@ -240,6 +241,7 @@ export function SurveyConfigPanel() {
   const setInvertPath = useSurveyStore((s) => s.setInvertPath);
   const startDrawing = useSurveyStore((s) => s.startDrawing);
   const importArea = useSurveyStore((s) => s.importArea);
+  const canUseWaypoints = useMissionStore((s) => locatedWaypoints(s.missionItems).length >= 3);
   const clearSurvey = useSurveyStore((s) => s.clearSurvey);
   const deactivateSurvey = useSurveyStore((s) => s.deactivateSurvey);
   const applyPresetConfig = useSurveyStore((s) => s.applyPresetConfig);
@@ -619,6 +621,15 @@ export function SurveyConfigPanel() {
         </p>
         <div className="mt-4 flex flex-col items-center gap-1">
           <span className="text-[10px] uppercase tracking-wide text-content-tertiary">{t('survey:surveyConfigPanel.or')}</span>
+          {canUseWaypoints && (
+            <button
+              onClick={() => surveyFromWaypoints(useMissionStore.getState().missionItems)}
+              className="mb-1 px-3 py-1.5 text-xs rounded-md bg-surface-raised text-content hover:text-purple-300 transition-colors"
+              data-tip={t('survey:surveyStartButton.fromWaypointsDesc')}
+            >
+              {t('mission:waypointTable.list.makePolygonAll')}
+            </button>
+          )}
           <button
             onClick={handleImportArea}
             className="px-3 py-1.5 text-xs rounded-md bg-surface-raised text-content hover:text-purple-300 transition-colors"

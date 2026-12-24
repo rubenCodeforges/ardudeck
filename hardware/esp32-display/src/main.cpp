@@ -11,6 +11,10 @@
 #include <esp_task_wdt.h>
 #include <ArduinoJson.h>
 #include <TFT_eSPI.h>
+#if CONFIG_IDF_TARGET_ESP32C3 || CONFIG_IDF_TARGET_ESP32S3
+// TFT_eSPI writes to the SPI registers itself; with the wrong port number it would write to address 0 and crash at start.
+static_assert(SPI_CMD_REG(SPI_PORT) == DR_REG_SPI2_BASE, "TFT_eSPI uses the wrong SPI port");
+#endif
 #include "screen-profile.h"
 #include <driver/twai.h>
 #include <esp_timer.h>
@@ -123,9 +127,13 @@ static WiFiClient sitlClient;
 static Preferences preferences;
 // What the main loop was last doing; survives a watchdog restart, so a freeze names its cause.
 static RTC_NOINIT_ATTR char loopStage[24];
+// Random after power-on; only this value says the loop has written a stage.
+static RTC_NOINIT_ATTR uint32_t loopStageSet;
+static const uint32_t STAGE_SET = 0x53544147;
 static void atStage(const char *name, int detail = -1) {
   if (detail >= 0) snprintf(loopStage, sizeof(loopStage), "%s:%d", name, detail);
   else strlcpy(loopStage, name, sizeof(loopStage));
+  loopStageSet = STAGE_SET;
 }
 static constexpr uint32_t LOOP_WATCHDOG_S = 20;  // longer than a Wi-Fi scan
 static uint32_t nextTcpAttemptMs = 0;
@@ -282,7 +290,8 @@ static void mergeConfig(JsonObject destination, JsonObjectConst patch) {
     if (incoming.is<JsonObjectConst>() && current.is<JsonObject>()) {
       mergeConfig(current.as<JsonObject>(), incoming.as<JsonObjectConst>());
     } else {
-      current.set(incoming);
+      // Through the object: "current" points nowhere for a key that is not stored yet.
+      destination[key] = incoming;
     }
   }
 }
@@ -429,6 +438,8 @@ static void persistConfig(JsonDocument &doc) {
   if (activeAlertWord[0] && !alertEnabled(activeAlertWord)) setAlert("", "");
 }
 
+static void stepPage();
+
 /** Turns the page on each rise of the chosen RC channel. Only the link on screen counts, so two links cannot turn it twice. */
 static void pollPageRc(InputSource source, const uint16_t *pwm, uint8_t count) {
   if (settings.pageMode != 3 || source != activeSource || settings.pageRc < 1 || settings.pageRc > count) return;
@@ -437,7 +448,7 @@ static void pollPageRc(InputSource source, const uint16_t *pwm, uint8_t count) {
   if (value < 1500) pageRcArmed = true;
   else if (value > 1700 && pageRcArmed) {
     pageRcArmed = false;
-    if (settings.pageCount) selectedPage = (selectedPage + 1) % settings.pageCount;
+    stepPage();
   }
 }
 
@@ -1029,6 +1040,14 @@ static const char *resetReasonName() {
 
 // USB opens reset the board, which hides the previous reason, so crashes and brownouts are kept in flash.
 static void recordAbnormalReset() {
+  // Older firmware could store raw bytes here, which made the HELLO reply unreadable.
+  const String stored = preferences.isKey("badStage") ? preferences.getString("badStage", "") : String();
+  for (size_t i = 0; i < stored.length(); ++i) {
+    if (stored[i] >= 0x20 && stored[i] <= 0x7e) continue;
+    preferences.remove("badStage");
+    break;
+  }
+  if (loopStageSet != STAGE_SET) loopStage[0] = '\0';
   switch (esp_reset_reason()) {
     case ESP_RST_PANIC:
     case ESP_RST_INT_WDT:
@@ -1037,6 +1056,8 @@ static void recordAbnormalReset() {
     case ESP_RST_BROWNOUT:
       preferences.putString("badReset", resetReasonName());
       loopStage[sizeof(loopStage) - 1] = '\0';
+      // RTC memory is random until the loop has set a stage once; keep only printable text.
+      for (char* c = loopStage; *c; c++) if (*c < 0x20 || *c > 0x7e) { *c = '\0'; break; }
       preferences.putString("badStage", loopStage);
       preferences.putUInt("badResets", preferences.getUInt("badResets", 0) + 1);
       break;
@@ -1089,6 +1110,19 @@ static void sendAdLine(const char *line, bool overUdp, const IPAddress &remoteIp
   } else Serial.println(line);
 }
 
+/** The page on screen, -1 while something else is (start screen, Identify, no telemetry). */
+static int shownPage = -1;
+static int announcedPage = -1;
+static bool announcePages = false;
+
+/** Tells ArduDeck over USB which page is on screen. Starts with the first HELLO, so other serial links stay clean. */
+static void showingPage(int page) {
+  shownPage = page;
+  if (!announcePages || page == announcedPage) return;
+  announcedPage = page;
+  Serial.printf("\n#AD PAGE %s\n", page < 0 ? "none" : displayPageIds[page]);
+}
+
 static void sendHello(bool overUdp, const IPAddress &remoteIp, uint16_t remotePort) {
   JsonDocument response;
   JsonDocument config;
@@ -1102,28 +1136,39 @@ static void sendHello(bool overUdp, const IPAddress &remoteIp, uint16_t remotePo
   if (badResets) {
     response["badReset"]["reason"] = preferences.getString("badReset", "");
     response["badReset"]["count"] = badResets;
-    response["badReset"]["stage"] = preferences.getString("badStage", "");
+    response["badReset"]["stage"] = preferences.isKey("badStage") ? preferences.getString("badStage", "") : String();
   }
   response["mac"] = WiFi.macAddress();
   response["name"] = settings.name;
+  JsonObject screen = response["screens"].to<JsonArray>().add<JsonObject>();
+  screen["chip"] = "gc9a01";
+  screen["w"] = TFT_WIDTH;
+  screen["h"] = TFT_HEIGHT;
+  JsonArray shows = screen["shows"].to<JsonArray>();
+  for (uint8_t i = 0; i < settings.pageCount; ++i) shows.add(displayPageIds[settings.pages[i]]);
   response["wifi"] = wifiStateName();
   if (WiFi.status() == WL_CONNECTED) response["ip"] = WiFi.localIP().toString();
   response["live"] = activeSource == SOURCE_DRONECAN ? "can" :
                       activeSource == SOURCE_USB ? "usb" :
                       activeSource == SOURCE_NETWORK ? "net" : "none";
+  if (shownPage >= 0) response["page"] = displayPageIds[shownPage];
   JsonArray supportedPages = response["pages"].to<JsonArray>();
   for (uint8_t i = 0; i < DISPLAY_PAGE_COUNT; ++i) supportedPages.add(displayPageIds[i]);
   JsonArray pageModes = response["pageModes"].to<JsonArray>();
   for (const char *mode : {"auto", "button", "rc", "stay"}) pageModes.add(mode);
   JsonObject cfg = response["cfg"].to<JsonObject>();
   cfg.set(config.as<JsonObjectConst>());
-  static char output[3800];
+  static char output[4800];
   size_t len = serializeJson(response, output + 4, sizeof(output) - 4);
   if (len + 4 >= sizeof(output)) return;
   memmove(output + 4, output + 4, len);
   memcpy(output, "#AD ", 4);
   output[len + 4] = '\0';
   sendAdLine(output, overUdp, remoteIp, remotePort);
+  if (!overUdp) {
+    announcePages = true;
+    announcedPage = shownPage;
+  }
 }
 
 static void runColourTest(bool overUdp, const IPAddress &remoteIp, uint16_t remotePort) {
@@ -1192,7 +1237,6 @@ static void drawNoDataCross(scene::Target t);
 
 /** What the panel shows right now. */
 static PageData shown{};
-static uint8_t shownPage = 0;
 
 static void sendShot(const char *pageId, bool overUdp, const IPAddress &remoteIp, uint16_t remotePort) {
   if (overUdp || !bandsReady) {
@@ -1526,15 +1570,11 @@ static void drawIdentifyFrame(uint8_t phase) {
   });
 }
 
+/** Where in the chosen pages the board is, by the page setting. The demo follows it too, only its tour is quicker. */
 static int pagePosition(bool live) {
-  if (!settings.pageCount) return 0;
-  if (settings.pageMode == 0) {
-    return (millis() / PAGE_MS) % settings.pageCount;
-  }
-  if (!live && settings.pageMode == 1) return selectedPage;
-  if (!live && settings.pageMode == 2) return selectedPage;
-  if (settings.pageMode == 2) return 0;
-  return selectedPage;
+  if (!settings.pageCount || settings.pageMode == 2) return 0;
+  if (settings.pageMode == 0) return (millis() / (live ? PAGE_MS : DEMO_PAGE_MS)) % settings.pageCount;
+  return selectedPage % settings.pageCount;
 }
 
 static void pollPageButton() {
@@ -1547,8 +1587,7 @@ static void pollPageButton() {
   }
   if (millis() - buttonChangedMs > 35 && buttonWasDown != buttonCandidateDown) {
     buttonWasDown = buttonCandidateDown;
-    if (!buttonWasDown) return;
-    selectedPage = (selectedPage + 1) % settings.pageCount;
+    if (buttonWasDown) stepPage();
   }
 }
 
@@ -1652,7 +1691,15 @@ static uint8_t nextLivePagePosition(uint8_t start, const Telemetry &t) {
   return settings.pageCount;
 }
 
-
+/** One press, one page. Pages without data are skipped here and only here, so a chosen page never changes by itself. */
+static void stepPage() {
+  if (!settings.pageCount) return;
+  previewUntilMs = 0;
+  const uint8_t next = (selectedPage + 1) % settings.pageCount;
+  const uint8_t withData = activeSource == SOURCE_NONE ? settings.pageCount
+                                                       : nextLivePagePosition(next, sourceState[(uint8_t)activeSource].telemetry);
+  selectedPage = withData < settings.pageCount ? withData : next;
+}
 
 void setup() {
   // A frame takes longer to draw than the default 256 bytes take to arrive at full telemetry rate.
@@ -1697,11 +1744,13 @@ void loop() {
   activeSource = chooseSource();
   pollPageButton();
   if ((int32_t)(bootWifiScreenUntilMs - millis()) > 0) {
+    showingPage(-1);
     drawBootWifiScreen();
     delay(40);
     return;
   }
   if (identifyUntilMs && (int32_t)(identifyUntilMs - millis()) > 0) {
+    showingPage(-1);
     drawIdentifyFrame((millis() / 160) % 4);
     yield();
     return;
@@ -1715,6 +1764,7 @@ void loop() {
   static uint8_t lastLivePage = DISPLAY_PAGE_COUNT;
   if (!lost) easePageData(shown, live ? livePageData(t) : demoPageData(millis() / 1000.0f));
   if (previewUntilMs && (int32_t)(previewUntilMs - millis()) > 0) {
+    showingPage(previewPage);
     renderFrame([&](DisplayCanvas &g, int band) {
       drawPage(bandTarget(band), previewPage, shown);
       drawNoDataCross(bandTarget(band));
@@ -1728,25 +1778,25 @@ void loop() {
   uint8_t position;
   uint8_t page;
   if (live) {
-    const uint8_t requested = pagePosition(true);
-    position = nextLivePagePosition(requested, t);
+    position = pagePosition(true);
+    // Only the automatic tour passes over pages without data.
+    if (settings.pageMode == 0) position = nextLivePagePosition(position, t);
     if (position >= settings.pageCount) {
+      showingPage(-1);
       renderFrame([&](DisplayCanvas &g, int) { drawNoData(g); });
       delay(40);
       return;
     }
-    // Pages without data are skipped; the next press goes on from the page that is shown.
-    if (settings.pageMode == 1 || settings.pageMode == 3) selectedPage = position;
     page = settings.pages[position];
     lastLivePage = page;
   } else if (lost) {
-    const uint8_t picked = settings.pages[settings.pageCount ? selectedPage % settings.pageCount : 0];
-    page = settings.pageMode == 1 || lastLivePage >= DISPLAY_PAGE_COUNT ? picked : lastLivePage;
+    page = settings.pageMode == 0 && lastLivePage < DISPLAY_PAGE_COUNT ? lastLivePage : settings.pages[pagePosition(false)];
+  } else if (settings.pageCount) {
+    page = settings.pages[pagePosition(false)];
   } else {
-    position = (uint8_t)((millis() / DEMO_PAGE_MS) % DEMO_PAGE_COUNT);
-    page = demoPageIds[position];
+    page = demoPageIds[(millis() / DEMO_PAGE_MS) % DEMO_PAGE_COUNT];
   }
-  shownPage = page;
+  showingPage(page);
   atStage(live ? "live_page" : "demo_page", page);
   renderFrame([&](DisplayCanvas &g, int band) {
     drawPage(bandTarget(band), page, shown);

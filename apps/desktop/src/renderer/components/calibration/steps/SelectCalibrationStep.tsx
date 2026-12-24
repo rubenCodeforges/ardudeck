@@ -241,6 +241,7 @@ export function SelectCalibrationStep() {
     [parameters],
   );
   const firmware = useConnectionStore((s) => s.connectionState.firmware);
+  const fcVariant = useConnectionStore((s) => s.connectionState.fcVariant);
   // Large Vehicle MagCal and load-from-file rely on ArduPilot-specific params/
   // commands, so only offer them on ArduPilot (not PX4) MAVLink connections.
   const isArduPilotMavlink = protocol === 'mavlink' && firmware !== 'px4';
@@ -267,7 +268,10 @@ export function SelectCalibrationStep() {
 
   // Get calibration types for current protocol - filter to only show supported ones
   const availableTypes = getAvailableCalibrationTypes(protocol, null, sensors)
-    .filter((calType) => !protocol || calType.protocols.includes(protocol));
+    .filter((calType) => !protocol || calType.protocols.includes(protocol))
+    // Over MSP there is no gyro command; iNav has no level-only accel run, Betaflight no six point one
+    .filter((calType) => protocol !== 'msp'
+      || (calType.id !== 'gyro' && calType.id !== (fcVariant === 'INAV' ? 'accel-level' : 'accel-6point')));
 
   return (
     <div className="space-y-6">
@@ -317,7 +321,7 @@ export function SelectCalibrationStep() {
 
       {/* Calibration type grid */}
       {!isSensorsLoading && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" data-tour="calibration-types">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-4" data-tour="calibration-types">
           {availableTypes.map((calType) => {
             const noCompass = calType.id === 'compass' && protocol === 'mavlink' && compassMissing;
             const isAvailable = isCalibrationTypeAvailable(calType, sensors) && !noCompass;

@@ -36,9 +36,10 @@ import { getWaypoints, setWaypoint, uploadWaypoints, saveWaypoints, clearWaypoin
 import { getNavConfig, setNavConfig, getGpsConfig, setGpsConfig } from './msp-navigation.js';
 import { getFailsafeConfig, setFailsafeConfig, getGpsRescueConfig, setGpsRescueConfig, getGpsRescuePids, setGpsRescuePids, getFilterConfig, setFilterConfig, getVtxConfig, setVtxConfig, getOsdConfig, setOsdConfig, type OsdElementWrite, uploadOsdFont, type OsdFontChar, getRxConfig, setRxConfig } from './msp-peripheral-config.js';
 import { getSerialConfig, setSerialConfig, getRxMap, setRxMap, getRcDeadband, setRcDeadband } from './msp-serial-config.js';
-import { getSetting, setSetting, getSettings, setSettings, getSettingRanges } from './msp-settings.js';
+import { getSetting, setSetting, getSettings, setSettings, getSettingRanges, readSettingSet } from './msp-settings.js';
 import { saveEeprom, calibrateAcc, calibrateMag, reboot, resetMspCliFlags } from './msp-commands.js';
 import { cleanupMspConnection } from './msp-cleanup.js';
+import { testMotor } from './msp-motor-test.js';
 
 export function registerMspHandlers(window: BrowserWindow): void {
   ctx.mainWindow = window;
@@ -158,6 +159,7 @@ export function registerMspHandlers(window: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.MSP_GET_SETTING, async (_event, name: string) => getSetting(name));
   ipcMain.handle(IPC_CHANNELS.MSP_SET_SETTING, async (_event, name: string, value: string | number) => setSetting(name, value));
   ipcMain.handle(IPC_CHANNELS.MSP_GET_SETTINGS, async (_event, names: string[]) => getSettings(names));
+  ipcMain.handle(IPC_CHANNELS.MSP_READ_SETTING_SET, async (_event, names: string[]) => readSettingSet(names));
   ipcMain.handle(IPC_CHANNELS.MSP_SET_SETTINGS, async (_event, settings: Record<string, string | number>) => setSettings(settings));
   ipcMain.handle(IPC_CHANNELS.MSP_GET_SETTING_RANGES, async (_event, names: string[]) => getSettingRanges(names));
   ipcMain.handle(IPC_CHANNELS.MSP_LAST_WRITE_ERROR, async () => {
@@ -167,6 +169,7 @@ export function registerMspHandlers(window: BrowserWindow): void {
   });
 
   // Command handlers
+  ipcMain.handle(IPC_CHANNELS.MSP_MOTOR_TEST, async (_event, motor: number | null, pulse: number) => testMotor(motor, pulse));
   ipcMain.handle(IPC_CHANNELS.MSP_SAVE_EEPROM, async () => saveEeprom());
   ipcMain.handle(IPC_CHANNELS.MSP_CALIBRATE_ACC, async () => calibrateAcc());
   ipcMain.handle(IPC_CHANNELS.MSP_CALIBRATE_MAG, async () => calibrateMag());
@@ -293,6 +296,7 @@ export function unregisterMspHandlers(): void {
   ipcMain.removeHandler(IPC_CHANNELS.MSP_GET_SETTING);
   ipcMain.removeHandler(IPC_CHANNELS.MSP_SET_SETTING);
   ipcMain.removeHandler(IPC_CHANNELS.MSP_GET_SETTINGS);
+  ipcMain.removeHandler(IPC_CHANNELS.MSP_READ_SETTING_SET);
   ipcMain.removeHandler(IPC_CHANNELS.MSP_SET_SETTINGS);
   ipcMain.removeHandler(IPC_CHANNELS.MSP_LAST_WRITE_ERROR);
   ipcMain.removeHandler(IPC_CHANNELS.MSP_GET_SETTING_RANGES);

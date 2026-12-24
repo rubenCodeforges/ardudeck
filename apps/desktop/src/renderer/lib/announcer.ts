@@ -75,6 +75,7 @@ const queue: QueueItem[] = [];
 let playing = false;
 const lastSpokenAt = new Map<string, number>();
 const DEDUPE_MS = 4000;
+const heardAt = new Map<string, number>();
 
 /** 0..1 for the current arm state: a quieter (or silent) bench while disarmed, full voice once armed (#165). The header mute stays the master switch. */
 function volume(): number {
@@ -402,6 +403,10 @@ export function initAnnouncer(): void {
     const msg = s.messages[0];
     if (!msg || msg.timestamp <= lastMsgTimestamp) return;
     lastMsgTimestamp = msg.timestamp;
+    // iNav repeats its on-screen warning every second; speak it once until it stops
+    const quietFor = Date.now() - (heardAt.get(msg.text) ?? 0);
+    heardAt.set(msg.text, Date.now());
+    if (quietFor < 2000) return;
     const lower = msg.text.toLowerCase();
     for (const [needle, wav] of MSG_SOUNDS) {
       if (lower.includes(needle)) {

@@ -44,7 +44,8 @@
     "units": "Birimler",
     "vehicleProfile": "Araç profili",
     "presetClean": "Sade",
-    "presetFighter": "Savasci"
+    "presetFighter": "Savasci",
+    "presetGlass": "Cam PFD"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "İrtifa ve Hız",
@@ -105,6 +106,7 @@
     "on": "AÇIK"
   },
   "osdSyncBar": {
+    "inavFontOff": "INAV için yazı tipi yükleme kapalı: yazı tipinin ilk yarısının üzerine yazardı.",
     "autoArrange": "Tuvale otomatik yerleştir",
     "confirmFont": "Yazı tipini onayla",
     "confirmLayout": "Düzeni onayla",
@@ -148,7 +150,7 @@
     "noFont": "Yazı tipi yüklenmedi",
     "rcLink": "RC BAĞLANTISI",
     "rubyHint": "Öğeleri ekran başına aç/kapat · RubyFPV bunları otomatik yerleştirir ve videonun üzerine çizer · Dışa aktarma .mdl OSD bloğunu yazar",
-    "rubyTip": "RubyFPV tarafından yer biriminde çizilen OSD. Burada hazırlanır, ArduDeck Agent üzerinden karta iletilir.",
+    "rubyTip": "RubyFPV tarafından yer biriminde çizilen OSD. Burada hazırlanır, ArduDeck Companion üzerinden karta iletilir.",
     "textHint": "Konumlandırmak için öğeleri sürükle · seçmek için tıkla",
     "textHintDigital": "· dijital OSD gözlüğün tarafından kendi HD yazı tipiyle çizilir - bu yalnızca düzeni önizler",
     "textHintDimmed": "· soluk öğeler bu kartta yok",
@@ -161,7 +163,7 @@
     "authorHere": "Burada hazırla",
     "drawnOverVideo": "Videonun üzerine çizilir",
     "exportBlock": "OSD bloğunu dışa aktar",
-    "exportTip": "RubyFPV v12 OSD bloğunu kaydet (ctrl-N.mdl dosyasına eklenen tam metin). Agent üzerinden eşleşmiş karta doğrudan gönderim yakında geliyor.",
+    "exportTip": "RubyFPV v12 OSD bloğunu kaydet (ctrl-N.mdl dosyasına eklenen tam metin). ArduDeck Companion üzerinden eşleşmiş karta doğrudan gönderim yakında geliyor.",
     "fcNotInvolved": "Uçuş kontrolcüsü devrede değil (yer tarafı OSD)",
     "groundBoard": "RubyFPV yer kartı",
     "groundOsd": "RubyFPV yer OSD"

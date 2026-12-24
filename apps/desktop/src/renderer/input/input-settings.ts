@@ -19,6 +19,8 @@ export interface InputSettings {
   /** Where a channel must rest before a handover, by 0-based channel; missing = the vehicle decides. */
   safeAt: Record<string, SafeAt>;
   touch: TouchSettings;
+  /** Keep flying a real vehicle while another program is in front, such as an external video window. */
+  flyBehind: boolean;
 }
 
 export const INPUT_SETTINGS_KEY = 'ardudeck.input.v2';
@@ -28,7 +30,7 @@ export function defaultTouchSettings(): TouchSettings {
 }
 
 export function defaultInputSettings(): InputSettings {
-  return { v: 2, controllers: {}, lastKey: null, safeAt: {}, touch: defaultTouchSettings() };
+  return { v: 2, controllers: {}, lastKey: null, safeAt: {}, touch: defaultTouchSettings(), flyBehind: false };
 }
 
 export function readInputSettings(): InputSettings {
@@ -46,6 +48,7 @@ export function readInputSettings(): InputSettings {
       controllers: p.controllers && typeof p.controllers === 'object' ? p.controllers : {},
       safeAt: p.safeAt && typeof p.safeAt === 'object' ? p.safeAt : {},
       touch: { ...base.touch, ...(p.touch ?? {}) },
+      flyBehind: p.flyBehind === true,
     };
   } catch {
     return base;

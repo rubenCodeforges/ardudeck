@@ -242,7 +242,7 @@ function TemplateDetailView({
     if (!selectedPort) return;
     setDetecting(true);
     setDetectedChip(null);
-    const result = await window.electronAPI?.esp32Detect(selectedPort);
+    const result = await window.electronAPI?.esp32Detect(selectedPort, true);
     setDetectedChip(result?.chip ?? null);
     setDetecting(false);
   }, [selectedPort]);

@@ -386,8 +386,6 @@
       "advancedCommandsHint": "在地图指令弹出窗口中解锁<b>Orbit</b>与<b>在该点降落</b>（弹出窗口默认只有<b>移动</b>）。同时为没有原生 CIRCLE模式的飞控启用选用的 <b>Lua 脚本安装程序</b>：经过你明确同意并预览源代码后，ArduDeck 可以将一个小型脚本写入飞控的 SD 卡。",
       "advancedCommandsWarning": "会触发飞行模式变更，并可能修改参数。飞行前请先在地面测试每个指令。",
       "altFrameHint": "你在地图指令弹出窗口中输入的高度是以什么为基准。地形需要地形数据，或载具上有测距仪。",
-      "companion": "伴随电脑",
-      "companionHint": "以远程终端、指标与服务控制，监控与管理伴随电脑主板（Raspberry Pi、ESP32、Jetson）",
       "heading": "实验性功能",
       "hint": "这些功能仍在积极开发中，可能还不够完善。仅限 ArduPilot/MAVLink。",
       "risky": "有风险",

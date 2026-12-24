@@ -25,7 +25,7 @@ import {
   dfuResetToIdle,
 } from './dfu-protocol.js';
 import type { MemoryLayout, MemoryLayoutSegment, ProgressCallback } from './types.js';
-import { DfuError } from './types.js';
+import { DfuError, VerifyMismatchError } from './types.js';
 
 /**
  * Set flash address pointer for subsequent download operations
@@ -399,7 +399,7 @@ export async function dfuseVerify(
   // Compare byte by byte
   for (let i = 0; i < expected.length; i++) {
     if (actual[i] !== expected[i]) {
-      throw new DfuError(
+      throw new VerifyMismatchError(
         `Verification failed at offset 0x${i.toString(16)}: expected 0x${expected[i]!.toString(16)}, got 0x${actual[i]!.toString(16)}`,
       );
     }

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useCompanionStore } from '../../../stores/companion-store';
+import { useConnectionStore } from '../../../stores/connection-store';
 import { PanelContainer, StatRow, SectionTitle } from '../../panels/panel-utils';
-import { formatDbVersion, esp32ModeLabel } from '../../../../shared/dronebridge-types';
-import type { DroneBridgeStation } from '../../../../shared/dronebridge-types';
+import { ARDUDECK_BRIDGE_NAME, formatDbVersion, esp32ModeLabel, isArduDeckBridge } from '../../../../shared/dronebridge-types';
+import type { DroneBridgeProblem, DroneBridgeStation } from '../../../../shared/dronebridge-types';
 import { useTranslation } from 'react-i18next';
 
 /** Map chip model ID to human-readable name */
@@ -12,7 +13,7 @@ function chipModelName(id: number, t: TFunction): string {
     1: 'ESP32',
     2: 'ESP32-S2',
     5: 'ESP32-C3',
-    6: 'ESP32-S3',
+    9: 'ESP32-S3',
     12: 'ESP32-C2',
     13: 'ESP32-C6',
     16: 'ESP32-H2',
@@ -45,6 +46,33 @@ function SignalBars({ rssi }: { rssi: number }) {
   );
 }
 
+const TELEMETRY_PORT = 14550;
+
+function ConnectTelemetry() {
+  const { t } = useTranslation();
+  const connected = useConnectionStore((s) => s.connectionState.isConnected);
+  const connecting = useConnectionStore((s) => s.isConnecting);
+  const connect = useConnectionStore((s) => s.connect);
+  const [failed, setFailed] = useState(false);
+  if (connected) return <p className="text-xs text-content-secondary">{t('companion:dbStatus.vehicleConnected')}</p>;
+  return (
+    <div className="space-y-1.5">
+      <button
+        type="button"
+        disabled={connecting}
+        onClick={async () => {
+          setFailed(false);
+          setFailed(!(await connect({ type: 'udp', udpMode: 'listen', udpPort: TELEMETRY_PORT, protocol: 'mavlink' })));
+        }}
+        className="w-full rounded bg-blue-600 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-60"
+      >
+        {connecting ? t('common:connecting') : t('companion:dbStatus.connectTelemetry')}
+      </button>
+      {failed && <p role="alert" className="text-xs text-red-700 dark:text-red-400">{t('companion:dbStatus.telemetryFailed', { port: TELEMETRY_PORT })}</p>}
+    </div>
+  );
+}
+
 function StationRow({ station }: { station: DroneBridgeStation }) {
   return (
     <div className="flex items-center justify-between py-1">
@@ -59,6 +87,7 @@ export function DroneBridgeStatusPanel() {
   const droneBridgeIp = useCompanionStore((s) => s.droneBridgeIp);
   const droneBridgeInfo = useCompanionStore((s) => s.droneBridgeInfo);
   const droneBridgeStats = useCompanionStore((s) => s.droneBridgeStats);
+  const setDroneBridgeIp = useCompanionStore((s) => s.setDroneBridgeIp);
   const setDroneBridgeInfo = useCompanionStore((s) => s.setDroneBridgeInfo);
   const setDroneBridgeStats = useCompanionStore((s) => s.setDroneBridgeStats);
 
@@ -69,84 +98,59 @@ export function DroneBridgeStatusPanel() {
   const prevTimeRef = useRef<number | null>(null);
   const [throughput, setThroughput] = useState(0);
 
-  const [fetchError, setFetchError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<DroneBridgeProblem | null>(null);
 
-  // Fetch info when IP becomes available, with retries for freshly flashed devices
+  // Until the board answers, every round asks who it is and, failing that, why not. Then it reads the live numbers.
   useEffect(() => {
     if (!droneBridgeIp) return;
+    const ip = droneBridgeIp;
     let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let known = false;
+    prevBytesRef.current = null;
+    setReachable(false);
+    setProblem(null);
 
-    const fetchAll = async (retries = 5) => {
-      for (let attempt = 0; attempt <= retries; attempt++) {
+    const round = async () => {
+      if (!known) {
+        const info = await window.electronAPI.dronebridgeGetInfo(ip);
         if (cancelled) return;
-
-        try {
-          const info = await window.electronAPI.dronebridgeGetInfo(droneBridgeIp);
-          if (info) {
-            setDroneBridgeInfo(info);
-            setReachable(true);
-            setFetchError(null);
-
-            // Also fetch settings for mode
-            const settings = await window.electronAPI.dronebridgeGetSettings(droneBridgeIp);
-            if (settings) setMode(settings.esp32_mode);
-            return;
-          }
-        } catch {
-          // will retry
-        }
-
-        // Device might still be booting — wait before retrying
-        if (attempt < retries) {
-          await new Promise((r) => setTimeout(r, 3000));
+        if (info) {
+          known = true;
+          setDroneBridgeInfo(info);
+          const settings = await window.electronAPI.dronebridgeGetSettings(ip);
+          if (cancelled) return;
+          if (settings) setMode(settings.esp32_mode);
         }
       }
-
-      if (!cancelled) {
+      const stats = known ? await window.electronAPI.dronebridgeGetStats(ip) : null;
+      if (cancelled) return;
+      if (!stats) {
+        // It may come back as something else, after a flash for example.
+        known = false;
         setReachable(false);
-        setFetchError(t('companion:dbStatus.unreachable', { ip: droneBridgeIp }));
+        prevBytesRef.current = null;
+        const why = await window.electronAPI.dronebridgeDiagnose(ip);
+        if (!cancelled) setProblem(why);
+        return;
       }
-    };
-
-    fetchAll();
-    return () => { cancelled = true; };
-  }, [droneBridgeIp, setDroneBridgeInfo]);
-
-  // Poll stats every 2 seconds
-  useEffect(() => {
-    if (!droneBridgeIp) return;
-
-    const fetchStats = async () => {
-      try {
-        const stats = await window.electronAPI.dronebridgeGetStats(droneBridgeIp);
-        if (!stats) {
-          setReachable(false);
-          return;
-        }
-        setDroneBridgeStats(stats);
-        setReachable(true);
-        setFetchError(null);
-
-        // Compute throughput
-        const now = Date.now();
-        if (prevBytesRef.current !== null && prevTimeRef.current !== null) {
-          const dt = (now - prevTimeRef.current) / 1000;
-          if (dt > 0) {
-            const bytesDiff = stats.read_bytes - prevBytesRef.current;
-            setThroughput(bytesDiff / dt);
-          }
-        }
-        prevBytesRef.current = stats.read_bytes;
-        prevTimeRef.current = now;
-      } catch {
-        setReachable(false);
+      setDroneBridgeStats(stats);
+      setReachable(true);
+      setProblem(null);
+      const now = Date.now();
+      if (prevBytesRef.current !== null && prevTimeRef.current !== null && now > prevTimeRef.current) {
+        setThroughput(Math.max(0, (stats.read_bytes - prevBytesRef.current) * 1000 / (now - prevTimeRef.current)));
       }
+      prevBytesRef.current = stats.read_bytes;
+      prevTimeRef.current = now;
     };
-
-    fetchStats();
-    const interval = setInterval(fetchStats, 2000);
-    return () => clearInterval(interval);
-  }, [droneBridgeIp, setDroneBridgeStats]);
+    const loop = async () => {
+      await round().catch(() => { if (!cancelled) setReachable(false); });
+      if (!cancelled) timer = setTimeout(() => void loop(), 2000);
+    };
+    void loop();
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [droneBridgeIp, setDroneBridgeInfo, setDroneBridgeStats]);
 
   // No IP set — parent (DroneBridgeTab) handles this state
   if (!droneBridgeIp) {
@@ -159,6 +163,8 @@ export function DroneBridgeStatusPanel() {
     );
   }
 
+  const own = isArduDeckBridge(droneBridgeInfo);
+  const vehicle = droneBridgeStats?.vehicle;
   const totalClients = (droneBridgeStats?.tcp_connected ?? 0) + (droneBridgeStats?.udp_connected ?? 0);
 
   return (
@@ -172,16 +178,25 @@ export function DroneBridgeStatusPanel() {
               {reachable ? t('common:connected') : t('common:connecting')}
             </div>
             <div className="text-xs text-content-secondary font-mono">{droneBridgeIp}</div>
-            {!reachable && fetchError && (
-              <div className="text-[10px] text-red-400/70 mt-0.5">{fetchError}</div>
-            )}
           </div>
         </div>
+
+        {!reachable && problem && (
+          <div role="status" className="space-y-2 rounded border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-800 dark:text-amber-200">
+            <p>{t(`companion:dbStatus.problem.${problem}`, { ip: droneBridgeIp })}</p>
+            <button type="button" onClick={() => setDroneBridgeIp(null)} className="font-medium underline underline-offset-2">
+              {t('companion:dbStatus.otherAddress')}
+            </button>
+          </div>
+        )}
+
+        {reachable && <ConnectTelemetry />}
 
         {/* Firmware info */}
         {droneBridgeInfo && (
           <div className="space-y-1">
             <SectionTitle>{t('common:firmware')}</SectionTitle>
+            <StatRow label={t('common:name')} value={own ? ARDUDECK_BRIDGE_NAME : 'DroneBridge'} />
             <StatRow label={t('common:version')} value={formatDbVersion(droneBridgeInfo)} />
             <StatRow label={t('companion:dbStatus.chip')} value={chipModelName(droneBridgeInfo.esp_chip_model, t)} />
             <StatRow label="MAC" value={droneBridgeInfo.esp_mac} />
@@ -189,6 +204,14 @@ export function DroneBridgeStatusPanel() {
             {mode !== null && (
               <StatRow label={t('common:mode')} value={esp32ModeLabel(mode) ?? t('companion:dbStatus.unknownId', { id: mode })} />
             )}
+          </div>
+        )}
+
+        {vehicle && (
+          <div className="space-y-1">
+            <SectionTitle>{t('companion:link.fc')}</SectionTitle>
+            <StatRow label={t('common:status')} value={vehicle.live ? t('companion:dbStatus.fcLive', { id: vehicle.sysid }) : t('companion:dbStatus.fcSilent')} />
+            <StatRow label={t('common:baudRate')} value={vehicle.baud_found ? vehicle.baud : t('companion:dbStatus.baudSearching', { baud: vehicle.baud })} />
           </div>
         )}
 

@@ -17,6 +17,8 @@ export default defineConfig({
           // many seconds to decode, and on the main thread that stalls IPC,
           // every window AND the MAVLink link.
           'log-worker': resolve(__dirname, 'src/main/log-worker.ts'),
+          // SITL waits on every one of 500 answers a second, so nothing else may hold this up.
+          'trainer-link-worker': resolve(__dirname, 'src/main/trainer/trainer-link-worker.ts'),
           // LAS/LAZ point clouds: decoding millions of points must never stall the main process.
           'point-cloud-worker': resolve(__dirname, 'src/main/user-models/point-cloud-worker.ts'),
         },

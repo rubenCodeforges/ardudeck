@@ -164,6 +164,20 @@
           "dist/ardudeck-display-*.bin",
           "housings/**/*"
         ]
+      },
+      {
+        "from": "../../hardware/esp32-cockpit/images",
+        "to": "esp32-cockpit",
+        "filter": [
+          "*.bin"
+        ]
+      },
+      {
+        "from": "../../hardware/esp32-mavlink-bridge/images",
+        "to": "esp32-mavlink-bridge",
+        "filter": [
+          "*.bin"
+        ]
       }
     ],
     "files": [

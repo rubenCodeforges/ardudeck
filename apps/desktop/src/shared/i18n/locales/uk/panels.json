@@ -205,7 +205,9 @@
       "lengthShort": "Коротка",
       "lengthSpeed": "30 с",
       "lengthEdge": "До краю",
-      "vehicleMenuHint": "Правий клік: меню апарата та лінії"
+      "vehicleMenuHint": "Правий клік: меню апарата та лінії",
+      "trailMinutes": "{{minutes}} хв",
+      "trailWhole": "Весь"
     },
     "height": "Висота",
     "hideControls": "Сховати елементи керування картою",

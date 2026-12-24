@@ -44,7 +44,8 @@
     "units": "Units",
     "vehicleProfile": "Vehicle profile",
     "presetClean": "Clean",
-    "presetFighter": "Fighter"
+    "presetFighter": "Fighter",
+    "presetGlass": "Glass PFD"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "Altitude & Speed",
@@ -105,6 +106,7 @@
     "on": "ON"
   },
   "osdSyncBar": {
+    "inavFontOff": "Font upload is switched off for INAV: it would overwrite the first half of the font.",
     "autoArrange": "Auto-arrange to canvas",
     "confirmFont": "Confirm font",
     "confirmLayout": "Confirm layout",
@@ -148,7 +150,7 @@
     "noFont": "No font loaded",
     "rcLink": "RC LINK",
     "rubyHint": "Toggle elements per screen · RubyFPV auto-arranges them and draws over your video · Export writes the .mdl OSD block",
-    "rubyTip": "OSD drawn by RubyFPV on its ground unit. Authored here, delivered to the board over the ArduDeck Agent.",
+    "rubyTip": "OSD drawn by RubyFPV on its ground unit. Authored here, delivered to the board over the ArduDeck Companion.",
     "textHint": "Drag elements to position · click to select",
     "textHintDigital": "· digital OSD is drawn by your goggles using their own HD font - this previews the layout",
     "textHintDimmed": "· dimmed elements aren’t on this board",
@@ -161,7 +163,7 @@
     "authorHere": "Author here",
     "drawnOverVideo": "Drawn over video",
     "exportBlock": "Export OSD block",
-    "exportTip": "Save a RubyFPV v12 OSD block (the exact text spliced into ctrl-N.mdl). Direct push to a paired board over the Agent is coming.",
+    "exportTip": "Save a RubyFPV v12 OSD block (the exact text spliced into ctrl-N.mdl). Direct push to a paired board over ArduDeck Companion is coming.",
     "fcNotInvolved": "Flight controller not involved (ground-side OSD)",
     "groundBoard": "RubyFPV ground board",
     "groundOsd": "RubyFPV ground OSD"

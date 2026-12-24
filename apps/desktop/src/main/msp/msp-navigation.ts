@@ -257,6 +257,14 @@ async function readSettingValues(names: string[]): Promise<Record<string, InavSe
   return values;
 }
 
+/** Renderer provider numbers (GPS_PROVIDER), as iNav names them. */
+const GPS_PROVIDERS = ['NMEA', 'UBLOX', 'MSP', 'FAKE'];
+
+async function readGpsProviderName(): Promise<string | null> {
+  const value = (await getSetting('gps_provider'))?.value;
+  return typeof value === 'string' ? value : null;
+}
+
 async function writeSettingValues(writes: Record<string, string | number>): Promise<string | null> {
   for (const [name, value] of Object.entries(writes)) {
     if (!(await setSetting(name, value))) return name;
@@ -321,7 +329,9 @@ export async function getGpsConfig(): Promise<MSPGpsConfig | null> {
       if (ctx.isInavFirmware) {
         const misc = await sendMspV2Request(MSP2.INAV_MISC, 1000);
         const values = await readSettingValues(INAV_GPS_SETTING_NAMES);
-        return gpsConfigFromInav(misc, values);
+        const config = gpsConfigFromInav(misc, values);
+        const provider = await readGpsProviderName();
+        return config && provider ? { ...config, provider: GPS_PROVIDERS.indexOf(provider) } : config;
       }
       const payload = await sendMspRequest(MSP.GPS_CONFIG, 1000);
       return deserializeGpsConfig(payload);
@@ -345,7 +355,16 @@ export async function setGpsConfig(config: MSPGpsConfig): Promise<boolean> {
 
       const currentMisc = await sendMspV2Request(MSP2.INAV_MISC, 1000);
       const current = await readSettingValues(INAV_GPS_SETTING_NAMES);
-      const plan = planInavGpsWrite(config, currentMisc, current);
+      // iNav 10 inserted CRSF into the provider list, so the number in MISC means something else there.
+      // The setting is written by name, and the MISC byte stays as the board had it.
+      const provider = await readGpsProviderName();
+      const plan = planInavGpsWrite(
+        provider ? { ...config, provider: gpsConfigFromInav(currentMisc, current)?.provider ?? config.provider } : config,
+        currentMisc,
+        current,
+      );
+      const wanted = GPS_PROVIDERS[config.provider];
+      if (provider && wanted && wanted !== provider) plan.writes['gps_provider'] = wanted;
       if (plan.unsupported.length > 0) {
         ctx.sendLog('error', 'GPS config not saved', `Not available on this flight controller: ${plan.unsupported.join(', ')}`);
         return false;

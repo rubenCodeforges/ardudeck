@@ -458,7 +458,7 @@ const COMMON_MODES = [
   { boxId: 11, name: 'POS HOLD' }, // i18n-exempt: flight mode name
   { boxId: 28, name: 'NAV WP' }, // i18n-exempt: flight mode name
   { boxId: 10, name: 'RTH' },
-  { boxId: 45, name: 'CRUISE' },
+  { boxId: 53, name: 'CRUISE' },
 ];
 
 // =============================================================================
@@ -1588,12 +1588,12 @@ export function FlightControlPanel() {
     }
   }, [isConnected, protocol, modeMappingsLoaded, loadModeRanges]);
 
-  // Auto-start RC override when MSP is fully connected
+  // A steady RC stream only for the simulator: on a real board it starts when the pilot arms or moves a control
   useEffect(() => {
-    if (isConnected && protocol === 'msp' && fcVariant && !isOverrideActive) {
+    if (isConnected && protocol === 'msp' && connectionState.isSitl && !isOverrideActive) {
       startOverride();
     }
-  }, [isConnected, protocol, fcVariant, isOverrideActive, startOverride]);
+  }, [isConnected, protocol, connectionState.isSitl, isOverrideActive, startOverride]);
 
   // Stop override and reset switches when disconnecting
   useEffect(() => {

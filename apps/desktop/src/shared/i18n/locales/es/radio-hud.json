@@ -161,7 +161,7 @@
     "sharedLayout": "el diseño compartido",
     "sharesLayout": " - comparte el diseño",
     "stateNoLink": "Estado: NO LINK",
-    "stateNoMavlink": "Estado: NO MAVLINK",
+    "stateNoMavlink": "Estado: NO DATA",
     "stateStreamsOff": "Estado: STREAMS OFF",
     "subtitle": "Widget de ArduDeck para radios EdgeTX",
     "theme": "Tema",
@@ -430,12 +430,12 @@
     "placeTitle": "Coloca el widget",
     "placeBody": "Una vez por modelo, en la radio: abre la configuración de <b>Screens</b>, elige un diseño con un área grande y añade el widget <b>ArduDeck</b>. En pantalla completa puedes deslizar entre tus pantallas.",
     "telemetryTitle": "Envía telemetría",
-    "telemetryBody": "El widget lee la telemetría passthrough de ArduPilot. Con FrSky, pon el puerto serie del receptor en <b>SERIALn_PROTOCOL = 10</b>. Con CRSF o ExpressLRS, activa el bit 8 de <b>RC_OPTIONS</b> (passthrough para telemetría CRSF). Después deja que la radio <b>descubra nuevos sensores</b>.",
+    "telemetryBody": "El widget funciona con ArduPilot, INAV y Betaflight. Primero deja que la radio <b>descubra nuevos sensores</b>: con INAV y Betaflight no hace falta nada más. ArduPilot puede enviar más datos (mensajes, viento, misión): con CRSF o ExpressLRS, activa el bit 8 de <b>RC_OPTIONS</b>; con FrSky, pon el puerto serie del receptor en <b>SERIALn_PROTOCOL = 10</b>.",
     "statesTitle": "Cuando falta algo",
     "statesHint": "Lo que muestra la radio en lugar de tus pantallas y qué revisar.",
     "state": {
       "no-link": "<b>NO LINK</b>: la radio no oye nada del receptor. Comprueba que el receptor tiene alimentación y está vinculado.",
-      "no-mavlink": "<b>NO MAVLINK</b>: el enlace está activo pero no llegan tramas de telemetría. Revisa el ajuste de passthrough o el modo MAVLink de ELRS.",
+      "no-mavlink": "<b>NO DATA</b>: el enlace está activo pero no llega telemetría. Descubre nuevos sensores en este modelo y comprueba que la telemetría esté activada en el controlador de vuelo.",
       "streams-off": "<b>STREAMS OFF</b>: llegan tramas pero el controlador de vuelo envía muy poco. Conecta ArduDeck una vez para fijar las tasas de telemetría."
     }
   },

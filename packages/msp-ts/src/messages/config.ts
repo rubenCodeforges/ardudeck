@@ -15,6 +15,8 @@ export interface MSPPidCoefficients {
   p: number;
   i: number;
   d: number;
+  /** iNav only. Absent means "leave the board's value". */
+  ff?: number;
 }
 
 export interface MSPPid {
@@ -685,13 +687,14 @@ export const MODE_NAMES: Record<number, string> = {
   35: 'TURN ASSIST',
   36: 'NAV LAUNCH',
   37: 'SERVO AUTOTRIM',
+  38: 'KILLSWITCH',
   39: 'CAMERA 1',
   40: 'CAMERA 2',
   41: 'CAMERA 3',
   42: 'OSD ALT 1',
   43: 'OSD ALT 2',
   44: 'OSD ALT 3',
-  45: 'NAV CRUISE',
+  45: 'NAV COURSE HOLD',
   46: 'MC BRAKING',
   47: 'USER1',
   48: 'USER2',
@@ -699,7 +702,7 @@ export const MODE_NAMES: Record<number, string> = {
   50: 'MSP RC OVERRIDE',
   51: 'PREARM',
   52: 'TURTLE',
-  53: 'NAV COURSE HOLD',
+  53: 'NAV CRUISE',
   54: 'AUTO LEVEL',
   55: 'WP PLANNER',
   56: 'SOARING',
@@ -1471,43 +1474,37 @@ export function serializeInavPid(pid: MSPInavPid): Uint8Array {
   return builder.build();
 }
 
+export type MSPInavPidUpdate = {
+  [K in keyof MSPInavPid]?: Partial<MSPInavPidCoefficients>;
+};
+
 /**
- * Convert legacy MSPPid to iNav MSP2 format (MSPInavPid)
- * Sets FF to 0 since legacy format doesn't have it.
- *
- * IMPORTANT: This creates a partial MSPInavPid - caller MUST merge with
- * current FC state to preserve nav/position PIDs before sending!
+ * Convert legacy MSPPid to the flight PIDs of the iNav MSP2 format.
+ * The result is partial: merge it with the board's current values before sending.
  */
-export function pidToInavPid(pid: MSPPid): Partial<MSPInavPid> {
-  const toInav = (p: MSPPidCoefficients): MSPInavPidCoefficients => ({
+export function pidToInavPid(pid: MSPPid): MSPInavPidUpdate {
+  const toInav = (p: MSPPidCoefficients): Partial<MSPInavPidCoefficients> => ({
     p: p.p,
     i: p.i,
     d: p.d,
-    ff: 0, // Legacy format doesn't have FF
+    ...(p.ff === undefined ? {} : { ff: p.ff }),
   });
 
-  const toInav4 = (p?: MSPPidCoefficients): MSPInavPidCoefficients | undefined =>
-    p ? { p: p.p, i: p.i, d: p.d, ff: 0 } : undefined;
-
-  // Only return the flight PIDs that the user controls
-  // Other PIDs (posZ, posXY, velXY, etc.) should be preserved from FC state
   return {
     roll: toInav(pid.roll),
     pitch: toInav(pid.pitch),
     yaw: toInav(pid.yaw),
-    level: toInav4(pid.level),
+    ...(pid.level ? { level: toInav(pid.level) } : {}),
   };
 }
 
-/**
- * Convert iNav MSP2 PID format to legacy MSPPid
- * Drops the FF value since legacy format doesn't support it
- */
+/** Convert iNav MSP2 PID format to legacy MSPPid */
 export function inavPidToPid(inavPid: MSPInavPid): MSPPid {
   const toLegacy = (p: MSPInavPidCoefficients): MSPPidCoefficients => ({
     p: p.p,
     i: p.i,
     d: p.d,
+    ff: p.ff,
   });
 
   return {
@@ -1519,23 +1516,15 @@ export function inavPidToPid(inavPid: MSPInavPid): MSPPid {
 }
 
 /**
- * Merge partial PID updates into full iNav PID structure
- * Used when modifying only roll/pitch/yaw/level but need to send all 44 bytes
+ * Merge partial PID updates into the full iNav PID structure.
+ * Any value not in the update keeps the board's value.
  */
-export function mergeInavPid(current: MSPInavPid, updates: Partial<MSPInavPid>): MSPInavPid {
-  return {
-    roll: updates.roll ?? current.roll,
-    pitch: updates.pitch ?? current.pitch,
-    yaw: updates.yaw ?? current.yaw,
-    posZ: updates.posZ ?? current.posZ,
-    posXY: updates.posXY ?? current.posXY,
-    velXY: updates.velXY ?? current.velXY,
-    surface: updates.surface ?? current.surface,
-    level: updates.level ?? current.level,
-    heading: updates.heading ?? current.heading,
-    velZ: updates.velZ ?? current.velZ,
-    navHeading: updates.navHeading ?? current.navHeading,
-  };
+export function mergeInavPid(current: MSPInavPid, updates: MSPInavPidUpdate): MSPInavPid {
+  const merged = { ...current };
+  for (const key of Object.keys(updates) as (keyof MSPInavPid)[]) {
+    merged[key] = { ...current[key], ...updates[key] };
+  }
+  return merged;
 }
 
 // =============================================================================
@@ -1680,7 +1669,7 @@ export interface MSPFailsafeConfig {
   failsafeFwPitchAngle: number;       // Fixed-wing pitch angle during failsafe (0.1 deg)
   failsafeFwYawRate: number;          // Fixed-wing yaw rate during failsafe (deg/s)
   failsafeStickMotionThreshold: number; // Stick motion threshold to cancel failsafe
-  failsafeMinDistance: number;        // Minimum distance for RTH failsafe (meters)
+  failsafeMinDistance: number;        // Minimum distance for RTH failsafe (cm)
   failsafeMinDistanceProcedure: number; // Procedure when under min distance (0=LAND, 1=DROP, 2=RTH, 3=NONE)
 }
 

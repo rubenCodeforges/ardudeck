@@ -197,7 +197,9 @@
       "button": "Bouton-poussoir sur la carte",
       "rc": "Interrupteur de la radio RC",
       "stay": "Rester sur la première page"
-    }
+    },
+    "follows": "Affiche la page visible sur la carte. Cliquez sur une page pour l'y afficher.",
+    "noShow": "La carte n'a pas affiché cette page. Vérifiez sa connexion."
   },
   "alerts": {
     "battery": "Failsafe batterie",
@@ -239,17 +241,10 @@
     "wifiFailed": "Aucun écran ArduDeck n'a répondu à {{address}}.",
     "savedHint": "Enregistré ici, envoyé quand la carte se connecte",
     "howTo": "Branchez un ESP32 en USB pour en configurer un, ou envoyez n'importe quel instrument vers un écran avec son bouton bleu.",
-    "noAnswer": "{{link}}, ne répond pas"
-  },
-  "housing": {
-    "title": "Imprimer un boîtier",
-    "subtitle": "Boîtiers pour les cartes prises en charge. Enregistrez les fichiers STL et imprimez-les.",
-    "files_one": "{{count}} fichier STL",
-    "files_many": "{{count}} fichiers STL",
-    "files_other": "{{count}} fichiers STL",
-    "save": "Enregistrer les fichiers STL",
-    "saved": "{{count}} enregistrés dans {{folder}}",
-    "failed": "Impossible d'enregistrer les fichiers."
+    "noAnswer": "{{link}}, ne répond pas",
+    "useAs": "Utiliser comme {{name}}",
+    "addBoard": "Ajouter cet écran",
+    "notAdded": "Pas encore dans vos écrans"
   },
   "wifi": {
     "joining": "Connexion au réseau Wi-Fi {{ssid}}",
@@ -270,14 +265,13 @@
     "text": "Transformez un écran en machine Doom. Jouez avec votre manette, puis revenez aux instruments.",
     "running": "{{name}} fait tourner Doom",
     "ready": "{{name}} en USB",
-    "plug": "Branchez un ESP32 DevKitC en USB pour jouer",
+    "plug": "Branchez un écran ESP32, ESP32-C3 ou ESP32-S3 en USB pour jouer",
     "play": "Jouer à Doom",
     "back": "Retour aux instruments",
     "restart": "Disponible après le redémarrage d'ArduDeck.",
-    "boards": "DevKitC maintenant. C3 SuperMini et XIAO S3 plus tard.",
     "license": "Moteur Doom : GPL. Les données du jeu restent sur cet ordinateur et sur la carte.",
     "dialogTitle": "Jouer à Doom sur {{name}}",
-    "dialogSub": "ESP32 DevKitC sur {{port}}",
+    "dialogSub": "ESP32 sur {{port}}",
     "flashing": "Flashage de Doom. Vos réglages d'instruments sont conservés.",
     "restoring": "Reflashage du firmware d'instruments. Pages, entrées et alertes sont restaurées.",
     "flashed": "Firmware Doom flashé. Vos réglages d'instruments sont conservés.",
@@ -313,7 +307,7 @@
       "tooLarge": "Ce WAD ne tient pas sur la carte. Utilisez doom1.wad.",
       "noFirmware": "Le firmware Doom n'est pas inclus dans cette version d'ArduDeck.",
       "noData": "Obtenez d'abord les données du jeu.",
-      "notDevkit": "Doom nécessite un ESP32 DevKitC. Cette carte est un {{chip}}."
+      "notDevkit": "Doom nécessite un ESP32, ESP32-C3 ou ESP32-S3. Cette carte est un {{chip}}."
     },
     "step": {
       "flash": "Flasher Doom",
@@ -345,24 +339,16 @@
   "empty": {
     "title": "Des instruments de vol sur leur propre écran",
     "text": "Un ESP32 avec un petit écran affiche l'assiette, la vitesse, l'altitude et les alertes du véhicule, à côté de votre radio.",
-    "setUp": "Configurer un écran",
     "plan": "Planifier sans carte",
-    "noBoard": "Aucun ESP32 trouvé. Branchez la carte en USB et réessayez.",
     "board": "Carte ESP32",
     "boardText": "DevKitC, C3 SuperMini ou XIAO S3",
     "screen": "Écran",
     "screenText": "1,28 po pour l'instant, d'autres tailles arrivent",
     "housing": "Boîtier",
-    "housingText": "Fichiers STL à imprimer",
-    "gettingTool": "Récupération de l'outil ESP32...",
-    "looking": "Recherche de la carte...",
-    "noTool": "Impossible de télécharger l'outil ESP32. Vérifiez la connexion internet et réessayez."
+    "housingText": "Fichiers STL à imprimer"
   },
   "case": {
-    "title": "Boîtier imprimé en 3D",
-    "text": "Pour les trois cartes, en montage aviation 57 mm ou sur panneau",
-    "soon": "Fichiers STL bientôt disponibles",
-    "open": "Fichiers STL sur GitHub"
+    "title": "Boîtier imprimé en 3D"
   },
   "cockpit": {
     "style": "Style",

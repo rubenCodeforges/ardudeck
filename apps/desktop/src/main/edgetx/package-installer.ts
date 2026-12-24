@@ -4,15 +4,15 @@
  * Install flow: resolve latest GitHub release -> download zipball (cached in
  * userData so repeat installs work offline) -> extract to temp -> merge-copy
  * the variant's mapped folders onto the SD root -> record every written file
- * in a manifest on the card. Remove deletes exactly the manifest-listed
- * files, never anything else.
+ * in a manifest on the card. Remove deletes the manifest-listed files and what
+ * the radio and macOS made from them. The user's settings stay unless they ask.
  */
 
 import AdmZip from 'adm-zip';
 import { app } from 'electron';
-import { mkdir, readFile, writeFile, readdir, rm, rmdir, stat } from 'fs/promises';
+import { mkdir, readFile, writeFile, readdir, rm, rmdir, stat, unlink } from 'fs/promises';
 import path from 'path';
-import { EdgeTxPackage, resolveMappings } from './package-registry.js';
+import { EdgeTxPackage, getPackage, resolveMappings } from './package-registry.js';
 import type { InstalledPackageRecord, InstallProgress } from '../../shared/edgetx-types.js';
 
 const MANIFEST_DIR = '.ardudeck';
@@ -110,7 +110,7 @@ async function findArchiveRoot(extractDir: string): Promise<string> {
   return extractDir;
 }
 
-async function copyTree(
+export async function copyTree(
   srcDir: string,
   destDir: string,
   sdRelativeBase: string,
@@ -147,7 +147,7 @@ async function copyTree(
   }
 }
 
-async function countFiles(dir: string): Promise<number> {
+export async function countFiles(dir: string): Promise<number> {
   const entries = await readdir(dir, { withFileTypes: true });
   let n = 0;
   for (const entry of entries) {
@@ -251,37 +251,84 @@ export async function installPackage(
   }
 }
 
-async function deleteManifestFiles(volumePath: string, files: string[]): Promise<void> {
+const REMOVE_AT_ONCE = 6;
+const PROGRESS_EVERY_MS = 150;
+/** Files macOS leaves next to the real ones. */
+const isSidecar = (name: string) => name.startsWith('._') || name === '.DS_Store';
+const unlinkIfThere = (file: string) => unlink(file).catch((err: NodeJS.ErrnoException) => { if (err.code !== 'ENOENT') throw err; });
+
+async function deleteManifestFiles(volumePath: string, files: string[], onLeft: (left: number) => void = () => {}): Promise<void> {
+  const byDir = new Map<string, string[]>();
   const dirs = new Set<string>();
+  let left = 0;
   for (const rel of files) {
     // Manifest paths are SD-relative; refuse anything that escapes the card.
-    const abs = path.join(volumePath, rel);
-    if (!abs.startsWith(volumePath)) continue;
-    await rm(abs, { force: true });
-    let parent = path.dirname(rel);
-    while (parent && parent !== '.' && parent !== '/') {
-      dirs.add(parent);
-      parent = path.dirname(parent);
-    }
+    const clean = path.posix.normalize(rel);
+    if (path.posix.isAbsolute(clean) || clean.split(/[\\/]/).includes('..')) continue;
+    const dir = path.posix.dirname(clean);
+    byDir.set(dir, [...(byDir.get(dir) ?? []), path.posix.basename(clean)]);
+    left++;
+    for (let parent = dir; parent !== '.'; parent = path.posix.dirname(parent)) dirs.add(parent);
   }
+  onLeft(left);
+
+  const queue = [...byDir];
+  const work = async () => {
+    for (let next = queue.pop(); next; next = queue.pop()) {
+      const [dir, names] = next;
+      const abs = path.join(volumePath, dir);
+      // One listing per folder tells what is there, instead of asking the slow card for every possible file.
+      // The card ignores upper and lower case, so its spelling can differ from the manifest's.
+      const present = new Map((await readdir(abs).catch(() => [] as string[])).map((n) => [n.toLowerCase(), n]));
+      for (const name of names) {
+        // The radio compiles scripts to .luac next to the source.
+        const twins = name.endsWith('.lua') ? [name, `${name}c`] : [name];
+        for (const twin of twins.flatMap((n) => [n, `._${n}`])) {
+          const real = present.get(twin.toLowerCase());
+          if (real) await unlinkIfThere(path.join(abs, real));
+        }
+        onLeft(--left);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: REMOVE_AT_ONCE }, work));
+
   // Prune now-empty directories, deepest first. rmdir refuses non-empty
   // dirs, which is exactly the safety we want for shared folders like
   // WIDGETS or SCRIPTS.
-  const sorted = [...dirs].sort((a, b) => b.length - a.length);
-  for (const rel of sorted) {
+  for (const rel of [...dirs].sort((a, b) => b.length - a.length)) {
+    const abs = path.join(volumePath, rel);
     try {
-      await rmdir(path.join(volumePath, rel));
+      const rest = await readdir(abs);
+      if (!rest.every(isSidecar)) continue;
+      for (const name of rest) await unlinkIfThere(path.join(abs, name));
+      await rmdir(abs);
+      await unlinkIfThere(path.join(path.dirname(abs), `._${path.basename(abs)}`));
     } catch {
       // non-empty or already gone; leave it
     }
   }
 }
 
-export async function removePackage(volumePath: string, pkgId: string): Promise<void> {
+export async function removePackage(
+  volumePath: string,
+  pkgId: string,
+  { dropSettings = false, onProgress = () => {} }: { dropSettings?: boolean; onProgress?: ProgressFn } = {},
+): Promise<void> {
   const manifest = await readManifest(volumePath);
   const record = manifest.packages[pkgId];
   if (!record) return;
-  await deleteManifestFiles(volumePath, record.files);
+  const total = record.files.length || 1;
+  let last = 0;
+  await deleteManifestFiles(volumePath, record.files, (left) => {
+    if (left > 0 && Date.now() - last < PROGRESS_EVERY_MS) return;
+    last = Date.now();
+    onProgress({ phase: 'remove', percent: Math.floor(((total - left) / total) * 100), left });
+  });
+  if (dropSettings) {
+    for (const folder of getPackage(pkgId)?.ownFolders ?? []) await rm(path.join(volumePath, folder), { recursive: true, force: true });
+  }
+  // Last, so a removal that breaks off can be started again.
   delete manifest.packages[pkgId];
   await writeManifest(volumePath, manifest);
 }

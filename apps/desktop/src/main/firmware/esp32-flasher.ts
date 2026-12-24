@@ -13,7 +13,9 @@ import { app, BrowserWindow } from 'electron';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
 import type { FlashProgress, FlashResult } from '../../shared/firmware-types.js';
 import { t } from '../../shared/i18n/index.js';
-import { dropSettingsBackup, hasSettingsBackups, settingsBackupFor, splitAroundSettings } from './display-settings-backup.js';
+import { parseBridgeAnnouncement } from '../dronebridge/dronebridge-serial-reader.js';
+import { closePort, trackPort } from './board-port.js';
+import { backupDisplaySettings, dropSettingsBackup, hasSettingsBackups, settingsBackupFor, splitAroundSettings } from './display-settings-backup.js';
 
 // ─── Chip Variants ──────────────────────────────────────────────────────────
 
@@ -28,11 +30,12 @@ const ESP32_CHIPS: Record<string, string> = {
 };
 
 /** Normalize chip name from esptool detection output (e.g. "ESP32-S3" → "esp32s3") */
-function normalizeChip(raw: string): string {
+export function normalizeChip(raw: string): string {
   const lower = raw.toLowerCase().replace(/[- ]/g, '');
   // Strip revision info like "(revision v0.2)"
   const clean = lower.replace(/\(.*\)/, '').trim();
-  return clean;
+  // The plain ESP32 reports its package too: ESP32-D0WD-V3, ESP32-PICO-D4, ESP32-U4WDH.
+  return /^esp32(?:[schp]\d+)/.exec(clean)?.[0] ?? (clean.startsWith('esp32') ? 'esp32' : clean);
 }
 
 // ─── Paths ──────────────────────────────────────────────────────────────────
@@ -144,16 +147,67 @@ export async function isEsptoolAvailable(): Promise<boolean> {
 // ─── Firmware Download ──────────────────────────────────────────────────────
 
 /** GitHub release config for known firmware projects */
-interface FirmwareSource {
+interface GithubSource {
   owner: string;
   repo: string;
+}
+
+/** A release with one zip that has a folder per chip. */
+interface ZipSource extends GithubSource {
   /** How to find the right asset in the release (string match on asset name) */
   assetMatch: string;
   /** Map detected chip to subdirectory name inside the zip */
   chipDirMap: Record<string, string>;
 }
 
-const FIRMWARE_SOURCES: Record<string, FirmwareSource> = {
+/** A release with the images as separate files, for one chip. */
+interface FilesSource extends GithubSource {
+  chip: string;
+  files: { name: string; offset: string }[];
+}
+
+/** Our own firmware, one merged image per chip, shipped with ArduDeck. */
+interface BundledSource {
+  /** Folder under hardware/ in the repo and in the app's resources. */
+  folder: string;
+  /** Chip to image file, all written at 0x0. */
+  images: Record<string, string>;
+}
+
+type FirmwareSource = ZipSource | FilesSource | BundledSource;
+
+/** Every template that flashes over USB needs an entry here. */
+export const FIRMWARE_SOURCES: Record<string, FirmwareSource> = {
+  'esp32-cockpit': {
+    folder: 'esp32-cockpit',
+    images: {
+      esp32: 'ardudeck-cockpit-esp32.bin',
+      esp32s3: 'ardudeck-cockpit-esp32s3.bin',
+      esp32c3: 'ardudeck-cockpit-esp32c3.bin',
+    },
+  },
+  'esp32-mavlink-bridge': {
+    folder: 'esp32-mavlink-bridge',
+    images: {
+      esp32: 'ardudeck-mavlink-bridge-esp32.bin',
+      esp32s2: 'ardudeck-mavlink-bridge-esp32s2.bin',
+      esp32s3: 'ardudeck-mavlink-bridge-esp32s3.bin',
+      esp32c3: 'ardudeck-mavlink-bridge-esp32c3.bin',
+      esp32c6: 'ardudeck-mavlink-bridge-esp32c6.bin',
+    },
+  },
+  // Offsets from the release's own partition-table.bin.
+  'esp32-xbee-ntrip': {
+    owner: 'nebkat',
+    repo: 'esp32-xbee',
+    chip: 'esp32',
+    files: [
+      { name: 'bootloader.bin', offset: '0x1000' },
+      { name: 'partition-table.bin', offset: '0x8000' },
+      { name: 'esp32-xbee.bin', offset: '0x10000' },
+      { name: 'www.bin', offset: '0x210000' },
+    ],
+  },
   'dronebridge-wifi': {
     owner: 'DroneBridge',
     repo: 'ESP32',
@@ -195,6 +249,9 @@ export async function downloadFirmware(
 ): Promise<{ binaries: FlashBinary[]; flashMode: string; flashFreq: string; flashSize: string }> {
   const source = FIRMWARE_SOURCES[templateId];
   if (!source) throw new Error(`Unknown firmware template: ${templateId}`);
+
+  if ('images' in source) return bundledFirmware(templateId, source, chipKey);
+  if ('files' in source) return downloadFirmwareFiles(templateId, source, chipKey, window);
 
   const chipDir = source.chipDirMap[chipKey];
   if (!chipDir) throw new Error(`Template ${templateId} doesn't support chip ${chipKey}`);
@@ -278,6 +335,66 @@ print('OK')
   sendProgress(window, { state: 'preparing', progress: 50, message: t('main:esp32Flasher.ready') });
 
   return parseFirmwareDir(cacheDir);
+}
+
+function bundledFirmware(templateId: string, source: BundledSource, chipKey: string): { binaries: FlashBinary[]; flashMode: string; flashFreq: string; flashSize: string } {
+  const image = source.images[chipKey];
+  if (!image) throw new Error(`Template ${templateId} doesn't support chip ${chipKey}`);
+  const appPath = app.getAppPath();
+  const filePath = [
+    path.join(process.resourcesPath ?? '', source.folder, image),
+    path.join(appPath, '..', '..', 'hardware', source.folder, 'images', image),
+  ].find((p) => fs.existsSync(p));
+  if (!filePath) throw new Error(`Firmware file not found: ${image}`); // i18n-exempt
+  // The image already carries the right flash settings for its chip.
+  return { binaries: [{ offset: '0x0', filePath }], flashMode: 'keep', flashFreq: 'keep', flashSize: 'keep' };
+}
+
+/** The line our bridge prints over USB every 2 s in its first minute: network, address and pins, named like DroneBridge's. */
+async function readBridgeAnnouncement(portPath: string, timeoutMs: number): Promise<FlashResult['serialInfo'] | null> {
+  const { SerialPort } = await import('serialport');
+  return new Promise((resolve) => {
+    const port = trackPort(new SerialPort({ path: portPath, baudRate: 115200, autoOpen: false }));
+    let text = '';
+    const finish = (found: FlashResult['serialInfo'] | null) => {
+      clearTimeout(timer);
+      port.removeAllListeners('data');
+      void closePort(port).then(() => resolve(found));
+    };
+    const timer = setTimeout(() => finish(null), timeoutMs);
+    port.on('error', () => finish(null));
+    port.on('data', (data: Buffer) => {
+      text += data.toString('utf8');
+      const found = parseBridgeAnnouncement(text);
+      if (found) finish(found);
+    });
+    port.open((err) => { if (err) finish(null); });
+  });
+}
+
+async function downloadFirmwareFiles(templateId: string, source: FilesSource, chipKey: string, window: BrowserWindow | null): Promise<{ binaries: FlashBinary[]; flashMode: string; flashFreq: string; flashSize: string }> {
+  if (chipKey !== source.chip) throw new Error(`Template ${templateId} doesn't support chip ${chipKey}`);
+  sendProgress(window, { state: 'preparing', progress: 0, message: t('main:esp32Flasher.fetchingRelease') });
+  const resp = await fetch(`https://api.github.com/repos/${source.owner}/${source.repo}/releases/latest`);
+  if (!resp.ok) throw new Error(`Failed to fetch release: ${resp.status}`); // i18n-exempt
+  const release = await resp.json() as { tag_name: string; assets: { name: string; size: number; browser_download_url: string }[] };
+  const dir = path.join(getFirmwareCacheDir(), templateId, release.tag_name);
+  await mkdir(dir, { recursive: true });
+  const binaries: FlashBinary[] = [];
+  for (const [i, file] of source.files.entries()) {
+    const asset = release.assets.find((a) => a.name === file.name);
+    if (!asset) throw new Error(`No ${file.name} in ${source.owner}/${source.repo} ${release.tag_name}`); // i18n-exempt
+    const filePath = path.join(dir, file.name);
+    if (!fs.existsSync(filePath) || fs.statSync(filePath).size !== asset.size) {
+      sendProgress(window, { state: 'preparing', progress: 10 + Math.round((i / source.files.length) * 40), message: t('main:esp32Flasher.downloadingTag', { tag: release.tag_name }) });
+      const dl = await fetch(asset.browser_download_url);
+      if (!dl.ok) throw new Error(`Failed to download firmware: ${dl.status}`); // i18n-exempt
+      await writeFile(filePath, Buffer.from(await dl.arrayBuffer()));
+    }
+    binaries.push({ offset: file.offset, filePath });
+  }
+  sendProgress(window, { state: 'preparing', progress: 50, message: t('main:esp32Flasher.ready') });
+  return { binaries, flashMode: 'dio', flashFreq: '40m', flashSize: '4MB' };
 }
 
 /** Parse flash_args.txt and resolve binary paths */
@@ -639,6 +756,8 @@ export interface TemplateFlashOptions {
   detectedChip?: string;
   /** Erase entire flash first */
   eraseAll?: boolean;
+  /** The board is an instrument display: copy its settings first, to put back when it becomes one again. */
+  saveDisplay?: boolean;
 }
 
 /**
@@ -682,9 +801,13 @@ export async function flashTemplate(
     // Map to esptool chip value
     const esptoolChip = ESP32_CHIPS[chipKey] ?? chipKey;
 
-    // 3. Download firmware
-    sendProgress(window, { state: 'preparing', progress: 15, message: t('main:esp32Flasher.downloadingFirmware') });
+    // 3. Download firmware, unless it ships with ArduDeck
+    const source = FIRMWARE_SOURCES[options.templateId];
+    const bundled = !!source && 'images' in source;
+    if (!bundled) sendProgress(window, { state: 'preparing', progress: 15, message: t('main:esp32Flasher.downloadingFirmware') });
     const firmware = await downloadFirmware(options.templateId, esptoolChip, window);
+
+    if (options.saveDisplay && !(await backupDisplaySettings(esptoolPath, options.port))) return { success: false, error: t('main:esp32Flasher.connectFailed'), duration: 0 };
 
     // 4. Flash
     sendProgress(window, { state: 'preparing', progress: 55, message: t('main:esp32Flasher.startingFlash') });
@@ -719,6 +842,13 @@ export async function flashTemplate(
       }
     }
 
+    if (flashResult.success && options.templateId === 'esp32-mavlink-bridge') {
+      sendProgress(window, { state: 'complete', progress: 95, message: t('main:esp32Flasher.readingDeviceInfo') });
+      await new Promise((r) => setTimeout(r, 1500));
+      const found = await readBridgeAnnouncement(options.port, 8000).catch(() => null);
+      if (found) flashResult.serialInfo = found;
+    }
+
     return flashResult;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
@@ -736,7 +866,7 @@ export interface Esp32FlashOptions {
   flashOffset?: string;
   baudRate?: number;
   eraseAll?: boolean;
-  /** 'keep': an instrument display already runs on the board. 'restore': put back the copy taken before Doom. */
+  /** 'keep': an instrument display already runs on the board. 'restore': put back the copy taken before another firmware. */
   displaySettings?: 'keep' | 'restore';
   /** The board's address when the caller knows it; saves starting esptool once more to read it. */
   mac?: string;
@@ -759,7 +889,8 @@ export async function flashEsp32(
   if (!(await ensureEsptool())) return { success: false, error: t('main:esp32Flasher.toolDownloadFailed'), duration: 0 };
 
   const esptoolPath = getEsptoolPath();
-  const chipKey = ESP32_CHIPS[options.chip.toLowerCase()] ?? 'esp32';
+  // Callers name the chip as ESP32-C3 or esp32c3.
+  const chipKey = normalizeChip(options.chip);
 
   let backup: string | null = null;
   if (options.displaySettings === 'restore' && hasSettingsBackups()) {

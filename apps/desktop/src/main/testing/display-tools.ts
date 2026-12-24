@@ -6,6 +6,7 @@ import * as fs from 'fs';
 import { homedir } from 'os';
 import * as path from 'path';
 import { displayFirmwarePath, serialCapture, usbFeedPorts, withFeedPaused } from '../instrument-display/display-link.js';
+import { trackFlash } from '../firmware/flash-running.js';
 import { detectEsp32Chip, ensureEsptool, flashEsp32, portProblem } from '../firmware/esp32-flasher.js';
 import { looksLikeEsp32Port } from '../../shared/esp32-usb.js';
 
@@ -97,12 +98,12 @@ export async function displayFlashTool(params: { bin?: string; keepSettings?: bo
     const bin = params.bin ?? imageFor(chip.chip);
     if (!bin) return { success: false, error: `No display image for ${chip.chip}, pass bin`, chip, log };
     checkMergedImage(bin);
-    const flash = await flashEsp32(
+    const flash = await trackFlash(() => flashEsp32(
       { port, chip: chip.chip, firmwarePath: bin, flashOffset: '0x0', eraseAll: !keepSettings, ...(keepSettings ? { displaySettings: 'keep' as const } : {}), onLine: (l) => { if (!l.startsWith('Writing at')) log.push(l); } },
       null,
-    );
+    ));
     if (!flash.success) return { success: false, error: flash.error, chip, bin, log };
-    const boot = await serialCapture(port, '#AD HELLO', { reset: true, duringFlash: true, waitMs: 6000 });
+    const boot = await serialCapture(port, '#AD HELLO', { duringFlash: true, waitMs: 6000 });
     const bootLog = textLines(boot.text);
     const helloLine = bootLog.find((l) => l.startsWith('#AD {'));
     let hello: unknown = null;

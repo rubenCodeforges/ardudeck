@@ -12,29 +12,34 @@ import { MODE_INFO, AUX_CHANNELS, ALL_MODES } from './presets/mode-presets';
 import ModeCard from './shared/ModeCard';
 import RangeSlider from './shared/RangeSlider';
 import AuxChannelPicker from './shared/AuxChannelPicker';
-import { Plus, RotateCcw, RefreshCw, X, Radio, HelpCircle } from 'lucide-react';
+import { Zap, Plus, RotateCcw, RefreshCw, X, Radio, HelpCircle } from 'lucide-react';
 
 interface AddModeModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAdd: (boxId: number) => void;
-  existingModes: number[];
+  /** Modes the board offers, id to name. Empty until it answers. */
+  boardModes: Record<number, string>;
 }
 
 const AddModeModal: React.FC<AddModeModalProps> = ({
   isOpen,
   onClose,
   onAdd,
-  existingModes,
+  boardModes,
 }) => {
   const { t } = useTranslation();
   const [search, setSearch] = useState('');
 
-  const filteredModes = ALL_MODES.filter(
-    (m) =>
-      !existingModes.includes(m.boxId) &&
-      m.name.toLowerCase().includes(search.toLowerCase())
-  );
+  const boardIds = Object.keys(boardModes).map(Number);
+  const offered = boardIds.length === 0
+    ? ALL_MODES
+    : boardIds.map((boxId) => ({
+        boxId,
+        ...(MODE_INFO[boxId] ?? { name: boardModes[boxId]!, icon: Zap, color: 'bg-gray-500', descriptionKey: undefined, essential: false }),
+      }));
+  // A mode may sit on several ranges, so ones already in use stay listed
+  const filteredModes = offered.filter((m) => m.name.toLowerCase().includes(search.toLowerCase()));
 
   if (!isOpen) return null;
 
@@ -68,7 +73,7 @@ const AddModeModal: React.FC<AddModeModalProps> = ({
         <div className="flex-1 overflow-y-auto p-2">
           {filteredModes.length === 0 ? (
             <div className="text-center py-8 text-content-secondary text-sm">
-              {existingModes.length > 0 ? t('modes:modesAdvancedEditor.noMoreModes') : t('modes:modesAdvancedEditor.noModesFound')}
+              {t('modes:modesAdvancedEditor.noModesFound')}
             </div>
           ) : (
             <div className="space-y-1">
@@ -88,7 +93,7 @@ const AddModeModal: React.FC<AddModeModalProps> = ({
                     </div>
                     <div className="flex-1">
                       <div className="text-sm font-medium text-content">{mode.name}</div>
-                      <div className="text-xs text-content-secondary">{t(mode.descriptionKey)}</div>
+                      {mode.descriptionKey && <div className="text-xs text-content-secondary">{t(mode.descriptionKey)}</div>}
                     </div>
                     {mode.essential && (
                       <span className="px-1.5 py-0.5 text-[10px] bg-amber-500/20 text-amber-400 rounded">
@@ -241,7 +246,6 @@ export const ModesAdvancedEditor: React.FC = () => {
   }, [loadFromFC, startRcPolling, stopRcPolling]);
 
   const getRcValue = (auxChannel: number) => rcChannels[auxChannel + 4] || 1500;
-  const existingBoxIds = pendingModes.map((m) => m.boxId);
 
   return (
     <div className="space-y-0">
@@ -338,7 +342,7 @@ export const ModesAdvancedEditor: React.FC = () => {
         isOpen={showAddModal}
         onClose={() => setShowAddModal(false)}
         onAdd={(boxId) => addMode(boxId)}
-        existingModes={existingBoxIds}
+        boardModes={boxNameMapping}
       />
 
       <EditModeModal

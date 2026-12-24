@@ -1,4 +1,5 @@
-import type { DisplayConfig, DisplayHello, DisplayHousing, DisplayInputId, DisplayTarget } from '../../../shared/instrument-display-types';
+import { useLivePush } from './live-push';
+import type { DisplayConfig, DisplayHello, HousingCatalog, DisplayInputId, DisplayTarget } from '../../../shared/instrument-display-types';
 import { useInstrumentDisplayStore, type InstrumentDisplay } from '../../stores/instrument-display-store';
 
 const NET_MAVLINK_PORT = 14550;
@@ -28,23 +29,61 @@ export function linkOf(display: InstrumentDisplay): DisplayInputId | 'none' {
   return 'none';
 }
 
+export const DOOM_ON_BOARD_KEY = 'ardudeck.doom.onBoard';
+/** Doom owns the port while it is on the board (DoomCard keeps that in this key). */
+function doomOnBoard(display: InstrumentDisplay): boolean {
+  try {
+    const id = localStorage.getItem(DOOM_ON_BOARD_KEY);
+    return !!id && (id === display.id || id === display.port);
+  } catch {
+    return false;
+  }
+}
+
+/** When a board last reported its page by itself: a HELLO asked before that is older news. */
+const pageAt = new Map<string, number>();
+
+export function boardShows(id: string, page: string | undefined): void {
+  pageAt.set(id, Date.now());
+  useInstrumentDisplayStore.getState().patchDisplay(id, { page });
+}
+
+/** Jumps the board to one page. False when it did not answer. */
+export async function showPageOnBoard(display: InstrumentDisplay, page: string): Promise<boolean> {
+  const target = targetOf(display);
+  if (!target || typeof window.electronAPI.instrumentDisplayShow !== 'function') return false;
+  await syncUsbFeed(display);
+  const r = await window.electronAPI.instrumentDisplayShow(target, page).catch(() => null);
+  if (r?.ok) boardShows(display.id, page);
+  return r?.ok ?? false;
+}
+
 /** Asks a board again what it is using. The answer at plug-in comes before any telemetry, so it says "none". */
 export async function refreshDisplay(display: InstrumentDisplay): Promise<void> {
   if (display.pending || !displayLinkReady()) return;
   const usb = !!display.port && !display.config.off.includes('usb');
   if (!usb && !display.ip) return;
+  // A flash or setup closed without finishing leaves the feed off, and the check below only talks over a running feed.
+  // A board that stopped answering may run other firmware by now: leave its port free until it is plugged in again or used.
+  if (usb && !display.silent && !doomOnBoard(display)) await syncUsbFeed(display);
   const target: DisplayTarget = usb ? { port: display.port, openOnly: true } : { ip: display.ip };
   let reply: DisplayHello | null;
+  let asked = 0;
   try {
-    reply = (await window.electronAPI.instrumentDisplayHello(target)) ?? (await window.electronAPI.instrumentDisplayHello(target));
+    asked = Date.now();
+    reply = await window.electronAPI.instrumentDisplayHello(target);
+    // Undefined: its port is not open right now, which says nothing about the board.
+    if (reply === undefined) return;
+    reply ??= await window.electronAPI.instrumentDisplayHello(target);
+    if (reply === undefined) return;
   } catch {
     return;
   }
   const store = useInstrumentDisplayStore.getState();
   if (!store.displays.some((d) => d.id === display.id)) return;
   if (!reply) { store.patchDisplay(display.id, { silent: true }); return; }
-  if (reply.mac !== display.id) return;
-  store.patchDisplay(display.id, { silent: false, live: reply.live, wifi: reply.wifi, ip: reply.ip ?? display.ip, fw: reply.ver, fwPages: reply.pages, fwPageModes: reply.pageModes, lastSeen: Date.now() });
+  if (reply.mac?.toLowerCase() !== display.id.toLowerCase()) return;
+  store.patchDisplay(display.id, { silent: false, live: reply.live, wifi: reply.wifi, ip: reply.ip ?? display.ip, fw: reply.ver, fwPages: reply.pages, fwPageModes: reply.pageModes, lastSeen: Date.now(), ...((pageAt.get(display.id) ?? 0) > asked ? {} : { page: reply.page }) });
 }
 
 /** Asks the display how its Wi-Fi is doing until it has joined or given up, at most about 20 s. */
@@ -92,14 +131,20 @@ export async function firmwarePath(firmware: string): Promise<string | null> {
   return found && found.endsWith(`ardudeck-display-${firmware}.bin`) ? found : null;
 }
 
-export async function housing(board: string): Promise<DisplayHousing | null> {
-  if (typeof window.electronAPI.instrumentDisplayHousing !== 'function') return null;
-  return window.electronAPI.instrumentDisplayHousing(board).catch(() => null);
+/** Housings and cockpits shipped with the app; asked each time, so a new import shows without a restart (the main side keeps it until the file changes). */
+export function housingCatalog(): Promise<HousingCatalog | null> {
+  if (typeof window.electronAPI.instrumentDisplayHousings !== 'function') return Promise.resolve(null);
+  return window.electronAPI.instrumentDisplayHousings().catch(() => null);
 }
 
-export async function saveHousing(board: string): Promise<{ success: boolean; folder?: string; count?: number; error?: string }> {
+export async function housingFile(rel: string): Promise<Uint8Array | null> {
+  if (typeof window.electronAPI.instrumentDisplayHousingFile !== 'function') return null;
+  return window.electronAPI.instrumentDisplayHousingFile(rel).catch(() => null);
+}
+
+export async function saveHousing(id: string, what: 'stl' | 'cutout'): Promise<{ success: boolean; folder?: string; count?: number; error?: string }> {
   if (typeof window.electronAPI.instrumentDisplayHousingSave !== 'function') return { success: false };
-  return window.electronAPI.instrumentDisplayHousingSave(board).catch((e: unknown) => ({ success: false, error: String(e) }));
+  return window.electronAPI.instrumentDisplayHousingSave(id, what).catch((e: unknown) => ({ success: false, error: String(e) }));
 }
 
 interface ForwardStatus {
@@ -109,12 +154,12 @@ interface ForwardStatus {
 }
 
 /** Wi-Fi displays get MAVLink through Link's UDP forward, added next to whatever is already forwarded. */
-export async function ensureForward(ip: string): Promise<boolean> {
+export async function ensureForward(ip: string, port = NET_MAVLINK_PORT): Promise<boolean> {
   try {
     const status = await window.electronAPI.mavlinkForwardStatus() as ForwardStatus | null;
     const endpoints = status?.endpoints ?? [];
-    if (status?.running && endpoints.some((e) => e.host === ip && e.port === NET_MAVLINK_PORT)) return true;
-    const next = [...endpoints.filter((e) => e.host !== ip), { host: ip, port: NET_MAVLINK_PORT }];
+    if (status?.running && endpoints.some((e) => e.host === ip && e.port === port)) return true;
+    const next = [...endpoints.filter((e) => e.host !== ip), { host: ip, port }];
     if (status?.running) await window.electronAPI.mavlinkForwardStop();
     await window.electronAPI.mavlinkForwardStart({ listenPort: status?.listenPort ?? undefined, endpoints: next });
     return true;
@@ -148,6 +193,6 @@ export function pushLater(displayId: string): void {
     if (!display || !target) return;
     // Wi-Fi and screen settings are set on the board by the wizard; this copy can be older than the board's.
     const { wifi: _wifi, screen: _screen, ...config } = display.config;
-    void syncUsbFeed(display).then(() => sendConfig(target, config));
+    void syncUsbFeed(display).then(() => sendConfig(target, config)).then((ok) => { if (ok) useLivePush.getState().note(displayId); });
   }, PUSH_DEBOUNCE_MS));
 }

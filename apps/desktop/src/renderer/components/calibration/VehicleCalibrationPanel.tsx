@@ -72,7 +72,7 @@ export function VehicleCalibrationPanel({ profile }: { profile: VehicleProfile }
   return (
     <div className="space-y-4">
       {!running && !result && (
-        <div className="grid sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,280px),1fr))] gap-3">
           {profile.calibrations.map((cal) => {
             const localOnly = (cal.requirements & AD_CAL_REQ.LOCAL_ONLY) !== 0;
             return (

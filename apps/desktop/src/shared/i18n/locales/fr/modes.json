@@ -148,7 +148,6 @@
     "noModesConfigured": "Aucun mode configuré",
     "noModesFound": "Aucun mode trouvé",
     "noModesHint": "Ajoutez des modes pour définir la réaction de votre appareil aux positions des inters.",
-    "noMoreModes": "Plus aucun mode disponible",
     "pwmRange": "Plage PWM",
     "searchModes": "Rechercher des modes...",
     "useMainSave": "Utilisez le bouton Enregistrer principal pour sauvegarder"

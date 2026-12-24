@@ -16,8 +16,8 @@ import {
   latLngToLocal,
   localToLatLng,
   polygonCentroid,
-  offsetPolygonRings,
 } from '../geo-math';
+import { cleanRings, connectInside, distanceToRing, pointInRing, walkInward, type Pt } from '../polygon-inset';
 import { computeSurveyStats, getEffectiveFootprint, getEffectiveSpacing } from '../survey-stats';
 import { generateGrid } from './grid-generator';
 
@@ -27,6 +27,23 @@ function emptyStats(config: SurveyConfig) {
     lineCount: 0, areaCovered: 0, footprintWidth: 0, footprintHeight: 0,
     lineSpacing: 0, photoSpacing: 0,
   };
+}
+
+/** A straight way to the next row or piece may cut across the outside of a narrow or bent area; go around inside instead. */
+function joinInside(waypoints: LatLng[], origin: LatLng, localPoly: Pt[]): LatLng[] {
+  const rings = cleanRings(localPoly);
+  if (rings.length !== 1) return waypoints;
+  const area = rings[0]!;
+  const inArea = (p: Pt): boolean => pointInRing(p, area) || distanceToRing(p, area) < 0.01;
+  const out: LatLng[] = [];
+  let prev: Pt | null = null;
+  for (const w of waypoints) {
+    const p = latLngToLocal(origin, w);
+    if (prev && inArea(prev) && inArea(p)) out.push(...connectInside(prev, p, area).map((q) => localToLatLng(origin, q.x, q.y)));
+    out.push(w);
+    prev = p;
+  }
+  return out;
 }
 
 export function generatePerimeterFill(config: SurveyConfig): SurveyResult {
@@ -48,59 +65,22 @@ export function generatePerimeterFill(config: SurveyConfig): SurveyResult {
     return { waypoints: [], photoPositions: [], footprints: [], stats: emptyStats(config) };
   }
 
-  // Perimeter rings — start with the polygon boundary (ring 0), then offset
-  // inward (passes - 1) more times. We ask for `passes` rings from the
-  // helper since it starts at the FIRST offset; ring at index 0 is one step
-  // inside the original. Prepending the original polygon gives the full set.
-  const innerRings = offsetPolygonRings(localPoly, lineSpacing, passes);
-  if (innerRings.length === 0) {
-    // The polygon is too small to fit even one offset ring — fall back to a
-    // plain grid so the user still gets something useful out of it.
-    return generateGrid(config);
-  }
-  // The set of perimeter rings we walk physically: original + (passes - 1)
-  // offsets. If the polygon is so small we couldn't get all `passes` rings,
-  // walk what we got.
-  const perimeterRings = [localPoly, ...innerRings.slice(0, passes - 1)];
-
-  // The inner polygon for grid fill is the last ring we managed to offset to,
-  // shifted one more step inward so the grid lines don't overlap the last
-  // perimeter pass.
-  const fillBase = perimeterRings[perimeterRings.length - 1]!;
-  const fillRings = offsetPolygonRings(fillBase, lineSpacing, 1);
-  const fillPoly = fillRings[0];
-
-  // Walk perimeter rings into local waypoints.
-  const waypointsLocal: { x: number; y: number }[] = [];
-  for (const ring of perimeterRings) {
-    for (const v of ring) waypointsLocal.push({ x: v.x, y: v.y });
-    // Close the ring so the path is continuous when bridging to the next.
-    waypointsLocal.push({ x: ring[0]!.x, y: ring[0]!.y });
-  }
-
-  // Convert perimeter portion to lat/lng.
-  const perimeterWaypoints: LatLng[] = waypointsLocal.map((p) => localToLatLng(origin, p.x, p.y));
-
-  // Grid-fill the interior. We swap polygon for the inner offset and reuse
-  // grid-generator wholesale — that gives us clipping, overshoot handling,
-  // and photo-position math without re-implementing it.
-  let interiorResult: SurveyResult | null = null;
-  if (fillPoly && fillPoly.length >= 3) {
-    const fillPolygonLatLng = fillPoly.map((p) => localToLatLng(origin, p.x, p.y));
-    interiorResult = generateGrid({ ...config, polygon: fillPolygonLatLng, pattern: 'grid' });
-  }
+  // Laps along the boundary first; what they leave in the middle is filled with a grid.
+  const walk = walkInward(localPoly, lineSpacing, passes);
+  if (walk.path.length === 0) return generateGrid(config);
+  const perimeterWaypoints: LatLng[] = walk.path.map((p) => localToLatLng(origin, p.x, p.y));
+  const interior = walk.rest.map((ring) => generateGrid({
+    ...config, polygon: ring.map((p) => localToLatLng(origin, p.x, p.y)), pattern: 'grid',
+  }));
 
   // Concatenate the two phases' waypoints. Photo positions and footprints only
   // come from the interior grid (perimeter passes don't snap photos in this
   // simplified model — the use case is mowing, not photogrammetry).
-  const waypoints: LatLng[] = [
-    ...perimeterWaypoints,
-    ...(interiorResult?.waypoints ?? []),
-  ];
-  const photoPositions: LatLng[] = interiorResult?.photoPositions ?? [];
-  const footprints: LatLng[][] = interiorResult?.footprints ?? [];
+  const waypoints = joinInside([...perimeterWaypoints, ...interior.flatMap((r) => r.waypoints)], origin, localPoly);
+  const photoPositions: LatLng[] = interior.flatMap((r) => r.photoPositions);
+  const footprints: LatLng[][] = interior.flatMap((r) => r.footprints);
 
-  const lineCount = perimeterRings.length + (interiorResult?.stats.lineCount ?? 0);
+  const lineCount = walk.rings + interior.reduce((n, r) => n + r.stats.lineCount, 0);
   const stats = computeSurveyStats(config, waypoints, photoPositions, lineCount);
 
   return { waypoints, photoPositions, footprints, stats };

@@ -5,38 +5,31 @@
 
 import { ipcMain, BrowserWindow } from 'electron';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
+import { ARDUDECK_BRIDGE_IP, DRONEBRIDGE_IP } from '../../shared/dronebridge-types.js';
 import type { DroneBridgeSettings } from '../../shared/dronebridge-types.js';
 import * as client from './dronebridge-client.js';
 import { readDroneBridgeBootLog, readDroneBridgeWithReset } from './dronebridge-serial-reader.js';
 
-const DRONEBRIDGE_DEFAULT_IP = '192.168.2.1';
+/** Own networks of DroneBridge and the ArduDeck MAVLink Bridge, then the latter's name once it joined another network. */
+const DEFAULT_ADDRESSES = [DRONEBRIDGE_IP, ARDUDECK_BRIDGE_IP, 'ardudeck-bridge.local'];
 
 export function registerDroneBridgeIpcHandlers(mainWindow: BrowserWindow): void {
-  // Detect a DroneBridge device — probe given IP and the default IP
+  // Ask the given address, or every default one at once; the first answer wins
   ipcMain.handle(IPC_CHANNELS.DRONEBRIDGE_DETECT, async (_event, ip?: string) => {
     try {
-      // Try the provided IP first
-      if (ip && ip !== DRONEBRIDGE_DEFAULT_IP) {
-        const info = await client.probe(ip);
-        if (info) {
-          mainWindow.webContents.send(IPC_CHANNELS.DRONEBRIDGE_DETECTED, { ip, info });
-          return { ip, info };
-        }
-      }
-
-      // Try the default DroneBridge IP
-      const info = await client.probe(ip ?? DRONEBRIDGE_DEFAULT_IP);
-      if (info) {
-        const detectedIp = ip ?? DRONEBRIDGE_DEFAULT_IP;
-        mainWindow.webContents.send(IPC_CHANNELS.DRONEBRIDGE_DETECTED, { ip: detectedIp, info });
-        return { ip: detectedIp, info };
-      }
-
-      return null;
+      const found = await Promise.any((ip ? [ip] : DEFAULT_ADDRESSES).map(async (address) => {
+        const info = await client.probe(address);
+        if (!info) throw new Error('no bridge'); // i18n-exempt
+        return { ip: address, info };
+      }));
+      mainWindow.webContents.send(IPC_CHANNELS.DRONEBRIDGE_DETECTED, found);
+      return found;
     } catch {
       return null;
     }
   });
+
+  ipcMain.handle(IPC_CHANNELS.DRONEBRIDGE_DIAGNOSE, (_event, ip: string) => client.diagnose(ip));
 
   ipcMain.handle(IPC_CHANNELS.DRONEBRIDGE_GET_INFO, async (_event, ip: string) => {
     try {

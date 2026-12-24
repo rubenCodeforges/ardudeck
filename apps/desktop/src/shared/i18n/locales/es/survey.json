@@ -358,6 +358,7 @@
     "buttonTitle": "Planificar un survey: área (cuadrícula en polígono) o corredor (franjas sobre una línea central)",
     "corridorSurvey": "Survey de corredor",
     "corridorSurveyDesc": "Dibuja una línea central (carreteras, ferrocarril, líneas eléctricas); las franjas van en paralelo",
+    "fromWaypointsDesc": "Usa los waypoints de la misión como contorno, en orden (3 o más)",
     "newBadge": "Nuevo",
     "panoramaCapture": "Captura de panorama",
     "panoramaCaptureDesc": "Dibuja el SUJETO (costa, acantilado, fachada); la trayectoria de vuelo, la guiñada de la cámara y los disparos se calculan por ti",

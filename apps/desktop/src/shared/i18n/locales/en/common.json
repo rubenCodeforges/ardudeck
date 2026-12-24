@@ -248,5 +248,12 @@
   "wind": "Wind",
   "windFrom": "Wind from",
   "writing": "Writing...",
-  "yaw": "Yaw"
+  "yaw": "Yaw",
+  "flashGuard": {
+    "title": "A board is being flashed",
+    "text": "Leaving now could interrupt it and leave the board without working firmware. This message closes when the flash is done.",
+    "quiet": "Nothing has been reported for two minutes, so the flash may be stuck.",
+    "leave": "Leave anyway",
+    "stay": "Keep flashing"
+  }
 }

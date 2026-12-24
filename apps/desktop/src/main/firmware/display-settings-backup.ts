@@ -55,11 +55,11 @@ export function backupDisplaySettings(esptoolPath: string, port: string): Promis
     };
     proc.stdout.on('data', onData);
     proc.stderr.on('data', onData);
-    proc.on('error', () => finish(false));
+    proc.on('error', (err) => { console.warn('[esp32] esptool did not start:', esptoolPath, err.message); finish(false); }); // i18n-exempt
     proc.on('close', (code) => {
       try {
         const mac = output.match(/^MAC:\s*([\da-f:]+)/im)?.[1];
-        if (code !== 0 || !mac) { finish(false); return; }
+        if (code !== 0 || !mac) { console.warn('[esp32] reading the settings failed on', port, 'code', code, output.slice(-400)); finish(false); return; } // i18n-exempt
         const bytes = fs.readFileSync(dump);
         // A blank board or one already running other firmware has nothing to keep; leave an older copy alone.
         if (bytes.includes(SETTINGS_NAMESPACE)) {

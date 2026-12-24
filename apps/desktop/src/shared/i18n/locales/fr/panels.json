@@ -205,7 +205,9 @@
       "lengthShort": "Court",
       "lengthSpeed": "30 s",
       "lengthEdge": "Bord",
-      "vehicleMenuHint": "Clic droit : menu du véhicule et lignes"
+      "vehicleMenuHint": "Clic droit : menu du véhicule et lignes",
+      "trailMinutes": "{{minutes}} min",
+      "trailWhole": "Tout"
     },
     "height": "Hauteur",
     "hideControls": "Masquer les commandes de la carte",

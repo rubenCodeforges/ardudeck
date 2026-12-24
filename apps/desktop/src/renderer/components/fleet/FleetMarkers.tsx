@@ -32,6 +32,7 @@ import { useVehicleColor } from '../../stores/vehicle-appearance-store';
 import { useSettingsStore } from '../../stores/settings-store';
 import { formatAltitudeFromMeters, formatSpeedFromMetersPerSecond } from '../../../shared/user-units.js';
 import { tierFromDistance, type MarkerTier } from './marker-tier';
+import { useTelemetryStore } from '../../stores/telemetry-store';
 import { useActiveLabelStore } from './marker-label-store';
 
 const ICON_SIZE = 52;
@@ -61,6 +62,24 @@ const LABEL_GAP = 4;
 const LABEL_H = 20;
 /** The active vehicle's marker carries the full readout box to its east. */
 const ACTIVE_LABEL = { w: 110, h: 54 };
+
+/** The active marker's wind arrow and its speed, as TacticalVehicleIcon draws them: distance from the marker's centre, px. */
+const WIND_ARROW = { r: 43, w: 30, h: 30 };
+const WIND_SPEED = { r: 70, w: 76, h: 22 };
+const WIND_STEP_DEG = 5;
+
+/** Where the active vehicle's wind comes from, in steps so the labels are not placed again on every sample; null while no arrow shows. */
+const selectWindFrom = (s: ReturnType<typeof useTelemetryStore.getState>): number | null =>
+  s.wind.speed >= 0.5 ? Math.round(s.wind.direction / WIND_STEP_DEG) * WIND_STEP_DEG : null;
+
+function windBoxes(x: number, y: number, windFrom: number): Box[] {
+  const a = (windFrom * Math.PI) / 180;
+  return [WIND_ARROW, WIND_SPEED].map(({ r, w, h }) => {
+    const cx = x - r * Math.sin(a);
+    const cy = y + r * Math.cos(a);
+    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2, key: 'wind' };
+  });
+}
 
 function chipWidth(v: FleetVehicle, leader: boolean): number {
   return 14 + v.label.length * 6.2 + (leader ? 30 : 0);
@@ -112,6 +131,7 @@ function useMarkerLod(
   map: L.Map,
   leaderKeys: ReadonlySet<string>,
   activeKey: string | null,
+  windFrom: number | null,
 ): Record<string, MarkerLod> {
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -126,6 +146,9 @@ function useMarkerLod(
 
   // Last tier per key, so tierFromDistance can hold a marker's tier through jitter.
   const lastTierRef = useRef<Record<string, MarkerTier>>({});
+
+  // The readout's last side, kept while it is free so it does not jump back and forth.
+  const lastSideRef = useRef(0);
 
   return useMemo(() => {
     const pts = vehicles
@@ -220,13 +243,16 @@ function useMarkerLod(
         obstacles.push(centredBox(x, y, TIER_SIZE[lod[p.v.key]?.tier ?? 'full'] * (o?.scale ?? 1), p.v.key));
       }
     }
-    // The focused vehicle's readout box goes first, on the first side that covers no fleet marker.
+    // The focused vehicle's readout box goes first, on the first side that covers no fleet marker and no wind arrow.
     if (active) {
+      if (windFrom !== null) obstacles.push(...windBoxes(active.x, active.y, windFrom));
       const ox = active.x - ICON_CENTER;
       const oy = active.y - ICON_CENTER;
       const cands = labelCandidates(ICON_SIZE, ACTIVE_LABEL.w, ACTIVE_LABEL.h);
       const boxOf = (c: (typeof cands)[number]): Box => ({ x0: ox + c.left, y0: oy + c.top, x1: ox + c.left + ACTIVE_LABEL.w, y1: oy + c.top + ACTIVE_LABEL.h });
-      const pick = cands.find((c) => !obstacles.some((b) => b.key && overlaps(boxOf(c), b))) ?? cands[0]!;
+      const free = (c: (typeof cands)[number]) => !obstacles.some((b) => b.key && overlaps(boxOf(c), b));
+      if (!free(cands[lastSideRef.current]!)) lastSideRef.current = Math.max(0, cands.findIndex(free));
+      const pick = cands[lastSideRef.current]!;
       obstacles.push(boxOf(pick));
       lod[active.v.key] = { tier: 'full', label: { x: pick.west ? ICON_SIZE + LABEL_GAP : pick.left, top: pick.top, west: pick.west } };
     }
@@ -251,7 +277,7 @@ function useMarkerLod(
       entry.label = spot;
     }
     return lod;
-  }, [vehicles, map, tick, leaderKeys, activeKey]);
+  }, [vehicles, map, tick, leaderKeys, activeKey, windFrom]);
 }
 
 /**
@@ -377,7 +403,8 @@ export function FleetMarkers() {
   const activeVehicleKey = useActiveVehicleStore((s) => s.activeVehicleKey);
   const map = useMap();
   const leaderKeys = useMemo(() => new Set(Object.keys(formations)), [formations]);
-  const lod = useMarkerLod(vehicles, map, leaderKeys, activeVehicleKey);
+  const windFrom = useTelemetryStore(selectWindFrom);
+  const lod = useMarkerLod(vehicles, map, leaderKeys, activeVehicleKey, windFrom);
   const activeSpot = activeVehicleKey ? lod[activeVehicleKey]?.label ?? null : null;
   const setActiveSpot = useActiveLabelStore((s) => s.setSpot);
   useEffect(() => { setActiveSpot(activeSpot); }, [activeSpot, setActiveSpot]);

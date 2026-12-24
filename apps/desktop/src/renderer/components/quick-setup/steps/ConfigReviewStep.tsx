@@ -89,10 +89,10 @@ export const ConfigReviewStep: React.FC = () => {
     31: 'GCS NAV',
     35: 'TURN ASSIST',
     36: 'NAV LAUNCH',
-    45: 'NAV CRUISE',
+    45: 'COURSE HOLD',
     51: 'PREARM',
     52: 'TURTLE',
-    53: 'COURSE HOLD',
+    53: 'NAV CRUISE',
   };
 
   const modeItems = selectedPreset.modes.map((mode) => {

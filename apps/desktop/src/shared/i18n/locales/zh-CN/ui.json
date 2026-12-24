@@ -15,6 +15,10 @@
     "subtitle": "选择你的使用经验等级，以调整界面",
     "title": "欢迎使用 ArduDeck"
   },
+  "experimentalBadge": {
+    "label": "实验性",
+    "tip": "新功能，尚未在实际使用中验证。可能会有些粗糙，请告诉我们你看到的问题。"
+  },
   "infoCard": {
     "tip": "提示："
   },

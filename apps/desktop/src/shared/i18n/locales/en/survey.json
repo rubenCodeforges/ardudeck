@@ -358,6 +358,7 @@
     "buttonTitle": "Plan a survey: area (polygon grid) or corridor (centerline strips)",
     "corridorSurvey": "Corridor survey",
     "corridorSurveyDesc": "Draw a centerline (roads, rail, power lines), strips run parallel",
+    "fromWaypointsDesc": "Use the mission's waypoints as the boundary, in order (3 or more)",
     "newBadge": "New",
     "panoramaCapture": "Panorama capture",
     "panoramaCaptureDesc": "Draw the SUBJECT (shoreline, cliff, frontage); flight path, camera yaw and triggers are computed for you",

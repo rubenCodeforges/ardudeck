@@ -1,4 +1,66 @@
 {
+  "inavTuning": {
+    "autotuneHow": "Lege AUTO TUNE auf einen Schalter, fliege waagerecht, schalte es ein und gib volle Roll- und Nickausschläge, eine Achse nach der anderen, bis sich die Reaktion einpendelt. Lande und speichere das Ergebnis.",
+    "autotuneAssigned": "AUTO TUNE liegt auf einem Schalter.",
+    "autotuneUnassigned": "AUTO TUNE liegt noch auf keinem Schalter. Füge es unter Modi hinzu.",
+    "setting": {
+      "gyro_main_lpf_hz": "Gyro-Tiefpass (Hz)",
+      "gyro_filter_mode": "Gyro-Tiefpasstyp",
+      "dterm_lpf_hz": "D-Term-Tiefpass (Hz)",
+      "dterm_lpf_type": "D-Term-Tiefpasstyp",
+      "dynamic_gyro_notch_enabled": "Dynamischer Notch",
+      "dynamic_gyro_notch_mode": "Typ des dynamischen Notch",
+      "dynamic_gyro_notch_q": "Q des dynamischen Notch",
+      "dynamic_gyro_notch_min_hz": "Minimum dynamischer Notch (Hz)",
+      "setpoint_kalman_enabled": "Sollwert-Kalmanfilter",
+      "setpoint_kalman_q": "Kalmanfilter Q",
+      "rpm_gyro_filter_enabled": "RPM-Filter (braucht ESC-Telemetrie)",
+      "rpm_gyro_harmonics": "Harmonische des RPM-Filters",
+      "rpm_gyro_min_hz": "Minimum RPM-Filter (Hz)",
+      "rpm_gyro_q": "Q des RPM-Filters",
+      "fw_autotune_min_stick": "Minimaler Knüppelweg zur Aufzeichnung (%)",
+      "fw_autotune_rate_adjustment": "Ratenanpassung",
+      "fw_autotune_max_rate_deflection": "Ziel-Mixerausgabe für Raten (%)"
+    }
+  },
+  "inavSetup": {
+    "restartNeeded": "Starte ArduDeck neu, um dies zu nutzen.",
+    "motorStillRunning": "Motor läuft möglicherweise noch, Akku abziehen",
+    "batteryUnplugged": "Akku ist abgezogen",
+    "refused": {"reversible": "Der Motortest ist nicht verfügbar, solange reversible Motoren auf dem Board aktiviert sind.", "armed": "Das Board ist scharf. Zum Motortest unscharf schalten.", "unreadable": "Der Zustand des Boards konnte nicht gelesen werden, daher wurde kein Motor gestartet.", "stopPending": "Der letzte Motorstopp ist noch nicht bestätigt."},
+    "reading": "Board wird ausgelesen...",
+    "readFailed": "Das Board hat nicht geantwortet. Verbinde neu und öffne diese Seite erneut.",
+    "alignmentTitle": "Board-Ausrichtung",
+    "outputsTitle": "Ausgänge",
+    "batteryTitle": "Akku",
+    "motorTitle": "Motortest",
+    "motorWarning": "Entferne alle Propeller. Bricht die Verbindung ab, während ein Motor dreht, ziehe den Akku ab.",
+    "outputsOff": "Die Ausgänge sind auf dem Board deaktiviert. Aktiviere sie oben und speichere zuerst.",
+    "propsOff": "Alle Propeller sind entfernt",
+    "testThrottle": "Testgas: {{percent}} %",
+    "motor": "Motor {{number}}",
+    "stopAll": "Alle stoppen",
+    "field": {
+      "roll": "Roll (Grad)",
+      "pitch": "Pitch (Grad)",
+      "yaw": "Yaw (Grad)",
+      "outputsEnabled": "Motor- und Servoausgänge aktiviert",
+      "escProtocol": "ESC-Protokoll",
+      "pwmRate": "Motor-Aktualisierungsrate (Hz)",
+      "voltageMonitor": "Akkuspannung messen",
+      "currentMonitor": "Strom messen",
+      "cells": "Zellenzahl (0 = erkennen)",
+      "voltageScale": "Spannungsskalierung",
+      "currentScale": "Stromskalierung",
+      "currentOffset": "Stromoffset",
+      "cellMin": "Minimale Zellspannung (V)",
+      "cellWarning": "Warnzellspannung (V)",
+      "cellMax": "Maximale Zellspannung (V)",
+      "capacity": "Kapazität",
+      "capacityWarning": "Kapazitätswarnung",
+      "capacityCritical": "Kapazität kritisch"
+    }
+  },
   "autoLaunchTab": {
     "accel": "Beschleunigungsschwelle",
     "accelHint": "1G = 981. Höher = stärkerer Wurf nötig. Standard: 1863",
@@ -388,6 +450,8 @@
       }
     },
     "pidTab": {
+      "ffHint": "Höher = folgt den Knüppeln direkter",
+      "ffLabel": "FF - Knüppelreaktion",
       "dHelp": "Dämpft Überschwinger. Zu hoch = heiße Motoren und Rauschen. Zu niedrig = Nachfedern beim Stoppen.",
       "dHint": "Höher = ruhiger",
       "dLabel": "D - Ruhe",
@@ -506,6 +570,8 @@
       "sats": "{{count}} Sats"
     },
     "tabs": {
+      "autotune": "Autotune",
+      "setup": "Einrichtung",
       "autoLaunch": "Auto-Start",
       "filters": "Filter",
       "launchControl": "Launch Control",
@@ -781,6 +847,7 @@
     "title": "UART-Port-Konfiguration"
   },
   "receiverTab": {
+    "otherProtocol": "Anderes Protokoll",
     "altHoldDeadband": "Alt-Hold-Totzone",
     "boardMapping": "Board-Zuordnung:",
     "changeToPreset": "Auf Voreinstellung ändern",
@@ -844,6 +911,8 @@
     "title": "Empfänger einrichten"
   },
   "safetyTab": {
+    "motorOffDelay": "Motor-Aus-Verzögerung",
+    "motorOffDelayHint": "Motoren stoppen {{seconds}}s nach Beginn der Failsafe-Landung",
     "activationDelay": "Aktivierungsverzögerung",
     "activationDelayHint": "{{seconds}}s bis zum Auslösen des Failsafe",
     "advancedParen": "(Erweitert)",

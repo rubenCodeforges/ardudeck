@@ -333,6 +333,10 @@ export async function uploadOsdFont(
   if (!ctx.currentTransport?.isOpen) {
     return { success: false, written: 0, total: chars.length, error: t('main:msp.notConnected') };
   }
+  // The address goes out as one byte, so on iNav characters 256 and up would overwrite the first page
+  if (ctx.isInavFirmware) {
+    return { success: false, written: 0, total: chars.length, error: t('main:msp.inavFontOff') };
+  }
   return withConfigLock(async () => {
     let written = 0;
     try {

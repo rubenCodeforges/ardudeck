@@ -161,7 +161,7 @@
     "sharedLayout": "la disposition partagée",
     "sharesLayout": " : partage la disposition",
     "stateNoLink": "État : NO LINK",
-    "stateNoMavlink": "État : NO MAVLINK",
+    "stateNoMavlink": "État : NO DATA",
     "stateStreamsOff": "État : STREAMS OFF",
     "subtitle": "Widget ArduDeck pour émetteurs EdgeTX",
     "theme": "Thème",
@@ -430,12 +430,12 @@
     "placeTitle": "Placer le widget",
     "placeBody": "Une fois par modèle, sur l'émetteur : ouvrez la configuration des <b>Écrans</b>, choisissez une disposition avec une grande zone et ajoutez-y le widget <b>ArduDeck</b>. En plein écran, vous pouvez balayer entre vos écrans.",
     "telemetryTitle": "Envoyer la télémétrie",
-    "telemetryBody": "Le widget lit la télémétrie passthrough ArduPilot. Avec FrSky, réglez le port série du récepteur sur <b>SERIALn_PROTOCOL = 10</b>. Avec CRSF ou ExpressLRS, activez le bit 8 de <b>RC_OPTIONS</b> (passthrough pour la télémétrie CRSF). Puis laissez l'émetteur <b>découvrir les nouveaux capteurs</b>.",
+    "telemetryBody": "Le widget fonctionne avec ArduPilot, INAV et Betaflight. Laissez d'abord l'émetteur <b>découvrir les nouveaux capteurs</b> : avec INAV et Betaflight, cela suffit. ArduPilot peut envoyer davantage (messages, vent, mission) : avec CRSF ou ExpressLRS, activez le bit 8 de <b>RC_OPTIONS</b> ; avec FrSky, réglez le port série du récepteur sur <b>SERIALn_PROTOCOL = 10</b>.",
     "statesTitle": "Quand quelque chose manque",
     "statesHint": "Ce que l'émetteur affiche à la place de vos écrans, et ce qu'il faut vérifier.",
     "state": {
       "no-link": "<b>NO LINK</b> : l'émetteur n'entend rien du récepteur. Vérifiez que le récepteur est alimenté et lié.",
-      "no-mavlink": "<b>NO MAVLINK</b> : la liaison est établie mais aucune trame de télémétrie n'arrive. Vérifiez le réglage passthrough, ou le mode MAVLink d'ELRS.",
+      "no-mavlink": "<b>NO DATA</b> : la liaison est établie mais aucune télémétrie n'arrive. Découvrez les nouveaux capteurs sur ce modèle et vérifiez que la télémétrie est activée dans le contrôleur de vol.",
       "streams-off": "<b>STREAMS OFF</b> : des trames arrivent mais le contrôleur de vol en envoie trop peu. Connectez ArduDeck une fois pour régler les fréquences de télémétrie."
     }
   },

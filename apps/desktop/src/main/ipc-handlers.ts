@@ -11,8 +11,10 @@ import { execFile as execFileCb } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import type { DisplayTarget, DisplayConfig } from '../shared/instrument-display-types.js';
-import { forwardPacketToUsbFeeds, forwardToUsbFeeds } from './instrument-display/display-link.js';
-import { displaysEnabled } from './instrument-display/enabled.js';
+import type { CockpitAsk, CockpitConfig } from '../shared/cockpit-types.js';
+import type { CockpitWaypoint } from '../shared/cockpit-types.js';
+import { forwardPacketToUsbFeeds, forwardToUsbFeeds, setFeedMission, setFeedRoi } from './instrument-display/display-link.js';
+import { allowQuitDuringFlash, trackFlash } from './firmware/flash-running.js';
 import type { GraphicsInfo, GraphicsMode } from '../shared/window-types.js';
 import Store from 'electron-store';
 import {
@@ -37,6 +39,7 @@ import {
   type ScanResult,
 } from '@ardudeck/comms';
 import { registerCompanionIpcHandlers } from './companion/companion-ipc-handlers.js';
+import { registerElrsIpcHandlers } from './elrs/elrs-ipc.js';
 import { registerDroneBridgeIpcHandlers } from './dronebridge/dronebridge-ipc-handlers.js';
 import { registerCameraSettingsIpcHandlers } from './camera-settings/camera-settings-ipc.js';
 import { mavlinkTee, phoneRelay } from './mavlink-tee.js';
@@ -70,6 +73,8 @@ import {
   ARDUDECK_CAL_PROGRESS_ID, deserializeArdudeckCalProgress,
   ARDUDECK_CAL_RESULT_ID, deserializeArdudeckCalResult,
 } from '@ardudeck/mavlink-ts/dialect';
+import { fixThrottle, fixVz, forgetQuirks, noteClimb } from './mavlink-quirks';
+import { InavStickOrder } from './inav-stick-order';
 import { OrchestrationServerLink } from './connection/orchestration-link.js';
 import { makeVehicleKey } from './connection/types.js';
 import type { TransportConfig, TransportEntry, TransportId, VehicleEntry } from './connection/types.js';
@@ -140,6 +145,9 @@ import {
   HEARTBEAT_CRC_EXTRA,
   serializeTimesync,
   deserializeTimesync,
+  serializeSystemTime,
+  SYSTEM_TIME_ID,
+  SYSTEM_TIME_CRC_EXTRA,
   TIMESYNC_ID,
   TIMESYNC_CRC_EXTRA,
   serializeRcChannelsOverride,
@@ -199,7 +207,7 @@ import { getPackage as getEdgeTxPackage, catalogInfo as edgeTxCatalogInfo, ARDUD
 import { addTelemetryScreen, removeTelemetryScreen, listModels } from './edgetx/model-telemetry.js';
 import { installPackage as installEdgeTxPackage, removePackage as removeEdgeTxPackage, readManifest as readEdgeTxManifest } from './edgetx/package-installer.js';
 import type { EdgeTxScanResult, InstalledPackageRecord, TelemetryScreenSummary } from '../shared/edgetx-types.js';
-import { registerMspHandlers, tryMspDetection, startMspTelemetry, stopMspTelemetry, cleanupMspConnection, exitCliModeIfActive, autoConfigureSitlPlatform, getMspVehicleType, resetSitlAutoConfig } from './msp/index.js';
+import { registerMspHandlers, tryMspDetection, startMspTelemetry, stopMspTelemetry, stopMotorTest, cleanupMspConnection, exitCliModeIfActive, autoConfigureSitlPlatform, getMspVehicleType, resetSitlAutoConfig } from './msp/index.js';
 import { initCalibrationHandlers, cleanupCalibrationHandlers, handleCalibrationStatusText, handleCalibrationCommandAck, handleIncomingCommandLong, handleMagCalProgress, handleMagCalReport, isMavlinkCalibrationActive, cancelCalibration, type MavlinkCalibrationDeps } from './calibration/index.js';
 import { initMissionLibraryHandlers, cleanupMissionLibraryHandlers } from './mission-library/index.js';
 import { initUserModelsHandlers } from './user-models/user-models-handlers.js';
@@ -268,7 +276,9 @@ import { openVisionStreamWindow, closeVisionStreamWindow, reportVisionStream, vi
 import { ardupilotSitlProcess, swarmSitlProcess, ardupilotSitlDownloader, ardupilotRcSender } from './sitl/index.js';
 import { px4SitlProcess, px4SitlDownloader } from './sitl/index.js';
 import { startSimHandoverServer, stopSimHandoverServer } from './sim/sim-handover-server.js';
-import { setupTrainerHandlers, isTrainerSessionActive } from './trainer/trainer-ipc-handlers.js';
+import { setupTrainerHandlers, isTrainerSessionActive, setTrainerSession } from './trainer/trainer-ipc-handlers.js';
+import { trainerLink } from './trainer/trainer-link.js';
+import { EXTERNAL_PHYSICS_PORT } from './sitl/ardupilot-sitl-process.js';
 import { resolveReconnectTarget } from './connection/reconnect-target.js';
 import { orchestratorProcess } from './orchestrator/orchestrator-process.js';
 import {
@@ -600,6 +610,21 @@ let signingKey: Uint8Array | null = null;
 let signingLinkId = 0;
 let signingSentToFc = signingStore.get('sentToFc') ?? false;
 let signingKeyMismatch = false;
+/** Signing was on and only went off because no key matched, so the next connection starts with it on again. */
+let signingOffByMismatch = false;
+
+/** Failed checks in a row before the key counts as wrong. */
+const SIGNING_CHECK_FAILURES = 3;
+const SIGNING_RECHECK_MS = 2000;
+/** Key check of the current connection. It goes on until a key matches; after a new passphrase only that key is tried. */
+const signingCheck = { settled: false, failures: 0, lastAt: 0, activeKeyOnly: false };
+
+function resetSigningCheck(activeKeyOnly = false): void {
+  signingCheck.settled = false;
+  signingCheck.failures = 0;
+  signingCheck.lastAt = 0;
+  signingCheck.activeKeyOnly = activeKeyOnly;
+}
 
 // Multi-key storage: all saved signing keys loaded into memory for auto-matching
 // Parallel arrays: allSavedKeys[i] corresponds to allSavedFingerprints[i]
@@ -614,12 +639,13 @@ function loadAllSavedKeys(): void {
   allSavedKeys = [];
   allSavedFingerprints = [];
   let migrated = false;
+  const kept: typeof saved = [];
   for (const entry of saved) {
     try {
       const decrypted = safeStorage.isEncryptionAvailable()
         ? safeStorage.decryptString(Buffer.from(entry.encryptedKey, 'base64'))
         : entry.encryptedKey;
-      if (!/^[0-9a-f]{64}$/i.test(decrypted)) continue;
+      if (!/^[0-9a-f]{64}$/i.test(decrypted)) { kept.push(entry); continue; }
       const bytes = new Uint8Array(32);
       for (let i = 0; i < 32; i++) {
         bytes[i] = parseInt(decrypted.substring(i * 2, i * 2 + 2), 16);
@@ -629,13 +655,22 @@ function loadAllSavedKeys(): void {
         entry.fingerprint = fingerprint;
         migrated = true;
       }
+      // An older ArduDeck run after a newer one stores the same key again under its own fingerprint.
+      const twin = kept.find((k) => k.fingerprint === fingerprint);
+      if (twin) {
+        twin.label ??= entry.label;
+        twin.systemIds = [...new Set([...(twin.systemIds ?? []), ...(entry.systemIds ?? [])])];
+        migrated = true;
+        continue;
+      }
+      kept.push(entry);
       allSavedKeys.push(bytes);
       allSavedFingerprints.push(fingerprint);
     } catch {
-      // Skip corrupted entries
+      kept.push(entry); // unreadable here, left alone
     }
   }
-  if (migrated) signingStore.set('savedKeys', saved);
+  if (migrated) signingStore.set('savedKeys', kept);
 }
 
 /**
@@ -838,6 +873,14 @@ function getSecureLinkPosture(): SecureLinkPosture {
  * Applies signing when enabled, handles v1/v2 selection.
  */
 let signingLoggedOnce = false;
+
+/** Before the first packet of a connection: a signing proxy stays silent until it gets a signed (so v2) packet. */
+function prepareSigningForConnect(): void {
+  resetSigningCheck();
+  if (signingOffByMismatch && signingKey) signingEnabled = true;
+  signingOffByMismatch = false;
+  if (signingEnabled && signingKey) detectedMavlinkVersion = 2;
+}
 
 async function sendMavlinkPacket(
   msgid: number,
@@ -1877,6 +1920,8 @@ function toVehicleInfoIpc(v: VehicleEntry): VehicleInfoIpc {
 function resolveVehicleTarget(
   vehicleKey: string | null,
 ): { transport: Transport; sysid: number; compid: number } | null {
+  // These targets take MAVLink commands, which an MSP board cannot read
+  if (connectionState.isConnected && connectionState.protocol === 'msp') return null;
   if (vehicleKey) {
     const vehicle = connectionRegistry.getVehicleByKey(vehicleKey);
     if (vehicle) {
@@ -2177,6 +2222,17 @@ function resetParameterSession(): void {
   ftpClient = null;
 }
 
+/**
+ * iNav before 10 ignores every COMMAND_LONG, SET_MODE and jump without a reply, and refuses the
+ * speed and altitude changes. Say so instead of reporting them as sent.
+ */
+function inavDropsCommand(mainWindow: BrowserWindow | null, transport: Transport, sysid: number): boolean {
+  if (!connectionState.paramsUnsupported || connectionState.answersCommands) return false;
+  if (transport !== currentTransport || sysid !== connectionState.systemId) return false;
+  if (mainWindow) emitStatusText(mainWindow, 4, t('main:ipc.inavNoCommand'));
+  return true;
+}
+
 /** Send a COMMAND_LONG to a specific vehicle (or the active vehicle if null). */
 async function sendCommandLongToVehicle(
   vehicleKey: string | null,
@@ -2189,6 +2245,7 @@ async function sendCommandLongToVehicle(
     if (mw) sendLog(mw, 'warn', `Vehicle command ${command}: no target vehicle`);
     return false;
   }
+  if (inavDropsCommand(getMainWindow(), target.transport, target.sysid)) return false;
   const payload = serializeCommandLong({
     targetSystem: target.sysid,
     targetComponent: 1,
@@ -2210,12 +2267,56 @@ async function sendCommandLongToVehicle(
 
 /** RC channels Action buttons hold, per vehicle; resent so ArduPilot's RC_OVERRIDE_TIME never lapses. */
 const actionChannelPins = new Map<string, Map<number, number>>();
+let inavSticks: InavStickOrder | null = null;
+
+function isPrimaryTarget(transport: Transport, sysid: number): boolean {
+  return transport === currentTransport && sysid === connectionState.systemId;
+}
+
+/** Until the vehicle shows its parameters or says it is iNav, its channel order is a guess. */
+function vehicleStillUnknown(): boolean {
+  return !connectionState.paramsReal && !connectionState.paramsUnsupported;
+}
+
+let identifying: Promise<void> | null = null;
+let identifiedAt = 0;
+
+/**
+ * One small question tells the stacks apart: ArduPilot and PX4 answer PARAM_REQUEST_READ, iNav has
+ * no handler for it. Only when it goes unanswered is the list asked, which iNav answers empty.
+ */
+function identifyVehicle(): Promise<void> {
+  identifying ??= (async () => {
+    const targetSystem = connectionState.systemId ?? 1;
+    const waitFor = async (ms: number) => {
+      for (let t = 0; t < ms && vehicleStillUnknown() && connectionState.isConnected; t += 100) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    };
+    for (let i = 0; i < 3 && vehicleStillUnknown() && connectionState.isConnected; i++) {
+      await writePrimary(await sendMavlinkPacket(PARAM_REQUEST_READ_ID,
+        serializeParamRequestRead({ targetSystem, targetComponent: 1, paramId: '', paramIndex: 0 }), PARAM_REQUEST_READ_CRC_EXTRA));
+      await waitFor(1000);
+    }
+    if (vehicleStillUnknown() && connectionState.isConnected) {
+      await writePrimary(await sendMavlinkPacket(PARAM_REQUEST_LIST_ID,
+        serializeParamRequestList({ targetSystem, targetComponent: 1 }), PARAM_REQUEST_LIST_CRC_EXTRA));
+      await waitFor(3000);
+    }
+  })().catch(() => {}).finally(() => {
+    identifying = null;
+    identifiedAt = Date.now();
+  });
+  return identifying;
+}
 let actionChannelTimer: NodeJS.Timeout | null = null;
 const ACTION_CHANNEL_RESEND_MS = 1000;
 
 async function sendActionChannels(vehicleKey: string, extra: Record<number, number> = {}): Promise<boolean> {
   const target = resolveVehicleTarget(vehicleKey);
   if (!target) return false;
+  // On iNav a frame of its own would keep a released joystick's sticks alive
+  if (connectionState.paramsUnsupported && isPrimaryTarget(target.transport, target.sysid)) return false;
   const out = new Array<number>(18).fill(RC_OVERRIDE_IGNORE);
   for (const [ch, pwm] of actionChannelPins.get(vehicleKey) ?? []) out[ch - 1] = pwm;
   for (const [ch, pwm] of Object.entries(extra)) out[Number(ch) - 1] = pwm;
@@ -2231,7 +2332,15 @@ async function setActionChannel(vehicleKey: string, channel: number, pwm: number
   const target = resolveVehicleTarget(vehicleKey);
   if (!target) return false;
   const map = knownStickMapFor(target.sysid) ?? DEFAULT_STICK_MAP;
+  // iNav's stick channels are always the first four, in whatever order
   if ([map.roll, map.pitch, map.throttle, map.yaw].includes(channel)) return false;
+  if (isPrimaryTarget(target.transport, target.sysid) && (connectionState.paramsUnsupported || vehicleStillUnknown())) {
+    actionChannelPins.delete(vehicleKey);
+    if (inavSticks?.hold(channel, pwm)) return true;
+    const mainWindow = getMainWindow();
+    if (mainWindow) emitStatusText(mainWindow, 4, t(vehicleStillUnknown() ? 'main:ipc.stickWaitVehicle' : 'main:ipc.inavButtonNeedsSticks'));
+    return false;
+  }
   const pins = actionChannelPins.get(vehicleKey) ?? new Map<number, number>();
   if (pwm === null) {
     pins.delete(channel);
@@ -2474,7 +2583,7 @@ function decodeFleetTelemetry(packet: MAVLinkPacket): Record<string, unknown> | 
         airspeed: readFloat(payload, 0),
         groundspeed: readFloat(payload, 4),
         heading: readInt16(payload, 16),
-        throttle: readUint16(payload, 18),
+        throttle: fixThrottle(readUint16(payload, 18)),
         alt: readFloat(payload, 8),
         climb: readFloat(payload, 12),
       };
@@ -2893,6 +3002,13 @@ const lastGotoFrameBySysid = new Map<number, number>();
 let lastGpsRawForNtrip: { gps: GpsData; atMs: number } | null = null;
 
 function resetMavlinkDiagCache(): void {
+  forgetQuirks();
+  homePositionSeen.clear();
+  connectionState.paramsReal = false;
+  connectionState.paramsUnsupported = false;
+  connectionState.gyroInDegrees = false;
+  connectionState.answersCommands = false;
+  identifiedAt = 0;
   lastReportedArmed = null;
   resetRcChannelState();
 }
@@ -3398,6 +3514,46 @@ async function sendClearFor(type: number): Promise<void> {
     : serializeV1(MISSION_CLEAR_ALL_ID, new Uint8Array(type ? [sysid & 0xff, 1, type] : [sysid & 0xff, 1]), MISSION_CLEAR_ALL_CRC_EXTRA_V1, v1Opts()));
 }
 
+// Before any fence or rally transfer, ask the vehicle for that list. Firmware without one (iNav)
+// ignores mission_type and answers with its waypoint count, and would then clear or overwrite the mission.
+type AuxSupport = 'yes' | 'no' | 'silent';
+const auxProbes = new Map<number, (answer: AuxSupport) => void>();
+
+async function probeAuxList(type: number): Promise<AuxSupport> {
+  for (let attempt = 0; attempt <= MISSION_MAX_RETRIES; attempt++) {
+    const answer = await new Promise<AuxSupport>((resolve) => {
+      const timer = setTimeout(() => resolve('silent'), missionRetryMs());
+      auxProbes.set(type, (a) => { clearTimeout(timer); resolve(a); });
+      void sendRequestListFor(type).catch(() => {});
+    });
+    auxProbes.delete(type);
+    if (answer !== 'silent') return answer;
+  }
+  return 'silent';
+}
+
+/** Returns true when the count answered a probe. */
+function handleProbeCount(mainWindow: BrowserWindow, missionType: number): boolean {
+  const resolve = auxProbes.get(missionType);
+  if (resolve) {
+    // Close the transfer the request opened
+    void sendMissionAck(mainWindow, MAV_MISSION_RESULT.ACCEPTED, missionType);
+    resolve('yes');
+    return true;
+  }
+  if (auxProbes.size === 0 || missionType !== MAV_MISSION_TYPE.MISSION) return false;
+  if (missionDownloadState || clearPending.get(MAV_MISSION_TYPE.MISSION)?.checking) return false;
+  for (const probe of auxProbes.values()) probe('no');
+  return true;
+}
+
+/** Error text when the fence or rally list cannot be used safely, null when it can. */
+async function auxListError(type: number): Promise<string | null> {
+  const answer = await probeAuxList(type);
+  if (answer === 'no') return t('main:ipc.auxNotSupported');
+  return answer === 'silent' ? t('main:ipc.transferNoResponse') : null;
+}
+
 async function sendAuxItem(type: number, item: AuxItem): Promise<void> {
   if (!currentTransport?.isOpen || !connectionState.isConnected || !isPrimaryVehicleFocused()) return;
   const targetSystem = connectionState.systemId ?? 1;
@@ -3893,6 +4049,8 @@ const MSG_WIND = 168;
 const MSG_DISTANCE_SENSOR = 132;
 const MSG_EKF_STATUS_REPORT = 193;
 const MSG_HOME_POSITION = 242;
+const MSG_GPS_GLOBAL_ORIGIN = 49;
+const homePositionSeen = new Set<string>();
 const MSG_WIND_COV = 231;
 const MSG_NAMED_VALUE_FLOAT = 251;
 const MSG_STATUSTEXT = 253;
@@ -4112,6 +4270,8 @@ function handleParamValuePacket(mainWindow: BrowserWindow, packet: MAVLinkPacket
   if (param.paramCount === 0 && !param.paramId) {
     if (!connectionState.paramsUnsupported) {
       connectionState.paramsUnsupported = true;
+      // iNav before 10 ignores every COMMAND_LONG and packs gyro rates in deg/s
+      connectionState.gyroInDegrees = !connectionState.answersCommands;
       if (connectionState.firmware === 'ardupilot') connectionState.firmware = 'custom';
       paramDownloadActive = false;
       if (paramDownloadTimeout) {
@@ -4124,6 +4284,8 @@ function handleParamValuePacket(mainWindow: BrowserWindow, packet: MAVLinkPacket
     }
     return;
   }
+  connectionState.paramsReal = true;
+  if (identifying && !paramDownloadActive && param.paramIndex === 0) return;
 
   // PX4 transmits integer params bytewise: the param_value bytes hold the
   // raw typed integer bits, not a float. Reinterpret from the raw wire
@@ -4203,6 +4365,14 @@ function handleParamValuePacket(mainWindow: BrowserWindow, packet: MAVLinkPacket
     const elapsed = paramDownloadStartTime > 0 ? ((Date.now() - paramDownloadStartTime) / 1000).toFixed(1) : '?';
     sendLog(mainWindow, 'info', `Downloaded ${receivedParams.size} parameters via PARAM_REQUEST_LIST in ${elapsed}s`);
   }
+}
+
+function noteAnswersCommands(mainWindow: BrowserWindow): void {
+  if (connectionState.answersCommands) return;
+  connectionState.answersCommands = true;
+  if (!connectionState.gyroInDegrees) return;
+  connectionState.gyroInDegrees = false;
+  sendConnectionState(mainWindow);
 }
 
 function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void {
@@ -4343,6 +4513,9 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       if (connectionState.componentId != null && packet.compid !== connectionState.componentId) break;
 
       currentVehicleType = vehicleType;
+      if (connectionState.isConnected && vehicleStillUnknown() && !identifying && Date.now() - identifiedAt > 10_000) {
+        void identifyVehicle();
+      }
       const systemStatus = payload[7]!; // MAV_STATE
       const armedFlag = (baseMode & 0x80) !== 0; // MAV_MODE_FLAG_SAFETY_ARMED
       // Reject the armed flag only during the truly transient boot states
@@ -4387,6 +4560,10 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
         // Submarine
         modeName = SUB_MODES[customMode] || modeName;
       }
+      // iNav has no name for some failsafe phases and sends one past the last ArduPilot mode
+      const inavUnnamed = connectionState.paramsUnsupported
+        && (vehicleType === 1 ? customMode === 23 : customMode === 22);
+      if (inavUnnamed) modeName = payload[7] === 5 ? 'Failsafe' : `Mode ${customMode}`;
 
       const flight: FlightState = {
         mode: modeName,
@@ -4395,6 +4572,7 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
         isFlying: armed && (baseMode & 0x04) !== 0, // MAV_MODE_FLAG_CUSTOM_MODE_ENABLED as proxy
       };
       lastFlightModeName = modeName;
+      trainerLink.flightMode(modeName);
       queueMavlinkTelemetry(mainWindow, { flight });
       break;
     }
@@ -4499,9 +4677,10 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       const roll = readFloat(payload, 4) * (180 / Math.PI);     // rad to deg
       const pitch = readFloat(payload, 8) * (180 / Math.PI);
       const yaw = readFloat(payload, 12) * (180 / Math.PI);
-      const rollSpeed = readFloat(payload, 16) * (180 / Math.PI);
-      const pitchSpeed = readFloat(payload, 20) * (180 / Math.PI);
-      const yawSpeed = readFloat(payload, 24) * (180 / Math.PI);
+      const rateScale = connectionState.gyroInDegrees ? 1 : 180 / Math.PI;
+      const rollSpeed = readFloat(payload, 16) * rateScale;
+      const pitchSpeed = readFloat(payload, 20) * rateScale;
+      const yawSpeed = readFloat(payload, 24) * rateScale;
 
       const attitude: AttitudeData = { roll, pitch, yaw, rollSpeed, pitchSpeed, yawSpeed };
       lastAttitudeAtMs = Date.now();
@@ -4517,7 +4696,8 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       const relativeAlt = readInt32(payload, 16) / 1000;
       const vx = readInt16(payload, 20) / 100;          // cm/s to m/s
       const vy = readInt16(payload, 22) / 100;
-      const vz = readInt16(payload, 24) / 100;
+      const rawVz = readInt16(payload, 24) / 100;
+      const vz = connectionState.paramsUnsupported ? fixVz(parseVehicleKey, rawVz) : rawVz;
 
       const position: PositionData = { lat, lon, alt, relativeAlt, vx, vy, vz };
       queueMavlinkTelemetry(mainWindow, { position });
@@ -4531,7 +4711,8 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       const alt = readFloat(payload, 8);
       const climb = readFloat(payload, 12);
       const heading = readInt16(payload, 16);
-      const throttle = readUint16(payload, 18);
+      const throttle = fixThrottle(readUint16(payload, 18));
+      noteClimb(parseVehicleKey, climb);
 
       const vfrHud: VfrHudData = { airspeed, groundspeed, heading, throttle, alt, climb };
       queueMavlinkTelemetry(mainWindow, { vfrHud });
@@ -4616,7 +4797,19 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       const lat = readInt32(payload, 0) / 1e7;
       const lon = readInt32(payload, 4) / 1e7;
       if (lat === 0 && lon === 0) break;
+      homePositionSeen.add(parseVehicleKey);
       queueMavlinkTelemetry(mainWindow, { fcHome: { lat, lon, altMsl: readInt32(payload, 8) / 1000 } });
+      break;
+    }
+
+    case MSG_GPS_GLOBAL_ORIGIN: {
+      // iNav puts its home here and never sends HOME_POSITION. ArduPilot's origin is not home.
+      if (!connectionState.paramsUnsupported || homePositionSeen.has(parseVehicleKey)) break;
+      const full = padTo(payload, 12);
+      const lat = readInt32(full, 0) / 1e7;
+      const lon = readInt32(full, 4) / 1e7;
+      if (lat === 0 && lon === 0) break;
+      queueMavlinkTelemetry(mainWindow, { fcHome: { lat, lon, altMsl: readInt32(full, 8) / 1000 } });
       break;
     }
 
@@ -5018,6 +5211,9 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
     }
 
     case MSG_COMMAND_ACK: {
+      // iNav 9 acks COMMAND_INT too, so only an ack for a COMMAND_LONG-only request counts
+      const acked = payload.length >= 2 ? readUint16(payload, 0) : 0;
+      if (acked === 511 || acked === 512) noteAnswersCommands(mainWindow);
       // COMMAND_ACK wire layout (verified against pymavlink/common.xml):
       //   command       (uint16) @ 0
       //   result        (uint8)  @ 2
@@ -5134,7 +5330,9 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
     // Mission messages - wrap in try-catch for payload size variations
     case MSG_MISSION_COUNT: {
       // Fence and rally reuse this message with mission_type at offset 4 (v2: count(2), sys(1), comp(1), mission_type(1)).
-      const countKind = auxKindOf(payload.length >= 5 ? payload[4]! : 0);
+      const countType = payload.length >= 5 ? payload[4]! : 0;
+      if (handleProbeCount(mainWindow, countType)) break;
+      const countKind = auxKindOf(countType);
       if (countKind) {
         handleAuxCount(mainWindow, countKind, parseMissionCount(payload));
         break;
@@ -5268,6 +5466,7 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
     }
 
     case MSG_AUTOPILOT_VERSION: {
+      noteAnswersCommands(mainWindow);
       // AUTOPILOT_VERSION (148) - extract board UID and board type
       // Wire order (v2 size-sorted): capabilities(8), uid(8), flight_sw_version(4),
       //   middleware_sw_version(4), os_sw_version(4), board_version(4), vendor_id(2),
@@ -5514,7 +5713,11 @@ async function requestMissionItem(mainWindow: BrowserWindow, seq: number, missio
   let packet: Uint8Array;
   const targetSystem = dlTarget?.sysid ?? connectionState.systemId ?? 1;
 
-  if (detectedMavlinkVersion === 2) {
+  if (detectedMavlinkVersion === 2 && !dlTarget && connectionState.paramsUnsupported) {
+    // iNav drops MISSION_REQUEST_INT without a word; it only knows the older MISSION_REQUEST
+    const payload = new Uint8Array([seq & 0xff, (seq >> 8) & 0xff, targetSystem & 0xff, 1, missionType]);
+    packet = await sendMavlinkPacket(MISSION_REQUEST_ID, payload, MISSION_REQUEST_CRC_EXTRA_V1, { link: transport });
+  } else if (detectedMavlinkVersion === 2) {
     // MAVLink v2: Use MISSION_REQUEST_INT (preferred, higher precision)
     const payload = serializeMissionRequestInt({
       targetSystem,
@@ -5562,7 +5765,27 @@ async function sendMissionItem(mainWindow: BrowserWindow, item: MissionItem): Pr
   let packet: Uint8Array;
   const targetSystem = override?.sysid ?? connectionState.systemId ?? 1;
 
-  if (detectedMavlinkVersion === 2) {
+  // iNav drops MISSION_ITEM_INT without a word, so it gets the older float item
+  if (detectedMavlinkVersion === 2 && !override && connectionState.paramsUnsupported) {
+    const payload = serializeMissionItem({
+      targetSystem,
+      targetComponent: 1,
+      seq: item.seq,
+      frame: item.frame,
+      command: item.command,
+      current: item.current ? 1 : 0,
+      autocontinue: item.autocontinue ? 1 : 0,
+      param1: item.param1,
+      param2: item.param2,
+      param3: item.param3,
+      param4: item.param4,
+      x: item.latitude,
+      y: item.longitude,
+      z: item.altitude,
+      missionType: MAV_MISSION_TYPE.MISSION,
+    });
+    packet = await sendMavlinkPacket(MISSION_ITEM_ID, payload, MISSION_ITEM_CRC_EXTRA_V1, { link: transport });
+  } else if (detectedMavlinkVersion === 2) {
     // MAVLink v2: Use MISSION_ITEM_INT (preferred, higher precision)
     const payload = serializeMissionItemInt({
       targetSystem,
@@ -6364,35 +6587,36 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     return mediaEngine.downloadBinaries((line) => safeSend(mainWindow, IPC_CHANNELS.CAMERA_ENGINE_INSTALL_LOG, line));
   });
 
-  // A streaming window keeps rendering while covered, or the stream freezes
+  // A window that streams, or flies a simulator, keeps running while covered, or it freezes
   // whenever another window sits on top of it. Refcounted: a restart's start can
   // land before the previous publisher's stop.
-  const canvasStreamsBySender = new Map<number, number>();
+  const keepAwakeBySender = new Map<number, number>();
   const watchedSenders = new Set<number>();
   // A reload or renderer crash never sends the matching stop, which would leave
   // the window rendering at full rate while covered until the app restarts.
-  const resetCanvasStreaming = (sender: WebContents) => {
-    canvasStreamsBySender.delete(sender.id);
+  const resetKeepAwake = (sender: WebContents) => {
+    keepAwakeBySender.delete(sender.id);
     if (!sender.isDestroyed()) sender.setBackgroundThrottling(true);
   };
-  const setCanvasStreaming = (sender: WebContents, on: boolean) => {
+  const setKeepAwake = (sender: WebContents, on: boolean) => {
     if (sender.isDestroyed()) return;
     if (!watchedSenders.has(sender.id)) {
       watchedSenders.add(sender.id);
       const id = sender.id;
       sender.on('did-start-navigation', (_e, _url, isInPlace, isMainFrame) => {
-        if (isMainFrame && !isInPlace) resetCanvasStreaming(sender);
+        if (isMainFrame && !isInPlace) resetKeepAwake(sender);
       });
-      sender.on('render-process-gone', () => resetCanvasStreaming(sender));
+      sender.on('render-process-gone', () => resetKeepAwake(sender));
       sender.once('destroyed', () => {
-        canvasStreamsBySender.delete(id);
+        keepAwakeBySender.delete(id);
         watchedSenders.delete(id);
       });
     }
-    const count = Math.max(0, (canvasStreamsBySender.get(sender.id) ?? 0) + (on ? 1 : -1));
-    if (count) canvasStreamsBySender.set(sender.id, count); else canvasStreamsBySender.delete(sender.id);
+    const count = Math.max(0, (keepAwakeBySender.get(sender.id) ?? 0) + (on ? 1 : -1));
+    if (count) keepAwakeBySender.set(sender.id, count); else keepAwakeBySender.delete(sender.id);
     sender.setBackgroundThrottling(count === 0);
   };
+  ipcMain.handle(IPC_CHANNELS.JOYSTICK_KEEP_AWAKE, (e, on: boolean) => setKeepAwake(e.sender, on === true));
   // "With HUD" captures the window's own compositor output (tab capture, no OS
   // screen-recording permission). Only an app main frame may capture itself, never a module frame.
   session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
@@ -6405,7 +6629,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!CANVAS_STREAM_PATHS.includes(path)) return { ok: false, error: `Unknown stream path ${path}` };
     const result = await mediaEngine.preparePublish(path);
     if (result.ok) {
-      setCanvasStreaming(e.sender, true);
+      setKeepAwake(e.sender, true);
       sendLog(mainWindow, 'info', 'RTSP stream started', result.rtspUrl);
     } else {
       sendLog(mainWindow, 'error', `RTSP stream ${path} failed: ${result.error ?? 'unknown error'}`, mediaEngine.recentHubLog().join('\n'));
@@ -6413,7 +6637,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     return result;
   });
   ipcMain.handle(IPC_CHANNELS.CANVAS_STREAM_STOP, (e) => {
-    setCanvasStreaming(e.sender, false);
+    setKeepAwake(e.sender, false);
   });
   ipcMain.handle(IPC_CHANNELS.VISION_STREAM_OPEN, (_e, opts: VisionStreamOpenOptions) => {
     openVisionStreamWindow({ withHud: opts?.withHud !== false });
@@ -6561,6 +6785,31 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     sendLog(mainWindow, 'warn', 'Reconnection cancelled', reason);
   };
 
+  /** GCS heartbeats at 1 Hz until the vehicle's first heartbeat arrives and the regular ones take over. */
+  const startEarlyGcsHeartbeat = (options: ConnectOptions): void => {
+    const needed = (options.type === 'udp' && options.udpMode === 'client')
+      || (options.type === 'tcp' && signingEnabled && signingKey !== null);
+    if (!needed) return;
+    const send = (): void => {
+      // No MAVLink handler: the port is being asked for MSP.
+      if (!currentTransport?.isOpen || !mavlinkDataHandler) return;
+      const payload = serializeHeartbeat({
+        type: 6, // MAV_TYPE_GCS
+        autopilot: 8, // MAV_AUTOPILOT_INVALID
+        baseMode: 0,
+        customMode: 0,
+        systemStatus: 4, // MAV_STATE_ACTIVE
+        mavlinkVersion: 3,
+      });
+      sendMavlinkPacket(HEARTBEAT_ID, payload, HEARTBEAT_CRC_EXTRA)
+        .then((pkt) => currentTransport?.write(pkt))
+        .catch(() => { /* the next tick tries again */ });
+    };
+    send();
+    if (gcsHeartbeatInterval) clearInterval(gcsHeartbeatInterval);
+    gcsHeartbeatInterval = setInterval(send, 1000);
+  };
+
   /**
    * Clear both heartbeat timers and any stale-link state. Call this from any
    * connection teardown path to avoid leaving orphan timers behind.
@@ -6579,9 +6828,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
    * Force-disconnect the current link. Used when the grace period after a
    * stale link expires without heartbeats resuming.
    */
-  const forceDisconnectStaleLink = (): void => {
+  const forceDisconnectStaleLink = (silentMs: number = HEARTBEAT_GRACE_MS): void => {
     if (!connectionState.isConnected) return;
-    sendLog(mainWindow, 'warn', 'Vehicle link lost', `No data received for ${HEARTBEAT_GRACE_MS / 1000}s — disconnecting`);
+    sendLog(mainWindow, 'warn', 'Vehicle link lost', `No data received for ${silentMs / 1000}s, disconnecting`);
     if (currentTransport?.isOpen) {
       currentTransport.close().catch(() => {});
     } else {
@@ -6685,9 +6934,18 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
             // Detect signed incoming packets from FC. Only a CRC-checked packet counts: an
             // unknown msgid is unverified bytes, and its signed bit proves nothing.
-            if (packet.isSigned && packet.crcValidated && !connectionState.fcSigning) {
-              connectionState.fcSigning = true;
-              sendLog(mainWindow, 'info', 'FC is sending signed packets - MAVLink signing is active on the vehicle');
+            // Another ground station on the same proxy may sign with its own key, so only the vehicle counts.
+            const fromVehicle = connectionState.systemId !== undefined
+              ? packet.sysid === connectionState.systemId && packet.compid === (connectionState.componentId ?? packet.compid)
+              : packet.msgid === 0 && isVehicleHeartbeat(packet.payload[4]!, packet.payload[5]!, packet.compid);
+            const firstSigned = !connectionState.fcSigning;
+            const checkDue = signingCheck.failures < SIGNING_CHECK_FAILURES || Date.now() - signingCheck.lastAt >= SIGNING_RECHECK_MS;
+            if (packet.isSigned && packet.crcValidated && fromVehicle && (firstSigned || (!signingCheck.settled && checkDue))) {
+              signingCheck.lastAt = Date.now();
+              if (firstSigned) {
+                connectionState.fcSigning = true;
+                sendLog(mainWindow, 'info', 'FC is sending signed packets - MAVLink signing is active on the vehicle');
+              }
 
               // Verify our key against the FC's signed packets on EVERY new connection.
               // This catches key mismatches when a proxy (mavproxy) overwrites the FC's key.
@@ -6716,15 +6974,12 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
                   // If current key didn't match, try saved keys - prioritize keys
                   // previously associated with this FC's sysid, skip current key (already tried)
-                  if (!matchedKey && allSavedKeys.length > 0) {
+                  if (!matchedKey && !signingCheck.activeKeyOnly && allSavedKeys.length > 0) {
                     const saved = signingStore.get('savedKeys') ?? [];
                     // Build priority order: keys matching this sysid first, then the rest
                     const indices = allSavedKeys.map((_, i) => i);
-                    indices.sort((a, b) => {
-                      const aMatch = (saved[a]?.systemIds ?? []).includes(fcSysid) ? 0 : 1;
-                      const bMatch = (saved[b]?.systemIds ?? []).includes(fcSysid) ? 0 : 1;
-                      return aMatch - bMatch;
-                    });
+                    const rank = (i: number): number => (saved.some((k) => k.fingerprint === allSavedFingerprints[i] && k.systemIds?.includes(fcSysid)) ? 0 : 1);
+                    indices.sort((a, b) => rank(a) - rank(b));
 
                     for (const idx of indices) {
                       const fp = allSavedFingerprints[idx]!;
@@ -6753,6 +7008,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                       const fp = matchedFingerprint!.slice(0, 8);
                       sendLog(mainWindow, 'info', `Auto-matched saved signing key ${fp}...`);
                     }
+                    signingCheck.settled = true;
+                    signingOffByMismatch = false;
                     signingEnabled = true;
                     signingKeyMismatch = false;
                     connectionState.signingEnabled = true;
@@ -6772,24 +7029,29 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                     }
                     safeSend(mainWindow, IPC_CHANNELS.MAVLINK_SIGNING_STATUS, getSigningStatus());
                   } else if (triedFingerprints.length > 0) {
-                    // Key mismatch - disable signing to prevent proxy errors.
-                    signingEnabled = false;
-                    signingKeyMismatch = true;
-                    connectionState.signingEnabled = false;
-                    const triedList = triedFingerprints.map(f => f.slice(0, 8) + '...').join(', ');
-                    sendLog(mainWindow, 'warn',
-                      `Signing key mismatch - tried ${triedFingerprints.length} key(s): [${triedList}], none matched FC sysid=${fcSysid}.`,
-                      'Enter the correct passphrase, or paste the raw key (hex/base64) from Mission Planner in the Connection panel.'
-                    );
-                    recordSigningEvent({
-                      event: 'key-mismatch',
-                      actor: 'system',
-                      sysid: fcSysid,
-                      transport: currentTransport?.portName,
-                      detail: `FC sends signed packets but none of ${triedFingerprints.length} saved key(s) matched`,
-                    });
-                    safeSend(mainWindow, IPC_CHANNELS.MAVLINK_SIGNING_STATUS, getSigningStatus());
-                  } else {
+                    signingCheck.failures++;
+                    // One bad packet proves nothing, and later rechecks stay quiet until a key matches.
+                    if (!signingCheck.activeKeyOnly && signingCheck.failures === SIGNING_CHECK_FAILURES) {
+                      // Key mismatch - disable signing to prevent proxy errors.
+                      if (signingEnabled) signingOffByMismatch = true;
+                      signingEnabled = false;
+                      signingKeyMismatch = true;
+                      connectionState.signingEnabled = false;
+                      const triedList = triedFingerprints.map(f => f.slice(0, 8) + '...').join(', ');
+                      sendLog(mainWindow, 'warn',
+                        `Signing key mismatch - tried ${triedFingerprints.length} key(s): [${triedList}], none matched FC sysid=${fcSysid}.`,
+                        'Enter the correct passphrase, or paste the raw key (hex/base64) from Mission Planner in the Connection panel.'
+                      );
+                      recordSigningEvent({
+                        event: 'key-mismatch',
+                        actor: 'system',
+                        sysid: fcSysid,
+                        transport: currentTransport?.portName,
+                        detail: `FC sends signed packets but none of ${triedFingerprints.length} saved key(s) matched`,
+                      });
+                      safeSend(mainWindow, IPC_CHANNELS.MAVLINK_SIGNING_STATUS, getSigningStatus());
+                    }
+                  } else if (firstSigned) {
                     sendLog(mainWindow, 'warn', 'Vehicle requires MAVLink signing but no key is configured. Set a signing passphrase in the Connection panel before connecting.');
                   }
 
@@ -6816,9 +7078,6 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
             // Handle heartbeat (msgid 0)
             if (packet.msgid === 0) {
-              // Detect MAVLink version from packet format
-              detectedMavlinkVersion = packet.isMavlink2 ? 2 : 1;
-
               // MAVLink v2 reorders payload by size (largest first):
               // custom_mode(4) at offset 0, type(1) at offset 4, autopilot(1) at offset 5
               // Note: ArduPilot uses v2 byte order even with v1 packet framing
@@ -6831,6 +7090,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                 sendLog(mainWindow, 'debug', `Ignoring heartbeat from non-vehicle component: ${VEHICLE_NAMES[vehicleType] || vehicleType} (sysid=${packet.sysid}, compid=${packet.compid})`);
                 return;
               }
+
+              // From the vehicle only: a v1 heartbeat of another ground station would turn signing off.
+              detectedMavlinkVersion = packet.isMavlink2 ? 2 : 1;
 
               if (connectionState.isConnected) {
                 noteVehicleHeartbeat();
@@ -6936,10 +7198,27 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                   }
                 };
 
+                // SYSTEM_TIME on connect and every 60 s: a companion or FC with no RTC and no GPS fix
+                // takes the ground station's clock to date its logs.
+                let hbTick = 0;
+                const sendGcsTick = () => {
+                  sendGcsHeartbeat();
+                  if (hbTick++ % 60 !== 0 || !currentTransport?.isOpen) return;
+                  const timePayload = serializeSystemTime({
+                    timeUnixUsec: BigInt(Date.now()) * 1000n,
+                    timeBootMs: Math.floor(process.uptime() * 1000) >>> 0,
+                  });
+                  sendMavlinkPacket(SYSTEM_TIME_ID, timePayload, SYSTEM_TIME_CRC_EXTRA)
+                    .then(pkt => (linkBond
+                      ? Promise.allSettled(linkBond.allTransports().map((tr) => tr.write(pkt))).then(() => undefined)
+                      : currentTransport?.write(pkt)))
+                    .catch(() => {});
+                };
+
                 // Send first GCS heartbeat immediately
-                sendGcsHeartbeat();
+                sendGcsTick();
                 if (gcsHeartbeatInterval) clearInterval(gcsHeartbeatInterval);
-                gcsHeartbeatInterval = setInterval(sendGcsHeartbeat, 1000);
+                gcsHeartbeatInterval = setInterval(sendGcsTick, 1000);
 
                 // Start the link watchdog to detect the vehicle going offline
                 startLinkLivenessWatchdog();
@@ -7168,6 +7447,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
     // Signal heartbeat detection - the data handler will set isConnected when heartbeat arrives
     connectionState.isWaitingForHeartbeat = true;
+    connectionState.fcSigning = false;
+    prepareSigningForConnect();
+    if (lastConnectOptions) startEarlyGcsHeartbeat(lastConnectOptions);
     connectionState.transport = transportDesc;
     connectionState.packetsReceived = 0;
     connectionState.packetsSent = 0;
@@ -7624,7 +7906,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       portPath: o.type === 'serial' ? o.port : undefined,
       host: o.type === 'tcp' ? o.host : undefined,
       tcpPort: tcpPortNum,
-      protocol: o.protocol === 'msp' ? 'msp' : 'mavlink',
+      protocol: (lastLinkProtocol ?? o.protocol) === 'msp' ? 'msp' : 'mavlink',
       baudRate: o.baudRate ?? 115200,
       startTime: Date.now(),
       attempt: 0,
@@ -7644,6 +7926,10 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   // Export scheduleReconnect for use by MSP handlers
   // We'll make it available via a global reference since MSP handlers are in separate file
   (globalThis as Record<string, unknown>).__ardudeck_scheduleReconnect = scheduleReconnect;
+  // MSP has no heartbeat: its poll loop reports a silent link here
+  (globalThis as Record<string, unknown>).__ardudeck_linkLost = (silentMs: number) => {
+    if (!isReconnectPending()) forceDisconnectStaleLink(silentMs);
+  };
 
   // IPC handler to cancel reconnection (user requested)
   ipcMain.handle(IPC_CHANNELS.RECONNECT_CANCEL, async (): Promise<void> => {
@@ -7662,6 +7948,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
   ipcMain.handle(IPC_CHANNELS.COMMS_CONNECT, async (_, options: ConnectOptions): Promise<boolean> => {
     udpVehicleWatch?.pause();
+    await stopMotorTest(1500);
     // On ArduDeck OS the system owns the vehicle link: the app may only attach
     // to it. Opening the radio, a serial port or UDP 14550 directly would fight
     // the link service for the same hardware and port.
@@ -7694,6 +7981,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     // cycle, cable unplug) recovers on its own. Capturing the serial port's USB identity
     // lets reconnect find the device even if it re-enumerates to a different path.
     lastConnectOptions = { ...options };
+    lastLinkProtocol = undefined;
     connectedViaOs = false;
     suppressAutoReconnect = false;
     lastSerialUsbId = null;
@@ -8117,39 +8405,15 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       // Planner works in the same setup because it spams GCS heartbeats
       // from the moment the connection opens. Mirror that behaviour here.
       //
-      // Scope: UDP client only. TCP/serial don't need this (the transport
-      // itself establishes a return path), and UDP server mode auto-learns
+      // Scope: UDP client, and TCP when signing is on (a signing proxy stays
+      // silent until it gets a signed packet). Serial does not need it, and UDP server mode auto-learns
       // the remote endpoint from the first incoming packet so the punch is
       // unnecessary there. We start at 1Hz immediately; when the FC's first
       // heartbeat arrives, the handler at sendGcsHeartbeat clears
       // gcsHeartbeatInterval and reinstalls its own (with sysid/compid
       // captured from the FC) — same variable, seamless handover.
-      if (options.type === 'udp' && options.udpMode === 'client') {
-        const sendEarlyGcsHeartbeat = () => {
-          if (!currentTransport?.isOpen) return;
-          try {
-            const hbPayload = serializeHeartbeat({
-              type: 6, // MAV_TYPE_GCS
-              autopilot: 8, // MAV_AUTOPILOT_INVALID
-              baseMode: 0,
-              customMode: 0,
-              systemStatus: 4, // MAV_STATE_ACTIVE
-              mavlinkVersion: 3,
-            });
-            // sendMavlinkPacket defaults sysid=255 compid=190 (standard GCS),
-            // so we don't need a discovered FC sysid to send this.
-            sendMavlinkPacket(HEARTBEAT_ID, hbPayload, HEARTBEAT_CRC_EXTRA)
-              .then(pkt => currentTransport?.write(pkt))
-              .catch(() => { /* UDP write failures are non-fatal — next tick will retry */ });
-          } catch {
-            // Non-critical: serialize failure on a single tick is harmless,
-            // the interval keeps trying.
-          }
-        };
-        sendEarlyGcsHeartbeat();
-        if (gcsHeartbeatInterval) clearInterval(gcsHeartbeatInterval);
-        gcsHeartbeatInterval = setInterval(sendEarlyGcsHeartbeat, 1000);
-      }
+      prepareSigningForConnect();
+      startEarlyGcsHeartbeat(options);
 
       // Set state to waiting for heartbeat (NOT connected yet)
       connectionState = {
@@ -8459,6 +8723,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   });
 
   ipcMain.handle(IPC_CHANNELS.COMMS_DISCONNECT, async (): Promise<void> => {
+    await stopMotorTest(1500);
     linkClient.detach();
     await closeBondedLinks();
     // User is intentionally disconnecting: stop the transport `close` handler from
@@ -8836,6 +9101,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       const savedAfter = (signingStore.get('savedKeys') ?? []).length;
       signingSentToFc = false;
       signingKeyMismatch = false;
+      signingOffByMismatch = false;
+      resetSigningCheck(true);
       signingStore.set('sentToFc', false);
       sendLog(mainWindow, 'info', `Signing key set, fingerprint ${signingFingerprint(key)} (${savedAfter} key${savedAfter > 1 ? 's' : ''} stored)`);
       recordSigningEvent({
@@ -8878,6 +9145,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
   // Disable signing on outgoing packets
   ipcMain.handle(IPC_CHANNELS.MAVLINK_SIGNING_DISABLE, async (): Promise<{ success: boolean }> => {
+    signingCheck.settled = true;
+    signingOffByMismatch = false;
     signingEnabled = false;
     connectionState.signingEnabled = false;
     sendConnectionState(mainWindow);
@@ -8942,6 +9211,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
       signingSentToFc = true;
       signingKeyMismatch = false;
+      signingOffByMismatch = false;
+      resetSigningCheck(true);
 
       // Auto-enable signing after sending to FC (matches Mission Planner)
       signingEnabled = true;
@@ -9038,6 +9309,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
     // Clean up local state
     signingKey = null;
+    signingCheck.settled = true;
+    signingOffByMismatch = false;
     signingEnabled = false;
     signingSentToFc = false;
     signingStore.delete('encryptedKey');
@@ -9192,6 +9465,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       return entry;
     });
     safeSend(mainWindow, IPC_CHANNELS.PARAM_BULK_LOAD, bulkPayload);
+    connectionState.paramsReal = true;
     sendLog(mainWindow, 'info', `Loaded ${bulkPayload.length} parameters from ArduDeck OS cache`);
     return true;
   }
@@ -9334,6 +9608,12 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
     try {
       if (focus.isPrimaryVehicle && await requestParamsFromOsCache()) return { success: true };
+      if (focus.isPrimaryVehicle && vehicleStillUnknown()) await identifyVehicle();
+      if (focus.isPrimaryVehicle && connectionState.paramsUnsupported) {
+        // iNav: no parameters to fetch and no FTP to wait for
+        safeSend(mainWindow, IPC_CHANNELS.PARAM_ERROR, t('main:ipc.inavNoParams'));
+        return { success: true };
+      }
 
       // Only attempt FTP on MAVLink v2 connections (FTP requires v2).
       // Skip it on PX4 outright: @PARAM/param.pck is an ArduPilot virtual
@@ -9347,6 +9627,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
           sendLog(mainWindow, 'info', 'Requesting parameters via MAVLink FTP (fast path)...');
           const ftpSuccess = await requestParamsViaFtp(focus);
           if (ftpSuccess) {
+            if (focus.isPrimaryVehicle) connectionState.paramsReal = true;
             return { success: true };
           }
           sendLog(mainWindow, 'info', 'FTP not available, falling back to traditional parameter download...');
@@ -9974,6 +10255,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!focus) {
       return false;
     }
+    if (inavDropsCommand(mainWindow, currentTransport!, focus.sysid)) return false;
 
     if (!focus.isPrimaryVehicle && focus.vehicle) {
       // Its fleet link redials the vehicle by itself; the primary reconnect logic stays out of it.
@@ -10039,6 +10321,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       sendLog(mainWindow, 'warn', `${arm ? 'ARM' : 'DISARM'} ignored: no active flight target`);
       return false;
     }
+    if (inavDropsCommand(mainWindow, target.transport, target.sysid)) return false;
 
     try {
       // When arming without a transmitter, ArduPilot needs RC input.
@@ -10155,6 +10438,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!target) {
       return false;
     }
+    if (inavDropsCommand(mainWindow, target.transport, target.sysid)) return false;
 
     try {
       const armedBit = isVehicleArmed(target.transport, target.sysid) ? 128 : 0;
@@ -10228,6 +10512,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!target) {
       return false;
     }
+    if (inavDropsCommand(mainWindow, target.transport, target.sysid)) return false;
     try {
       const payload = serializeCommandInt({
         targetSystem: target.sysid,
@@ -10266,6 +10551,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!target) {
       return false;
     }
+    if (inavDropsCommand(mainWindow, target.transport, target.sysid)) return false;
 
     const pitch = typeof pitchDeg === 'number' ? pitchDeg : 15;
 
@@ -10466,6 +10752,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.MAVLINK_CHANGE_SPEED, async (_, speedMs: number, speedType: number): Promise<boolean> => {
     const target = activeFlightTarget();
     if (!target) return false;
+    if (inavDropsCommand(mainWindow, target.transport, target.sysid)) return false;
 
     try {
       // COMMAND_INT, like the neighbouring guided commands: ArduPilot's
@@ -10506,6 +10793,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.MAVLINK_CHANGE_ALTITUDE, async (_, altitudeM: number): Promise<boolean> => {
     const target = activeFlightTarget();
     if (!target || !Number.isFinite(altitudeM)) return false;
+    if (inavDropsCommand(mainWindow, target.transport, target.sysid)) return false;
 
     try {
       const payload = serializeCommandInt({
@@ -10583,6 +10871,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       sendLog(mainWindow, 'warn', 'USER_COMMAND skipped: no active vehicle');
       return false;
     }
+    if (inavDropsCommand(mainWindow, target.transport, target.sysid)) return false;
     if (cmdId < 31010 || cmdId > 31014) {
       sendLog(mainWindow, 'error', `USER_COMMAND rejected: cmdId ${cmdId} outside USER_1..5 range`);
       return false;
@@ -11508,7 +11797,15 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       }
       // Without the real RCMAP a stick value could land on the throttle channel, so refuse.
       // SITL runs on the default layout and is exempt.
-      const map = knownStickMapFor(focus.sysid) ?? (ardupilotSitlProcess.isRunning ? DEFAULT_STICK_MAP : null);
+      if (isPrimaryVehicleFocused() && vehicleStillUnknown()) {
+        return { success: false, error: t('main:ipc.stickWaitVehicle') };
+      }
+      let map = knownStickMapFor(focus.sysid) ?? (ardupilotSitlProcess.isRunning ? DEFAULT_STICK_MAP : null);
+      if (isInavFocus()) {
+        const gate = inavSticks!.gate(request);
+        if (!gate.ok) return { success: false, error: inavGateError(gate.reason) };
+        map = gate.map;
+      }
       if (!map) {
         return { success: false, error: t('main:ipc.rcMapUnknown') };
       }
@@ -11535,6 +11832,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!isMavlinkFocus(focus)) {
       return { success: false, error: 'RC override requires MAVLink connection' };
     }
+    // iNav ignores release values but counts the frame as live input, which holds back its failsafe
+    if ((connectionState.paramsUnsupported || vehicleStillUnknown()) && isPrimaryVehicleFocused()) return { success: true };
     try {
       const payload = serializeRcChannelsOverride({
         targetSystem: focus.sysid,
@@ -11550,6 +11849,25 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
   };
 
+  inavSticks = new InavStickOrder({
+    link: () => currentTransport,
+    readback: () => rcInputBySysid.get(connectionState.systemId ?? 1) ?? null,
+    armed: () => lastReportedArmed,
+    send: async (channels) => {
+      const focus = focusedVehicle();
+      if (!focus) return;
+      const payload = serializeRcChannelsOverride({ targetSystem: focus.sysid, targetComponent: 1, ...overrideFields(channels) });
+      await sendToFocusedVehicle(focus, RC_CHANNELS_OVERRIDE_ID, payload, RC_CHANNELS_OVERRIDE_CRC_EXTRA);
+    },
+    notify: (event) => safeSend(mainWindow, IPC_CHANNELS.INAV_STICK_EVENT, event),
+  });
+  const isInavFocus = (): boolean => connectionState.paramsUnsupported === true && isPrimaryVehicleFocused();
+  const inavGateError = (reason: 'order' | 'throttle'): string =>
+    reason === 'order' ? t('main:ipc.inavStickOrderNeeded') : t('main:ipc.inavThrottleHigh');
+
+  ipcMain.handle(IPC_CHANNELS.INAV_STICK_CHECK, async (_, map: StickChannelMap) =>
+    isInavFocus() ? inavSticks!.check(map) : { ok: false, reason: 'silent' });
+
   // Stalled joystick frames must not leave the vehicle holding stale sticks.
   let joystickWatchdog: NodeJS.Timeout | null = null;
   // Fixed-rate resend from main, so the link rate does not follow a busy renderer.
@@ -11563,6 +11881,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   };
   const disarmJoystickWatchdog = (): void => {
     stopJoystickResend();
+    inavSticks?.setStreaming(false);
     if (joystickWatchdog) {
       clearTimeout(joystickWatchdog);
       joystickWatchdog = null;
@@ -11573,6 +11892,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     joystickWatchdog = setTimeout(() => {
       joystickWatchdog = null;
       stopJoystickResend();
+      inavSticks?.setStreaming(false);
       sendLog(mainWindow, 'warn', 'Joystick override frames stalled - releasing RC override');
       void sendOverrideReleaseFrame();
     }, 700);
@@ -11597,6 +11917,24 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
         if (v === undefined || v === IGNORE) return IGNORE;
         return Math.max(800, Math.min(2200, Math.round(v)));
       };
+      if (isPrimaryVehicleFocused() && vehicleStillUnknown()) {
+        return { success: false, error: t('main:ipc.stickWaitVehicle') };
+      }
+      let order = [0, 1, 2, 3];
+      const inav = isInavFocus();
+      if (inav) {
+        // The renderer packs AETR; move each stick to the channel this board reads it from
+        const gate = inavSticks!.gate({ roll: ch(0), pitch: ch(1), throttle: ch(2), yaw: ch(3) });
+        if (!gate.ok) return { success: false, error: inavGateError(gate.reason) };
+        const { roll, pitch, throttle, yaw } = gate.map;
+        const from = [roll, pitch, throttle, yaw];
+        order = [0, 1, 2, 3].map((out) => from.indexOf(out + 1));
+      }
+      channels = channels.map((v, i) => (i < 4 ? channels[order[i]!]! : v));
+      if (inav) {
+        inavSticks!.setStreaming(true);
+        channels = inavSticks!.withHeld(Array.from({ length: 18 }, (_, i) => channels[i] ?? IGNORE));
+      }
       const payload = serializeRcChannelsOverride({
         targetSystem: focus.sysid,
         targetComponent: 1,
@@ -12560,6 +12898,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!target) {
       return { success: false, error: t('main:ipc.vehicleNotReachable') };
     }
+    if (inavDropsCommand(mainWindow, target.transport, target.sysid)) return { success: false, error: t('main:ipc.inavNoCommand') };
 
     try {
       // v1 wire order: target_system(1), target_component(1), seq(2)
@@ -12735,6 +13074,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
     try {
       sendLog(mainWindow, 'info', `Requesting fence items from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      const unusable = await auxListError(AUX.fence.type);
+      if (unusable) return { success: false, error: unusable };
       await startAuxDownload(mainWindow, 'fence');
       return { success: true };
     } catch (error) {
@@ -12755,6 +13096,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
     try {
       sendLog(mainWindow, 'info', `Uploading ${items.length} fence items (MAVLink v${detectedMavlinkVersion})...`);
+      const unusable = await auxListError(AUX.fence.type);
+      if (unusable) return { success: false, error: unusable };
       await startAuxUpload(mainWindow, 'fence', items);
       return { success: true };
     } catch (error) {
@@ -12772,6 +13115,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
     try {
       sendLog(mainWindow, 'info', `Clearing fence items from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      const unusable = await auxListError(AUX.fence.type);
+      if (unusable) return { success: false, error: unusable };
       await startClear(mainWindow, AUX.fence.type);
       return { success: true };
     } catch (error) {
@@ -12851,6 +13196,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
     try {
       sendLog(mainWindow, 'info', `Requesting rally items from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      const unusable = await auxListError(AUX.rally.type);
+      if (unusable) return { success: false, error: unusable };
       await startAuxDownload(mainWindow, 'rally');
       return { success: true };
     } catch (error) {
@@ -12871,6 +13218,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
     try {
       sendLog(mainWindow, 'info', `Uploading ${items.length} rally items (MAVLink v${detectedMavlinkVersion})...`);
+      const unusable = await auxListError(AUX.rally.type);
+      if (unusable) return { success: false, error: unusable };
       await startAuxUpload(mainWindow, 'rally', items);
       return { success: true };
     } catch (error) {
@@ -12888,6 +13237,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
     try {
       sendLog(mainWindow, 'info', `Clearing rally items from flight controller (MAVLink v${detectedMavlinkVersion})...`);
+      const unusable = await auxListError(AUX.rally.type);
+      if (unusable) return { success: false, error: unusable };
       await startClear(mainWindow, AUX.rally.type);
       return { success: true };
     } catch (error) {
@@ -13359,18 +13710,17 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     _,
     volumePath: string,
     packageId: string,
+    dropSettings?: boolean,
   ): Promise<{ success: boolean; error?: string }> => {
+    if (!(await probeEdgeTxVolume(volumePath))) return { success: false, error: t('main:ipc.notEdgetxCard') };
     try {
-      await removeEdgeTxPackage(volumePath, packageId);
+      await removeEdgeTxPackage(volumePath, packageId, {
+        dropSettings: dropSettings === true,
+        onProgress: (p) => safeSend(mainWindow, IPC_CHANNELS.EDGETX_PROGRESS, { packageId, ...p }),
+      });
       if (packageId === 'ardudeck-hud') {
         // take the telemetry screens back out of the models we wrote them to
         await removeTelemetryScreen(volumePath, ARDUDECK_BW_SCRIPT);
-        // hud.cfg is generated after install, so it is not in the package
-        // manifest; clean it (and the now-empty dir) explicitly.
-        const { rm, rmdir } = await import('node:fs/promises');
-        await rm(join(volumePath, 'WIDGETS', 'ardudeck', 'hud.cfg'), { force: true });
-        await rm(join(volumePath, 'WIDGETS', 'ardudeck', 'maps'), { recursive: true, force: true });
-        try { await rmdir(join(volumePath, 'WIDGETS', 'ardudeck')); } catch { /* not empty; leave it */ }
       }
       sendLog(mainWindow, 'info', `EdgeTX package ${packageId} removed`);
       return { success: true };
@@ -13408,8 +13758,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     firmwarePath: string,
     board: DetectedBoard,
     options?: FlashOptions
-  ): Promise<{ success: boolean; result?: FlashResult; error?: string }> => {
+  ): Promise<{ success: boolean; result?: FlashResult; error?: string }> => trackFlash(async () => {
     try {
+      await stopMotorTest(1500);
       sendLog(mainWindow, 'info', `Flashing firmware to ${board.name}...`);
       sendLog(mainWindow, 'info', `Flasher type: ${board.flasher}, path: ${firmwarePath}`);
       sendLog(mainWindow, 'info', `Board: ${JSON.stringify({ name: board.name, boardId: board.boardId, port: board.port, detectionMethod: board.detectionMethod })}`);
@@ -13487,7 +13838,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       safeSend(mainWindow, IPC_CHANNELS.FIRMWARE_ERROR, message);
       return { success: false, error: message };
     }
-  });
+  }));
 
   // Abort flash operation
   ipcMain.handle(IPC_CHANNELS.FIRMWARE_ABORT, async (): Promise<{ success: boolean }> => {
@@ -14145,11 +14496,12 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     return true;
   });
 
-  ipcMain.handle(IPC_CHANNELS.ESP32_DETECT, async (_event, port: string) => {
-    const { hasUsbFeed } = await import('./instrument-display/display-link.js');
-    if (hasUsbFeed(port)) return null;
+  ipcMain.handle(IPC_CHANNELS.ESP32_DETECT, async (_event, port: string, pauseFeed?: boolean) => {
+    const { hasUsbFeed, isUsbFeedPaused, withFeedPaused } = await import('./instrument-display/display-link.js');
     const { detectEsp32Chip } = await import('./firmware/esp32-flasher.js');
-    return detectEsp32Chip(port);
+    if (isUsbFeedPaused(port) || (!pauseFeed && hasUsbFeed(port))) return null;
+    // Also without a feed: one that starts while esptool is loading would take the port from it.
+    return (await withFeedPaused(port, () => detectEsp32Chip(port))).result;
   });
 
   ipcMain.handle(IPC_CHANNELS.ESP32_FLASH, async (
@@ -14160,85 +14512,116 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     const { withFeedPaused } = await import('./instrument-display/display-link.js');
     const abort = new AbortController();
     firmwareAbortController = abort;
-    return (await withFeedPaused(options.port, () => flashEsp32(options, mainWindow, abort))).result;
+    return trackFlash(async () => (await withFeedPaused(options.port, () => flashEsp32(options, mainWindow, abort))).result);
   });
 
   ipcMain.handle(IPC_CHANNELS.ESP32_FLASH_TEMPLATE, async (
     _event,
-    options: { templateId: string; port: string; detectedChip?: string; eraseAll?: boolean },
+    options: { templateId: string; port: string; detectedChip?: string; eraseAll?: boolean; saveDisplay?: boolean },
   ) => {
     const { flashTemplate } = await import('./firmware/esp32-flasher.js');
-    const { withFeedPaused } = await import('./instrument-display/display-link.js');
+    const { setUsbFeed, withFeedPaused } = await import('./instrument-display/display-link.js');
     const abort = new AbortController();
     firmwareAbortController = abort;
-    return (await withFeedPaused(options.port, () => flashTemplate(options, mainWindow, abort))).result;
+    return trackFlash(async () => {
+      const { result } = await withFeedPaused(options.port, async () => {
+        const flashed = await flashTemplate(options, mainWindow, abort);
+        // The board no longer is an instrument display, so it gets no telemetry on USB.
+        if (flashed.success) await setUsbFeed(options.port, false);
+        return flashed;
+      });
+      return result;
+    });
   });
 
-  if (displaysEnabled()) {
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_FIRMWARE, async (_event, firmware?: string) => {
-      const { displayFirmwarePath } = await import('./instrument-display/display-link.js');
-      return displayFirmwarePath(firmware);
-    });
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING, async (_event, board: string) => {
-      const { readHousing } = await import('./instrument-display/housings.js');
-      return readHousing(board);
-    });
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING_SAVE, async (event, board: string) => {
-      const { saveHousingStls } = await import('./instrument-display/housings.js');
-      return saveHousingStls(BrowserWindow.fromWebContents(event.sender), board);
-    });
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HELLO, async (_event, target: DisplayTarget) => {
-      const { displayHello } = await import('./instrument-display/display-link.js');
-      return displayHello(target);
-    });
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_SET, async (_event, target: DisplayTarget, config: DisplayConfig) => {
-      const { displaySet } = await import('./instrument-display/display-link.js');
-      return displaySet(target, config);
-    });
-    ipcMain.handle(IPC_CHANNELS.USB_WATCH_START, async () => {
-      const { onUsbDevicesChanged, usbEventsAvailable } = await import('./usb-events.js');
-      if (!usbEventsAvailable()) return false;
-      if (!usbForwarding) {
-        usbForwarding = true;
-        onUsbDevicesChanged(() => safeSend(mainWindow, IPC_CHANNELS.USB_DEVICE_CHANGED, 'changed'));
-      }
-      return true;
-    });
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_SCAN_WIFI, async (_event, target: DisplayTarget) =>
-      (await import('./instrument-display/display-link.js')).displayScanWifi(target));
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_WIFI_TEST, async (_event, target: DisplayTarget, ssid: string, pass: string) =>
-      (await import('./instrument-display/display-link.js')).displayWifiTest(target, ssid, pass));
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_SHOW, async (_event, target: DisplayTarget, page: string) =>
-      (await import('./instrument-display/display-link.js')).displayShow(target, page));
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_TEST, async (_event, target: DisplayTarget) =>
-      (await import('./instrument-display/display-link.js')).displayColourTest(target));
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_IDENTIFY, async (_event, target: DisplayTarget) => {
-      const { displayIdentify } = await import('./instrument-display/display-link.js');
-      return displayIdentify(target);
-    });
-    ipcMain.handle(IPC_CHANNELS.DOOM_FIRMWARE, async () => (await import('./doom/doom.js')).doomFirmwarePath() !== null);
-    ipcMain.handle(IPC_CHANNELS.DOOM_GAME_DATA, async () => (await import('./doom/doom.js')).doomGameData());
-    ipcMain.handle(IPC_CHANNELS.DOOM_PREPARE, async (event, source: 'file' | 'shareware') =>
-      (await import('./doom/doom.js')).doomPrepare(BrowserWindow.fromWebContents(event.sender), source));
-    ipcMain.handle(IPC_CHANNELS.DOOM_FLASH, async (event, port: string, part: 'firmware' | 'data') => {
-      const { doomFlash } = await import('./doom/doom.js');
-      firmwareAbortController = new AbortController();
-      return doomFlash(BrowserWindow.fromWebContents(event.sender), port, part, firmwareAbortController);
-    });
-    ipcMain.handle(IPC_CHANNELS.DOOM_WAD, async () => (await import('./doom/doom.js')).doomWadBytes());
-    ipcMain.handle(IPC_CHANNELS.DOOM_OPEN, async (event, port: string) =>
-      (await import('./doom/doom.js')).doomOpen(BrowserWindow.fromWebContents(event.sender), port));
-    ipcMain.handle(IPC_CHANNELS.DOOM_SEND, async (_event, body: string) => (await import('./doom/doom.js')).doomSend(body));
-    ipcMain.handle(IPC_CHANNELS.DOOM_CLOSE, async () => { await (await import('./doom/doom.js')).doomClose(); });
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_USB_FEED, async (_event, port: string, on: boolean) => {
-      const { setUsbFeed } = await import('./instrument-display/display-link.js');
-      return setUsbFeed(port, on);
-    });
-    ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_ALERT, async (_event, target: DisplayTarget, word: string, detail: string) => {
-      const { displayAlert } = await import('./instrument-display/display-link.js');
-      return displayAlert(target, word, detail);
-    });
-  }
+  ipcMain.handle(IPC_CHANNELS.FLASH_QUIT_ANYWAY, () => {
+    allowQuitDuringFlash();
+    app.quit();
+  });
+
+  void import('./instrument-display/display-link.js').then(({ setPageListener }) =>
+    setPageListener((port, page) => safeSend(mainWindow, IPC_CHANNELS.INSTRUMENT_DISPLAY_PAGE, { port, page })));
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_FIRMWARE, async (_event, firmware?: string) => {
+    const { displayFirmwarePath } = await import('./instrument-display/display-link.js');
+    return displayFirmwarePath(firmware);
+  });
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSINGS, async () => {
+    const { readHousingCatalog } = await import('./instrument-display/housings.js');
+    return readHousingCatalog();
+  });
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING_FILE, async (_event, rel: string) => {
+    const { readHousingFile } = await import('./instrument-display/housings.js');
+    return readHousingFile(rel);
+  });
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HOUSING_SAVE, async (event, id: string, what: 'stl' | 'cutout') => {
+    const { saveHousingFiles } = await import('./instrument-display/housings.js');
+    return saveHousingFiles(BrowserWindow.fromWebContents(event.sender), id, what);
+  });
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_HELLO, async (_event, target: DisplayTarget) => {
+    const { displayHello, NO_OPEN_FEED } = await import('./instrument-display/display-link.js');
+    // Not a fault: the caller only wanted an answer over a port that is open already.
+    return displayHello(target).catch((e: unknown) => { if (e instanceof Error && e.message === NO_OPEN_FEED) return undefined; throw e; });
+  });
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_SET, async (_event, target: DisplayTarget, config: DisplayConfig) => {
+    const { displaySet } = await import('./instrument-display/display-link.js');
+    return displaySet(target, config);
+  });
+  ipcMain.handle(IPC_CHANNELS.USB_WATCH_START, async () => {
+    const { onUsbDevicesChanged, usbEventsAvailable } = await import('./usb-events.js');
+    if (!usbEventsAvailable()) return false;
+    if (!usbForwarding) {
+      usbForwarding = true;
+      onUsbDevicesChanged(() => safeSend(mainWindow, IPC_CHANNELS.USB_DEVICE_CHANGED, 'changed'));
+    }
+    return true;
+  });
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_SCAN_WIFI, async (_event, target: DisplayTarget) =>
+    (await import('./instrument-display/display-link.js')).displayScanWifi(target));
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_WIFI_TEST, async (_event, target: DisplayTarget, ssid: string, pass: string) =>
+    (await import('./instrument-display/display-link.js')).displayWifiTest(target, ssid, pass));
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_SHOW, async (_event, target: DisplayTarget, page: string) =>
+    (await import('./instrument-display/display-link.js')).displayShow(target, page));
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_TEST, async (_event, target: DisplayTarget) =>
+    (await import('./instrument-display/display-link.js')).displayColourTest(target));
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_IDENTIFY, async (_event, target: DisplayTarget) => {
+    const { displayIdentify } = await import('./instrument-display/display-link.js');
+    return displayIdentify(target);
+  });
+  ipcMain.handle(IPC_CHANNELS.COCKPIT_HELLO, async (_event, port: string, how?: CockpitAsk) =>
+    (await import('./instrument-display/cockpit-link.js')).cockpitHello(port, how));
+  ipcMain.handle(IPC_CHANNELS.COCKPIT_SET, async (_event, port: string, config: Partial<CockpitConfig>) =>
+    (await import('./instrument-display/cockpit-link.js')).cockpitSet(port, config));
+  ipcMain.handle(IPC_CHANNELS.BOARD_FIRMWARE, async (_event, port: string) =>
+    (await import('./instrument-display/display-link.js')).otherAnswers.get(port) ?? null);
+  ipcMain.handle(IPC_CHANNELS.COCKPIT_PAIR, async (_event, port: string) =>
+    (await import('./instrument-display/cockpit-link.js')).cockpitPair(port));
+  ipcMain.handle(IPC_CHANNELS.COCKPIT_IDENTIFY, async (_event, port: string) =>
+    (await import('./instrument-display/cockpit-link.js')).cockpitIdentify(port));
+  ipcMain.handle(IPC_CHANNELS.DOOM_FIRMWARE, async () => (await import('./doom/doom.js')).doomFirmwarePath() !== null);
+  ipcMain.handle(IPC_CHANNELS.DOOM_GAME_DATA, async () => (await import('./doom/doom.js')).doomGameData());
+  ipcMain.handle(IPC_CHANNELS.DOOM_PREPARE, async (event, source: 'file' | 'shareware') =>
+    (await import('./doom/doom.js')).doomPrepare(BrowserWindow.fromWebContents(event.sender), source));
+  ipcMain.handle(IPC_CHANNELS.DOOM_FLASH, async (event, port: string, part: 'firmware' | 'data', chip?: string) => {
+    const { doomFlash } = await import('./doom/doom.js');
+    firmwareAbortController = new AbortController();
+    const abort = firmwareAbortController;
+    return trackFlash(() => doomFlash(BrowserWindow.fromWebContents(event.sender), port, part, abort, chip));
+  });
+  ipcMain.handle(IPC_CHANNELS.DOOM_WAD, async () => (await import('./doom/doom.js')).doomWadBytes());
+  ipcMain.handle(IPC_CHANNELS.DOOM_OPEN, async (event, port: string) =>
+    (await import('./doom/doom.js')).doomOpen(BrowserWindow.fromWebContents(event.sender), port));
+  ipcMain.handle(IPC_CHANNELS.DOOM_SEND, async (_event, body: string) => (await import('./doom/doom.js')).doomSend(body));
+  ipcMain.handle(IPC_CHANNELS.DOOM_CLOSE, async () => { await (await import('./doom/doom.js')).doomClose(); });
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_USB_FEED, async (_event, port: string, on: boolean) => {
+    const { setUsbFeed } = await import('./instrument-display/display-link.js');
+    return setUsbFeed(port, on);
+  });
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_ROI, (_event, target: { lat: number; lon: number } | null) => setFeedRoi(target));
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_MISSION, (_event, points: CockpitWaypoint[]) => setFeedMission(points));
+  ipcMain.handle(IPC_CHANNELS.INSTRUMENT_DISPLAY_ALERT, async (_event, target: DisplayTarget, word: string, detail: string) => {
+    const { displayAlert } = await import('./instrument-display/display-link.js');
+    return displayAlert(target, word, detail);
+  });
 
   // Register MSP handlers for Betaflight/iNav/Cleanflight support
   registerMspHandlers(mainWindow);
@@ -15013,6 +15396,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
   // DroneBridge ESP32 (REST API)
   registerDroneBridgeIpcHandlers(mainWindow);
+  registerElrsIpcHandlers(mainWindow);
 
   // Camera settings over SSH (RunCam WiFiLink)
   registerCameraSettingsIpcHandlers();
@@ -15204,6 +15588,34 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     },
     log: (level, message) => sendLog(mainWindow, level, message),
   });
+
+  // ArduPilot SITL flown in the browser Trainer.
+  trainerLink.setup({
+    physicsPort: EXTERNAL_PHYSICS_PORT,
+    blocked: () => {
+      if (isTrainerSessionActive()) return t('trainer:link.otherTrainer');
+      const real = connectionState.isConnected && !ardupilotSitlProcess.isRunning;
+      if (real) return t('trainer:link.vehicleConnected');
+      return lastReportedArmed === true ? t('trainer:link.armed') : null;
+    },
+    handOver: (toTrainer) => {
+      setTrainerSession(toTrainer);
+      ardupilotRcSender.setExternalOwner(toTrainer);
+      if (toTrainer) simEngineProcess.stop();
+    },
+    sitlRunning: () => ardupilotSitlProcess.isRunning,
+    restartSitl: async () => {
+      const home = ardupilotSitlProcess.currentConfig?.homeLocation;
+      if (!home) return { ok: false, error: t('trainer:link.sitlStopped') };
+      const res = await ardupilotSitlProcess.relaunchWithHome(home);
+      if (res.success) scheduleReconnect({ reason: 'trainer restart', delayMs: 1500, timeoutMs: 45_000, maxAttempts: 25 });
+      return { ok: res.success, error: res.error };
+    },
+  });
+  ipcMain.handle(IPC_CHANNELS.TRAINER_LINK_OPEN, () => trainerLink.open());
+  ipcMain.handle(IPC_CHANNELS.TRAINER_LINK_CLOSE, () => trainerLink.close());
+  ipcMain.handle(IPC_CHANNELS.TRAINER_LINK_GET, () => trainerLink.current());
+  ipcMain.handle(IPC_CHANNELS.TRAINER_LINK_SITL_STARTED, (_e, result: { success: boolean; error?: string }) => trainerLink.sitlStarted(result));
 
   // NTRIP client for RTK corrections (issue #60)
   setupNtripHandlers(mainWindow, {
@@ -15977,7 +16389,13 @@ function parseParameterXml(xml: string): ParameterMetadataStore {
   return metadata;
 }
 
+/** Serial never states a protocol when connecting, so a re-dial uses the one the link turned out to speak. */
+let lastLinkProtocol: 'msp' | 'mavlink' | undefined;
+
 function sendConnectionState(mainWindow: BrowserWindow): void {
+  if (connectionState.isConnected && (connectionState.protocol === 'msp' || connectionState.protocol === 'mavlink')) {
+    lastLinkProtocol = connectionState.protocol;
+  }
   safeSend(mainWindow, IPC_CHANNELS.CONNECTION_STATE, connectionStateForRenderer());
 }
 
@@ -16292,6 +16710,8 @@ async function withDeadline(label: string, ms: number, work: Promise<unknown>): 
  * causing issues on next connection or potential BSOD.
  */
 export async function cleanupOnShutdown(): Promise<void> {
+  await stopMotorTest(1500);
+
   try {
     await withDeadline('closing telemetry log', 1500, tlogRecorder.end());
   } catch (err) {
@@ -16323,6 +16743,7 @@ export async function cleanupOnShutdown(): Promise<void> {
     // Close the sim handover endpoint and remove its discovery file, so the
     // Trainer game never dials a port that died with this app.
     console.log('[Shutdown] stopping sim handover endpoint');
+    trainerLink.close();
     await withDeadline('stopping sim handover endpoint', 1500, stopSimHandoverServer());
   } catch (err) {
     console.warn('[Shutdown] Error stopping sim handover endpoint:', err);

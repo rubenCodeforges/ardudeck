@@ -60,12 +60,12 @@ export function ArmDisarmButton() {
     }
   }, [isConnected, protocol, modeMappingsLoaded, loadModeRanges]);
 
-  // Auto-start RC override for MSP when connected
+  // A steady RC stream only for the simulator: on a real board it starts when the pilot arms or moves a control
   useEffect(() => {
-    if (isConnected && protocol === 'msp' && connectionState.fcVariant && !isOverrideActive) {
+    if (isConnected && protocol === 'msp' && connectionState.isSitl && !isOverrideActive) {
       startOverride();
     }
-  }, [isConnected, protocol, connectionState.fcVariant, isOverrideActive, startOverride]);
+  }, [isConnected, protocol, connectionState.isSitl, isOverrideActive, startOverride]);
 
   const isArmed = flight.armed;
   const isMavlink = protocol === 'mavlink';

@@ -1,12 +1,9 @@
-// Printable housings per display board, from hardware/esp32-display/housings/<board>/.
+// Printable housings and FPV cockpits, from hardware/esp32-display/housings (see tools/import_housings.py).
 
 import * as fs from 'fs';
 import * as path from 'path';
 import { app, dialog, type BrowserWindow } from 'electron';
-import type { DisplayHousing } from '../../shared/instrument-display-types.js';
-
-const RENDER_TYPES: Record<string, string> = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
-const BOARD_ID = /^[a-z0-9-]+$/;
+import type { HousingCatalog } from '../../shared/instrument-display-types.js';
 
 /** The esp32-display folder shipped with the app, or the repo copy in development. */
 export function displayAssetRoots(): string[] {
@@ -20,47 +17,58 @@ export function displayAssetRoots(): string[] {
   ];
 }
 
-function housingDir(board: string): string | null {
-  if (!BOARD_ID.test(board)) return null;
+function housingRoot(): string | null {
   for (const root of displayAssetRoots()) {
-    const dir = path.join(root, 'housings', board);
-    if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) return dir;
+    const dir = path.join(root, 'housings');
+    if (fs.existsSync(path.join(dir, 'catalog.json'))) return dir;
   }
   return null;
 }
 
-function stlFiles(dir: string): string[] {
-  return fs.readdirSync(dir).filter((f) => f.toLowerCase().endsWith('.stl')).sort();
+/** A file inside the housings folder; nothing outside it. */
+function inside(rel: string): string | null {
+  const root = housingRoot();
+  if (!root) return null;
+  const file = path.resolve(root, rel);
+  return file.startsWith(root + path.sep) && fs.existsSync(file) ? file : null;
 }
 
-export function readHousing(board: string): DisplayHousing | null {
-  const dir = housingDir(board);
-  if (!dir) return null;
-  const files = fs.readdirSync(dir);
-  const readmeName = files.find((f) => f.toLowerCase() === 'readme.md');
-  const renderName = files.filter((f) => RENDER_TYPES[path.extname(f).toLowerCase()]).sort((a, b) => Number(!/render/i.test(a)) - Number(!/render/i.test(b)))[0];
-  const render = renderName
-    ? `data:${RENDER_TYPES[path.extname(renderName).toLowerCase()]};base64,${fs.readFileSync(path.join(dir, renderName)).toString('base64')}`
-    : undefined;
-  return {
-    board,
-    readme: readmeName ? fs.readFileSync(path.join(dir, readmeName), 'utf8') : '',
-    render,
-    stls: stlFiles(dir).map((f) => ({ name: f, bytes: fs.statSync(path.join(dir, f)).size })),
-  };
+/** Kept until catalog.json changes, so a fresh import shows on the next reload. */
+let cached: { at: number; catalog: HousingCatalog } | null = null;
+export function readHousingCatalog(): HousingCatalog | null {
+  const root = housingRoot();
+  if (!root) return null;
+  const file = path.join(root, 'catalog.json');
+  const at = fs.statSync(file).mtimeMs;
+  if (cached?.at === at) return cached.catalog;
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8')) as HousingCatalog;
+  for (const item of raw.items) {
+    const thumb = item.thumb ? inside(path.join(item.dir, item.thumb)) : null;
+    item.thumb = thumb ? `data:image/jpeg;base64,${fs.readFileSync(thumb).toString('base64')}` : null;
+  }
+  cached = { at, catalog: raw };
+  return raw;
 }
 
-/** Save dialog for a folder name; the STLs are copied into it. */
-export async function saveHousingStls(win: BrowserWindow | null, board: string): Promise<{ success: boolean; folder?: string; count?: number; error?: string }> {
-  const dir = housingDir(board);
-  if (!dir) return { success: false, error: 'no housing' };
-  const stls = stlFiles(dir);
-  if (stls.length === 0) return { success: false, error: 'no STL files' };
-  const options = { defaultPath: path.join(app.getPath('downloads'), `${board}-housing`), properties: ['createDirectory' as const] };
+/** Bytes of one model for the 3D view: the light .glb preview, or the STL where there is none. */
+export function readHousingFile(rel: string): Uint8Array | null {
+  if (!/\.(glb|stl)$/i.test(rel)) return null;
+  const file = inside(rel);
+  return file ? new Uint8Array(fs.readFileSync(file)) : null;
+}
+
+/** Save dialog for a folder name; the item's printed STLs, or its cutout templates, are copied into it. */
+export async function saveHousingFiles(win: BrowserWindow | null, id: string, what: 'stl' | 'cutout'): Promise<{ success: boolean; folder?: string; count?: number; error?: string }> {
+  const item = readHousingCatalog()?.items.find((i) => i.id === id);
+  if (!item) return { success: false, error: 'unknown item' };
+  const files = (what === 'stl' ? item.parts.map((p) => path.join(item.dir, p.file)) : item.cutout?.files ?? []).map((rel) => inside(rel)).filter((f): f is string => !!f);
+  if (files.length === 0) return { success: false, error: 'no files' };
+  const name = `${item.id.replace(/[/\\]/g, '-')}-${what === 'stl' ? 'stl' : 'cutout'}`;
+  const options = { defaultPath: path.join(app.getPath('downloads'), name), properties: ['createDirectory' as const] };
   const picked = win ? await dialog.showSaveDialog(win, options) : await dialog.showSaveDialog(options);
   if (picked.canceled || !picked.filePath) return { success: false };
   const target = picked.filePath.replace(/\.[^/\\]+$/, '');
   fs.mkdirSync(target, { recursive: true });
-  for (const f of stls) fs.copyFileSync(path.join(dir, f), path.join(target, f));
-  return { success: true, folder: target, count: stls.length };
+  for (const f of files) fs.copyFileSync(f, path.join(target, path.basename(f)));
+  return { success: true, folder: target, count: files.length };
 }

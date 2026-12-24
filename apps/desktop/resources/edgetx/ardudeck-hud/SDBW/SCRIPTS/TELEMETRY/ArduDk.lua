@@ -70,14 +70,13 @@ local V = {
   rollDeg = 0, pitchDeg = 0, rangeM = 0,
   lat = nil, lon = nil,
   windDirDeg = 0, windMs = 0,
-  autoCapacity = 0, maxVolt = 0,
+  autoCapacity = 0, maxVolt = 0, odoM = 0,
   wpNum = 0, wpDistM = 0, wpBearingDeg = 0, tWp = 0,
   sensorPct = nil, tSensorPct = 0,
   armedAtT = nil, armedAccum = 0,
   msgs = {}, msgHead = 0, msgBuf = '', lastToneT = 0,
-  -- EdgeTX sensor source (ELRS MAVLink2 links have no passthrough frames)
-  src = 'pass', lastSensorT = 0, modeText = nil, armedKnown = false,
-  homeLat = nil, homeLon = nil,
+  -- 'pass' = ArduPilot passthrough, 'snsr' = EdgeTX's own sensors; has = what the sensors have delivered
+  src = 'pass', tPass = nil, has = {}, modeText = nil, armKnown = false,
 }
 
 local function now() return getTime() end
@@ -194,9 +193,12 @@ decoders[0x5003] = function (d)
 end
 
 decoders[0x5004] = function (d)
-  V.homeDistM = dec_3_2(band(d, 0x1FFF))
+  -- ELRS sends 0 m, 0 deg until the flight controller reports a home, which INAV
+  -- never does over MAVLink; pollNative then measures from the arming spot.
+  local dist, brg = dec_3_2(band(d, 0x1FFF)), band(rshift(d, 25), 0x7F) * 3
+  if dist > 0 or brg > 0 then V.homeSent = true end
+  if V.homeSent then V.homeDistM, V.homeBearingDeg = dist, brg end
   V.homeAltM = dec_3_2(band(rshift(d, 12), 0x1FFF)) * 0.1
-  V.homeBearingDeg = band(rshift(d, 25), 0x7F) * 3
 end
 
 decoders[0x5005] = function (d)
@@ -257,9 +259,419 @@ decoders[0x5000] = function (d)
   end
 end
 
+-- ====================== EdgeTX sensor source ===========================
+-- INAV, Betaflight and ArduPilot without passthrough send no ArduPilot
+-- frames: EdgeTX decodes their telemetry into its own sensors, and the HUD
+-- reads those. THIS BLOCK IS IDENTICAL in loadable.lua and ArduDk.lua.
+-- Checked against INAV 8/9 telemetry/crsf.c + smartport.c, Betaflight 4.5
+-- telemetry/crsf.c, ArduPilot 4.6 AP_CRSF_Telem.cpp and EdgeTX 2.11.
+local pollNative, sportLink, noteText
+do
+  -- EdgeTX TelemetryUnit -> SI
+  local SPEED = { [4] = 0.514444, [5] = 1, [6] = 0.3048, [7] = 1 / 3.6, [8] = 0.44704 }
+  local UNIT_FEET, UNIT_PERCENT, UNIT_MAH, UNIT_RAD = 10, 13, 14, 21
+  local HOLD_TICKS = 800 -- slow ELRS ratios leave seconds between two frames of one kind
+  local atan2 = math.atan2 or math.atan
+
+  local info, tInfo, seen, last = {}, -1000, {}, {}
+  local fc, starSeen, armSeen = nil, false, false
+  local fuelMah = nil
+  local homeLat, homeLon, altRef, wasArmed, flown = nil, nil, 0, nil, false
+  local lastPoll = -1000
+
+  -- Both links share one Lua queue but frame it differently, so it has to be
+  -- read with the call that matches this model's RF module.
+  local FRSKY = { [2] = true, [3] = true, [6] = true, [7] = true, [8] = true, [9] = true,
+    [10] = true, [12] = true, [14] = true }
+  local isSport, tModule = false, -1000
+  function sportLink()
+    if now() - tModule > 500 and model and model.getModule then
+      tModule = now()
+      local crsf, frsky = false, false
+      for i = 0, 1 do
+        local ok, m = pcall(model.getModule, i)
+        local kind = ok and type(m) == 'table' and m.Type or 0
+        if kind == 5 then crsf = true elseif FRSKY[kind] then frsky = true end
+      end
+      isSport = frsky and not crsf
+    end
+    return isSport
+  end
+
+  -- Value and unit of a sensor that is still being received, else nil.
+  -- EdgeTX keeps the last value of a silent sensor for 20 s or more.
+  local function read(name)
+    local f = info[name]
+    if f == nil then
+      f = getFieldInfo and getFieldInfo(name) or false
+      info[name] = f
+    end
+    if not f then return nil end
+    local v, current, fresh
+    if getSourceValue then
+      v, current, fresh = getSourceValue(f.id)
+      if v == nil or not current then return nil end
+    else
+      v = getValue(f.id)
+      fresh = v ~= last[name]
+    end
+    if fresh then seen[name] = now() end
+    last[name] = v
+    if not seen[name] or now() - seen[name] > HOLD_TICKS then return nil end
+    return v, f.unit or 0
+  end
+  local function num(name)
+    local v, u = read(name)
+    if type(v) == 'number' then return v, u end
+    return nil
+  end
+  local function speed(name)
+    local v, u = num(name)
+    return v and v * (SPEED[u] or 1)
+  end
+  local function metres(name)
+    local v, u = num(name)
+    return v and (u == UNIT_FEET and v * 0.3048 or v)
+  end
+
+  -- INAV and Betaflight mode codes in words. OK, WAIT and !ERR are INAV's
+  -- "disarmed"; Betaflight (and ArduPilot with RC_OPTIONS bit 12) mark it with *.
+  local WORDS = {
+    OK = 'READY', WAIT = 'WAIT GPS', ['!ERR'] = 'NOT READY', ['!FS!'] = 'FAILSAFE',
+    MANU = 'MANUAL', ANGL = 'ANGLE', HOR = 'HORIZON', ANGH = 'ANGLE HOLD', AIR = 'AIRMODE',
+    AH = 'ALT HOLD', HOLD = 'POS HOLD', LOTR = 'LOITER', CRUZ = 'CRUISE', CRSH = 'COURSE HOLD',
+    WP = 'MISSION', WRTH = 'MISSION RTH', GEO = 'GEOZONE', TURT = 'TURTLE', LNCH = 'LAUNCH',
+  }
+  local IDLE = { OK = true, WAIT = true, ['!ERR'] = true }
+  local CLIPS = { RTH = 6, WRTH = 6, AH = 2, HOLD = 16, LOTR = 5, LAND = 9, ACRO = 1 }
+  -- Codes only one family uses. ACRO, LAND, MANU, HOLD and STAB exist in both.
+  local INAV_ONLY = { OK = true, WAIT = true, ['!ERR'] = true, ['!FS!'] = true, ANGL = true, HOR = true,
+    ANGH = true, AIR = true, RTH = true, WRTH = true, LOTR = true, CRUZ = true, CRSH = true, WP = true,
+    AH = true, GEO = true, TURT = true, HRST = true }
+  local SHARED = { ACRO = true, LAND = true, MANU = true, HOLD = true, STAB = true }
+
+  local function setMode(code, armed)
+    if code == 'HRST' then return end -- a one second notice, not a mode
+    V.modeCode = code
+    V.modeText = fc ~= 'ap' and WORDS[code] or code
+    V.modeClip = fc ~= 'ap' and CLIPS[code] and ('mode_' .. CLIPS[code]) or 'mode_changed'
+    V.modeIdle = IDLE[code] or false
+    V.anyFs = code == '!FS!'
+    if armed ~= nil then
+      V.armed = armed
+      V.armKnown = true
+    end
+    V.tAp = now()
+  end
+
+  -- INAV behind ELRS in MAVLink mode arrives as passthrough with ArduPilot mode
+  -- numbers (inavToArduCopterMap / inavToArduPlaneMap). Its OSD texts, sent as
+  -- STATUSTEXT, are what tells the two apart; the answer is kept per model.
+  local INAV_FILE = '/WIDGETS/ardudeck/inav.txt'
+  local INAV_TEXTS = {}
+  for t in string.gmatch('UNABLE TO ARM|SENSORS CALIBRATING|WAITING FOR GPS FIX|AIRCRAFT IS NOT LEVEL|'
+    .. 'TURN ARM SWITCH OFF|DISABLE NAVIGATION FIRST|DISABLE ARM SWITCH FIRST|COMPASS NOT CALIBRATED|'
+    .. 'ACCELEROMETER NOT CALIBRATED|HARDWARE FAILURE|THROTTLE IS NOT LOW|NO RC LINK|!RC RX LINK LOST!|'
+    .. '* MISSION LOADED *|PREPARING FOR NEXT WAYPOINT|STARTING RTH|ADJUSTING RTH ALTITUDE|EN ROUTE TO HOME|'
+    .. 'LOITERING AROUND HOME|AUTOLAUNCH|(ALTITUDE HOLD)|(HOLD)|MOVE STICKS TO ABORT', '[^|]+') do
+    INAV_TEXTS[t] = true
+  end
+  local AP_TEXTS = { '^Ardu', '^PreArm: ', '^Arm: ', '^EKF' }
+  -- 22 and 23 are INAV's "no ArduPilot mode fits": only course hold gets there without a failsafe
+  local INAV_COPTER = { [0] = 'ANGL', 'ACRO', 'AH', 'WP', 'HOLD', [6] = 'RTH', [9] = 'LAND', [16] = 'HOLD',
+    [18] = 'LNCH', [22] = 'CRSH' }
+  local INAV_PLANE = { [0] = 'MANU', [2] = 'HOR', [4] = 'ACRO', [5] = 'ANGL', [6] = 'AH', [7] = 'CRUZ', [10] = 'WP',
+    [11] = 'RTH', [12] = 'HOLD', [13] = 'LNCH', [15] = 'HOLD', [23] = 'CRSH' }
+
+  local function modelName()
+    local ok, m = pcall(model.getInfo)
+    local n = ok and type(m) == 'table' and m.name
+    return type(n) == 'string' and n ~= '' and n or nil
+  end
+  local function inavModels()
+    local f = io.open(INAV_FILE, 'r')
+    if not f then return '\n' end
+    local raw = io.read(f, 2048)
+    io.close(f)
+    return type(raw) == 'string' and raw ~= '' and raw or '\n'
+  end
+  local function setInav(on)
+    if V.inav == on then return end
+    V.inav = on
+    local name = modelName()
+    if not name then return end
+    local list = inavModels()
+    local a, b = string.find(list, '\n' .. name .. '\n', 1, true)
+    if (a ~= nil) == on then return end
+    if on then list = list .. name .. '\n' else list = string.sub(list, 1, a) .. string.sub(list, b + 1) end
+    local f = io.open(INAV_FILE, 'w')
+    if not f then return end
+    io.write(f, list)
+    io.close(f)
+  end
+
+  -- Returns the text to show, or nil for one that is already on screen: INAV
+  -- repeats its OSD line every second, and each new message can beep.
+  function noteText(text)
+    text = string.gsub(text, '%s+$', '')
+    if INAV_TEXTS[text] or string.find(text, '^TO WP %d+/%d+') then setInav(true)
+    else
+      for i = 1, #AP_TEXTS do
+        if string.find(text, AP_TEXTS[i]) then setInav(false) break end
+      end
+    end
+    if text == '' then return nil end
+    if V.inav then
+      local shape = string.gsub(text, '%d+', '#')
+      for _, m in pairs(V.msgs) do
+        if now() - m.t < 1000 and string.gsub(m.text, '%d+', '#') == shape then
+          m.t, m.text = now(), text
+          return nil
+        end
+      end
+    end
+    return text
+  end
+
+  local function passMode()
+    if V.inav == nil then
+      local name = modelName()
+      V.inav = name ~= nil and string.find(inavModels(), '\n' .. name .. '\n', 1, true) ~= nil
+    end
+    V.modeText = nil
+    if not V.inav or V.modeNum < 0 then return end
+    -- rover and boat use INAV's plane numbers too
+    local t = V.frameType
+    local winged = t == 1 or t == 10 or t == 11
+    local code = (winged and INAV_PLANE or INAV_COPTER)[V.modeNum]
+    if V.anyFs and (code == nil or code == 'CRSH') then code = '!FS!'
+    elseif V.anyFs and winged and code == 'WP' then code = 'LAND' end
+    V.modeCode = code
+    V.modeText = WORDS[code] or code or ('MODE ' .. V.modeNum)
+    V.modeClip = CLIPS[code] and ('mode_' .. CLIPS[code]) or 'mode_changed'
+    V.modeIdle = false
+  end
+
+  local function readText(s)
+    local star = string.sub(s, -1) == '*'
+    local code = string.gsub(star and string.sub(s, 1, -2) or s, '%s+$', '')
+    if code == '' then return end
+    if star then starSeen = true end
+    if INAV_ONLY[code] then fc = 'inav'
+    elseif not SHARED[code] then fc = 'ap'
+    elseif fc == nil and code == 'STAB' and not star then fc = 'ap' end
+    if IDLE[code] and not star then armSeen = true end
+    -- Without a disarmed mark ever seen, ArduPilot's arm state is not in this data.
+    local armed = nil
+    if star or IDLE[code] then armed = false
+    elseif starSeen or armSeen or fc == 'inav' then armed = true end
+    setMode(code, armed)
+  end
+
+  -- INAV packs its modes into decimal digits for FrSky (frskyGetFlightMode).
+  local function readDigits(n)
+    local function on(div, bit) return btest(math.floor(n / div) % 10, bit) end
+    fc = 'inav'
+    local armed = on(1, 4)
+    local code = 'ACRO'
+    if not armed then code = on(1, 2) and '!ERR' or 'OK'
+    elseif on(100000, 1) then code = 'LAND'
+    elseif on(10000, 4) then code = '!FS!'
+    elseif on(10, 4) then code = 'MANU'
+    elseif on(100000, 4) and not on(1000, 2) then code = 'GEO'
+    elseif on(100000, 2) then code = 'TURT'
+    elseif on(1000000, 1) then code = 'WRTH'
+    elseif on(1000, 1) then code = 'RTH'
+    elseif on(100000, 8) then code = 'LOTR'
+    elseif on(100, 4) then code = 'HOLD'
+    elseif on(1000, 8) then code = on(100, 2) and 'CRUZ' or 'CRSH'
+    elseif on(1000, 2) then code = 'WP'
+    elseif on(100, 2) then code = 'AH'
+    elseif on(10, 1) then code = 'ANGL'
+    elseif on(10, 2) then code = 'HOR'
+    elseif on(1000000, 2) then code = 'ANGH' end
+    setMode(code, armed)
+  end
+
+  local function pollMode()
+    local s = read('FM')
+    if type(s) == 'string' and s ~= '' then readText(s) return true end
+    if not sportLink() then return false end
+    local n = num('0470') or (num('Tmp2') and num('Tmp1')) -- Tmp1/Tmp2: INAV's older sensor numbers
+    if n and n >= 1 then readDigits(n) return true end
+    return false
+  end
+
+  local function pollBattery()
+    local v = num('VFAS') or num('RxBt')
+    if v then
+      V.voltV = v
+      if v > V.maxVolt then V.maxVolt = v end
+      V.tBatt = now()
+    end
+    V.currA = num('Curr') or V.currA
+    V.mah = num('Capa') or V.mah
+    local pct = num('Bat%')
+    -- INAV's Fuel is mAh or percent by setting; EdgeTX labels both as percent
+    local fuel, unit = num('Fuel')
+    if fuel then
+      if unit == UNIT_MAH or fuel > 100 then fuelMah = true
+      elseif fuelMah == nil then fuelMah = fuel == 0 end
+      if fuelMah then V.mah = fuel elseif unit == UNIT_PERCENT then pct = fuel end
+    end
+    -- 0 before any real value means "not configured", afterwards it means empty
+    if pct and pct <= 100 and (pct >= 1 or V.sensorPct) then
+      V.sensorPct = pct
+      V.tSensorPct = now()
+    end
+    return v ~= nil
+  end
+
+  local function pollAttitude()
+    local sport = sportLink()
+    local function angle(name, id)
+      local v, u = num(name)
+      if v then return u == UNIT_RAD and math.deg(v) or v end
+      v = sport and id and num(id)
+      return v and v / 10 or nil
+    end
+    local roll, pitch = angle('Roll', '0440'), angle('Ptch', '0430')
+    if roll and pitch then
+      V.rollDeg = roll
+      -- INAV and Betaflight count nose down as positive, ArduPilot nose up
+      V.pitchDeg = fc == 'ap' and pitch or -pitch
+      V.tAtt = now()
+      V.has.att = true
+    end
+    -- over CRSF Hdg is the course over ground, over FrSky it is INAV's heading
+    local yaw = angle('Yaw') or num('Hdg')
+    if yaw then
+      V.yawDeg = yaw % 360
+      V.has.yaw = true
+      if not V.has.spd then V.tVel = now() end
+    end
+    return roll ~= nil or yaw ~= nil
+  end
+
+  local function pollMotion()
+    local vs = speed('VSpd')
+    if vs then V.vspdMs = vs end
+    local gs = speed('GSpd')
+    if gs then
+      local t = now()
+      V.hspdMs = gs
+      if gs > (V.maxSpdMs or 0) then V.maxSpdMs = gs end
+      if V.armed and V.tOdo and V.tOdo >= 0 and t - V.tOdo <= 100 then V.odoM = V.odoM + gs * (t - V.tOdo) / 100 end
+      V.tOdo, V.tVel = t, t
+      V.has.spd = true
+    end
+    local alt, galt = metres('Alt'), metres('GAlt')
+    if galt then V.gpsAltM = galt end
+    -- INAV and Betaflight send height above home in both, ArduPilot's GAlt is above sea level
+    local msl = alt == nil and fc == 'ap'
+    alt = alt or (not sportLink() and galt or nil)
+    if alt then
+      V.homeAltM = msl and alt - altRef or alt
+      V.tHome = now()
+      V.has.alt = true
+    end
+    return gs ~= nil or alt ~= nil
+  end
+
+  local function trackHome(pos)
+    -- Home: over CRSF nobody sends it, so it is the spot where the craft armed.
+    local good = pos and V.fix >= 3
+    if good then
+      local here = false
+      if V.armKnown then
+        here = (not V.armed and not flown) or (V.armed and wasArmed == false)
+      else
+        here = homeLat == nil and V.hspdMs < 1.5
+      end
+      if here then
+        homeLat, homeLon = V.lat, V.lon
+        altRef = V.gpsAltM or 0
+      end
+    end
+    if V.armKnown then
+      if V.armed then flown = true end
+      wasArmed = V.armed
+    end
+    if good and homeLat then
+      local k = math.cos(math.rad((homeLat + V.lat) / 2))
+      local dy, dx = homeLat - V.lat, (homeLon - V.lon) * k
+      V.homeDistM = math.floor(math.sqrt(dx * dx + dy * dy) * 111195 + 0.5)
+      V.homeBearingDeg = math.floor(math.deg(atan2(dx, dy)) + 0.5) % 360
+      V.tHome = now()
+      V.has.home = true
+    end
+  end
+
+  local function pollGps()
+    local g = read('GPS')
+    local pos = type(g) == 'table' and g.lat and g.lon and (g.lat ~= 0 or g.lon ~= 0)
+    if pos then V.lat, V.lon = g.lat, g.lon end
+    local sats = num('Sats')
+    if sats then
+      -- no fix type in this data; 6 satellites is INAV's own arming minimum
+      V.fix = sats >= 6 and 3 or (sats >= 4 and 2 or (sats > 0 and 1 or 0))
+    elseif sportLink() then
+      local n = num('0480') or num('Tmp2')
+      if n then
+        sats = n % 100
+        V.fix = btest(math.floor(n / 1000) % 10, 1) and 3 or 1
+      end
+    end
+    if sats then
+      V.sats = sats
+      V.tGps = now()
+      V.has.gps = true
+    end
+
+    trackHome(pos)
+    if sportLink() then
+      local d, az = num('0420'), num('0460')
+      if d and az then
+        V.homeDistM = d
+        V.homeBearingDeg = math.floor(az / 10 + 180.5) % 360
+        V.tHome = now()
+        V.has.home = true
+      end
+    end
+    return sats ~= nil or pos
+  end
+
+  function pollNative()
+    -- passthrough carries more, so it owns every value while it is flowing
+    if V.tPass and now() - V.tPass <= 1000 then
+      V.src = 'pass'
+      V.armKnown = true
+      passMode()
+      if not V.homeSent and now() - lastPoll >= 10 then
+        lastPoll = now()
+        trackHome(V.lat ~= nil and V.lon ~= nil)
+      end
+      return
+    end
+    if now() - lastPoll < 10 then return end
+    lastPoll = now()
+    V.homeSent = false
+    if now() - tInfo > 200 then info, tInfo = {}, now() end
+    local rssi = getRSSI()
+    if rssi == nil or rssi == 0 then return end
+    local mode, batt, att, move, gps = pollMode(), pollBattery(), pollAttitude(), pollMotion(), pollGps()
+    if mode or batt or att or move or gps then
+      V.src = 'snsr'
+      V.everFrame = true
+      V.lastFrameT, V.lastStreamT = now(), now()
+    end
+  end
+end
+
 local function handlePassthrough(appid, data)
   V.everFrame = true
   V.lastFrameT = now()
+  V.tPass = V.lastFrameT
   local dec = decoders[appid]
   if dec then dec(data) end
 end
@@ -268,7 +680,18 @@ local function bytesToU32(data, ofs)
   return data[ofs] + data[ofs + 1] * 256 + data[ofs + 2] * 65536 + data[ofs + 3] * 16777216
 end
 
+-- FrSky receivers hand ArduPilot's passthrough values over one packet at a time
+local function pumpSport()
+  for _ = 1, 32 do
+    if getUsage() > 70 then break end
+    local physId, primId, appid, value = sportTelemetryPop()
+    if physId == nil then break end
+    if primId == 0x10 and appid >= 0x5000 and appid <= 0x52FF then handlePassthrough(appid, value) end
+  end
+end
+
 local function pump()
+  if sportLink() then return pumpSport() end
   for _ = 1, 32 do
     if getUsage() > 70 then break end
     local cmd, data = crossfireTelemetryPop()
@@ -293,11 +716,13 @@ local function pump()
       elseif sub == 0xF1 and #data >= 3 then
         local text = ''
         for i = 3, #data do
-          local c = band(data[i], 0x7F)
+          local c = data[i]
           if c == 0 then break end
-          text = text .. string.char(c)
+          -- above 126 are INAV's OSD font symbols
+          if c >= 32 and c <= 126 then text = text .. string.char(c) end
         end
-        if #text > 0 then pushMsg(band(data[2], 0x07), text) end
+        text = noteText(text)
+        if text then pushMsg(band(data[2], 0x07), text) end
         V.everFrame = true
         V.lastFrameT = now()
       end
@@ -305,115 +730,10 @@ local function pump()
   end
 end
 
--- ===================== EdgeTX sensor source ============================
--- On an ELRS MAVLink2 link no ArduPilot passthrough frame ever arrives:
--- EdgeTX decodes the telemetry itself and publishes plain sensors, so the
--- HUD reads those instead. The names and units below are the ones a radio
--- actually created on such a link (read back from MODELS/*.yml on the
--- card), never guessed: FM Ptch Roll Yaw VSpd GPS GSpd Hdg GAlt Sats RxBt
--- Curr Capa Bat%, plus the link statistics.
-local UNIT_KMH, UNIT_MPH, UNIT_FEET, UNIT_RAD = 7, 8, 10, 21
-local atan2 = math.atan2 or math.atan
-local sensorUnit = {}
-local scanIdx, scanDone, lastScanT = 0, false, 0
-local starSeen = false
-
--- 60 slot reads is too much for one callback, so spread them over frames -
--- and never stop for good: sensors appear as the vehicle boots, so the
--- list is re-read every few seconds.
-local function scanSensors()
-  if model == nil or model.getSensor == nil then return end
-  if scanDone then
-    if now() - lastScanT < 500 then return end
-    scanIdx, scanDone = 0, false
-  end
-  for _ = 1, 6 do
-    if scanIdx >= 60 then
-      scanDone = true
-      lastScanT = now()
-      return
-    end
-    local ok, sensor = pcall(model.getSensor, scanIdx)
-    if ok and type(sensor) == 'table' and sensor.name ~= nil and sensor.name ~= '' then
-      sensorUnit[sensor.name] = sensor.unit or 0
-    end
-    scanIdx = scanIdx + 1
-  end
-end
-
--- A sensor that returns a number exists; the unit table is only needed
--- where the reading has to be converted.
-local function sNum(name)
-  local v = getValue(name)
-  if type(v) == 'number' then return v end
-  return nil
-end
-
--- Conversions wait for the scan rather than guessing a unit: a wrong guess
--- would put a plausible-looking lie on the screen.
-local function sAngle(name)
-  local u = sensorUnit[name]
-  if u == nil then return nil end
-  local v = sNum(name)
-  if v == nil then return nil end
-  if u == UNIT_RAD then return math.deg(v) end
-  return v
-end
-
-local function sMetres(name)
-  local u = sensorUnit[name]
-  if u == nil then return nil end
-  local v = sNum(name)
-  if v == nil then return nil end
-  if u == UNIT_FEET then return v * 0.3048 end
-  return v
-end
-
-local function sSpeedMs(name)
-  local u = sensorUnit[name]
-  if u == nil then return nil end
-  local v = sNum(name)
-  if v == nil then return nil end
-  if u == UNIT_KMH then return v / 3.6 end
-  if u == UNIT_MPH then return v * 0.44704 end
-  return v
-end
-
--- equirectangular is accurate well past any RC range and costs one cos
-local function distanceM(lat1, lon1, lat2, lon2)
-  local dLat = math.rad(lat2 - lat1)
-  local dLon = math.rad(lon2 - lon1) * math.cos(math.rad((lat1 + lat2) / 2))
-  return math.sqrt(dLat * dLat + dLon * dLon) * 6371000
-end
-
-local function bearingDeg(lat1, lon1, lat2, lon2)
-  local dLat = lat2 - lat1
-  local dLon = (lon2 - lon1) * math.cos(math.rad((lat1 + lat2) / 2))
-  return math.deg(atan2(dLon, dLat)) % 360
-end
-
--- ArduPilot appends '*' to the mode name while disarmed, but only when
--- that option is enabled: armed stays UNKNOWN until a star has been seen,
--- rather than claiming DISARMED on a vehicle that may be armed.
-local function readMode()
-  local v = getValue('FM')
-  if type(v) ~= 'string' or v == '' then return false end
-  local star = string.sub(v, -1) == '*'
-  if star then starSeen = true end
-  V.modeText = star and string.sub(v, 1, -2) or v
-  if starSeen then
-    V.armed = not star
-    V.armedKnown = true
-  end
-  return true
-end
-
 local lastPollT = 0
 local function pollSensors()
-  scanSensors()
   if now() - lastPollT < 50 then return end
   lastPollT = now()
-
   local g = getValue('GPS')
   if type(g) == 'table' and g.lat and g.lon and (g.lat ~= 0 or g.lon ~= 0) then
     V.lat = g.lat
@@ -431,59 +751,6 @@ local function pollSensors()
     local tc = getValue('Temp')
     if type(tc) == 'number' and tc ~= 0 then V.crsfTemp = tc end
   end
-
-  -- passthrough carries more (statustext, EKF, fence, waypoints): when it
-  -- is flowing it owns every field and the sensors stay out of the way
-  if V.everFrame and now() - V.lastFrameT <= 300 then
-    V.src = 'pass'
-    V.armedKnown = true
-    return
-  end
-
-  local got = readMode()
-  local v = sNum('RxBt')
-  if v then V.voltV = v got = true end
-  v = sNum('Curr')
-  if v then V.currA = v got = true end
-  v = sNum('Capa')
-  if v then V.mah = v got = true end
-  v = sAngle('Roll')
-  if v then V.rollDeg = v got = true end
-  v = sAngle('Ptch')
-  if v then V.pitchDeg = v got = true end
-  v = sAngle('Yaw')
-  if v then V.yawDeg = v % 360 got = true end
-  v = sSpeedMs('GSpd')
-  if v then V.hspdMs = v got = true end
-  v = sNum('VSpd')
-  if v then V.vspdMs = v got = true end
-  v = sMetres('GAlt')
-  if v then V.gpsAltM = v got = true end
-  v = sNum('Sats')
-  if v then
-    V.sats = v
-    -- no fix-type sensor exists; satellite count is the honest stand-in
-    V.fix = v >= 5 and 3 or (v >= 4 and 2 or 0)
-    got = true
-  end
-
-  -- home is not published either: latch the first fixed position and do
-  -- the range and bearing here
-  if V.lat and V.lon then
-    if V.homeLat == nil and V.fix >= 3 then
-      V.homeLat, V.homeLon = V.lat, V.lon
-    end
-    if V.homeLat then
-      V.homeDistM = distanceM(V.homeLat, V.homeLon, V.lat, V.lon)
-      V.homeBearingDeg = bearingDeg(V.lat, V.lon, V.homeLat, V.homeLon)
-      got = true
-    end
-  end
-
-  if got then
-    V.lastSensorT = now()
-    V.src = 'snsr'
-  end
 end
 
 -- ====================== transitions -> voice ===========================
@@ -499,6 +766,8 @@ local function effBattery()
   if cells <= 0 and V.maxVolt > 6 then
     cells = math.floor(V.maxVolt / 4.3) + 1
   end
+  -- INAV's report_cell_voltage sends one cell instead of the pack
+  if V.src == 'snsr' and V.maxVolt > 0 and V.maxVolt < 4.45 then cells = 1 end
   return capacity, cells
 end
 
@@ -524,7 +793,7 @@ local function battBand()
 end
 
 local function announceTransitions(live)
-  if V.armedKnown and prevArmed ~= nil and V.armed ~= prevArmed then
+  if V.armKnown and prevArmed ~= nil and V.armed ~= prevArmed then
     playAlert(V.armed and 'armed' or 'disarmed')
     if V.armed then
       V.armedAtT = now()
@@ -533,7 +802,7 @@ local function announceTransitions(live)
       V.armedAtT = nil
     end
   end
-  if V.armedKnown then prevArmed = V.armed end
+  if V.armKnown then prevArmed = V.armed end
   -- announce the first LIVE too, not just later transitions; staying mute
   -- at power-up is indistinguishable from a broken voice pack
   if live ~= prevLive and (live or prevLive ~= nil) then
@@ -565,11 +834,7 @@ local function ladderState()
     end
     return 'LIVE', nil
   end
-  -- no passthrough: EdgeTX's own sensors are a first-class source
-  if V.lastSensorT > 0 and t - V.lastSensorT <= 500 then
-    return 'LIVE', nil
-  end
-  return 'NO DATA', 'no telemetry sensors yet'
+  return 'NO DATA', 'discover sensors on radio'
 end
 
 -- =========================== config ====================================
@@ -614,6 +879,11 @@ local function drawLadder(state, hint)
   lcd.drawText(0, 56, 'ArduDeck', SMLSIZE)
 end
 
+-- height above home where the sensors give it, else the GPS altitude passthrough carries
+local function altM()
+  return V.src == 'snsr' and V.homeAltM or V.gpsAltM
+end
+
 local function battPct()
   local capacity, cells = effBattery()
   if capacity > 0 then
@@ -645,7 +915,7 @@ local FIELDS = {
   end,
   curr = function () return string.format('%.1fA', V.currA) end,
   mah = function () return string.format('%dmAh', V.mah) end,
-  alt = function () return string.format('A%dm', math.floor(V.gpsAltM + 0.5)) end,
+  alt = function () return string.format('A%dm', math.floor(altM() + 0.5)) end,
   spd = function () return string.format('S%.1f', V.hspdMs) end,
   vspd = function () return string.format('V%+.1f', V.vspdMs) end,
   sat = function ()
@@ -677,7 +947,7 @@ local FIELDS = {
 -- a stale passthrough value, so it reads '--' while that source is live.
 local SENSOR_FIELDS = {
   volt = 1, cellv = 1, pct = 1, cellpct = 1, curr = 1, mah = 1, alt = 1,
-  spd = 1, vspd = 1, sat = 1, home = 1, yaw = 1, none = 1,
+  spd = 1, vspd = 1, sat = 1, home = 1, yaw = 1, imu = 1, none = 1,
 }
 
 local function fieldText(id)
@@ -707,7 +977,7 @@ local COMPACT = {
   volt = function () return string.format('%.1f', V.voltV) end,
   curr = function () return string.format('%.1f', V.currA) end,
   mah = function () return string.format('%d', V.mah) end,
-  alt = function () return string.format('%d', math.floor(V.gpsAltM + 0.5)) end,
+  alt = function () return string.format('%d', math.floor(altM() + 0.5)) end,
   spd = function () return string.format('%.0f', V.hspdMs) end,
   vspd = function () return string.format('%+.0f', V.vspdMs) end,
   sat = function () return string.format('%d', V.sats) end,
@@ -784,7 +1054,7 @@ local BIG = {
     local p = battPct()
     return p and string.format('%d', math.floor(p + 0.5)) or '--', '%'
   end,
-  alt = function () return string.format('%d', math.floor(V.gpsAltM + 0.5)), 'm' end,
+  alt = function () return string.format('%d', math.floor(altM() + 0.5)), 'm' end,
   spd = function () return string.format('%.1f', V.hspdMs), 'm/s' end,
 }
 
@@ -795,7 +1065,7 @@ local BIG = {
 local function drawTopBar()
   lcd.drawFilledRectangle(0, 0, LCD_W, 8, FORCE)
   local mode = V.modeText or modeTableFor(V.frameType)[V.modeNum] or (V.modeNum >= 0 and ('M' .. V.modeNum) or '---')
-  lcd.drawText(1, 1, mode, SMLSIZE + INVERS + ((V.armed and V.armedKnown) and BLINK or 0))
+  lcd.drawText(1, 1, mode, SMLSIZE + INVERS + ((V.armed and V.armKnown) and BLINK or 0))
   lcd.drawText(LCD_W / 2 - 12, 1, fmtTimer(), SMLSIZE + INVERS)
   if V.anyFs or V.battFs then
     lcd.drawText(LCD_W - 46, 1, 'FS!', SMLSIZE + INVERS + BLINK)
@@ -812,7 +1082,7 @@ local function drawBottomBar()
     lcd.drawText(1, 57, string.sub(m.text, 1, math.floor(LCD_W / 5)), SMLSIZE + INVERS + (m.sev <= 4 and BLINK or 0))
   else
     local arm = '  ARM?'
-    if V.armedKnown then arm = V.armed and '  ARMED' or '  DISARMED' end
+    if V.armKnown then arm = V.armed and '  ARMED' or '  DISARMED' end
     lcd.drawText(1, 57, (CFG.name ~= '' and CFG.name or 'ArduDeck') .. arm, SMLSIZE + INVERS)
   end
 end
@@ -903,10 +1173,12 @@ local function drawNav()
   lcd.drawText(0, 38, V.wpNum > 0
     and string.format('wp %d  %dm brg %d', V.wpNum, math.floor(V.wpDistM + 0.5), V.wpBearingDeg)
     or 'no mission wp', SMLSIZE)
-  lcd.drawText(0, 46, string.format('wind %.1fm/s %d  thr %d%%', V.windMs, V.windDirDeg, V.throttle), SMLSIZE)
+  if V.src ~= 'snsr' then
+    lcd.drawText(0, 46, string.format('wind %.1fm/s %d  thr %d%%', V.windMs, V.windDirDeg, V.throttle), SMLSIZE)
+  end
   local rx = LCD_W - 50
-  lcd.drawText(rx, 10, string.format('alt %dm', math.floor(V.gpsAltM + 0.5)), SMLSIZE)
-  lcd.drawText(rx, 18, string.format('hdp %.1f', V.hdop), SMLSIZE)
+  lcd.drawText(rx, 10, string.format('alt %dm', math.floor(altM() + 0.5)), SMLSIZE)
+  lcd.drawText(rx, 18, V.src == 'snsr' and string.format('sat %d', V.sats) or string.format('hdp %.1f', V.hdop), SMLSIZE)
   lcd.drawText(rx, 26, string.format('vsp %+.1f', V.vspdMs), SMLSIZE)
   if V.homeDistM > 0 then
     drawArrow(rx + 10, 40, 6, V.homeBearingDeg - V.yawDeg)
@@ -921,6 +1193,7 @@ end
 local function background()
   pump()
   pollSensors()
+  pollNative()
   announceTransitions(ladderState() == 'LIVE')
 end
 

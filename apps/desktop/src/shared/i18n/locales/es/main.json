@@ -37,6 +37,12 @@
     "sixPointNotInProgress": "La calibración de 6 puntos no está en curso"
   },
   "calibrationHandlers": {
+    "opflowNotConfirmed": "La placa conservó la escala anterior del flujo óptico. Repítelo inclinando el vehículo durante la cuenta atrás.",
+    "sideNotCaptured": "La placa no capturó este lado. Mantenla quieta en la posición indicada y confirma de nuevo.",
+    "startLevel": "Empieza con el vehículo nivelado y quieto y confirma.",
+    "compassNotConfirmed": "La placa no informó de valores nuevos de brújula. Repítelo girando el vehículo en todas las direcciones.",
+    "opflowRejected": "La placa se negó a iniciar la calibración del flujo óptico.",
+    "saveFailed": "No se pudo guardar la calibración en la placa.",
     "accCommandFailed": "Falló el comando de calibración ACC: asegúrate de que la FC esté conectada",
     "accelFailed": "Calibración fallida: asegúrate de que el vehículo esté nivelado y quieto",
     "calibratingAccel": "Calibrando el acelerómetro...",
@@ -68,6 +74,11 @@
     "valueNotAccepted": "{{value}} no es un valor que esta cámara acepte para {{id}}."
   },
   "cliHandlers": {
+    "restoreOtherBuild": "Esta copia es de {{from}} y la placa conectada es {{to}}. Pines y ajustes pueden quedar en el sitio equivocado aunque la placa acepte todas las líneas.",
+    "backupTitle": "Guardar copia de ajustes",
+    "restoreTitle": "Restaurar ajustes",
+    "restoreButton": "Restaurar",
+    "restoreConfirm": "¿Enviar {{total}} líneas de este archivo a la placa? Sustituyen los ajustes actuales y después la placa se reinicia.",
     "enterCliFailed": "No se pudo entrar en el modo CLI",
     "notInCliMode": "No está en modo CLI",
     "saveOutputTitle": "Guardar salida del CLI",
@@ -166,6 +177,18 @@
     "usingCached": "Usando el firmware en caché"
   },
   "flasher": {
+    "otherDfuDevice": "Hay más de un dispositivo en modo DFU. Desconecta los demás (las emisoras usan el mismo modo) y vuelve a intentarlo.",
+    "eraseAsk": "El borrado completo elimina todos los ajustes de la placa.",
+    "eraseBackupFirst": "Guardar copia primero",
+    "eraseWithoutBackup": "Borrar sin copia",
+    "backupNotSaved": "No se guardó la copia de ajustes, así que no se grabó nada.",
+    "imageTooBig": "Este firmware es más grande que la memoria flash de la placa. Comprueba el objetivo.",
+    "dfuRadioWarning": "Esto puede ser una controladora de vuelo o una emisora. Comprueba que solo esté conectada tu controladora.",
+    "dfuEraseNoBackup": "Se borrarán todos los ajustes de la placa. De una placa que ya está en DFU no se puede hacer copia.",
+    "dfuContinue": "Grabar",
+    "bfListUnavailable": "No se pudo cargar la lista de versiones de Betaflight. Comprueba la conexión a internet y vuelve a intentarlo, o graba un archivo .hex para tu placa.",
+    "inavListUnavailable": "No se pudo cargar la lista de versiones de iNav. Comprueba la conexión a internet y vuelve a intentarlo, o graba un archivo .hex para tu placa.",
+    "damagedHex": "El archivo .hex está dañado (una suma de comprobación no coincide). Vuelve a descargarlo.",
     "aborted": "Abortado",
     "anotherInProgress": "Ya hay otra operación de flasheo en curso. Espera a que termine.",
     "boardIdMismatch": "El ID de placa no coincide: el firmware es para la placa {{expected}}, pero la placa conectada informa el ID {{actual}}.\n\nSelecciona el firmware correcto para tu placa.",
@@ -243,6 +266,12 @@
     "noCompatibleFirmware": "No se detectó firmware compatible",
     "noDjiWaypoints": "No se encontraron waypoints en la misión DJI",
     "noExportableWaypoints": "No hay waypoints exportables (DJI KMZ necesita waypoints simples con coordenadas)",
+    "auxNotSupported": "Este controlador de vuelo no guarda una lista aparte de geovalla o puntos de reunión por MAVLink. No se ha cambiado nada, tu misión está a salvo.",
+    "inavStickOrderNeeded": "Confirma el orden de canales de esta placa INAV antes de usar los sticks",
+    "inavThrottleHigh": "Baja primero el acelerador",
+    "inavNoCommand": "Esta versión de INAV ignora esa orden por MAVLink. No se ha hecho nada: usa tu emisora.",
+    "stickWaitVehicle": "Esperando los parámetros del vehículo antes de enviar ningún mando",
+    "inavButtonNeedsSticks": "En INAV un botón solo funciona mientras el joystick está pilotando",
     "noFenceItems": "No hay elementos de geocerca para subir",
     "noMissionItems": "No hay elementos de misión para subir",
     "noMspResponse": "Sin respuesta MSP",
@@ -519,6 +548,9 @@
     "appFailed": "Cargo instalado, pero no se pudo instalar su app {{slug}}: {{msg}}"
   },
   "msp": {
+    "eepromHeld": "No se guardó en la placa: no se pudo restaurar {{names}}. Tus otros cambios están activos pero aún no guardados. Reinicia la placa para descartarlos, o vuelve a ajustar estos valores y guarda.",
+    "stillActive": "{{names}} siguen cambiados hasta que se reinicie la placa.",
+    "inavFontOff": "La carga de fuentes está desactivada para INAV: sobrescribiría la primera mitad de la fuente.",
     "notConnected": "Sin conexión"
   },
   "ntrip": {

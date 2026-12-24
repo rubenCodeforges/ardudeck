@@ -56,8 +56,11 @@ const ChannelBar: React.FC<{
   value: number;
   isActive: boolean;
   name: string;
-}> = ({ value, isActive, name }) => {
-  const percent = Math.min(100, Math.max(0, ((value - 900) / 1200) * 100));
+  /** Where the centre mark sits: the stored trim on a self-centering stick. */
+  center?: number;
+}> = ({ value, isActive, name, center = 1500 }) => {
+  const toPercent = (pwm: number) => Math.min(100, Math.max(0, ((pwm - 900) / 1200) * 100));
+  const percent = toPercent(value);
 
   return (
     <div className="space-y-1">
@@ -68,7 +71,7 @@ const ChannelBar: React.FC<{
         <span className="text-content-secondary font-mono">{value}</span>
       </div>
       <div className="h-2 bg-surface-inset rounded-full overflow-hidden relative">
-        <div className="absolute left-1/2 top-0 bottom-0 w-px bg-zinc-600" />
+        <div className="absolute top-0 bottom-0 w-px bg-zinc-600" style={{ left: `${toPercent(center)}%` }} />
         <div
           className={`absolute top-0 bottom-0 w-2 rounded-full transition-all ${
             isActive ? 'bg-green-500' : 'bg-zinc-600'
@@ -140,7 +143,11 @@ function InfoBanner({ children, color = 'teal' }: { children: React.ReactNode; c
 // Main Component
 // =============================================================================
 
-const ReceiverTab: React.FC<{ onSetUpElrs?: () => void }> = ({ onSetUpElrs }) => {
+const ReceiverTab: React.FC<{
+  onSetUpElrs?: () => void;
+  /** Opens the write-to-flash review once calibration values are staged. */
+  onReviewWrites?: () => void;
+}> = ({ onSetUpElrs, onReviewWrites }) => {
   const { t } = useTranslation();
   const { parameters, setParameter } = useParameterStore();
   const fcRc = useTelemetryStore((s) => s.rcChannels);
@@ -163,6 +170,12 @@ const ReceiverTab: React.FC<{ onSetUpElrs?: () => void }> = ({ onSetUpElrs }) =>
   const functionalChannelNames = useMemo(() => {
     return reorderChannelsWithRcmap(physicalChannelNames, rcmap);
   }, [physicalChannelNames, rcmap]);
+
+  // Throttle rests at the bottom, so only the self-centering sticks get their mark at the trim
+  const stickCenters = [rcmap.roll, rcmap.pitch, undefined, rcmap.yaw].map((ch) => {
+    const trim = ch === undefined ? undefined : parameters.get(`RC${ch}_TRIM`)?.value;
+    return typeof trim === 'number' ? trim : undefined;
+  });
 
   const signalStatus = useRcSignalStatus();
 
@@ -213,10 +226,9 @@ const ReceiverTab: React.FC<{ onSetUpElrs?: () => void }> = ({ onSetUpElrs }) =>
     return result;
   }, [parameters, calChannelCount]);
 
-  // Channels that never move are skipped on save, not zeroed out.
+  // Channels that never move keep their stored range; roll, pitch and yaw still get their centre.
   const [isCalibratingRc, setIsCalibratingRc] = useState(false);
   const [capturedRc, setCapturedRc] = useState<{ min: number; max: number; trim: number }[] | null>(null);
-  const [isSavingRcCal, setIsSavingRcCal] = useState(false);
   const [rcCalMessage, setRcCalMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -249,38 +261,47 @@ const ReceiverTab: React.FC<{ onSetUpElrs?: () => void }> = ({ onSetUpElrs }) =>
   const finishRcCalibration = async () => {
     const captured = capturedRc;
     setIsCalibratingRc(false);
+    setCapturedRc(null);
     if (!captured) return;
 
     const MOVED_THRESHOLD = 50; // same "did this channel move" threshold used for the active-channel dot above
-    const batch: { paramId: string; value: number; type: number }[] = [];
+    const MAX_CENTER_OFFSET = 200; // further out than this, the stick is being held or there is no signal
+    const selfCentering = [rcmap.roll, rcmap.pitch, rcmap.yaw];
+    const updates: [string, number][] = [];
+    let movedChannels = 0;
     captured.forEach((c, i) => {
-      if (c.max - c.min < MOVED_THRESHOLD) return;
       const idx = i + 1;
-      batch.push({ paramId: `RC${idx}_MIN`, value: c.min, type: (parameters.get(`RC${idx}_MIN`)?.type as number) ?? 4 });
-      batch.push({ paramId: `RC${idx}_MAX`, value: c.max, type: (parameters.get(`RC${idx}_MAX`)?.type as number) ?? 4 });
-      batch.push({ paramId: `RC${idx}_TRIM`, value: c.trim, type: (parameters.get(`RC${idx}_TRIM`)?.type as number) ?? 4 });
+      const rest = rcChannels.channels[i];
+      if (rest === undefined) return;
+      if (c.max - c.min >= MOVED_THRESHOLD) {
+        movedChannels++;
+        // Sticks are released before finishing, so the centre is where they rest now.
+        const trim = Math.min(c.max, Math.max(c.min, rest));
+        updates.push([`RC${idx}_MIN`, c.min], [`RC${idx}_MAX`, c.max], [`RC${idx}_TRIM`, trim]);
+        return;
+      }
+      const stored = calData[i];
+      if (!selfCentering.includes(idx) || !stored) return;
+      const middle = (stored.min + stored.max) / 2;
+      if (rest > stored.min && rest < stored.max && Math.abs(rest - middle) <= MAX_CENTER_OFFSET) {
+        updates.push([`RC${idx}_TRIM`, rest]);
+      }
     });
 
-    if (batch.length === 0) {
-      setCapturedRc(null);
-      setRcCalMessage(t('mavlink-config:receiverTab.noChannelsMoved'));
+    // Staged like every other edit here, then written from the usual review dialog.
+    const staged = updates.filter(([id]) => parameters.has(id));
+    for (const [id, value] of staged) await setParameter(id, value);
+
+    const current = useParameterStore.getState().parameters;
+    if (staged.some(([id]) => current.get(id)?.isModified)) {
+      onReviewWrites?.();
       return;
     }
-
-    setIsSavingRcCal(true);
-    try {
-      const result = await window.electronAPI?.setParameterBatch(batch);
-      const failed = result?.failed?.length ?? 0;
-      const movedChannels = batch.length / 3;
-      setRcCalMessage(
-        failed > 0
-          ? t('mavlink-config:receiverTab.savedPartial', { saved: movedChannels - failed, total: movedChannels, count: failed })
-          : t('mavlink-config:receiverTab.savedCalibration', { count: movedChannels }),
-      );
-    } finally {
-      setIsSavingRcCal(false);
-      setCapturedRc(null);
-    }
+    setRcCalMessage(
+      movedChannels > 0
+        ? t('mavlink-config:receiverTab.savedCalibration', { count: movedChannels })
+        : t('mavlink-config:receiverTab.noChannelsMoved'),
+    );
   };
 
   const displayCal = isCalibratingRc && capturedRc ? capturedRc : calData;
@@ -408,6 +429,7 @@ const ReceiverTab: React.FC<{ onSetUpElrs?: () => void }> = ({ onSetUpElrs }) =>
                   value={value}
                   isActive={functionalActive[i] ?? false}
                   name={functionalChannelNames[i] ?? `CH${i + 1}`}
+                  center={stickCenters[i]}
                 />
               ))}
             </div>
@@ -464,7 +486,7 @@ const ReceiverTab: React.FC<{ onSetUpElrs?: () => void }> = ({ onSetUpElrs }) =>
           {!isCalibratingRc ? (
             <button
               onClick={startRcCalibration}
-              disabled={rcChannels.chancount === 0 || isSavingRcCal}
+              disabled={rcChannels.chancount === 0}
               className="px-3 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white hover:bg-blue-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             >
               {t('mavlink-config:receiverTab.calibrateRadio')}

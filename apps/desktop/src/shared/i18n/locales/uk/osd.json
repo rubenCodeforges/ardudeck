@@ -44,7 +44,8 @@
     "units": "Одиниці",
     "vehicleProfile": "Профіль апарата",
     "presetClean": "Chystyi",
-    "presetFighter": "Vynyshchuvach"
+    "presetFighter": "Vynyshchuvach",
+    "presetGlass": "Sklianyi PFD"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "Висота й швидкість",
@@ -105,6 +106,7 @@
     "on": "УВІМК."
   },
   "osdSyncBar": {
+    "inavFontOff": "Завантаження шрифту для INAV вимкнено: воно перезаписало б першу половину шрифту.",
     "autoArrange": "Авторозміщення на полотні",
     "confirmFont": "Підтвердити шрифт",
     "confirmLayout": "Підтвердити розкладку",
@@ -148,7 +150,7 @@
     "noFont": "Шрифт не завантажено",
     "rcLink": "RC LINK",
     "rubyHint": "Вмикайте елементи для кожного екрана · RubyFPV автоматично розміщує їх і малює поверх відео · Експорт записує блок OSD у .mdl",
-    "rubyTip": "OSD, який RubyFPV малює на наземному блоці. Створюється тут і передається на плату через ArduDeck Agent.",
+    "rubyTip": "OSD, який RubyFPV малює на наземному блоці. Створюється тут і передається на плату через ArduDeck Companion.",
     "textHint": "Перетягуйте елементи, щоб розмістити · клацніть, щоб вибрати",
     "textHintDigital": "· цифровий OSD малюють ваші окуляри власним HD-шрифтом - тут лише попередній перегляд розкладки",
     "textHintDimmed": "· затемнених елементів немає на цій платі",
@@ -161,7 +163,7 @@
     "authorHere": "Створюється тут",
     "drawnOverVideo": "Малюється поверх відео",
     "exportBlock": "Експортувати блок OSD",
-    "exportTip": "Зберегти блок OSD для RubyFPV v12 (точний текст, що вставляється в ctrl-N.mdl). Пряме надсилання на спарену плату через Agent - незабаром.",
+    "exportTip": "Зберегти блок OSD для RubyFPV v12 (точний текст, що вставляється в ctrl-N.mdl). Пряме надсилання на спарену плату через ArduDeck Companion - незабаром.",
     "fcNotInvolved": "Польотний контролер не задіяно (OSD на наземному боці)",
     "groundBoard": "Наземна плата RubyFPV",
     "groundOsd": "Наземний OSD RubyFPV"

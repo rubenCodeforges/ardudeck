@@ -17,6 +17,7 @@ import {
 import { ctx } from './msp-context.js';
 import { sendMspRequest, handleMspResponse } from './msp-transport.js';
 import { setCliTransport, isCliModeActive } from '../cli/cli-handlers.js';
+import { refuseMavlink } from './refuse-mavlink.js';
 
 /**
  * Try to detect MSP protocol on an already-open transport.
@@ -108,6 +109,8 @@ export async function tryMspDetection(
     // Track firmware type for protocol decisions
     ctx.isInavFirmware = fcVariant === 'INAV';
     ctx.inavVersion = ctx.isInavFirmware ? fcVersion : '';
+
+    refuseMavlink(transport);
 
     return {
       fcVariant,

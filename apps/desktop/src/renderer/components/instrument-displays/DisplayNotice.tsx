@@ -1,13 +1,16 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Loader2, MonitorSmartphone, X } from 'lucide-react';
 import { useInstrumentDisplayStore } from '../../stores/instrument-display-store';
 import { useConnectionStore } from '../../stores/connection-store';
 import { useNavigationStore } from '../../stores/navigation-store';
 import { looksLikeEsp32Port } from './catalog';
-import { ensureForward, hello, pushLater, syncUsbFeed } from './display-api';
+import { boardShows, ensureForward, hello, pushLater, syncUsbFeed } from './display-api';
 import { DisplaySetupDialog } from './DisplaySetupDialog';
+import { cockpitPluggedIn, isCockpitPort, noteCockpitGone } from '../cockpit/cockpit-api';
 import { doomHello } from './doom/doom-api';
+import { useUsbBoards } from '../../stores/usb-board-store';
+import { readChip } from '../companion/plugged-boards';
 import { subscribeUsbChanges } from './usb-events';
 
 const POLL_MS = 3000;
@@ -23,9 +26,13 @@ function useDisplayPortWatcher(): void {
 
   useEffect(() => {
     let alive = true;
-    const probe = async (path: string, usbSerial: string | undefined, quiet: boolean) => {
+    const probe = async (path: string, usbSerial: string | undefined, silent: boolean) => {
       if (probing.current.has(path)) return;
       probing.current.add(path);
+      const { put, watching } = useUsbBoards.getState();
+      // The page that is open shows the board already.
+      const quiet = silent || watching;
+      put(path, { state: 'reading' });
       try {
         const store = useInstrumentDisplayStore.getState();
         const known = store.displays.find((d) => (usbSerial && d.usbSerial === usbSerial) || d.port === path);
@@ -39,31 +46,50 @@ function useDisplayPortWatcher(): void {
         if (known) store.patchDisplay(known.id, { port: path });
         const reply = await hello({ port: path });
         if (!alive) return;
-        const match = reply ? store.displays.find((d) => d.id === reply.mac) ?? known : known;
+        // Asked as a display, a board also tells when it runs something else now, whatever it was before.
+        const cockpit = reply ? null : await cockpitPluggedIn(path, usbSerial);
+        const other = reply || cockpit ? null : (await window.electronAPI.boardFirmware?.(path).catch(() => null)) ?? null;
+        if (!alive) return;
+        if (reply) put(path, { fw: 'display', ver: reply.ver, chip: reply.chip, mac: reply.mac, name: reply.name });
+        else if (cockpit) put(path, { fw: 'cockpit', ver: cockpit.ver, chip: cockpit.chip, mac: cockpit.mac, name: cockpit.name, hello: cockpit });
+        else if (other) put(path, other);
+        // Cheap USB chips can share one serial number, so a board that says who it is counts as that one only.
+        const match = reply?.mac ? store.displays.find((d) => d.id.toLowerCase() === reply.mac.toLowerCase()) : known;
+        if (known && match !== known) store.patchDisplay(known.id, { port: undefined });
+        if (match && !reply) {
+          // Plugged in but not answering as a display: it may run Doom or the bridge now, which must not get its telemetry.
+          store.patchDisplay(match.id, { port: path, usbSerial: usbSerial ?? match.usbSerial, silent: true });
+          if (!cockpit && !other) put(path, { fw: null });
+          return;
+        }
         if (match) {
           await syncUsbFeed({ ...match, port: path });
           if (!alive) return;
-          store.patchDisplay(match.id, { port: path, usbSerial: usbSerial ?? match.usbSerial, lastSeen: Date.now(), ...(reply ? { fw: reply.ver, ip: reply.ip ?? match.ip, live: reply.live, fwPages: reply.pages, fwPageModes: reply.pageModes } : {}) });
+          store.patchDisplay(match.id, { port: path, usbSerial: usbSerial ?? match.usbSerial, silent: false, lastSeen: Date.now(), ...(reply ? { fw: reply.ver, ip: reply.ip ?? match.ip, live: reply.live, fwPages: reply.pages, fwPageModes: reply.pageModes } : {}) });
           if (reply?.ip && !match.config.off.includes('net')) void ensureForward(reply.ip);
           pushLater(match.id);
           // A port that is there says nothing about the board: a frozen one keeps its port.
           if (!quiet && reply) store.setNotice({ kind: 'back', displayId: match.id, at: Date.now() });
           return;
         }
-        if (quiet || useInstrumentDisplayStore.getState().setup) { dropChecking(); return; }
+        if (cockpit) { dropChecking(); return; }
+        if ((quiet && !watching) || useInstrumentDisplayStore.getState().setup) { dropChecking(); return; }
         if (reply) {
-          store.setNotice({ kind: 'found', port: path, chip: reply.chip, mac: reply.mac, usbSerial, at: Date.now() });
+          if (!quiet) store.setNotice({ kind: 'found', port: path, chip: reply.chip, mac: reply.mac, usbSerial, at: Date.now() });
           return;
         }
-        const doom = (await doomHello(path)) === true;
+        const doom = other ? other.fw === 'doom' : (await doomHello(path)) === true;
         if (!alive) return;
-        // chip_id needs esptool; a fresh install has not downloaded it yet.
-        if (!(await window.electronAPI.esp32CheckEsptool().catch(() => false))) await window.electronAPI.esp32DownloadEsptool().catch(() => null);
-        const chip = (await window.electronAPI.esp32Detect(path).catch(() => null)) ?? (await window.electronAPI.esp32Detect(path).catch(() => null));
-        if (alive && chip) store.setNotice({ kind: 'found', port: path, chip: chip.chip, mac: chip.mac, usbSerial, at: Date.now(), ...({ doom } as object) });
-        else dropChecking();
+        if (!other) put(path, { fw: doom ? 'doom' : null });
+        // The chip is read once the user sets it up: reading it restarts the board.
+        if (quiet) dropChecking();
+        else store.setNotice({ kind: 'found', port: path, chip: other?.chip ?? '', mac: other?.mac ?? '', usbSerial, at: Date.now(), ...({ doom } as object) });
       } finally {
         probing.current.delete(path);
+        // Not asked to the end: a page that shows it asks again. Asked for a page without any answer: unknown.
+        const open = useUsbBoards.getState().boards.find((b) => b.port === path)?.fw === undefined;
+        if (open && (!watching || useInstrumentDisplayStore.getState().setup)) put(path, { state: 'new' });
+        else put(path, open ? { state: 'read', fw: null } : { state: 'read' });
       }
     };
 
@@ -76,6 +102,8 @@ function useDisplayPortWatcher(): void {
       for (const d of store.displays) {
         if (d.port && !paths.has(d.port)) store.patchDisplay(d.id, { port: undefined });
       }
+      noteCockpitGone(paths);
+      useUsbBoards.getState().sync(ports.filter((p) => p.path !== vehiclePort && looksLikeEsp32Port(p.vendorId, p.productId)));
       const first = seen.current === null;
       const before = seen.current ?? new Set<string>();
       seen.current = paths;
@@ -83,7 +111,7 @@ function useDisplayPortWatcher(): void {
         if (before.has(p.path) || p.path === vehiclePort) continue;
         if (!looksLikeEsp32Port(p.vendorId, p.productId)) continue;
         if (store.ignoredPorts.includes(p.serialNumber ?? p.path)) continue;
-        const known = store.displays.some((d) => (p.serialNumber && d.usbSerial === p.serialNumber) || d.port === p.path);
+        const known = store.displays.some((d) => (p.serialNumber && d.usbSerial === p.serialNumber) || d.port === p.path) || isCockpitPort(p.path, p.serialNumber);
         // At start only known boards are probed, and silently: a board left plugged in is not news.
         if (first && !known) continue;
         void probe(p.path, p.serialNumber, first);
@@ -103,14 +131,19 @@ function useDisplayPortWatcher(): void {
       events = sub.events;
       offUsb = sub.off;
     });
+    useUsbBoards.setState({ ask: (path, serial) => void probe(path, serial, true) });
     void loop();
-    return () => { alive = false; offUsb(); if (timer) clearTimeout(timer); };
+    return () => { alive = false; useUsbBoards.setState({ ask: null }); offUsb(); if (timer) clearTimeout(timer); };
   }, []);
 }
 
 export function DisplayNotice(): JSX.Element | null {
   const { t } = useTranslation();
   useDisplayPortWatcher();
+  useEffect(() => window.electronAPI.onInstrumentDisplayPage?.(({ port, page }) => {
+    const shown = useInstrumentDisplayStore.getState().displays.find((d) => d.port === port);
+    if (shown) boardShows(shown.id, page ?? undefined);
+  }), []);
   const notice = useInstrumentDisplayStore((s) => s.notice);
   const display = useInstrumentDisplayStore((s) => (s.notice?.kind === 'back' ? s.displays.find((d) => d.id === (s.notice as { displayId: string }).displayId) : undefined));
   const displays = useInstrumentDisplayStore((s) => s.displays);
@@ -123,7 +156,21 @@ export function DisplayNotice(): JSX.Element | null {
     return () => clearTimeout(id);
   }, [notice?.at]);
 
-  const checking = notice?.kind === 'found' && !!(notice as { checking?: boolean }).checking;
+  const [reading, setReading] = useState(false);
+  const setUp = async (asId?: string) => {
+    if (notice?.kind !== 'found') return;
+    let { chip, mac } = notice;
+    if (!chip || !mac) {
+      setReading(true);
+      const found = await readChip(notice.port);
+      setReading(false);
+      if (!found) return;
+      ({ chip, mac } = found);
+    }
+    useInstrumentDisplayStore.getState().openSetup({ port: notice.port, chip, mac, usbSerial: notice.usbSerial, ...(asId ? { asId } : {}) });
+  };
+
+  const checking = reading || notice?.kind === 'found' && !!(notice as { checking?: boolean }).checking;
   const toast = notice && (notice.kind === 'found' || display) ? (
     <div key={notice.at} role="status" className="absolute right-4 top-4 z-[2500] w-[340px] rounded-xl border border-subtle bg-surface-solid p-3.5 shadow-2xl">
       <div className="flex items-start gap-3">
@@ -137,8 +184,8 @@ export function DisplayNotice(): JSX.Element | null {
           <p className="mt-0.5 text-xs text-content-secondary">
             {notice.kind === 'found' && checking ? t('displays:notice.checking', 'Checking board...')
               : notice.kind === 'found'
-              ? (notice as { doom?: boolean }).doom ? t('displays:notice.foundDoom', { chip: notice.chip, defaultValue: 'This {{chip}} runs Doom. Set it up as an instrument display, or play from Companion boards, Displays.' })
-              : t(waiting.length ? 'displays:notice.foundWaiting' : 'displays:notice.foundText', { chip: notice.chip })
+              ? (notice as { doom?: boolean }).doom ? t('displays:notice.foundDoom', { chip: notice.chip || 'ESP32', defaultValue: 'This {{chip}} runs Doom. Set it up as an instrument display, or play from Companion boards, Displays.' })
+              : t(waiting.length ? 'displays:notice.foundWaiting' : 'displays:notice.foundText', { chip: notice.chip || 'ESP32' })
               : t('displays:notice.backText')}
           </p>
         </div>
@@ -147,7 +194,7 @@ export function DisplayNotice(): JSX.Element | null {
       {notice.kind === 'found' && !checking && waiting.length > 0 && (
         <div className="mt-3 space-y-1.5">
           {waiting.slice(0, 3).map((d) => (
-            <button key={d.id} type="button" onClick={() => useInstrumentDisplayStore.getState().openSetup({ port: notice.port, chip: notice.chip, mac: notice.mac, usbSerial: notice.usbSerial, asId: d.id })}
+            <button key={d.id} type="button" disabled={reading} onClick={() => void setUp(d.id)}
               className="flex w-full items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-left text-xs font-medium text-white hover:bg-blue-500">
               <MonitorSmartphone className="h-3.5 w-3.5 shrink-0" />
               <span className="truncate">{t('displays:notice.flashAs', { name: d.config.name })}</span>
@@ -159,7 +206,7 @@ export function DisplayNotice(): JSX.Element | null {
         <div className="mt-3 flex items-center justify-end gap-2">
           <button type="button" onClick={() => useInstrumentDisplayStore.getState().ignorePort(notice.usbSerial ?? notice.port)} className="mr-auto text-[11px] text-content-tertiary hover:text-content">{t('displays:notice.ignore')}</button>
           <button type="button" onClick={dismiss} className="rounded-lg bg-surface px-3 py-1 text-xs text-content hover:bg-surface-raised">{t('displays:notice.notNow')}</button>
-          <button type="button" onClick={() => useInstrumentDisplayStore.getState().openSetup({ port: notice.port, chip: notice.chip, mac: notice.mac, usbSerial: notice.usbSerial })}
+          <button type="button" disabled={reading} onClick={() => void setUp()}
             className={waiting.length ? 'rounded-lg bg-surface px-3 py-1 text-xs text-content hover:bg-surface-raised' : 'rounded-lg bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-500'}>
             {t(waiting.length ? 'displays:notice.newDisplay' : 'displays:notice.setUp')}</button>
         </div>

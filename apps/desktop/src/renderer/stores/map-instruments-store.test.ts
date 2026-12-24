@@ -88,3 +88,46 @@ describe('main store proximity migration', { timeout: COLD_IMPORT_TIMEOUT_MS }, 
     expect(JSON.parse(localStorage.getItem('map-instruments-visible')!).displayMode).toEqual({});
   });
 });
+
+describe('free instrument size', { timeout: COLD_IMPORT_TIMEOUT_MS }, () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it('is remembered per layout and restored when the layout is applied', async () => {
+    vi.resetModules();
+    const { useMapInstrumentsStore: store } = await import('./map-instruments-store');
+    store.getState().setSize('vision', { w: 640, h: 360 });
+    store.getState().saveLayout('Wide');
+    store.getState().setSize('vision', null);
+    expect(store.getState().size.vision).toBeUndefined();
+    store.getState().applyLayout(store.getState().savedLayouts.Wide!, 'Wide');
+    expect(store.getState().size.vision).toEqual({ w: 640, h: 360 });
+    store.getState().applyLayout({ visible: {}, scale: {}, opacity: 1, positions: {} });
+    expect(store.getState().size.vision).toBeUndefined();
+  });
+
+  it('survives a reload and drops nonsense sizes', async () => {
+    localStorage.setItem('map-instruments-visible', JSON.stringify({ visible: {}, scale: {}, size: { vision: { w: 500, h: 281 }, bad: { w: 5, h: 5 }, worse: 'x' } }));
+    vi.resetModules();
+    const { useMapInstrumentsStore: store } = await import('./map-instruments-store');
+    expect(store.getState().size).toEqual({ vision: { w: 500, h: 281 } });
+  });
+
+  it('goes back to the preset when a small, medium or large display is picked', async () => {
+    vi.resetModules();
+    const { useMapInstrumentsStore: store } = await import('./map-instruments-store');
+    store.getState().setSize('vision', { w: 700, h: 394 });
+    store.getState().setDisplayMode('vision', 'small');
+    expect(store.getState().size.vision).toBeUndefined();
+  });
+
+  it('does not write storage for live drag frames', async () => {
+    vi.resetModules();
+    const { useMapInstrumentsStore: store } = await import('./map-instruments-store');
+    store.getState().setSize('vision', { w: 400, h: 225 }, false);
+    expect(localStorage.getItem('map-instruments-visible') ?? '').not.toContain('"w":400');
+    store.getState().setSize('vision', { w: 400, h: 225 });
+    expect(localStorage.getItem('map-instruments-visible')).toContain('"w":400');
+  });
+});

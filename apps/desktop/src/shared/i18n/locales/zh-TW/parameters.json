@@ -1,4 +1,66 @@
 {
+  "inavTuning": {
+    "autotuneHow": "將 AUTO TUNE 指派到一個開關，平飛時開啟，然後每次只對一個軸做滿行程橫滾和俯仰輸入，直到反應穩定。降落後儲存結果。",
+    "autotuneAssigned": "AUTO TUNE 已指派到開關。",
+    "autotuneUnassigned": "AUTO TUNE 尚未指派到任何開關。請在模式中新增。",
+    "setting": {
+      "gyro_main_lpf_hz": "陀螺儀低通 (Hz)",
+      "gyro_filter_mode": "陀螺儀低通類型",
+      "dterm_lpf_hz": "D 項低通 (Hz)",
+      "dterm_lpf_type": "D 項低通類型",
+      "dynamic_gyro_notch_enabled": "動態陷波",
+      "dynamic_gyro_notch_mode": "動態陷波類型",
+      "dynamic_gyro_notch_q": "動態陷波 Q",
+      "dynamic_gyro_notch_min_hz": "動態陷波下限 (Hz)",
+      "setpoint_kalman_enabled": "設定值卡爾曼濾波",
+      "setpoint_kalman_q": "卡爾曼濾波 Q",
+      "rpm_gyro_filter_enabled": "RPM 濾波（需要電變遙測）",
+      "rpm_gyro_harmonics": "RPM 濾波諧波數",
+      "rpm_gyro_min_hz": "RPM 濾波下限 (Hz)",
+      "rpm_gyro_q": "RPM 濾波 Q",
+      "fw_autotune_min_stick": "開始記錄的最小搖桿量 (%)",
+      "fw_autotune_rate_adjustment": "速率調整",
+      "fw_autotune_max_rate_deflection": "速率目標混控輸出 (%)"
+    }
+  },
+  "inavSetup": {
+    "restartNeeded": "請重新啟動 ArduDeck 後使用此功能。",
+    "motorStillRunning": "馬達可能仍在轉動，請拔掉電池",
+    "batteryUnplugged": "電池已拔掉",
+    "refused": {"reversible": "飛控啟用了可反轉馬達時無法進行馬達測試。", "armed": "飛控已解鎖。請上鎖後再測試馬達。", "unreadable": "無法讀取飛控狀態，因此沒有啟動任何馬達。", "stopPending": "上一次馬達停止尚未確認。"},
+    "reading": "正在讀取飛控...",
+    "readFailed": "飛控沒有回應。請重新連接後再開啟此頁面。",
+    "alignmentTitle": "飛控安裝方向",
+    "outputsTitle": "輸出",
+    "batteryTitle": "電池",
+    "motorTitle": "馬達測試",
+    "motorWarning": "請拆下所有螺旋槳。如果馬達轉動時連線中斷，請拔掉電池。",
+    "outputsOff": "飛控上的輸出已停用。請先在上方啟用並儲存。",
+    "propsOff": "所有螺旋槳已拆下",
+    "testThrottle": "測試油門：{{percent}} %",
+    "motor": "馬達 {{number}}",
+    "stopAll": "全部停止",
+    "field": {
+      "roll": "橫滾（度）",
+      "pitch": "俯仰（度）",
+      "yaw": "偏航（度）",
+      "outputsEnabled": "啟用馬達和舵機輸出",
+      "escProtocol": "電變協定",
+      "pwmRate": "馬達更新率 (Hz)",
+      "voltageMonitor": "量測電池電壓",
+      "currentMonitor": "量測電流",
+      "cells": "電芯數（0 = 自動偵測）",
+      "voltageScale": "電壓比例",
+      "currentScale": "電流比例",
+      "currentOffset": "電流偏移",
+      "cellMin": "單芯最低電壓 (V)",
+      "cellWarning": "單芯警告電壓 (V)",
+      "cellMax": "單芯最高電壓 (V)",
+      "capacity": "容量",
+      "capacityWarning": "容量警告",
+      "capacityCritical": "容量嚴重不足"
+    }
+  },
   "autoLaunchTab": {
     "accel": "閾值加速度",
     "accelHint": "1G = 981。越高越需要用力拋。預設:1863",
@@ -388,6 +450,8 @@
       }
     },
     "pidTab": {
+      "ffHint": "越高 = 越緊跟搖桿",
+      "ffLabel": "FF - 搖桿反應",
       "dHelp": "抑制過衝。太高 = 馬達發熱與雜訊。太低 = 停止時會彈跳。",
       "dHint": "越高 = 越平滑",
       "dLabel": "D - 平滑度",
@@ -506,6 +570,8 @@
       "sats": "{{count}} 顆衛星"
     },
     "tabs": {
+      "autotune": "自動調參",
+      "setup": "初始設定",
       "autoLaunch": "自動發射",
       "filters": "濾波器",
       "launchControl": "發射控制",
@@ -781,6 +847,7 @@
     "title": "UART 連接埠設定"
   },
   "receiverTab": {
+    "otherProtocol": "其他協定",
     "altHoldDeadband": "保持高度死區",
     "boardMapping": "機板對應:",
     "changeToPreset": "變更為預設",
@@ -844,6 +911,8 @@
     "title": "接收機設定"
   },
   "safetyTab": {
+    "motorOffDelay": "馬達停轉延遲",
+    "motorOffDelayHint": "失控保護降落開始 {{seconds}} 秒後馬達停轉",
     "activationDelay": "啟動延遲",
     "activationDelayHint": "{{seconds}} 秒後觸發 Failsafe",
     "advancedParen": "(進階)",

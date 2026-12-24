@@ -3,8 +3,11 @@
  * No auth required — DroneBridge uses open HTTP endpoints.
  */
 
+import { isIPv4 } from 'net';
+import { networkInterfaces } from 'os';
 import type {
   DroneBridgeInfo,
+  DroneBridgeProblem,
   DroneBridgeStats,
   DroneBridgeSettings,
   DroneBridgeClients,
@@ -39,10 +42,43 @@ export async function probe(ip: string): Promise<DroneBridgeInfo | null> {
   try {
     const res = await fetchWithTimeout(`${baseUrl(ip)}/api/system/info`);
     if (!res.ok) return null;
-    return (await res.json()) as DroneBridgeInfo;
+    const info = (await res.json()) as DroneBridgeInfo;
+    return typeof info?.major_version === 'number' ? info : null;
   } catch {
     return null;
   }
+}
+
+function toNumber(ip: string): number {
+  return ip.split('.').reduce((n, part) => n * 256 + Number(part), 0);
+}
+
+/** Whether this computer is on the network the address belongs to. Names count as reachable. */
+export function onSameNetwork(ip: string, interfaces = networkInterfaces()): boolean {
+  if (!isIPv4(ip)) return true;
+  return Object.values(interfaces).some((list) => list?.some((a) => {
+    if (a.family !== 'IPv4') return false;
+    const size = 2 ** 32 - toNumber(a.netmask);
+    return Math.floor(toNumber(a.address) / size) === Math.floor(toNumber(ip) / size);
+  }));
+}
+
+/** Finds out why an address does not answer as a bridge. */
+export async function diagnose(ip: string): Promise<DroneBridgeProblem> {
+  try {
+    await fetchWithTimeout(baseUrl(ip), undefined, 3000);
+  } catch {
+    return onSameNetwork(ip) ? 'noAnswer' : 'wrongNetwork';
+  }
+  try {
+    // ArduDeck MAVLink Bridge 1.0 had a settings page but not this API.
+    const res = await fetchWithTimeout(`${baseUrl(ip)}/api/state`, undefined, 3000);
+    const state = res.ok ? ((await res.json()) as { baudFound?: boolean }) : null;
+    if (typeof state?.baudFound === 'boolean') return 'oldBridge';
+  } catch {
+    // Not ours
+  }
+  return 'otherFirmware';
 }
 
 /**
@@ -84,7 +120,10 @@ export async function updateSettings(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(settings),
   });
-  if (!res.ok) throw new Error(`DroneBridge API error: ${res.status} ${res.statusText}`);
+  if (!res.ok) {
+    const answer = (await res.json().catch(() => null)) as { msg?: string } | null;
+    return { status: 'error', msg: answer?.msg ?? `${res.status} ${res.statusText}` };
+  }
   return (await res.json()) as { status: string; msg: string };
 }
 

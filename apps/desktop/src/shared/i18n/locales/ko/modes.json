@@ -148,7 +148,6 @@
     "noModesConfigured": "설정된 모드 없음",
     "noModesFound": "모드를 찾을 수 없음",
     "noModesHint": "스위치 위치에 따른 기체 동작을 제어하려면 모드를 추가하세요.",
-    "noMoreModes": "사용 가능한 모드가 더 이상 없어요",
     "pwmRange": "PWM 범위",
     "searchModes": "모드 검색...",
     "useMainSave": "변경 사항을 저장하려면 메인 저장 버튼을 사용하세요"

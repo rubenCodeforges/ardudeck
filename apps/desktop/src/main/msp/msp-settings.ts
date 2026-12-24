@@ -7,7 +7,9 @@
 
 import { MSP2 } from '@ardudeck/msp-ts';
 import { ctx } from './msp-context.js';
-import { sendMspV2RequestWithPayload } from './msp-transport.js';
+import { t } from '../../shared/i18n/index.js';
+import type { SettingSet, SettingValue } from '../../shared/msp-setting-set-types.js';
+import { sendMspV2RequestWithPayload, withConfigLock } from './msp-transport.js';
 
 /**
  * Setting metadata returned from MSP2_COMMON_SETTING_INFO
@@ -57,11 +59,21 @@ export function encodeSettingIndex(index: number): Uint8Array {
  * Uses MSP2_COMMON_SETTING_INFO (0x1007)
  */
 export async function getSettingInfo(name: string): Promise<SettingInfo | null> {
+  try {
+    return await fetchSettingInfo(name);
+  } catch (error) {
+    console.error(`[MSP] getSettingInfo(${name}) failed:`, error);
+    return null;
+  }
+}
+
+/** Like getSettingInfo, but throws when the board rejects the name or does not answer. */
+async function fetchSettingInfo(name: string): Promise<SettingInfo | null> {
   // Check cache first
   const cached = ctx.settingsCache.get(name);
   if (cached) return cached;
 
-  if (!ctx.currentTransport?.isOpen) return null;
+  if (!ctx.currentTransport?.isOpen) throw new Error('MSP transport not connected'); // i18n-exempt
 
   const SETTING_TYPES: Record<number, SettingInfo['type']> = {
     0: 'uint8_t',
@@ -74,7 +86,7 @@ export async function getSettingInfo(name: string): Promise<SettingInfo | null> 
   };
   const MODE_LOOKUP = 1 << 6; // 64
 
-  try {
+  {
     const payload = encodeSettingName(name);
     const response = await sendMspV2RequestWithPayload(MSP2.COMMON_SETTING_INFO, payload, 2000);
 
@@ -137,9 +149,6 @@ export async function getSettingInfo(name: string): Promise<SettingInfo | null> 
     const info: SettingInfo = { name, type, mode, min, max, index, table };
     ctx.settingsCache.set(name, info);
     return info;
-  } catch (error) {
-    console.error(`[MSP] getSettingInfo(${name}) failed:`, error);
-    return null;
   }
 }
 
@@ -301,6 +310,7 @@ export async function setSetting(name: string, value: string | number): Promise<
     payload.set(valuePart, indexPart.length);
 
     await sendMspV2RequestWithPayload(MSP2.COMMON_SET_SETTING, payload, 2000);
+    ctx.stuckSettings.delete(name);
     return true;
   } catch (error) {
     console.error(`[MSP] setSetting(${name}, ${value}) failed:`, error);
@@ -332,13 +342,54 @@ export async function getSettings(names: string[]): Promise<Record<string, strin
 }
 
 /**
- * Set multiple settings at once (convenience wrapper)
+ * Set multiple settings at once. All or nothing: values are live in the board's RAM as soon as
+ * they are sent, so a failure puts the old ones back.
  */
 export async function setSettings(settings: Record<string, string | number>): Promise<boolean> {
   ctx.lastWriteError = null;
+  const before: Array<[string, string | number]> = [];
+  const unread: string[] = [];
   for (const [name, value] of Object.entries(settings)) {
-    const success = await setSetting(name, value);
-    if (!success) return false;
+    const old = await getSetting(name);
+    if (old) before.push([name, old.value]);
+    if (await setSetting(name, value)) {
+      if (!old) unread.push(name);
+      continue;
+    }
+    const reason = ctx.lastWriteError;
+    const stuck = [...unread];
+    if (!old && /timed out/.test(reason ?? '')) stuck.push(name);
+    for (const [done, was] of before.reverse()) if (!await setSetting(done, was)) stuck.push(done);
+    for (const left of stuck) ctx.stuckSettings.add(left);
+    ctx.lastWriteError = stuck.length
+      ? [reason, t('main:msp.stillActive', { names: stuck.join(', ') })].filter(Boolean).join(' ')
+      : reason;
+    return false;
   }
   return true;
+}
+
+async function probeSetting(name: string): Promise<SettingValue | 'missing' | 'unanswered'> {
+  try {
+    if (!await fetchSettingInfo(name)) return 'missing';
+  } catch (error) {
+    return /rejected by the flight controller/.test(String(error)) ? 'missing' : 'unanswered';
+  }
+  const read = await getSetting(name);
+  if (!read) return 'unanswered';
+  return { value: String(read.value), min: read.info.min, max: read.info.max, table: read.info.table };
+}
+
+export async function readSettingSet(names: string[]): Promise<SettingSet> {
+  // Telemetry waits, so it cannot push an answer past its timeout
+  return withConfigLock(async () => {
+    const set: SettingSet = { found: {}, unanswered: [] };
+    for (const name of names) {
+      let answer = await probeSetting(name);
+      if (answer === 'unanswered') answer = await probeSetting(name);
+      if (answer === 'unanswered') set.unanswered.push(name);
+      else if (answer !== 'missing') set.found[name] = answer;
+    }
+    return set;
+  });
 }

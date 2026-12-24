@@ -71,7 +71,7 @@ export function isTrainerSessionActive(): boolean {
   return trainerSessionActive;
 }
 
-function setTrainerSession(active: boolean): void {
+export function setTrainerSession(active: boolean): void {
   if (trainerSessionActive === active) return;
   trainerSessionActive = active;
   for (const w of BrowserWindow.getAllWindows()) {

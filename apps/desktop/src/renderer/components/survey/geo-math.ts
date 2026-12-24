@@ -173,8 +173,7 @@ export function isPolygonCCW(points: { x: number; y: number }[]): boolean {
  *    the result is still a valid simple polygon (e.g. via signed-area sign
  *    matching the input) and stop iterating if it isn't.
  *  - Concave polygons may produce inverted segments if `distance` is large.
- *    For the spiral / perimeter use case we offset by small steps
- *    (lineSpacing, typically 1-5 m), so this rarely bites in practice.
+ *    Repeated insets go through polygon-inset.ts, which handles that.
  */
 export function offsetPolygon(
   points: { x: number; y: number }[],
@@ -240,39 +239,6 @@ export function offsetPolygon(
     result.push({ x: curr.x + stepX, y: curr.y + stepY });
   }
   return result;
-}
-
-/**
- * Iteratively offset a polygon inward, producing a sequence of nested rings.
- * Stops when the polygon collapses (orientation flips, area shrinks below
- * `minArea`, or the requested ring count is reached). Useful for spiral and
- * perimeter-fill mower patterns where each ring is one mowing pass at
- * `lineSpacing` distance inside the previous ring.
- */
-export function offsetPolygonRings(
-  points: { x: number; y: number }[],
-  step: number,
-  maxRings: number,
-  minArea = 0.5,
-): { x: number; y: number }[][] {
-  if (points.length < 3 || step <= 0 || maxRings <= 0) return [];
-
-  const rings: { x: number; y: number }[][] = [];
-  const initialSign = Math.sign(polygonSignedArea2D(points));
-  if (initialSign === 0) return [];
-
-  let current = points;
-  for (let i = 0; i < maxRings; i++) {
-    const offset = offsetPolygon(current, step);
-    if (offset.length < 3) break;
-    const area = polygonSignedArea2D(offset);
-    // Stop on collapse: orientation flipped (offset went past the center) or
-    // the polygon became effectively a point.
-    if (Math.sign(area) !== initialSign || Math.abs(area) < minArea) break;
-    rings.push(offset);
-    current = offset;
-  }
-  return rings;
 }
 
 /**

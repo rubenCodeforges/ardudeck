@@ -1,0 +1,208 @@
+{
+  "tab": "外壳",
+  "back": "全部外壳",
+  "gallery": {
+    "title": "外壳和 FPV 座舱",
+    "subtitle": "为你的显示屏打印外壳，或为 FPV 模型打印整个座舱。先在 3D 中带着你的仪表查看，再保存文件并接线。",
+    "forYou": "适合你的设备",
+    "size": "{{y}} × {{z}} × {{x}} 毫米",
+    "missing": "此 ArduDeck 副本中没有外壳文件。",
+    "none": "没有符合这些筛选条件的项目。"
+  },
+  "group": {
+    "cockpits": "座舱",
+    "housings": "仪表外壳"
+  },
+  "filter": {
+    "display": "显示屏",
+    "board": "主板",
+    "use": "用途",
+    "all": "全部",
+    "mineHint": "你的：来自“你的显示屏”和座舱页面"
+  },
+  "use": {
+    "desk": "桌面支架",
+    "panel": "面板安装",
+    "panel57": "57 毫米仪表孔",
+    "cockpit": "装在模型内"
+  },
+  "build": {
+    "compact": "紧凑型，主板焊线装在背面",
+    "normal": "标准型，带排针的 DevKitC"
+  },
+  "option": {
+    "cockpit": "版本",
+    "housing": "结构",
+    "screens_one": "{{count}} 块屏幕，{{boards}}",
+    "screens_other": "{{count}} 块屏幕，{{boards}}",
+    "boards_one": "{{count}} 块主板",
+    "boards_other": "{{count}} 块主板",
+    "build": "结构",
+    "mount": "安装",
+    "board": "开发板",
+    "compact": "紧凑型",
+    "normal": "带排针"
+  },
+  "cockpit": {
+    "fighter": {
+      "name": "战斗机座舱",
+      "text": "喷气机玻璃座舱：雷达、主飞行显示和系统分布在三块屏幕上，一块主板。"
+    },
+    "cessna": {
+      "name": "轻型飞机六仪表",
+      "text": "像轻型飞机仪表板一样的六个圆形仪表，分布在两块主板上，每块三块屏幕。"
+    },
+    "heli": {
+      "name": "直升机座舱",
+      "text": "窄型操纵台：上方是直升机飞行显示，下方是地图和系统，一块主板。"
+    },
+    "micro": {
+      "name": "微型座舱",
+      "text": "一个圆形仪表，适合小型飞机和飞翼。"
+    }
+  },
+  "view": {
+    "loading": "正在加载模型...",
+    "failed": "无法加载模型。",
+    "pilot": "飞行员视角",
+    "reset": "重置视角",
+    "hint": "拖动旋转，滚动缩放"
+  },
+  "data": {
+    "live": "实时：你的飞行器",
+    "sample": "模拟：示例飞行",
+    "useSample": "显示示例飞行",
+    "useLive": "显示你的飞行器"
+  },
+  "print": {
+    "title": "打印设置",
+    "material": "材料",
+    "quality": "质量",
+    "level": {
+      "draft": "草稿",
+      "prototype": "标准",
+      "finish": "精细"
+    },
+    "nozzle": "喷嘴",
+    "mm": "{{n}} 毫米",
+    "layer": "层高",
+    "walls": "壁数",
+    "infill": "填充",
+    "infillValue": "{{n}}%，{{pattern}}",
+    "supports": "支撑",
+    "none": "无",
+    "temps": "温度",
+    "tempsValue": "喷嘴 {{nozzle}} °C，热床 {{bed}} °C",
+    "filament": "耗材",
+    "grams": "约 {{n}} 克",
+    "enclosure": "ASA 最好在封闭式打印机中打印。",
+    "estimate": "根据零件形状估算。准确数值以切片软件为准。",
+    "parts_one": "{{count}} 个打印件",
+    "parts_other": "{{count}} 个打印件",
+    "size": "{{x}} × {{y}} × {{z}} 毫米",
+    "buy": "需购买",
+    "saveStl_one": "保存 {{count}} 个 STL 文件",
+    "saveStl_other": "保存 {{count}} 个 STL 文件",
+    "saveTemplate": "保存切割模板",
+    "saveCutout": "保存面板开孔图",
+    "hole": "面板开孔：{{size}} 毫米",
+    "hole57": "面板开孔：{{size}} 毫米标准仪表孔",
+    "saveHint": "每个零件都已摆放在打印面上。无需支撑打印。",
+    "saved_one": "已将 {{count}} 个文件保存到 {{folder}}",
+    "saved_other": "已将 {{count}} 个文件保存到 {{folder}}",
+    "failed": "无法保存文件。"
+  },
+  "hardware": {
+    "insert": "黄铜热熔螺母 {{size}} 毫米",
+    "screw": "螺丝 {{size}} 毫米",
+    "panelScrew": "{{size}} 面板螺丝",
+    "dockScrew": "滑入座用 {{size}} 螺丝或胶水",
+    "siliconeWire": "28 至 30 AWG 硅胶线，每根 35 至 50 毫米",
+    "kapton": "Kapton 胶带",
+    "dupont": "母对母杜邦线，100 毫米",
+    "velcro": "魔术贴绑带，15 毫米"
+  },
+  "wiring": {
+    "title": "接线",
+    "board": "主板",
+    "boards_one": "{{count}} 块主板，每块最多 {{per}} 块屏幕",
+    "boards_other": "{{count}} 块主板，每块最多 {{per}} 块屏幕",
+    "boardN_one": "主板 {{letter}}：{{count}} 块屏幕",
+    "boardN_other": "主板 {{letter}}：{{count}} 块屏幕",
+    "fcTitle": "飞控",
+    "fcOne": "将飞控的数传端口连接到主板：FC TX 接 GPIO {{rx}}，FC RX 接 GPIO {{tx}}，并连接地线。",
+    "fcTwo": "FC TX 接两块主板的 GPIO {{rx}}。FC RX 只来自主板 A 的 GPIO {{tx}}：切勿将两个 TX 引脚接在一起。共用地线。",
+    "compactTitle": "紧凑型组装",
+    "normalTitle": "标准型组装",
+    "note": {
+      "noHeaders": "不用排针：导线直接焊到主板和显示屏上，显示屏若带排针请拆下。",
+      "wire": "使用 28 至 30 AWG、长 35 至 50 毫米的硅胶线，这样后盖打开时不会夹线。",
+      "flat": "主板平放在背面的托盘中，USB-C 对准侧面开口。",
+      "kapton": "合上前在焊点上贴 Kapton 胶带。",
+      "usb": "无需打开外壳即可通过 USB-C 刷写固件和供电。",
+      "dupont": "将母对母杜邦线插到显示屏和 DevKitC 的排针上。",
+      "bay": "合上后盖前把导线收进走线槽。"
+    }
+  },
+  "row": {
+    "title": "3D 打印外壳",
+    "text": "在 3D 中带着你的仪表查看，选择支架或面板安装，然后保存打印文件",
+    "open": "选择外壳",
+    "cockpitTitle": "3D 打印座舱",
+    "cockpitText": "在 3D 中带着你的屏幕查看，然后保存打印文件",
+    "all": "所有外壳和座舱"
+  },
+  "part": {
+    "aviation-57-mm-compact-bezel": "57 毫米仪表孔紧凑面框",
+    "axial-devkitc-rear-barrel": "DevKitC 轴向后筒",
+    "axial-desk-stand-leg-left": "轴向桌面支脚（左）",
+    "axial-desk-stand-leg-right": "轴向桌面支脚（右）",
+    "axial-rear-end-cap": "轴向后端盖",
+    "cockpit-base-tray": "座舱底托",
+    "compact-rear-cover": "紧凑后盖",
+    "compact-round-bezel": "紧凑圆形面框",
+    "compact-round-clamp-ring": "紧凑圆形夹紧环",
+    "compact-round-rear-cover": "紧凑圆形后盖",
+    "desk-stand-leg-left": "桌面支脚（左）",
+    "desk-stand-leg-right": "桌面支脚（右）",
+    "devkitc-sled": "DevKitC 滑架",
+    "display-and-mcu-backplate": "显示屏和 MCU 背板",
+    "display-retainer-frame": "显示屏固定框",
+    "front-bezel-desk": "前面框（桌面）",
+    "front-bezel-panel": "前面框（面板）",
+    "fuselage-slide-in-dock": "机身内滑入座",
+    "glare-shield": "遮光罩",
+    "instrument-panel-bezel": "仪表板面框",
+    "insulating-spacer-and-mcu-tray": "带 MCU 托盘的绝缘垫片",
+    "left-side-gusset": "左侧加强板",
+    "normal-rear-cover-devkitc": "标准后盖（DevKitC）",
+    "panel-clamp-bar-bottom": "面板夹紧条（下）",
+    "panel-clamp-bar-top": "面板夹紧条（上）",
+    "panel-compact-round-bezel": "面板用紧凑圆形面框",
+    "right-side-gusset": "右侧加强板",
+    "round-desk-stand-leg-left": "圆形桌面支脚（左）",
+    "round-desk-stand-leg-right": "圆形桌面支脚（右）",
+    "round-insulating-spacer-and-mcu-tray": "带 MCU 托盘的圆形绝缘垫片"
+  },
+  "bed": {
+    "bottom-flat-face-down": "底部平面朝下",
+    "bottom-glue-face-down": "底部粘接面朝下",
+    "display-side-flat-face-down": "显示屏侧平面朝下",
+    "flat-side-down": "平侧朝下",
+    "front-face-down": "正面朝下",
+    "front-flange-down": "前法兰朝下",
+    "outer-left-face-down": "左外侧面朝下",
+    "outer-rear-face-down": "后外侧面朝下",
+    "outer-right-face-down": "右外侧面朝下",
+    "panel-facing-side-down": "面板侧朝下",
+    "rear-flat-face-down": "背部平面朝下",
+    "top-outer-brow-down": "顶部外沿朝下"
+  },
+  "bezel": {
+    "lineUp": "按此面框对齐",
+    "offer": "此座舱带有打印面框，每个仪表一个开孔。对齐会把你座舱中的每个仪表放进对应的开孔。",
+    "done": "你的座舱现在使用此面框。可在座舱页面随意移动。",
+    "openCockpit": "打开座舱页面",
+    "note": "灰色部分被打印面框遮住。"
+  }
+}

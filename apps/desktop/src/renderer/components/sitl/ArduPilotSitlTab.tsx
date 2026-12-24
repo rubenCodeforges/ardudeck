@@ -27,6 +27,7 @@ import {
   toMetersFromAltitudeUnit,
   UNIT_LABELS,
 } from '../../../shared/user-units.js';
+import { TrainerLinkAction } from '../trainer/TrainerLinkAction';
 import { TrainerQuickAction } from '../trainer/TrainerQuickAction';
 import { SitlHomePosition } from './SitlHomePosition';
 import { ui } from '../ui/ui-hooks';
@@ -703,6 +704,7 @@ export default function ArduPilotSitlTab() {
               {/* The third "watch it" surface, and the only one that keeps THIS flight
                   controller: the Trainer is spawned by us, so it serves the physics and never
                   starts a stack of its own. Absent until its cargo is installed. */}
+              <TrainerLinkAction />
               <TrainerQuickAction />
 
               {/* FlightGear viewer — the other "watch it" surface, so both live in

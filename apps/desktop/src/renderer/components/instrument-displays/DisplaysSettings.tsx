@@ -1,15 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Box, Cable, Circle, Cpu, Hourglass, Loader2, Plus, Settings2, Trash2, Usb, Wifi } from 'lucide-react';
+import { Box, Cable, Circle, Cpu, Hourglass, Loader2, Plus, Settings2, Trash2, Usb, Wifi, Zap } from 'lucide-react';
 import type { DisplayAlertId, DisplayConfig } from '../../../shared/instrument-display-types';
 import { useInstrumentDisplayStore, type InstrumentDisplay } from '../../stores/instrument-display-store';
-import { DISPLAY_ALERTS, findBoard, firmwareDraws, looksLikeEsp32Port } from './catalog';
-import { dropForward, ensureForward, hello, identify, pushLater, sendConfig, testAlert, linkOf, refreshDisplay } from './display-api';
+import { DISPLAY_ALERTS, DISPLAY_BOARDS, boardFits, chipId, findBoard, firmwareDraws } from './catalog';
+import { dropForward, ensureForward, hello, identify, pushLater, sendConfig, testAlert, linkOf, refreshDisplay, showPageOnBoard } from './display-api';
 import { AlertsEditor, InputsEditor, PagesEditor, usePageCycle } from './editors';
 import { RoundPreview } from './RoundPreview';
-import { CASE_URL, CaseRow } from './CaseRow';
-import { HousingCards } from './HousingCards';
+import { CaseRow } from './CaseRow';
+import { useNavigationStore } from '../../stores/navigation-store';
+import { LiveBadge, LiveToast } from './LiveOnBoard';
 import { DoomCard } from './doom/DoomCard';
+import { useFlashGuard } from '../../stores/flash-guard-store';
+import { useUsbBoards, type UsbBoard } from '../../stores/usb-board-store';
+import { BoardButton, BoardLink, BoardPage, BoardStatus, NoBoard, PluggedBoard } from '../companion/PluggedBoard';
+import { variantForChip } from '../companion/template-flash';
+import { adoptAsDisplay, checkAgain, displayOfBoard, setUpAsDisplay, useBoardWatch } from '../companion/plugged-boards';
 
 type Section = 'instruments' | 'inputs' | 'alerts';
 
@@ -51,29 +57,95 @@ function WifiClaim({ display }: { display: InstrumentDisplay }): JSX.Element {
   );
 }
 const REFRESH_MS = 4000;
+const DISPLAY_CHIPS = ['ESP32', 'ESP32-C3', 'ESP32-S3'].filter((c) => DISPLAY_BOARDS.some((b) => boardFits(b, chipId(c))));
 const LIVE_ICON = { can: Cable, usb: Usb, net: Wifi } as const;
 
-function DisplayCard({ display, selected, onSelect, onSection }: { display: InstrumentDisplay; selected: boolean; onSelect: () => void; onSection: (s: Section) => void }): JSX.Element {
+/** The plugged-in board on this page and what can be done with it. */
+function useDisplayBoard(paused: boolean) {
   const { t } = useTranslation();
-  const page = usePageCycle(display.config.pages, 4000);
+  const boards = useUsbBoards((s) => s.boards); const held = useUsbBoards((s) => s.held); const displays = useInstrumentDisplayStore((s) => s.displays);
+  const [chosen, setChosen] = useState(''); const [failed, setFailed] = useState(''); const [joining, setJoining] = useState(''); const tried = useRef('');
+  const mineOf = (b: UsbBoard) => (b.fw === 'display' ? displayOfBoard(displays, b.mac) : undefined);
+  // With several plugged in, one that still needs something done comes first.
+  const usb = boards.find((b) => b.port === chosen) ?? boards.find((b) => b.state === 'read' && !mineOf(b)) ?? boards[0];
+  const mine = usb && mineOf(usb);
+  const free = !!usb && !mine && !held && usb.state === 'read' && (!usb.chip || !!variantForChip(DISPLAY_CHIPS, usb.chip));
+  const has = usb?.fw === 'display';
+  const target = usb && (displayOfBoard(displays, usb.mac) ?? displays.find((d) => d.pending));
+  const use = async (as?: InstrumentDisplay) => {
+    if (!usb) return;
+    setFailed('');
+    if (has && as) setJoining(as.id);
+    const ok = has ? await adoptAsDisplay(usb, t('displays:defaultName', { n: displays.length + 1 }), as?.id) : await setUpAsDisplay(usb, as?.id ?? 'new');
+    setJoining('');
+    if (!ok) setFailed(usb.port);
+  };
+  // One display waits and one board with its firmware is there: nothing to choose, so they find each other.
+  const pending = displays.filter((d) => d.pending); const only = pending.length === 1 && boards.length === 1 ? pending[0] : undefined;
+  const joins = !!usb && free && has && !paused && !!only && (!usb.chip || boardFits(findBoard(only.config.screen.board) ?? DISPLAY_BOARDS[0]!, chipId(usb.chip)));
+  const pair = joins ? `${only!.id} ${usb!.port} ${usb!.at}` : '';
+  useEffect(() => {
+    if (!pair || tried.current === pair) return;
+    tried.current = pair;
+    void use(only);
+  }, [pair]);
+  const flash = async () => {
+    if (!usb) return;
+    setFailed('');
+    if (!(await setUpAsDisplay(usb, target?.id))) setFailed(usb.port);
+  };
+  const label = (as?: InstrumentDisplay) => (as ? t(has ? 'displays:settings.useAs' : 'displays:notice.flashAs', { name: as.config.name }) : t(has ? 'displays:settings.addBoard' : 'companion:plugged.flashDisplay'));
+  const note = usb && failed === usb.port ? t(has ? 'companion:cockpit.board.data.silent' : 'companion:plugged.noAnswer') : null;
+  return { usb, boards, choose: setChosen, mine, free: free && !joining, has, target, joining, use, flash, label, note };
+}
+
+function DisplayBoard({ at }: { at: ReturnType<typeof useDisplayBoard> }): JSX.Element {
+  const { t } = useTranslation(); const { usb, mine, free, has, target } = at;
+  const flashed = useInstrumentDisplayStore((s) => s.displays.some((d) => !d.pending)); const flashing = useFlashGuard((s) => s.running > 0);
+  if (!usb) return <NoBoard flashed={flashed} />;
+  const live = mine ? linkOf(mine) : 'none'; const good = !!mine && !mine.silent && live !== 'none';
+  const text = mine?.silent ? t('companion:cockpit.board.data.silent') : live === 'can' ? t('displays:inputs.can.name') : t(`companion:cockpit.board.data.${live}`);
+  return (
+    <PluggedBoard usb={usb} boards={at.boards} onChoose={at.choose} chips={DISPLAY_CHIPS} own={has} note={at.note}
+      actions={mine ? <><BoardLink disabled={flashing || usb.state !== 'read'} onClick={() => void at.flash()}>{t('companion:plugged.flashDisplay')}</BoardLink>{good && <LiveBadge board={mine.id} />}</> : <>
+        {has && <BoardLink disabled={!free || flashing} onClick={() => void at.flash()}>{t('companion:plugged.flashDisplay')}</BoardLink>}
+        {target && <BoardLink disabled={!free || flashing} onClick={() => void at.use()}>{t('displays:notice.newDisplay')}</BoardLink>}
+        <BoardButton disabled={!free} onClick={() => at.use(target)}>{at.label(target)}</BoardButton>
+      </>}
+      footer={mine && <BoardStatus good={good} text={text} retry={mine.silent ? () => checkAgain(usb.port) : undefined} retryLabel={t('companion:plugged.again')} />}>
+      {has && <div className="truncate text-xs text-content-secondary">{mine ? mine.config.name : t('displays:settings.notAdded')}</div>}
+    </PluggedBoard>
+  );
+}
+
+function DisplayCard({ display, selected, board: at, onSelect, onSection }: { display: InstrumentDisplay; board: ReturnType<typeof useDisplayBoard>; selected: boolean; onSelect: () => void; onSection: (s: Section) => void }): JSX.Element {
+  const { t } = useTranslation();
+  const cycling = usePageCycle(display.config.pages, 4000);
   const live = linkOf(display);
   const silent = live !== 'none' && !!display.silent;
+  const page = (!silent && display.config.pages.find((p) => p === display.page)) || cycling;
   const Icon = live !== 'none' ? LIVE_ICON[live] : null;
   const board = findBoard(display.config.screen.board);
   const wifiSsid = useInstrumentDisplayStore((s) => s.wifiSsid);
   return (
-    <div onClick={onSelect} className={`flex cursor-pointer gap-4 rounded-xl border p-4 transition-colors ${selected ? 'border-blue-500 bg-blue-600/5' : 'border-subtle bg-surface hover:bg-surface-raised'}`}>
+    <div onClick={onSelect} className={`flex cursor-pointer gap-4 rounded-2xl border p-4 transition-colors ${selected ? 'border-blue-500 bg-blue-600/5' : 'border-subtle bg-surface hover:bg-surface-raised'}`}>
       <RoundPreview page={page} size={104} input={display.pending ? undefined : live} board={!display.pending && live !== 'none'} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <div className="text-sm font-semibold text-content truncate">{display.config.name}</div>
+        <div className="flex items-center justify-between gap-2"><span className="truncate text-sm font-semibold text-content">{display.config.name}</span>{!display.pending && live !== 'none' && !silent && <LiveBadge board={display.id} />}</div>
         <div className="mt-0.5 text-[11px] text-content-tertiary truncate">{board?.name || display.chip.toUpperCase()}{display.fw ? `  ·  ${display.fw}` : ''}</div>
         {display.pending ? (
           <>
-            <div className="mt-2 flex items-center gap-1.5 text-[11px] text-amber-500">
-              <Hourglass className="h-3 w-3" />
-              <span className="font-medium">{t('displays:settings.waiting')}</span>
-            </div>
-            <div className="mt-1 text-[11px] text-content-tertiary">{t('displays:settings.waitingHint')}</div>
+            {at.joining === display.id ? (
+              <div role="status" className="mt-2 flex items-center gap-1.5 text-[11px] text-content-secondary"><Loader2 className="h-3 w-3 animate-spin text-blue-500" />{t('companion:cockpit.send.sending')}</div>
+            ) : !at.free && (
+              <div className="mt-2 flex items-center gap-1.5 text-[11px] text-amber-500">
+                <Hourglass className="h-3 w-3" />
+                <span className="font-medium">{t('displays:settings.waiting')}</span>
+              </div>
+            )}
+            {at.free ? (
+              <button type="button" onClick={(e) => { e.stopPropagation(); void at.use(display); }} className="mt-2 flex items-center gap-1.5 self-start rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-500"><Zap className="h-3.5 w-3.5" />{at.label(display)}</button>
+            ) : !at.joining && <div className="mt-1 text-[11px] text-content-tertiary">{t('displays:settings.waitingHint')}</div>}
             <div className="mt-auto pt-2" onClick={(e) => e.stopPropagation()}><WifiClaim display={display} /></div>
           </>
         ) : (
@@ -106,6 +178,9 @@ export function DisplaysSettings(): JSX.Element {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [section, setSection] = useState<Section>('instruments');
   const selected = displays.find((d) => d.id === selectedId) ?? displays[0] ?? null;
+  const settingUp = useInstrumentDisplayStore((s) => !!s.setup);
+  useBoardWatch(settingUp);
+  const at = useDisplayBoard(settingUp);
 
   useEffect(() => {
     if (!selectedId && displays[0]) setSelectedId(displays[0].id);
@@ -143,20 +218,18 @@ export function DisplaysSettings(): JSX.Element {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2 className="text-lg font-semibold text-content">{t('displays:settings.title')}</h2>
-        <p className="mt-1 text-sm text-content-secondary">{t('displays:settings.subtitle')}</p>
-      </div>
+    <BoardPage title={t('displays:settings.title')} lead={t('displays:settings.subtitle')}>
+      <DisplayBoard at={at} />
+      <LiveToast />
 
       {displays.length === 0 ? <EmptyDisplays /> : (
       <>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3">
         {displays.map((d) => (
-          <DisplayCard key={d.id} display={d} selected={selected?.id === d.id} onSelect={() => setSelectedId(d.id)} onSection={setSection} />
+          <DisplayCard key={d.id} display={d} board={at} selected={selected?.id === d.id} onSelect={() => setSelectedId(d.id)} onSection={setSection} />
         ))}
         <button type="button" onClick={() => useInstrumentDisplayStore.getState().openSetup({})}
-          className="flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-subtle p-4 text-center transition-colors hover:border-blue-500/60 hover:bg-surface-raised">
+          className="flex min-h-[136px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-subtle p-4 text-center transition-colors hover:border-blue-500/60 hover:bg-surface-raised">
           <Plus className="h-5 w-5 text-content-tertiary" />
           <div className="text-sm font-medium text-content">{t('displays:settings.addTitle')}</div>
           <div className="text-[11px] text-content-tertiary">{t('displays:settings.addText')}</div>
@@ -167,7 +240,7 @@ export function DisplaysSettings(): JSX.Element {
       )}
 
       {selected && (
-        <div className="rounded-xl border border-subtle bg-surface p-5">
+        <div className="rounded-2xl border border-subtle bg-surface p-5">
           <div className="mb-4 flex items-center gap-3">
             <Settings2 className="h-4 w-4 text-content-secondary" />
             <input value={selected.config.name} onChange={(e) => change({ name: e.target.value })}
@@ -183,92 +256,46 @@ export function DisplaysSettings(): JSX.Element {
             <span className="ml-auto text-[11px] text-content-tertiary">{t(selected.pending ? 'displays:settings.savedHint' : 'displays:settings.liveHint')}</span>
             <button type="button" onClick={remove} aria-label={t('displays:remove')} data-tip={t('displays:settings.forget')} className="rounded-md p-1.5 text-content-tertiary hover:text-red-500 hover:bg-surface-raised"><Trash2 className="h-4 w-4" /></button>
           </div>
-          {section === 'instruments' && <PagesEditor config={selected.config} onChange={change} previewSize={170} input={selected.pending ? undefined : linkOf(selected)} draws={(id) => firmwareDraws(selected.fwPages, id, !!selected.fw)} canRc={!selected.fw || !!selected.fwPageModes?.includes('rc')} />}
+          {section === 'instruments' && <PagesEditor config={selected.config} onChange={change} previewSize={170} input={selected.pending ? undefined : linkOf(selected)} draws={(id) => firmwareDraws(selected.fwPages, id, !!selected.fw)} canRc={!selected.fw || !!selected.fwPageModes?.includes('rc')}
+            shown={selected.silent ? undefined : selected.page} onShow={!selected.pending && linkOf(selected) !== 'none' ? (id) => showPageOnBoard(selected, id) : undefined} />}
           {section === 'inputs' && <InputsEditor config={selected.config} onChange={change} live={selected.pending ? undefined : linkOf(selected)} />}
           {section === 'alerts' && <AlertsEditor config={selected.config} onChange={change} onTest={onTest} />}
         </div>
       )}
 
-      <div id="display-housings"><HousingCards /></div>
+      <CaseRow what={{ kind: 'housing', board: findBoard(selected?.config.screen.board)?.id, page: selected?.config.pages[0] }} />
 
-      {displays.length > 0 && <CaseRow />}
-
-      <DoomCard />
-
-    </div>
+      {/* The installer has no Doom firmware yet */}
+      {import.meta.env.DEV && <DoomCard />}
+    </BoardPage>
   );
 }
 
 function EmptyDisplays(): JSX.Element {
   const { t } = useTranslation();
-  const [phase, setPhase] = useState<'idle' | 'tool' | 'looking'>('idle');
-  const [problem, setProblem] = useState<'noBoard' | 'noTool' | null>(null);
-  const busy = phase !== 'idle';
-  const [hasHousings, setHasHousings] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setHasHousings(!!document.getElementById('display-housings')?.firstElementChild), 800);
-    return () => clearTimeout(id);
-  }, []);
-
-  const setUp = async () => {
-    setProblem(null);
-    try {
-      if (!(await window.electronAPI.esp32CheckEsptool().catch(() => false))) {
-        setPhase('tool');
-        const got = await window.electronAPI.esp32DownloadEsptool().then(() => true, () => false);
-        if (!got) { setProblem('noTool'); return; }
-      }
-      setPhase('looking');
-      const ports = (await window.electronAPI.listPorts().catch(() => null)) ?? [];
-      for (const p of ports.filter((x) => looksLikeEsp32Port(x.vendorId, x.productId))) {
-        const chip = (await window.electronAPI.esp32Detect(p.path).catch(() => null)) ?? (await window.electronAPI.esp32Detect(p.path).catch(() => null));
-        if (chip) {
-          useInstrumentDisplayStore.getState().openSetup({ port: p.path, chip: chip.chip, mac: chip.mac, usbSerial: p.serialNumber });
-          return;
-        }
-      }
-      setProblem('noBoard');
-    } finally {
-      setPhase('idle');
-    }
-  };
-
   const needs = [
     { icon: Cpu, title: t('displays:empty.board', 'ESP32 board'), text: t('displays:empty.boardText', 'DevKitC, C3 SuperMini or XIAO S3') },
     { icon: Circle, title: t('displays:empty.screen', 'Screen'), text: t('displays:empty.screenText', '1.28 in now, more sizes coming') },
-    { icon: Box, title: t('displays:case.title', '3D printed case'), text: CASE_URL || hasHousings ? t('displays:empty.housingText', 'STL files to print') : t('displays:case.soon', 'STL files coming soon') },
+    { icon: Box, title: t('displays:case.title', '3D printed case'), text: t('displays:empty.housingText', 'STL files to print') },
   ];
 
   return (
-    <div className="flex flex-col items-center rounded-xl border border-subtle bg-surface px-8 py-10 text-center">
+    <div className="flex flex-col items-center rounded-2xl border border-subtle bg-surface px-8 py-10 text-center">
       <RoundPreview page="attitude" size={168} />
       <h3 className="mt-6 text-xl font-semibold text-content">{t('displays:empty.title', 'Flight instruments on their own display')}</h3>
       <p className="mt-2 max-w-md text-sm text-content-secondary">{t('displays:empty.text', 'An ESP32 with a small screen shows attitude, speed, altitude and alerts from the vehicle, next to your radio.')}</p>
       <div className="mt-6 flex items-center gap-2">
-        <button type="button" disabled={busy} onClick={() => void setUp()}
-          className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-60">
-          {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-          {phase === 'tool' ? t('displays:empty.gettingTool', 'Getting the ESP32 tool...')
-            : phase === 'looking' ? t('displays:empty.looking', 'Looking for the board...')
-            : t('displays:empty.setUp', 'Set up a display')}
-        </button>
         <button type="button" onClick={() => useInstrumentDisplayStore.getState().openSetup({})}
           className="rounded-lg border border-subtle px-4 py-2 text-sm text-content hover:bg-surface-raised">
           {t('displays:empty.plan', 'Plan without a board')}
         </button>
       </div>
-      {problem && (
-        <p className="mt-3 text-xs text-amber-600 dark:text-amber-400">
-          {problem === 'noTool' ? t('displays:empty.noTool', 'Could not download the ESP32 tool. Check the internet connection and try again.')
-            : t('displays:empty.noBoard', 'No ESP32 found. Plug the board into USB and try again.')}
-        </p>
-      )}
       <div className="mt-8 grid w-full max-w-xl grid-cols-3 gap-3 border-t border-subtle pt-6">
         {needs.map(({ icon: Icon, title, text }, i) => {
-          const link = i === 2 && hasHousings;
+          const link = i === 2;
           return (
             <button key={title} type="button" disabled={!link}
-              onClick={() => document.getElementById('display-housings')?.scrollIntoView({ behavior: 'smooth' })}
+              onClick={() => useNavigationStore.getState().setView('companion', 'housings')}
               className={`flex flex-col items-center gap-1 rounded-lg px-2 py-2 ${link ? 'hover:bg-surface-raised' : 'cursor-default'}`}>
               <Icon className="h-4 w-4 text-content-secondary" />
               <span className={`text-xs font-medium ${link ? 'text-blue-500' : 'text-content'}`}>{title}</span>

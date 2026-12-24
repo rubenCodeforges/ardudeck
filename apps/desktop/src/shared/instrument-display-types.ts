@@ -56,16 +56,42 @@ export interface DisplayHello {
   /** Page change modes this firmware knows; missing on firmware from before 'rc'. */
   pageModes?: string[];
   cfg?: Partial<DisplayConfig>;
+  /** Page on screen now; missing on firmware from before it was reported, and while no page is shown. */
+  page?: string;
+}
+
+/** A board said which page came on screen ("#AD PAGE <id>"); null while it shows none. */
+export interface DisplayPageReport {
+  port: string;
+  page: string | null;
 }
 
 /** A printable housing for one board, read from hardware/esp32-display/housings/<board>/. */
-export interface DisplayHousing {
-  board: string;
-  readme: string;
-  /** Data URL of the render image, when the folder has one. */
-  render?: string;
-  stls: { name: string; bytes: number }[];
+export type HousingUse = 'desk' | 'panel' | 'panel57' | 'cockpit';
+export type Vec3 = [number, number, number];
+/** One screen in the model: the picture's centre, its right and up directions, its size in mm. */
+export interface HousingScreen { module: string; center: Vec3; right: Vec3; up: Vec3; w: number; h: number; round: boolean; /** Cockpits: the instrument the Workbench planned for it. */ face?: string; /** Cockpits: the planned split of the screen into instruments, in screen pixels. */ areas?: { x: number; y: number; w: number; h: number; face: string }[]; /** Single-screen cockpits: where each instrument is clear of the printed bezel, and the real window around it, in screen pixels. */ bezel?: { face: string; x: number; y: number; w: number; h: number; round?: boolean; window?: { x: number; y: number; w: number; h: number } }[]; /** Which board drives it, and its CS line on that board. */ board: number; cs: number }
+export interface HousingPart { name: string; file: string; group: string; count: number; filament: string; on: string; supports: boolean; size: Vec3; volume_mm3: number; area_mm2: number; color: string }
+export interface HousingHardware { kind: 'insert' | 'screw' | 'panelScrew' | 'dockScrew' | 'siliconeWire' | 'kapton' | 'dupont' | 'velcro'; qty: number; size?: string }
+export interface PrintLevel { layer: number; walls: number; infill: number; pattern: string }
+export interface HousingItem {
+  id: string; kind: 'housing' | 'cockpit'; dir: string; use: HousingUse; build: 'compact' | 'normal';
+  /** Items of one family are options of one choice: builds of a housing, screen counts of a cockpit. */
+  family: string;
+  /** Board ids it is drawn for, and how many it needs. */
+  boards: string[]; boardCount: number;
+  screens: HousingScreen[]; size: Vec3; parts: HousingPart[];
+  /** Bought parts (displays, boards), for the 3D view only. */
+  models: { file: string; color: string; name: string }[];
+  hardware: HousingHardware[];
+  cutout?: { mm: string | null; files: string[] };
+  /** Data URL of the item's picture. */
+  thumb: string | null;
+  slug?: string; look?: string; levels?: Record<string, PrintLevel>;
+  /** Cockpits: where the FPV camera sits, for the pilot's view. */
+  eye?: { pos: Vec3; pitch: number };
 }
+export interface HousingCatalog { nozzle: number; line: number; bed: [number, number]; levels: Record<string, PrintLevel>; filaments: Record<string, { density: number; nozzle_c: number; bed_c: number; note?: string }>; items: HousingItem[] }
 
 /** One network from the board's own scan ("#AD SCAN_WIFI"). */
 export interface DisplayWifiNetwork {

@@ -205,7 +205,9 @@
       "lengthShort": "Kısa",
       "lengthSpeed": "30 sn",
       "lengthEdge": "Kenar",
-      "vehicleMenuHint": "Sağ tık: araç menüsü ve çizgiler"
+      "vehicleMenuHint": "Sağ tık: araç menüsü ve çizgiler",
+      "trailMinutes": "{{minutes}} dk",
+      "trailWhole": "Tümü"
     },
     "height": "Yükseklik",
     "hideControls": "Harita kontrollerini gizle",

@@ -358,6 +358,7 @@
     "buttonTitle": "Vermessung planen: Fläche (Polygonraster) oder Korridor (Streifen entlang einer Mittellinie)",
     "corridorSurvey": "Korridorvermessung",
     "corridorSurveyDesc": "Mittellinie zeichnen (Straßen, Bahnstrecken, Stromleitungen), Streifen verlaufen parallel",
+    "fromWaypointsDesc": "Die Wegpunkte der Mission der Reihe nach als Grenze verwenden (mindestens 3)",
     "newBadge": "Neu",
     "panoramaCapture": "Panoramaaufnahme",
     "panoramaCaptureDesc": "Das MOTIV zeichnen (Uferlinie, Klippe, Fassadenfront); Flugweg, Kamera-Gieren und Auslösungen werden für Sie berechnet",

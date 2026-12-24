@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTelemetryStore } from '../../../stores/telemetry-store';
 import { useSettingsStore } from '../../../stores/settings-store';
+import { useRangefinderHeight } from '../../../hooks/useRangefinderHeight';
 import { useParameterStore } from '../../../stores/parameter-store';
 import { altitudeValueFromMeters, windSpeedValueFromMetersPerSecond, UNIT_LABELS, UNIT_PRECISION } from '../../../../shared/user-units.js';
 import { ORIENTATION_UP } from '../../../../shared/telemetry-types';
@@ -120,12 +121,13 @@ export function RangefinderInstrument(): JSX.Element {
   const { t } = useTranslation();
   const linkUp = useLinkUp();
   const now = useNow(500);
-  const rf = useTelemetryStore((s) => s.rangefinder);
+  const raw = useTelemetryStore((s) => s.rangefinder);
+  const rf = useRangefinderHeight();
   const altUnit = useSettingsStore((s) => s.unitPreferences.altitude);
-  const live = linkUp && rf !== null && now - rf.receivedAt < SENSOR_STALE_MS;
+  const live = linkUp && rf !== null && raw !== null && now - rf.receivedAt < SENSOR_STALE_MS;
   const fmt = (m: number) => String(Number(altitudeValueFromMeters(m, altUnit).toFixed(1)));
-  const outOfRange = live && rf.distance >= rf.max - 0.01;
-  const tooClose = live && rf.distance <= rf.min + 0.01;
+  const outOfRange = live && raw.distance >= raw.max - 0.01;
+  const tooClose = live && raw.distance <= raw.min + 0.01;
   const frac = live ? Math.max(0, Math.min(1, (rf.distance - rf.min) / Math.max(0.01, rf.max - rf.min))) : null;
   const tone = !live ? GAUGE_COLORS.textDim : outOfRange ? GAUGE_COLORS.textDim : tooClose ? GAUGE_COLORS.amber : GAUGE_COLORS.green;
   return (

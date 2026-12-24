@@ -25,6 +25,7 @@ import {
   type PidSample,
 } from '../../shared/safety-monitor/types';
 import { useSafetyMonitorStore } from '../stores/safety-monitor-store';
+import { useConnectionStore } from '../stores/connection-store';
 import { useActiveVehicleStore } from '../stores/active-vehicle-store';
 
 const MSG = {
@@ -147,12 +148,13 @@ export function feedRawPacket(p: RawPacket, t: number): void {
     case MSG.ATTITUDE: {
       const d = decode(p);
       if (!d) return;
+      const rateScale = useConnectionStore.getState().connectionState.gyroInDegrees ? 1 : RAD2DEG;
       latest.attitude = {
         v: {
           roll: (d.roll as number) * RAD2DEG,
           pitch: (d.pitch as number) * RAD2DEG,
-          rollSpeed: (d.rollspeed as number) * RAD2DEG,
-          pitchSpeed: (d.pitchspeed as number) * RAD2DEG,
+          rollSpeed: (d.rollspeed as number) * rateScale,
+          pitchSpeed: (d.pitchspeed as number) * rateScale,
         },
         t,
       };

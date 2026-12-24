@@ -15,6 +15,14 @@
     "previousSession": "--- Sortie de la session précédente ---"
   },
   "cliView": {
+    "backup": "Sauvegarder les réglages",
+    "restore": "Restaurer les réglages",
+    "backupDone": "Réglages enregistrés dans le fichier.",
+    "backupFailed": "La sauvegarde n'a pas été écrite : la carte n'a pas envoyé tous ses réglages.",
+    "restoreDone": "Réglages restaurés et enregistrés. La carte redémarre.",
+    "restoreEmpty": "Ce fichier ne contient aucun réglage.",
+    "restoreFailed": "La restauration s'est arrêtée avant la fin et rien n'a été enregistré. Redémarrez la carte avant d'enregistrer autre chose.",
+    "restoreErrors": "Rien n'a été enregistré et la carte redémarre avec ses anciens réglages. Lignes refusées :",
     "autocompleteActive": "Autocomplétion active",
     "clearTitle": "Effacer la sortie du terminal",
     "cliModeInfo": "<b>Mode CLI</b> : la télémétrie MSP est en pause pendant le CLI.",

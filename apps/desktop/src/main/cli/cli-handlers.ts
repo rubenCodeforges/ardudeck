@@ -5,8 +5,9 @@
  * Uses the same transport as MSP but bypasses the MSP protocol layer.
  */
 
+import { stopMotorTest } from '../msp/msp-motor-test.js';
 import { ipcMain, BrowserWindow, dialog, app } from 'electron';
-import { writeFile, mkdir } from 'fs/promises';
+import { readFile, writeFile, mkdir } from 'fs/promises';
 import path from 'path';
 import type { Transport } from '@ardudeck/comms';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
@@ -223,6 +224,8 @@ export async function enterCliMode(): Promise<boolean> {
   if (cliModeActive) {
     return true;
   }
+
+  await stopMotorTest(1500);
 
   try {
     // CRITICAL: Set CLI mode active FIRST to stop MSP handler from processing data
@@ -578,6 +581,137 @@ export async function getCliDump(diff = false): Promise<string> {
 }
 
 // =============================================================================
+// Settings backup and restore
+// =============================================================================
+
+async function backupSettings(): Promise<'done' | 'cancelled' | 'failed'> {
+  if (!mainWindow) return 'failed';
+  try {
+    const diff = await getCliDump(true);
+    // The closing prompt is what says the whole diff arrived
+    if (!diff.includes('diff all') || !/\n#\s*$/.test(diff)) return 'failed';
+    const result = await dialog.showSaveDialog(mainWindow, {
+      title: t('main:cliHandlers.backupTitle'),
+      defaultPath: `settings-backup-${new Date().toISOString().slice(0, 10)}.txt`,
+      filters: [{ name: t('main:fileFilters.textFiles'), extensions: ['txt'] }],
+    });
+    if (result.canceled || !result.filePath) return 'cancelled';
+    await writeFile(result.filePath, diff.replace(/\r/g, '').replace(/\n#\s*$/, '\n'), 'utf-8');
+    return 'done';
+  } catch (err) {
+    console.error('[CLI] Backup failed:', err);
+    return 'failed';
+  }
+}
+
+const BUILD_LINE = /^#\s*(INAV|Betaflight)\s*\/\s*(\S+)\s+(?:\S+\s+)??(\d+\.\d+\.\d+)/im;
+
+/** "INAV SITL 9.0.0", from a diff header or the board's own version reply. */
+function buildName(text: string): string | null {
+  const m = BUILD_LINE.exec(text);
+  return m ? `${m[1]} ${m[2]} ${m[3]}` : null;
+}
+
+async function askCli(command: string): Promise<string> {
+  let reply = '';
+  const collect = (data: Uint8Array) => { reply += new TextDecoder().decode(data); };
+  const transport = currentTransport;
+  transport?.on('data', collect);
+  try {
+    await sendCliCommand(command);
+    await delay(1000);
+  } finally {
+    transport?.off('data', collect as (...args: unknown[]) => void);
+  }
+  return reply;
+}
+
+/** Leaving without save restarts the board and drops whatever it had already accepted. */
+async function discardCliChanges(): Promise<void> {
+  try {
+    if (cliModeActive && currentTransport?.isOpen) await sendCliCommand('exit');
+  } catch (err) {
+    console.error('[CLI] Could not leave the CLI:', err);
+  }
+}
+
+async function restoreSettings(): Promise<{ status: 'done' | 'cancelled' | 'empty' | 'errors' | 'failed'; errors?: string[] }> {
+  if (!mainWindow) return { status: 'failed' };
+  const picked = await dialog.showOpenDialog(mainWindow, {
+    title: t('main:cliHandlers.restoreTitle'),
+    properties: ['openFile'],
+    filters: [
+      { name: t('main:fileFilters.textFiles'), extensions: ['txt'] },
+      { name: t('main:fileFilters.allFiles'), extensions: ['*'] },
+    ],
+  });
+  const file = picked.filePaths[0];
+  if (picked.canceled || !file) return { status: 'cancelled' };
+
+  try {
+    const text = await readFile(file, 'utf-8');
+    const lines = text
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter((l) => l && !l.startsWith('#') && !/^(save|exit|quit)$/i.test(l))
+      // A bare "defaults" reboots the board and would drop everything after it
+      .map((l) => (/^defaults$/i.test(l) ? 'defaults noreboot' : l));
+    if (lines.length === 0) return { status: 'empty' };
+
+    if (!cliModeActive && !(await enterCliMode())) return { status: 'failed' };
+    const unknown = t('common:unknown');
+    const from = buildName(text) ?? unknown;
+    const to = buildName(await askCli('version')) ?? unknown;
+
+    const answer = await dialog.showMessageBox(mainWindow, {
+      type: 'warning',
+      detail: from === to && from !== unknown ? undefined : t('main:cliHandlers.restoreOtherBuild', { from, to }),
+      buttons: [t('common:cancel'), t('main:cliHandlers.restoreButton')],
+      defaultId: 0,
+      cancelId: 0,
+      message: t('main:cliHandlers.restoreConfirm', { total: lines.length }),
+    });
+    if (answer.response !== 1) return { status: 'cancelled' };
+
+    let reply = '';
+    const collect = (data: Uint8Array) => { reply += new TextDecoder().decode(data); };
+    const transport = currentTransport;
+    transport?.on('data', collect);
+    try {
+      for (const line of lines) {
+        if (!transport?.isOpen) throw new Error(t('main:cliHandlers.transportNotConnected'));
+        await sendCliCommand(line);
+        await delay(/^defaults/i.test(line) ? 2000 : /_profile\b|^batch/i.test(line) ? 100 : 50);
+      }
+      await delay(1000);
+    } finally {
+      transport?.off('data', collect as (...args: unknown[]) => void);
+    }
+
+    // The board echoes each line before answering, which says whose answer an error is
+    const sent = new Set(lines);
+    const errors: string[] = [];
+    let echoed = '';
+    for (const l of reply.split(/\r?\n/)) {
+      const bare = l.replace(/^#\s*/, '').trim();
+      if (sent.has(bare)) echoed = bare;
+      else if (/###\s*error|^\s*invalid|unknown command|parse error/i.test(l)) errors.push(echoed ? `${echoed}: ${l.trim()}` : l.trim());
+    }
+    // Half a configuration is not saved: the pilot reads the errors first
+    if (errors.length > 0) {
+      await discardCliChanges();
+      return { status: 'errors', errors: errors.slice(0, 20) };
+    }
+    await sendCliCommand('save');
+    return { status: 'done' };
+  } catch (err) {
+    console.error('[CLI] Restore failed:', err);
+    await discardCliChanges();
+    return { status: 'failed' };
+  }
+}
+
+// =============================================================================
 // IPC Handler Registration
 // =============================================================================
 
@@ -606,6 +740,9 @@ function registerIpcHandlers(): void {
   ipcMain.handle(IPC_CHANNELS.CLI_GET_DUMP, async () => {
     return getCliDump();
   });
+
+  ipcMain.handle(IPC_CHANNELS.CLI_BACKUP, async () => backupSettings());
+  ipcMain.handle(IPC_CHANNELS.CLI_RESTORE, async () => restoreSettings());
 
   // Save CLI output to file
   ipcMain.handle(IPC_CHANNELS.CLI_SAVE_OUTPUT, async (_, content: string): Promise<boolean> => {

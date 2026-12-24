@@ -15,6 +15,10 @@
     "subtitle": "Wählen Sie Ihr Erfahrungslevel, um die Oberfläche anzupassen",
     "title": "Willkommen bei ArduDeck"
   },
+  "experimentalBadge": {
+    "label": "Experimentell",
+    "tip": "Neu und im Feld noch nicht erprobt. Mit Ecken und Kanten rechnen, und gern Rückmeldung geben."
+  },
   "infoCard": {
     "tip": "Tipp:"
   },

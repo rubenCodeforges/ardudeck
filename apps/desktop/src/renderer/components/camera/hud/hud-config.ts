@@ -11,6 +11,9 @@ import { t } from '../../../../shared/i18n/index.js';
 export type HudColor = 'green' | 'amber' | 'cyan' | 'white';
 export type HudUnits = 'metric' | 'imperial';
 
+/** Which drawing the HUD uses: the green fighter symbology or the Garmin-style glass PFD. */
+export type HudStyle = 'fighter' | 'glass';
+
 export const HUD_COLORS: Record<HudColor, string> = {
   green: '#3dff7a',
   amber: '#ffb000',
@@ -131,11 +134,25 @@ export interface Vec2 {
   y: number;
 }
 
+/** Text panels drawn over the view; each can be turned off on its own. */
+export interface HudOverlays {
+  /** Active guide readout (approach, line, area) and its deviation scales. */
+  guidePanel: boolean;
+  /** Active ROI distance readout. */
+  roiPanel: boolean;
+  /** SVT frame-rate badge. */
+  fps: boolean;
+}
+
+export const DEFAULT_HUD_OVERLAYS: HudOverlays = { guidePanel: true, roiPanel: true, fps: true };
+
 export interface HudConfig {
   widgets: Record<HudWidgetId, boolean>;
   /** Independent widget arrangement used when the ground profile is active. */
   widgetsGround: Record<HudWidgetId, boolean>;
   profile: HudProfile;
+  /** Overall look. The glass PFD is drawn for aircraft only; ground vehicles keep the fighter HUD. */
+  style: HudStyle;
   color: HudColor;
   /** Line-weight multiplier, ~0.6 .. 1.8. */
   lineWeight: number;
@@ -148,6 +165,7 @@ export interface HudConfig {
   /** On/off state of module-contributed HUD instruments, keyed by their id.
       Absent = off. Not arrangement-specific (modules manage their own draw). */
   moduleInstruments: Record<string, boolean>;
+  overlays: HudOverlays;
 }
 
 /** Default anchor positions for movable widgets in the 1600x900 viewBox. */
@@ -225,6 +243,7 @@ export const DEFAULT_HUD_CONFIG: HudConfig = {
   },
   widgetsGround: { ...DEFAULT_GROUND_WIDGETS },
   profile: 'auto',
+  style: 'fighter',
   color: 'green',
   lineWeight: 1,
   glow: true,
@@ -232,13 +251,15 @@ export const DEFAULT_HUD_CONFIG: HudConfig = {
   scale: 1,
   positions: { ...DEFAULT_POSITIONS },
   moduleInstruments: {},
+  overlays: { ...DEFAULT_HUD_OVERLAYS },
 };
 
-export type BuiltinHudPresetId = 'clean' | 'fighter';
+export type BuiltinHudPresetId = 'clean' | 'fighter' | 'glass';
 
 /** Built-in HUD presets: Clean (minimal instruments) vs Fighter (full SVT/HUD tactical suite). */
 export const BUILTIN_HUD_PRESETS: Record<BuiltinHudPresetId, Partial<HudConfig>> = {
   clean: {
+    style: 'fighter',
     widgets: {
       ...DEFAULT_HUD_CONFIG.widgets,
       energyCues: false,
@@ -256,6 +277,7 @@ export const BUILTIN_HUD_PRESETS: Record<BuiltinHudPresetId, Partial<HudConfig>>
     glow: false,
   },
   fighter: {
+    style: 'fighter',
     widgets: {
       ...DEFAULT_HUD_CONFIG.widgets,
       horizon: true,
@@ -282,6 +304,21 @@ export const BUILTIN_HUD_PRESETS: Record<BuiltinHudPresetId, Partial<HudConfig>>
       home: true,
     },
     glow: true,
+  },
+  // The glass PFD draws its own tapes, ladder, rose and readouts; only the world-locked layers stay switchable.
+  glass: {
+    style: 'glass',
+    widgets: {
+      ...DEFAULT_HUD_CONFIG.widgets,
+      waypoints: true,
+      wpTunnel: false,
+      traffic: false,
+      fenceHome: false,
+      homePath: false,
+      markers: false,
+      guides: false,
+    },
+    glow: false,
   },
 };
 
@@ -345,5 +382,6 @@ export function normalizeHudConfig(partial: Partial<HudConfig> | undefined): Hud
     widgetsGround: { ...DEFAULT_GROUND_WIDGETS, ...(partial.widgetsGround ?? {}) },
     positions: { ...DEFAULT_POSITIONS, ...(partial.positions ?? {}) },
     moduleInstruments: { ...(partial.moduleInstruments ?? {}) },
+    overlays: { ...DEFAULT_HUD_OVERLAYS, ...(partial.overlays ?? {}) },
   };
 }

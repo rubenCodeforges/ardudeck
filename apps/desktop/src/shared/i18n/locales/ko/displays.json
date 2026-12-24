@@ -196,7 +196,9 @@
       "button": "보드의 푸시 버튼",
       "rc": "RC 조종기 스위치",
       "stay": "첫 번째 페이지 유지"
-    }
+    },
+    "follows": "보드에 표시 중인 페이지를 보여 줍니다. 페이지를 클릭하면 보드에 표시됩니다.",
+    "noShow": "보드가 해당 페이지를 표시하지 않았습니다. 연결을 확인하세요."
   },
   "alerts": {
     "battery": "배터리 Failsafe",
@@ -238,16 +240,10 @@
     "wifiFailed": "{{address}}에서 ArduDeck 디스플레이의 응답이 없습니다.",
     "savedHint": "여기에 저장되며 보드가 연결될 때 전송됩니다",
     "howTo": "USB로 ESP32를 연결하여 설정하거나, 파란색 버튼을 사용해 계기를 디스플레이로 전송하세요.",
-    "noAnswer": "{{link}}, 응답 없음"
-  },
-  "housing": {
-    "title": "하우징 출력",
-    "subtitle": "지원되는 보드용 하우징입니다. STL 파일을 저장하여 출력하세요.",
-    "files_one": "STL 파일 {{count}}개",
-    "files_other": "STL 파일 {{count}}개",
-    "save": "STL 파일 저장",
-    "saved": "{{count}}개 파일이 {{folder}}에 저장되었습니다",
-    "failed": "파일을 저장할 수 없습니다."
+    "noAnswer": "{{link}}, 응답 없음",
+    "useAs": "{{name}}(으)로 사용",
+    "addBoard": "이 디스플레이 추가",
+    "notAdded": "아직 디스플레이 목록에 없습니다"
   },
   "wifi": {
     "joining": "Wi-Fi 네트워크 {{ssid}}에 연결 중",
@@ -268,14 +264,13 @@
     "text": "디스플레이를 Doom 게임기로 바꿔 보세요. 컨트롤러로 플레이한 뒤 다시 계기로 돌아갈 수 있습니다.",
     "running": "{{name}}에서 Doom 실행 중",
     "ready": "USB의 {{name}}",
-    "plug": "플레이하려면 ESP32 DevKitC를 USB에 연결하세요",
+    "plug": "플레이하려면 ESP32, ESP32-C3 또는 ESP32-S3 디스플레이를 USB에 연결하세요",
     "play": "Doom 플레이",
     "back": "계기로 돌아가기",
     "restart": "ArduDeck을 다시 시작한 후 사용할 수 있습니다.",
-    "boards": "현재 DevKitC 지원. C3 SuperMini 및 XIAO S3는 추후 지원 예정입니다.",
     "license": "Doom 엔진: GPL. 게임 데이터는 이 컴퓨터와 보드에만 저장됩니다.",
     "dialogTitle": "{{name}}에서 Doom 플레이",
-    "dialogSub": "{{port}}의 ESP32 DevKitC",
+    "dialogSub": "{{port}}의 ESP32",
     "flashing": "Doom을 Flash하는 중입니다. 계기 설정은 나중을 위해 보관됩니다.",
     "restoring": "계기 Firmware를 다시 Flash하는 중입니다. 페이지, 입력 및 경고가 복원됩니다.",
     "flashed": "Doom Firmware가 Flash되었습니다. 계기 설정은 나중을 위해 보관됩니다.",
@@ -311,7 +306,7 @@
       "tooLarge": "이 WAD는 보드 용량을 초과합니다. doom1.wad를 사용하세요.",
       "noFirmware": "이 ArduDeck 빌드에는 Doom Firmware가 포함되어 있지 않습니다.",
       "noData": "먼저 게임 데이터를 가져오세요.",
-      "notDevkit": "Doom에는 ESP32 DevKitC가 필요합니다. 이 보드는 {{chip}}입니다."
+      "notDevkit": "Doom에는 ESP32, ESP32-C3 또는 ESP32-S3가 필요합니다. 이 보드는 {{chip}}입니다."
     },
     "step": {
       "flash": "Doom Flash",
@@ -343,24 +338,16 @@
   "empty": {
     "title": "독립 디스플레이에 비행 계기 표시",
     "text": "작은 화면이 달린 ESP32가 조종기 옆에서 기체의 자세, 속도, 고도 및 경고를 표시합니다.",
-    "setUp": "디스플레이 설정",
     "plan": "보드 없이 계획",
-    "noBoard": "ESP32를 찾을 수 없습니다. 보드를 USB에 연결하고 다시 시도하세요.",
     "board": "ESP32 보드",
     "boardText": "DevKitC, C3 SuperMini 또는 XIAO S3",
     "screen": "화면",
     "screenText": "현재 1.28 in 지원, 더 많은 크기 추가 예정",
     "housing": "하우징",
-    "housingText": "출력용 STL 파일",
-    "gettingTool": "ESP32 도구 가져오는 중...",
-    "looking": "보드 찾는 중...",
-    "noTool": "ESP32 도구를 다운로드할 수 없습니다. 인터넷 연결을 확인하고 다시 시도하세요."
+    "housingText": "출력용 STL 파일"
   },
   "case": {
-    "title": "3D 프린팅 케이스",
-    "text": "세 가지 보드 모두 지원, 57 mm 항공 계기판 또는 패널 마운트 규격",
-    "soon": "STL 파일 곧 공개 예정",
-    "open": "GitHub의 STL 파일"
+    "title": "3D 프린팅 케이스"
   },
   "cockpit": {
     "style": "스타일",

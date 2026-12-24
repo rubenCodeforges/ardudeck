@@ -15,6 +15,14 @@
     "previousSession": "--- 上一次会话的输出 ---"
   },
   "cliView": {
+    "backup": "备份设置",
+    "restore": "恢复设置",
+    "backupDone": "设置已保存到文件。",
+    "backupFailed": "未写入备份：飞控没有完整发送其设置。",
+    "restoreDone": "设置已恢复并保存。飞控正在重启。",
+    "restoreEmpty": "该文件不包含任何设置。",
+    "restoreFailed": "恢复在完成前中断，未保存任何内容。请先重启飞控，再保存其他内容。",
+    "restoreErrors": "未保存任何内容，飞控正在以原有设置重启。被拒绝的行：",
     "autocompleteActive": "自动完成已启用",
     "clearTitle": "清除终端输出",
     "cliModeInfo": "<b>CLI模式</b>：处于 CLI 时，MSP 遥测会暂停。",

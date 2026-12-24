@@ -1,6 +1,11 @@
 import { spawn } from 'node:child_process';
-import { access, mkdir, rename, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { isBusyFsError, rawFsPromises, wipeAppDir, type RawFsPromises } from './raw-fs.js';
+
+export interface ExtractAppOptions {
+  fs?: Pick<RawFsPromises, 'access' | 'mkdir' | 'rename' | 'rm'>;
+  unpackFn?: (zipPath: string, destDir: string) => Promise<void>;
+}
 
 /**
  * Unpack an app archive.
@@ -16,21 +21,63 @@ import { resolve } from 'node:path';
  *    the extractor.
  *
  * Each platform's own tool handles both correctly, streams from disk, and is already installed.
+ *
+ * Every filesystem call here goes through `original-fs` (`rawFsPromises`) so Electron never
+ * intercepts nested `resources/app.asar` files inside companion apps (e.g. ArduDeck Locus) as
+ * virtual directories, which causes `EBUSY: rmdir '...\app.asar'` on Windows.
  */
-export async function extractAppArchive(zipPath: string, targetDir: string): Promise<void> {
+export async function extractAppArchive(
+  zipPath: string,
+  targetDir: string,
+  opts?: ExtractAppOptions,
+): Promise<void> {
+  const fs = opts?.fs ?? rawFsPromises;
+  const doUnpack = opts?.unpackFn ?? unpack;
   const abs = resolve(targetDir);
   // Unpack beside the current install and swap afterwards: a delete-then-unpack on a bundle
   // this size races on macOS (ENOTEMPTY mid-rmdir) and, worse, leaves no app at all when the
   // unpack fails. Deletes retry for the same reason.
-  const wipe = (dir: string) => rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 250 });
+  const wipe = (dir: string) => wipeAppDir(dir, fs);
+  const exists = (p: string) => fs.access(p).then(() => true, () => false);
   const fresh = `${abs}.new`;
   const old = `${abs}.old`;
+
   await wipe(fresh);
-  await mkdir(fresh, { recursive: true });
-  await unpack(zipPath, fresh);
-  await wipe(old);
-  if (await access(abs).then(() => true, () => false)) await rename(abs, old);
-  await rename(fresh, abs);
+  await fs.mkdir(fresh, { recursive: true });
+  try {
+    await doUnpack(zipPath, fresh);
+  } catch (err) {
+    await wipe(fresh).catch(() => undefined);
+    throw err;
+  }
+
+  // If a prior crash left `current.old` without `current`, do not delete the only remaining copy
+  // before the new one is in place; otherwise clear any stray `current.old` before swapping.
+  const hasCurrent = await exists(abs);
+  let movedCurrent = false;
+  try {
+    if (hasCurrent) {
+      await wipe(old);
+      await fs.rename(abs, old);
+      movedCurrent = true;
+    }
+    await fs.rename(fresh, abs);
+  } catch (err) {
+    // Roll back so an interrupted or locked swap never leaves the user without an app,
+    // and remove `current.new` so a failed update never leaves a wedged staging directory behind.
+    if (movedCurrent && !(await exists(abs)) && (await exists(old))) {
+      await fs.rename(old, abs).catch(() => undefined);
+    }
+    await wipe(fresh).catch(() => undefined);
+    if (isBusyFsError(err)) {
+      const code = (err as NodeJS.ErrnoException).code ?? 'EBUSY';
+      throw new Error(
+        `App files are in use (${code}). Close the app and try updating again.`, // i18n-exempt
+      );
+    }
+    throw err;
+  }
+
   await wipe(old).catch(() => undefined);
 }
 

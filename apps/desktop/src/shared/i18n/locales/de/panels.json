@@ -205,7 +205,9 @@
       "lengthShort": "Kurz",
       "lengthSpeed": "30 s",
       "lengthEdge": "Rand",
-      "vehicleMenuHint": "Rechtsklick: Fahrzeugmenü und Linien"
+      "vehicleMenuHint": "Rechtsklick: Fahrzeugmenü und Linien",
+      "trailMinutes": "{{minutes}} Min.",
+      "trailWhole": "Ganz"
     },
     "height": "Höhe",
     "hideControls": "Kartensteuerung ausblenden",

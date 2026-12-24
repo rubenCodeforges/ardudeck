@@ -44,7 +44,8 @@
     "units": "단위",
     "vehicleProfile": "기체 프로필",
     "presetClean": "깔끔함",
-    "presetFighter": "전투기"
+    "presetFighter": "전투기",
+    "presetGlass": "Glass PFD"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "고도 및 속도",
@@ -105,6 +106,7 @@
     "on": "ON"
   },
   "osdSyncBar": {
+    "inavFontOff": "INAV에서는 글꼴 업로드가 꺼져 있습니다. 글꼴의 앞쪽 절반을 덮어쓰기 때문입니다.",
     "autoArrange": "캔버스에 자동 정렬",
     "confirmFont": "글꼴 확인",
     "confirmLayout": "레이아웃 확인",
@@ -148,7 +150,7 @@
     "noFont": "불러온 글꼴 없음",
     "rcLink": "RC LINK",
     "rubyHint": "화면별로 요소 전환 · RubyFPV가 자동 정렬해 영상 위에 그려요 · 내보내기로 .mdl OSD 블록을 저장해요",
-    "rubyTip": "RubyFPV가 지상 장치에서 그리는 OSD예요. 여기서 작성해 ArduDeck 에이전트를 통해 보드로 전달해요.",
+    "rubyTip": "RubyFPV가 지상 장치에서 그리는 OSD예요. 여기서 작성해 ArduDeck Companion을 통해 보드로 전달해요.",
     "textHint": "요소를 드래그해 배치 · 클릭하여 선택",
     "textHintDigital": "· 디지털 OSD는 고글의 자체 HD 글꼴로 그려져요 - 여기는 레이아웃 미리보기예요",
     "textHintDimmed": "· 흐리게 표시된 요소는 이 보드에 없어요",
@@ -161,7 +163,7 @@
     "authorHere": "여기서 작성",
     "drawnOverVideo": "영상 위에 표시",
     "exportBlock": "OSD 블록 내보내기",
-    "exportTip": "RubyFPV v12 OSD 블록(ctrl-N.mdl에 삽입되는 정확한 텍스트)을 저장해요. 에이전트를 통해 페어링된 보드로 직접 전송하는 기능은 준비 중이에요.",
+    "exportTip": "RubyFPV v12 OSD 블록(ctrl-N.mdl에 삽입되는 정확한 텍스트)을 저장해요. ArduDeck Companion을 통해 페어링된 보드로 직접 전송하는 기능은 준비 중이에요.",
     "fcNotInvolved": "FC 미관여 (지상 측 OSD)",
     "groundBoard": "RubyFPV 지상 보드",
     "groundOsd": "RubyFPV 지상 OSD"

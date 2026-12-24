@@ -148,7 +148,6 @@
     "noModesConfigured": "No hay modos configurados",
     "noModesFound": "No se encontraron modos",
     "noModesHint": "Añade modos para controlar cómo responde tu aeronave a las posiciones de los interruptores.",
-    "noMoreModes": "No hay más modos disponibles",
     "pwmRange": "Rango PWM",
     "searchModes": "Buscar modos...",
     "useMainSave": "Usa el botón Guardar principal para guardar los cambios"

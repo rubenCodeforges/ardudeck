@@ -196,7 +196,9 @@
       "button": "Push button on the board",
       "rc": "Switch on the RC radio",
       "stay": "Stay on the first page"
-    }
+    },
+    "follows": "Shows the page the board is on. Click a page to show it there.",
+    "noShow": "The board did not show that page. Check its connection."
   },
   "alerts": {
     "battery": "Battery failsafe",
@@ -238,16 +240,10 @@
     "wifiFailed": "No ArduDeck display answered at {{address}}.",
     "savedHint": "Saved here, sent when the board connects",
     "howTo": "Plug in an ESP32 by USB to set one up, or send any instrument to a display with its blue button.",
-    "noAnswer": "{{link}}, not answering"
-  },
-  "housing": {
-    "title": "Print a housing",
-    "subtitle": "Housings for the supported boards. Save the STL files and print them.",
-    "files_one": "{{count}} STL file",
-    "files_other": "{{count}} STL files",
-    "save": "Save STL files",
-    "saved": "{{count}} saved to {{folder}}",
-    "failed": "Could not save the files."
+    "noAnswer": "{{link}}, not answering",
+    "useAs": "Use as {{name}}",
+    "addBoard": "Add this display",
+    "notAdded": "Not in your displays yet"
   },
   "wifi": {
     "joining": "Joining the Wi-Fi network {{ssid}}",
@@ -268,14 +264,13 @@
     "text": "Turn a display into a Doom machine. Play with your controller, then go back to instruments.",
     "running": "{{name}} runs Doom",
     "ready": "{{name}} on USB",
-    "plug": "Plug an ESP32 DevKitC into USB to play",
+    "plug": "Plug an ESP32, ESP32-C3 or ESP32-S3 display into USB to play",
     "play": "Play Doom",
     "back": "Back to instruments",
     "restart": "Available after ArduDeck restarts.",
-    "boards": "DevKitC now. C3 SuperMini and XIAO S3 later.",
     "license": "Doom engine: GPL. Game data stays on this computer and the board.",
     "dialogTitle": "Play Doom on {{name}}",
-    "dialogSub": "ESP32 DevKitC on {{port}}",
+    "dialogSub": "ESP32 on {{port}}",
     "flashing": "Flashing Doom. Your instrument settings are kept for later.",
     "restoring": "Flashing the instrument firmware back. Pages, inputs and alerts are restored.",
     "flashed": "Doom firmware flashed. Your instrument settings are kept for later.",
@@ -311,7 +306,7 @@
       "tooLarge": "This WAD does not fit on the board. Use doom1.wad.",
       "noFirmware": "The Doom firmware is not in this ArduDeck build.",
       "noData": "Get the game data first.",
-      "notDevkit": "Doom needs an ESP32 DevKitC. This board is an {{chip}}."
+      "notDevkit": "Doom needs an ESP32, ESP32-C3 or ESP32-S3. This board is an {{chip}}."
     },
     "step": {
       "flash": "Flash Doom",
@@ -343,24 +338,16 @@
   "empty": {
     "title": "Flight instruments on their own display",
     "text": "An ESP32 with a small screen shows attitude, speed, altitude and alerts from the vehicle, next to your radio.",
-    "setUp": "Set up a display",
     "plan": "Plan without a board",
-    "noBoard": "No ESP32 found. Plug the board into USB and try again.",
     "board": "ESP32 board",
     "boardText": "DevKitC, C3 SuperMini or XIAO S3",
     "screen": "Screen",
     "screenText": "1.28 in now, more sizes coming",
     "housing": "Housing",
-    "housingText": "STL files to print",
-    "gettingTool": "Getting the ESP32 tool...",
-    "looking": "Looking for the board...",
-    "noTool": "Could not download the ESP32 tool. Check the internet connection and try again."
+    "housingText": "STL files to print"
   },
   "case": {
-    "title": "3D printed case",
-    "text": "For all three boards, as a 57 mm aviation or panel mount",
-    "soon": "STL files coming soon",
-    "open": "STL files on GitHub"
+    "title": "3D printed case"
   },
   "cockpit": {
     "style": "Style",

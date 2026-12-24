@@ -1,18 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTelemetryStore } from '../../../stores/telemetry-store';
 import { NO_DATA_MS, useFaceData } from '../DisplayFaces';
-import type { Binder, DepthData } from './bind';
+import type { DepthData } from './bind';
 import { COCKPIT_BINDERS } from './binders/cockpit';
-
-const ART = import.meta.glob('./art/*.svg', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const BINDERS = import.meta.glob('./binders/*.ts', { eager: true }) as Record<string, Record<string, Binder>>;
-
-const artFor = (page: string) => ART[`./art/${page}.svg`];
-const binderFor = (page: string): Binder | undefined => {
-  if (COCKPIT_BINDERS[page]) return COCKPIT_BINDERS[page];
-  const mod = BINDERS[`./binders/${page}.ts`];
-  return mod ? Object.values(mod).find((v) => typeof v === 'function') : undefined;
-};
+import { artFor, binderFor } from './pages';
 
 /** Catalogue ids drawn by another page's art. */
 const ALIAS: Record<string, string> = { battery: 'battery-pack' };

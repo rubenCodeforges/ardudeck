@@ -33,6 +33,7 @@ import { isCliModeActive } from '../cli/cli-handlers.js';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
 import { ctx, TELEMETRY_STUCK_TIMEOUT, TELEMETRY_SKIP_LOG_INTERVAL } from './msp-context.js';
 import { sendMspRequest, sendMspV2Request, acquireMutex, fetchRxMap } from './msp-transport.js';
+import { parseInavAnalog } from './inav-analog.js';
 
 /**
  * Decode the primary active flight mode from flightModeFlags bitmask.
@@ -124,15 +125,44 @@ export function startMspTelemetry(rateHz: number = 10): void {
   startRcPoll(2); // 2Hz default — sufficient for throttle % display, saves ~8 serial round-trips/sec
 }
 
+const LINK_SILENT_MS = 6000;
+let lastByteAt = 0;
+let unwatchBytes: (() => void) | null = null;
+
+/** Any byte counts as life: a slow link may answer too late for a request and still be there. */
+function watchLinkBytes(): void {
+  unwatchBytes?.();
+  lastByteAt = Date.now();
+  const transport = ctx.currentTransport;
+  if (!transport) return;
+  const onData = () => { lastByteAt = Date.now(); };
+  transport.on('data', onData);
+  unwatchBytes = () => transport.off('data', onData);
+}
+
 function startTelemetryInterval(intervalMs: number): void {
   if (ctx.telemetryInterval) {
     clearInterval(ctx.telemetryInterval);
   }
 
+  watchLinkBytes();
+  let lastTickAt = Date.now();
+
   ctx.telemetryInterval = setInterval(async () => {
+    // A late tick means the app or the laptop slept: the silence was ours, so count again
+    if (Date.now() - lastTickAt > intervalMs + 1500) lastByteAt = Date.now();
+    lastTickAt = Date.now();
     if (!ctx.currentTransport?.isOpen) return;
-    if (ctx.configLockCount > 0) return;
-    if (ctx.servoCliModeActive || ctx.tuningCliModeActive || isCliModeActive()) return;
+    // Polling is paused, so silence says nothing about the link
+    if (ctx.configLockCount > 0 || ctx.servoCliModeActive || ctx.tuningCliModeActive || isCliModeActive()) {
+      lastByteAt = Date.now();
+      return;
+    }
+    if (Date.now() - lastByteAt > LINK_SILENT_MS) {
+      lastByteAt = Date.now();
+      (globalThis as { __ardudeck_linkLost?: (silentMs: number) => void }).__ardudeck_linkLost?.(LINK_SILENT_MS);
+      return;
+    }
 
     if (ctx.telemetryInProgress) {
       const stuckTime = Date.now() - ctx.telemetryLastStartTime;
@@ -221,32 +251,55 @@ function startTelemetryInterval(intervalMs: number): void {
 
       let batteryVoltage = 0;
       let batteryCurrent = 0;
-      try {
-        const analogPayload = await sendMspRequest(MSP.ANALOG, 300);
-        const analog = deserializeAnalog(analogPayload);
-        batteryVoltage = analog.voltage;
-        batteryCurrent = analog.current;
-      } catch { /* ignore */ }
-
-      await interCommandDelay();
-
       let batteryPercentage = -1;
       let batteryCellCount = 0;
       let batteryCellVoltage = 0;
       let batteryMahDrawn = 0;
-      try {
-        const batteryPayload = await sendMspRequest(MSP.BATTERY_STATE, 300);
-        const batteryState = deserializeBatteryState(batteryPayload);
-        if (batteryState.voltage > 0) batteryVoltage = batteryState.voltage;
-        batteryCellCount = batteryState.cellCount;
-        batteryMahDrawn = batteryState.mAhDrawn;
-        if (batteryState.cellCount > 0 && batteryVoltage > 0) {
-          batteryCellVoltage = batteryVoltage / batteryState.cellCount;
-          const minV = 3.3;
-          const maxV = 4.2;
-          batteryPercentage = Math.round(Math.max(0, Math.min(100, ((batteryCellVoltage - minV) / (maxV - minV)) * 100)));
-        }
-      } catch { /* ignore */ }
+      let hasInavAnalog = false;
+
+      // iNav has its own message with cells, percent and mAh, and does not answer MSP_BATTERY_STATE
+      if (ctx.isInavFirmware) {
+        try {
+          const inav = parseInavAnalog(await sendMspV2Request(MSP2.INAV_ANALOG, 300));
+          hasInavAnalog = true;
+          batteryVoltage = inav.voltage;
+          batteryCurrent = inav.current;
+          batteryMahDrawn = inav.mAhDrawn;
+          batteryCellCount = inav.cellCount;
+          if (inav.cellCount > 0 && inav.voltage > 0) {
+            batteryCellVoltage = inav.voltage / inav.cellCount;
+            batteryPercentage = inav.percentage;
+          }
+        } catch { /* older iNav: fall back to MSP_ANALOG */ }
+      }
+
+      if (!hasInavAnalog) {
+        try {
+          const analogPayload = await sendMspRequest(MSP.ANALOG, 300);
+          const analog = deserializeAnalog(analogPayload);
+          batteryVoltage = analog.voltage;
+          batteryCurrent = analog.current;
+          batteryMahDrawn = analog.mAhDrawn;
+        } catch { /* ignore */ }
+      }
+
+      await interCommandDelay();
+
+      if (!ctx.isInavFirmware) {
+        try {
+          const batteryPayload = await sendMspRequest(MSP.BATTERY_STATE, 300);
+          const batteryState = deserializeBatteryState(batteryPayload);
+          if (batteryState.voltage > 0) batteryVoltage = batteryState.voltage;
+          batteryCellCount = batteryState.cellCount;
+          batteryMahDrawn = batteryState.mAhDrawn;
+          if (batteryState.cellCount > 0 && batteryVoltage > 0) {
+            batteryCellVoltage = batteryVoltage / batteryState.cellCount;
+            const minV = 3.3;
+            const maxV = 4.2;
+            batteryPercentage = Math.round(Math.max(0, Math.min(100, ((batteryCellVoltage - minV) / (maxV - minV)) * 100)));
+          }
+        } catch { /* ignore */ }
+      }
 
       batch.battery = { voltage: batteryVoltage, current: batteryCurrent, remaining: batteryPercentage, cellCount: batteryCellCount, cellVoltage: batteryCellVoltage, mahDrawn: batteryMahDrawn };
 
@@ -324,6 +377,8 @@ function startTelemetryInterval(intervalMs: number): void {
 
 export function stopMspTelemetry(): void {
   ctx.telemetryGeneration++;
+  unwatchBytes?.();
+  unwatchBytes = null;
   if (ctx.telemetryInterval) {
     clearInterval(ctx.telemetryInterval);
     ctx.telemetryInterval = null;

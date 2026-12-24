@@ -1,4 +1,28 @@
 {
+  "inavSticks": {
+    "title": "Orden de canales de INAV",
+    "intro": "INAV no informa a ArduDeck de su mapa de canales por MAVLink. Elígelo aquí; ArduDeck lo comprueba con la placa antes de enviar ningún stick.",
+    "propsOff": "Quita las hélices. Las superficies de control pueden moverse un poco durante la comprobación.",
+    "choose": "Mapa de canales de esta placa",
+    "other": "Otro",
+    "roll": "Alabeo",
+    "pitch": "Cabeceo",
+    "throttle": "Acelerador",
+    "yaw": "Guiñada",
+    "channel": "Canal {{n}}",
+    "check": "Comprobar con la placa",
+    "checking": "Comprobando...",
+    "cancel": "Cancelar",
+    "mismatch": "La placa lee los canales en otro orden: {{order}}",
+    "useReported": "Usar este orden",
+    "silent": "La placa no devolvió los valores de prueba. En INAV el receptor debe estar en MAVLink.",
+    "armed": "Desarma primero. El orden solo se puede comprobar desarmado.",
+    "verified": "El orden coincide. Vuelve a activar los sticks cuando quieras.",
+    "releaseWarning": "Al soltar el control no se envía nada más, así que INAV entra en failsafe.",
+    "armedMismatch": "El orden de canales ya no coincide con lo que lee la placa. Aterriza y revisa el mapa.",
+    "done": "Listo",
+    "offTitle": "Orden de canales sin confirmar"
+  },
   "title": "Entrada",
   "vehicleOwnRadio": "Vehículo: emisora propia",
   "tabs": {
@@ -43,7 +67,7 @@
   "release": {
     "noDevice": "No hay ningún controlador conectado.",
     "deviceLostNamed": "{{name}} se desconectó, el vehículo vuelve a su propia emisora.",
-    "focusLost": "ArduDeck perdió el foco y ya no puede leer el controlador. Control liberado.",
+    "focusLost": "Otro programa pasó al frente, así que ArduDeck soltó el control.",
     "byButton": "Liberado con el botón del controlador.",
     "trainer": "Una sesión de entrenador tomó los mandos.",
     "deviceLost": "{{name}} se desconectó."
@@ -334,5 +358,10 @@
     "twist": "Giro"
   },
   "experimental": "Experimental",
-  "experimentalTip": "Nuevo y aún no probado con muchos mandos. Cuéntanos cómo funciona con el tuyo."
+  "experimentalTip": "Nuevo y aún no probado con muchos mandos. Cuéntanos cómo funciona con el tuyo.",
+  "behind": {
+    "title": "Mantener el control con otro programa al frente",
+    "hint": "Para una ventana de vídeo aparte. Las ventanas de ArduDeck siempre mantienen el control.",
+    "warning": "Tus mandos siguen pilotando el vehículo mientras usas otro programa. Antes de volar, desarma, pon ese programa al frente y comprueba que los mandos aún responden. El control se suelta si se desconecta el mando."
+  }
 }

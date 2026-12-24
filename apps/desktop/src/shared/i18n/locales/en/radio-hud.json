@@ -161,7 +161,7 @@
     "sharedLayout": "the shared layout",
     "sharesLayout": " - shares the layout",
     "stateNoLink": "State: NO LINK",
-    "stateNoMavlink": "State: NO MAVLINK",
+    "stateNoMavlink": "State: NO DATA",
     "stateStreamsOff": "State: STREAMS OFF",
     "subtitle": "ArduDeck widget for EdgeTX radios",
     "theme": "Theme",
@@ -430,12 +430,12 @@
     "placeTitle": "Place the widget",
     "placeBody": "Once per model, on the radio: open the <b>Screens</b> setup, choose a layout with one large area, and add the <b>ArduDeck</b> widget to it. In full screen you can swipe between your screens.",
     "telemetryTitle": "Send telemetry",
-    "telemetryBody": "The widget reads ArduPilot passthrough telemetry. With FrSky, set the receiver's serial port to <b>SERIALn_PROTOCOL = 10</b>. With CRSF or ExpressLRS, turn on <b>RC_OPTIONS</b> bit 8 (passthrough for CRSF telemetry). Then let the radio <b>discover new sensors</b>.",
+    "telemetryBody": "The widget works with ArduPilot, INAV and Betaflight. First let the radio <b>discover new sensors</b>: with INAV and Betaflight that is all it needs. ArduPilot can send more (messages, wind, mission): with CRSF or ExpressLRS turn on <b>RC_OPTIONS</b> bit 8, with FrSky set the receiver's serial port to <b>SERIALn_PROTOCOL = 10</b>.",
     "statesTitle": "When something is missing",
     "statesHint": "What the radio shows instead of your screens, and what to check.",
     "state": {
       "no-link": "<b>NO LINK</b>: the radio hears nothing from the receiver. Check that the receiver has power and is bound.",
-      "no-mavlink": "<b>NO MAVLINK</b>: the link is up but no telemetry frames arrive. Check the passthrough setting, or ELRS MAVLink mode.",
+      "no-mavlink": "<b>NO DATA</b>: the link is up but no telemetry arrives. Discover new sensors on this model, and check that telemetry is turned on in the flight controller.",
       "streams-off": "<b>STREAMS OFF</b>: frames arrive but the flight controller sends too little. Connect ArduDeck once to set the telemetry rates."
     }
   },

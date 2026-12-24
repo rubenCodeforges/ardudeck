@@ -1,3 +1,5 @@
+import { watchBoardMission } from './components/cockpit/board-mission';
+import { MotorStopAlert } from './components/parameters/MotorStopAlert';
 import { useEffect, useState, useRef, useMemo } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { startMapOverlaysMirror } from './utils/map-overlays-mirror';
@@ -36,6 +38,7 @@ import { ModuleDock } from './modules/ModuleDock';
 import { ModuleDrawer } from './modules/ModuleDrawer';
 import { ModuleProposalDialog } from './modules/ModuleProposalDialog';
 import { MissionFitDialog } from './components/mission/MissionFitDialog';
+import { InavStickOrder } from './components/layout/InavStickOrder';
 import { useMissionFitStore } from './components/mission/mission-fit-actions';
 import { ProductionWriteDialog } from './modules/ProductionWriteDialog';
 import { DroneCanReviewDialog } from './modules/DroneCanReviewDialog';
@@ -45,7 +48,7 @@ import { MavlinkInspectorView } from './components/inspector/MavlinkInspectorVie
 import { VaultBackupDialog } from './components/vault/VaultBackupDialog';
 import { ModuleViewBody } from './modules/ModuleViewBody';
 import { WeatherBriefingView } from './components/weather/WeatherBriefingView';
-import { TrainerView } from './components/trainer/TrainerView';
+import { TrainerPage } from './components/trainer/TrainerPage';
 import { setupWorkspaceSync } from './stores/workspace-store';
 import { startInspector } from './stores/inspector-store';
 import { startCompassCoverageListener } from './stores/compass-coverage-store';
@@ -391,6 +394,7 @@ function App() {
   // (vehicle discovery/loss, active selection). Single-vehicle behavior is
   // unchanged - the store auto-promotes the first discovered vehicle.
   useActiveVehicleSync();
+  useEffect(watchBoardMission, []);
 
   const { connectionState, setConnectionState } = useConnectionStore();
   // A multi-vehicle/swarm fleet connects over background transports that never
@@ -1249,7 +1253,7 @@ function App() {
         return <WeatherBriefingView />;
       }
       if (currentView === 'trainer') {
-        return <TrainerView />;
+        return <TrainerPage />;
       }
       if (currentView === 'settings') {
         return <SettingsView />;
@@ -1347,7 +1351,7 @@ function App() {
       case 'weather':
         return <WeatherBriefingView />;
       case 'trainer':
-        return <TrainerView />;
+        return <TrainerPage />;
       case 'vault':
         return <ModuleViewBody viewId="vault" />;
       case 'locus':
@@ -1364,6 +1368,7 @@ function App() {
     <ModuleRuntime>
     <AppTourProvider>
     <AppShell>
+      <ErrorBoundary label="motor warning" /* i18n-exempt */ fallback={() => null}><MotorStopAlert /></ErrorBoundary>
       <GlobalTooltip />
       <GuideImportChoice />
       <ReplayChooser />
@@ -1408,7 +1413,10 @@ function App() {
             {renderMainContent()}
           </ErrorBoundary>
         </main>
-        <ModuleDrawer />
+        {/* One slot, so a frame theme's grid can place the drawer tab as a single item on the right edge. */}
+        <div className="module-drawer-slot flex shrink-0" style={cargoTheme?.value.frame ? { gridColumn: 4, gridRow: 2, minHeight: 0 } : undefined}>
+          <ModuleDrawer />
+        </div>
         {FrameBottom && <ErrorBoundary label={cargoTheme!.slug} fallback={() => null}><FrameBottom /></ErrorBoundary>}
       </div>
 
@@ -1495,6 +1503,7 @@ function App() {
     <ModuleDock />
     <ModuleProposalDialog />
     <MissionFitDialog />
+    <ErrorBoundary label="stick order" /* i18n-exempt */ fallback={() => null}><InavStickOrder /></ErrorBoundary>
     <ProductionWriteDialog />
     <DroneCanReviewDialog />
     <VaultBackupDialog />

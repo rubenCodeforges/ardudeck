@@ -3,6 +3,7 @@
  * Handles window management and native integrations
  */
 
+import { holdCloseForFlash } from './firmware/flash-running.js';
 import { DesktopSurfaces, SURFACE_TITLE_PREFIX, type SurfaceWindow } from './desktop-surface.js';
 import { app, BrowserWindow, dialog, protocol, shell } from 'electron';
 import { existsSync, writeFileSync } from 'fs';
@@ -313,6 +314,10 @@ function createWindow(splash?: BrowserWindow | null): BrowserWindow {
 
   // 'window-all-closed' needs EVERY window gone, so one detached panel left open
   // means quit is never started at all.
+  mainWindow.on('close', (event) => {
+    if (!shuttingDown && holdCloseForFlash(mainWindow)) event.preventDefault();
+  });
+
   mainWindow.on('closed', () => {
     if (shuttingDown) return;
     console.log('[Shutdown] main window closed, closing the rest');
@@ -547,6 +552,10 @@ async function cleanupWithDeadline(): Promise<void> {
 // This is CRITICAL for Windows USB drivers (CH340, CP210x, FTDI)
 // Without proper cleanup, drivers may not release, causing issues on reconnect
 app.on('before-quit', async (event) => {
+  if (!shuttingDown && holdCloseForFlash(mainWindowRef)) {
+    event.preventDefault();
+    return;
+  }
   // A second quit while the first is still cleaning up must not restart it.
   if (shuttingDown) {
     event.preventDefault();

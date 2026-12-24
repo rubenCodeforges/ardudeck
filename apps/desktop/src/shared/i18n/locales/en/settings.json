@@ -386,8 +386,6 @@
       "advancedCommandsHint": "Unlocks <b>Orbit</b> and <b>Land at point</b> in the map command popup (the popup defaults to <b>Move</b> only). Also enables the optional <b>Lua script installer</b> for flight controllers that lack native CIRCLE mode - ArduDeck can write a small script to the FC's SD card after explicit consent and source-code preview.",
       "advancedCommandsWarning": "Triggers flight-mode changes and may modify parameters. Bench-test every command before flight.",
       "altFrameHint": "What the altitude you enter in the map command popup is measured against. Terrain needs terrain data or a rangefinder on the vehicle.",
-      "companion": "Companion Computer",
-      "companionHint": "Monitor and manage companion boards (Raspberry Pi, ESP32, Jetson) with remote terminal, metrics, and service control",
       "heading": "Experimental Features",
       "hint": "These features are under active development and may have rough edges. ArduPilot/MAVLink only.",
       "risky": "RISKY",

@@ -52,6 +52,8 @@
     "waitingTitle": "Esperando al bootloader..."
   },
   "firmwareFlashView": {
+    "fullChipEraseSettings": "Se borran todos los ajustes de la placa. A una placa conectada se le ofrece antes una copia; de una placa en DFU no se puede hacer.",
+    "writtenNotVerified": "Escrito en la placa, pero no se pudo releer para comprobarlo.",
     "alreadyInBootloader": "(la placa ya está en bootloader)",
     "autoDetect": "Autodetectar",
     "autoDetectBoard": "Autodetectar placa",
@@ -146,7 +148,6 @@
   "radioSdView": {
     "afterInstallNote": "Tras instalar: expulsa el volumen SD, desenchufa el USB y, en el emisor, añade el widget a una pantalla de modelo (pulsación larga en TELE, widget a pantalla completa). Los paquetes se descargan de sus repositorios oficiales al instalar.",
     "bwInstallNote": "Los emisores monocromo no tienen widgets, así que la instalación también apunta la pantalla de telemetría de cada modelo al script. No hay nada que configurar en el emisor: expulsa, desenchufa y pulsa <b>PAGE</b> desde la vista principal.",
-    "configureInHud": "Configura y previsualiza este widget en la vista <link>HUD del emisor</link>.",
     "detectedFromCard": " · detectado desde la tarjeta",
     "ejectPressPage": "Expulsa, desenchufa y pulsa <b>PAGE</b> desde la vista principal.",
     "installFailed": "Falló la instalación",
@@ -169,11 +170,21 @@
     "removeTip": "Eliminar todos los archivos que instaló este paquete",
     "screensSetUp_one": "Configurado en el emisor: pantalla de telemetría apuntando al HUD en {{count}} modelo.",
     "screensSetUp_other": "Configurado en el emisor: pantalla de telemetría apuntando al HUD en {{count}} modelos.",
-    "sdVersionMismatch": "El contenido de la tarjeta SD es de EdgeTX {{sdVersion}} pero el emisor ejecuta {{fwVersion}}. Actualiza la tarjeta desde la versión sdcard de EdgeTX antes de fiarte de sonidos o temas.",
     "title": "Tarjeta SD del emisor",
     "update": "Actualizar",
     "versionUnknown": "versión desconocida",
-    "working": "Trabajando…"
+    "working": "Trabajando…",
+    "hudLine": "Tu vuelo en la emisora, con números grandes que se leen de un vistazo.",
+    "yaapuLine": "Telemetría de ArduPilot con HUD, GPS, batería y avisos de voz.",
+    "hudLive": "Batería, altura, home y mensajes en directo",
+    "hudWhy": "Te dice por qué falta la telemetría",
+    "hudOwn": "Tus propias pantallas, diseñadas en ArduDeck",
+    "installAndSetUp": "Instalar y configurar",
+    "setUp": "Configurar",
+    "connectToSee": "Conecta la emisora para ver qué está instalado",
+    "removeAsk": "¿Quitar {{name}} de la emisora?",
+    "removeSettings": "Borrar también mis ajustes",
+    "phaseRemove": "Quitando, deja la emisora conectada. Archivos restantes: {{left}}"
   },
   "customBuild": {
     "addedTag": "Anadido",
@@ -294,5 +305,259 @@
     "freeKb": "{{kb}} KB libre",
     "sizeKb": "{{kb}} KB",
     "changedFromDefaults": "{{count}} modificadas respecto al valor por defecto"
+  },
+  "elrsView": {
+    "what": "¿Qué quieres actualizar?",
+    "group": {
+      "rx": {
+        "title": "Receptor",
+        "sub": "En tu aeronave",
+        "name": "receptor",
+        "waiting": "Esperando tu receptor",
+        "read": "Leer receptor",
+        "update": "Actualizar receptor"
+      },
+      "module": {
+        "title": "Módulo transmisor",
+        "sub": "Ranger y otros",
+        "name": "módulo",
+        "waiting": "Esperando tu módulo",
+        "read": "Leer módulo",
+        "update": "Actualizar módulo"
+      },
+      "radio": {
+        "title": "Emisora con ELRS integrado",
+        "sub": "TX15, TX16S y otras",
+        "name": "emisora",
+        "waiting": "Esperando tu emisora",
+        "read": "Leer emisora",
+        "update": "Actualizar ExpressLRS"
+      }
+    },
+    "way": {
+      "wifi": "Wi-Fi",
+      "usb": "Adaptador USB",
+      "usbCable": "Cable USB",
+      "file": "Guardar archivo"
+    },
+    "connectTitle": "Conectar",
+    "connectSub": "Sigue estos pasos",
+    "saveTitle": "Guardar el archivo",
+    "saveSub": "Lo subes tú. Los pasos funcionan sin internet.",
+    "noConnection": "No hace falta conexión",
+    "notConnected": "Sin conexión",
+    "thisComputer": "Este ordenador",
+    "noPort": "No se encontró ningún dispositivo USB",
+    "steps": {
+      "rx": {
+        "wifi": {
+          "1": "Apaga tu emisora.",
+          "2": "Enciende la aeronave y espera un minuto. El receptor abre su propio Wi-Fi.",
+          "3": "Conéctate al Wi-Fi ExpressLRS RX. La contraseña es expresslrs."
+        },
+        "usb": {
+          "1": "Conecta el receptor a un adaptador USB serie: 5V, masa, RX y TX.",
+          "2": "Mantén pulsado el botón del receptor mientras enchufas el adaptador.",
+          "3": "Elige abajo el adaptador y lee el receptor. Tarda alrededor de un minuto."
+        },
+        "file": {
+          "1": "Elige tu modelo exacto en Ajustes y guarda el archivo.",
+          "2": "Emisora apagada, aeronave encendida. Tras un minuto el receptor abre su Wi-Fi.",
+          "3": "Conéctate al Wi-Fi ExpressLRS RX. La contraseña es expresslrs.",
+          "4": "Abre 10.0.0.1 en el navegador y sube allí el archivo."
+        }
+      },
+      "module": {
+        "usb": {
+          "1": "Enchufa el cable USB al propio módulo, no a la emisora.",
+          "2": "Elígelo abajo y lee el módulo. Tarda alrededor de un minuto."
+        },
+        "wifi": {
+          "1": "En la emisora, abre el script ExpressLRS y elige Wi-Fi Connectivity y luego Enable WiFi.",
+          "2": "Conéctate al Wi-Fi ExpressLRS TX. La contraseña es expresslrs."
+        },
+        "file": {
+          "1": "Elige tu modelo exacto en Ajustes y guarda el archivo.",
+          "2": "En la emisora, abre el script ExpressLRS y elige Wi-Fi Connectivity y luego Enable WiFi.",
+          "3": "Conéctate al Wi-Fi ExpressLRS TX. La contraseña es expresslrs.",
+          "4": "Abre 10.0.0.1 en el navegador y sube allí el archivo."
+        }
+      },
+      "radio": {
+        "wifi": {
+          "1": "En la emisora, abre el script ExpressLRS y elige Wi-Fi Connectivity y luego Enable WiFi.",
+          "2": "Conéctate al Wi-Fi ExpressLRS TX. La contraseña es expresslrs."
+        },
+        "etx": {
+          "1": "Enciende la emisora.",
+          "2": "Enchufa el cable USB a la emisora.",
+          "3": "En la emisora, elige USB Serial (VCP). Luego lee la emisora abajo, tarda alrededor de un minuto."
+        },
+        "file": {
+          "1": "Elige tu modelo exacto en Ajustes y guarda el archivo.",
+          "2": "En la emisora, abre el script ExpressLRS y elige Wi-Fi Connectivity y luego Enable WiFi.",
+          "3": "Conéctate al Wi-Fi ExpressLRS TX. La contraseña es expresslrs.",
+          "4": "Abre 10.0.0.1 en el navegador y sube allí el archivo."
+        }
+      }
+    },
+    "settingsFile": "Se escriben en el archivo",
+    "settingsUpdate": "Se escriben con la actualización",
+    "showAdvanced": "Opciones avanzadas",
+    "hideAdvanced": "Ocultar opciones avanzadas",
+    "showSettings": "Cambiar versión o ajustes",
+    "hideSettings": "Ocultar ajustes",
+    "model": "Modelo",
+    "pickOne": "Elegir",
+    "latest": "{{version}}, última estable",
+    "testVersion": "{{version}}, versión de prueba",
+    "region": "Región",
+    "region24": "Región, 2,4 GHz",
+    "region900": "Región, 900 MHz",
+    "regionEu": "Europa (EU CE)",
+    "regionIsm": "Mundial (ISM)",
+    "phrase": "Frase de enlace",
+    "unchanged": "Se queda como está",
+    "required": "Obligatorio",
+    "optional": "Opcional",
+    "ssid": "Nombre del Wi-Fi de casa",
+    "wifiPassword": "Contraseña del Wi-Fi de casa",
+    "wifiAfter": "El Wi-Fi se inicia tras, segundos",
+    "telemetry": "Informe de telemetría, milisegundos",
+    "baud": "Velocidad serie al controlador de vuelo",
+    "lock": "Bloquear la tasa de paquetes tras la primera conexión",
+    "rxAsTx": "Usar este receptor como transmisor",
+    "rxAsTxOff": "No",
+    "rxAsTxInternal": "Sí, dos cables (dúplex completo)",
+    "rxAsTxExternal": "Sí, un cable (semidúplex)",
+    "now": "Ahora",
+    "new": "Nuevo",
+    "stage": {
+      "download": "Descargar",
+      "check": "Comprobar",
+      "write": "Escribir",
+      "restart": "Reiniciar",
+      "save": "Guardar"
+    },
+    "state": {
+      "reading": "Leyendo, {{percent}} %",
+      "readingSub": "ArduDeck copia sus ajustes para devolverlos",
+      "updating": "Actualizando",
+      "keepPower": "Mantenlo encendido y conectado",
+      "saving": "Preparando el archivo",
+      "saved": "Archivo guardado",
+      "done": "Actualizado",
+      "pickModel": "Elige tu modelo",
+      "found": "Encontrado, listo para actualizar",
+      "upToDate": "Ya está actualizado",
+      "settingsLeft": "En Ajustes, a la izquierda",
+      "stepsLeft": "Sigue los pasos de la izquierda",
+      "haveLatest": "Ya tienes la última versión",
+      "reinstalled": "Instalado de nuevo",
+      "sameInstalled": "Esta versión ya está instalada"
+    },
+    "restart": {
+      "self": "Comprueba el archivo y se reinicia solo. Mantenlo encendido hasta que vuelva.",
+      "power": "Desconéctalo y enciéndelo de nuevo para iniciar la nueva versión.",
+      "radio": "Desconecta el cable y apaga y enciende la emisora."
+    },
+    "fileSecret": "Tu frase de enlace y la contraseña Wi-Fi están en este archivo. No lo compartas.",
+    "firmwareReady": "{{version}} está en este ordenador, no hace falta internet",
+    "firmwareLoading": "Descargando {{version}}, {{percent}} %. Sigue en línea hasta que termine.",
+    "firmwareFailed": "No se pudo descargar {{version}}.",
+    "settingsKept": "La frase de enlace, la región y los ajustes se quedan como están",
+    "settingsChanged": "Se escriben tus cambios, lo demás se queda igual",
+    "radioMajor": "Tu emisora también debe usar {{major}}.x, o dejarán de enlazar",
+    "receiversMajor": "Tus receptores también deben usar {{major}}.x, o dejarán de enlazar",
+    "isTransmitter": "Es un transmisor. Elige módulo o emisora arriba.",
+    "isReceiver": "Es un receptor. Elige Receptor arriba.",
+    "missing": {
+      "model": "Elige tu modelo exacto en Ajustes.",
+      "region": "Elige tu región en Ajustes.",
+      "domain": "Elige tu región de 900 MHz en Ajustes.",
+      "phrase": "Escribe tu frase de enlace en Ajustes, o tus receptores no enlazarán."
+    },
+    "edgetxHint": "El sistema de la emisora se actualiza en la otra pestaña",
+    "saveButton": "Guardar archivo de firmware",
+    "savedButton": "Guardado",
+    "installAgain": "Instalar de nuevo",
+    "another": "Actualizar otro",
+    "anotherFile": "Guardar otro archivo",
+    "error": {
+      "offline": "No se puede acceder al servidor de ExpressLRS. Conéctate a internet y prueba otra vez.",
+      "badDownload": "La descarga está dañada. No se escribió nada. Prueba otra vez.",
+      "unknownModel": "Esta versión u opción no existe para este modelo. No se escribió nada.",
+      "wrongFirmware": "Este modelo no coincide con el dispositivo, que usa {{detail}}. No se escribió nada.",
+      "settingsTooLong": "El nombre o la contraseña del Wi-Fi son demasiado largos.",
+      "needSettings": "Escribe primero tu frase de enlace.",
+      "badPhrase": "La frase de enlace empieza o acaba con un espacio.",
+      "noDevice": "Conexión perdida: {{device}}. Conéctalo de nuevo.",
+      "notElrs": "No se encontró ExpressLRS 3 o posterior. Prueba Wi-Fi u otro puerto.",
+      "portBusy": "El puerto lo usa otro programa. {{detail}}",
+      "noTool": "No se pudo descargar o iniciar la herramienta. Conéctate a internet y prueba otra vez.",
+      "noConnect": "El chip no respondió. Desconéctalo, repite los pasos y prueba otra vez.",
+      "noCli": "Sin respuesta en este puerto. La emisora debe estar en USB Serial (VCP). Desconecta y prueba otra vez.",
+      "rejected": "El dispositivo rechazó el archivo: {{detail}}",
+      "writeFailed": "La escritura se detuvo: {{detail}} Conéctalo de nuevo y repite la actualización.",
+      "cancelled": "Cancelado.",
+      "busy": "Hay otra actualización en curso.",
+      "other": "Algo salió mal: {{detail}}",
+      "unreadable": "No se pudieron leer sus ajustes, así que no se escribió nada. Usa Wi-Fi para este.",
+      "phraseForOlder": "Una versión anterior olvida el enlace. Escribe primero tu frase en Ajustes.",
+      "readFailed": "La lectura se interrumpió. No se escribió nada. Desconéctalo, apágalo y enciéndelo, y vuelve a leer."
+    },
+    "goingBack": "Es una versión anterior. Puede restablecer otros ajustes del dispositivo, como modelos y pines.",
+    "radioPaused": "¿No vas a actualizar ahora? Desconecta la emisora y apágala y enciéndela. ELRS está en pausa hasta entonces.",
+    "listChecked": "{{version}} es la versión más reciente. Comprobado: {{time}}.",
+    "listOld": "No se puede acceder al servidor de ExpressLRS. Esta lista de versiones es del {{time}}.",
+    "checkAgain": "Comprobar de nuevo"
+  },
+  "edgetxUpdate": {
+    "title": "EdgeTX en esta emisora",
+    "upToDate": "EdgeTX y su tarjeta SD están al día",
+    "newFirmware": "Hay una versión nueva",
+    "newCard": "Falta un paso: la tarjeta SD",
+    "offline": "No se puede acceder a las descargas de EdgeTX",
+    "unknown": "Esta tarjeta no indica a qué emisora pertenece",
+    "written": "EdgeTX está escrito, la emisora se reinicia",
+    "afterWrite": "Cuando vuelva, elige otra vez USB Storage (SD). ArduDeck comprueba entonces la tarjeta SD.",
+    "modelsFirst": "Tus modelos se guardan antes en este ordenador",
+    "cable": "Usa un cable USB-A a USB-C. De C a C suele fallar aquí.",
+    "cardKeeps": "Los modelos, ajustes y widgets se quedan en la tarjeta",
+    "backupAt": "Tus modelos están guardados en {{path}}",
+    "uf2": {
+      "1": "Apaga la emisora y desconéctala.",
+      "2": "Mantén los dos trims inferiores hacia dentro y pulsa el botón de encendido.",
+      "3": "Vuelve a enchufar el cable. ArduDeck hace el resto y la emisora se reinicia."
+    },
+    "bin": {
+      "1": "Expulsa la tarjeta, desconecta la emisora y apágala.",
+      "2": "Mantén los dos trims inferiores hacia dentro y pulsa el botón de encendido.",
+      "3": "Elige Write Firmware, luego {{file}}, y mantén ENTER."
+    },
+    "step": {
+      "backup": "Guardando tus modelos",
+      "download": "Descargando, {{percent}} %",
+      "check": "Comprobando la descarga",
+      "wait": "Esperando el modo de actualización de la emisora",
+      "write": "Escribiendo EdgeTX, {{percent}} %. No quites el cable.",
+      "card": "Actualizando la tarjeta SD, {{percent}} %"
+    },
+    "update": "Actualizar EdgeTX",
+    "updateCard": "Actualizar tarjeta SD",
+    "tryAgain": "Buscar la emisora otra vez",
+    "error": {
+      "offline": "No se puede acceder a las descargas de EdgeTX. Revisa internet y prueba otra vez.",
+      "badDownload": "La descarga está dañada. No se escribió nada. Prueba otra vez.",
+      "noCard": "La tarjeta SD ya no está. Elige otra vez USB Storage (SD) en la emisora.",
+      "boardUnknown": "EdgeTX no tiene actualización para esta emisora. No se escribió nada. {{detail}}",
+      "wrongBoard": "Es otra emisora ({{detail}}). No se escribió nada.",
+      "noSpace": "No hay suficiente espacio libre en la emisora.",
+      "timeout": "La emisora no terminó. Repite los pasos y búscala otra vez.",
+      "other": "Algo salió mal: {{detail}}"
+    },
+    "testVersion": "Usas una versión de prueba, más nueva que la última estable {{latest}}",
+    "cardDiffers": "La tarjeta SD es para {{sd}}, tu emisora usa {{fw}}",
+    "noCardPack": "EdgeTX aún no tiene contenido de tarjeta SD para esta versión"
   }
 }

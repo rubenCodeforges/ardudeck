@@ -127,22 +127,10 @@ export default function CliTerminal({ onReady }: CliTerminalProps) {
         }
         return false;
       }
-      // Ctrl+V - Paste
-      if (event.ctrlKey && !event.shiftKey && event.key === 'v') {
-        navigator.clipboard.readText().then((text) => {
-          const cleanText = text.replace(/[\r\n]/g, ' ');
-          inputBufferRef.current += cleanText;
-          term.write(cleanText);
-        });
-        return false;
-      }
-      // Ctrl+Shift+V - Also paste
-      if (event.ctrlKey && event.shiftKey && event.key === 'V') {
-        navigator.clipboard.readText().then((text) => {
-          const cleanText = text.replace(/[\r\n]/g, ' ');
-          inputBufferRef.current += cleanText;
-          term.write(cleanText);
-        });
+      // Ctrl+V and Ctrl+Shift+V - Paste (Cmd+V reaches onData through the browser's own paste)
+      if (event.ctrlKey && event.key.toLowerCase() === 'v') {
+        event.preventDefault();
+        navigator.clipboard.readText().then(handleInput);
         return false;
       }
       return true;
@@ -248,9 +236,35 @@ export default function CliTerminal({ onReady }: CliTerminalProps) {
   }, []);
 
   // Handle terminal input
+  /** Pasted blocks go one line at a time: the board drops text that arrives faster than it can apply it. */
+  const pasteQueueRef = useRef<Promise<void>>(Promise.resolve());
+  const pasteText = useCallback((text: string) => {
+    const term = xtermRef.current;
+    if (!term) return;
+    const lines = text.split(/\r\n|\r|\n/);
+    const rest = lines.pop() ?? '';
+    for (const line of lines) {
+      const command = (inputBufferRef.current + line).trim();
+      inputBufferRef.current = '';
+      pasteQueueRef.current = pasteQueueRef.current.then(async () => {
+        if (!command || command.startsWith('#')) return;
+        await sendCommand(command);
+        await new Promise((r) => setTimeout(r, /_profile\b|^batch|^defaults/.test(command) ? 100 : 50));
+      }).catch(() => {});
+    }
+    inputBufferRef.current += rest;
+    term.write(rest);
+    hideSuggestions();
+  }, [sendCommand, hideSuggestions]);
+
   const handleInput = useCallback((data: string) => {
     const term = xtermRef.current;
     if (!term) return;
+    // Typing arrives a key at a time; more than one key with a line break is a paste
+    if (data.length > 1 && /[\r\n]/.test(data)) {
+      pasteText(data);
+      return;
+    }
 
     for (const char of data) {
       const code = char.charCodeAt(0);
@@ -352,7 +366,7 @@ export default function CliTerminal({ onReady }: CliTerminalProps) {
         updateSuggestions(inputBufferRef.current);
       }
     }
-  }, [sendCommand, hideSuggestions, updateSuggestions, historyUp, historyDown, clearCurrentLine, writePrompt]);
+  }, [sendCommand, hideSuggestions, updateSuggestions, historyUp, historyDown, clearCurrentLine, writePrompt, pasteText]);
 
   // Handle suggestion selection with keyboard
   useEffect(() => {

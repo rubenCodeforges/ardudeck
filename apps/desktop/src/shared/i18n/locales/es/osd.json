@@ -44,7 +44,8 @@
     "units": "Unidades",
     "vehicleProfile": "Perfil de vehículo",
     "presetClean": "Limpio",
-    "presetFighter": "Caza"
+    "presetFighter": "Caza",
+    "presetGlass": "PFD de cristal"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "Altitud y velocidad",
@@ -105,6 +106,7 @@
     "on": "ON"
   },
   "osdSyncBar": {
+    "inavFontOff": "La carga de fuentes está desactivada para INAV: sobrescribiría la primera mitad de la fuente.",
     "autoArrange": "Organizar automáticamente en el lienzo",
     "confirmFont": "Confirmar fuente",
     "confirmLayout": "Confirmar disposición",
@@ -148,7 +150,7 @@
     "noFont": "No hay fuente cargada",
     "rcLink": "ENLACE RC",
     "rubyHint": "Activa elementos por pantalla · RubyFPV los organiza automáticamente y dibuja sobre tu vídeo · Exportar escribe el bloque OSD de .mdl",
-    "rubyTip": "OSD dibujado por RubyFPV en su unidad de tierra. Se crea aquí y se entrega a la placa mediante el ArduDeck Agent.",
+    "rubyTip": "OSD dibujado por RubyFPV en su unidad de tierra. Se crea aquí y se entrega a la placa mediante el ArduDeck Companion.",
     "textHint": "Arrastra los elementos para posicionarlos · clic para seleccionar",
     "textHintDigital": "· el OSD digital lo dibujan tus gafas con su propia fuente HD; esto muestra una vista previa de la disposición",
     "textHintDimmed": "· los elementos atenuados no están en esta placa",
@@ -161,7 +163,7 @@
     "authorHere": "Crear aquí",
     "drawnOverVideo": "Dibujado sobre el vídeo",
     "exportBlock": "Exportar bloque OSD",
-    "exportTip": "Guarda un bloque OSD de RubyFPV v12 (el texto exacto que se inserta en ctrl-N.mdl). El envío directo a una placa emparejada mediante el Agent llegará pronto.",
+    "exportTip": "Guarda un bloque OSD de RubyFPV v12 (el texto exacto que se inserta en ctrl-N.mdl). El envío directo a una placa emparejada mediante ArduDeck Companion llegará pronto.",
     "fcNotInvolved": "Sin controlador de vuelo (OSD en tierra)",
     "groundBoard": "Placa de tierra RubyFPV",
     "groundOsd": "OSD de tierra RubyFPV"

@@ -17,6 +17,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { SvtImageryPicker, SvtBuildingsPicker, Svt3dTilesPicker } from './svt/SvtImageryPicker';
 import { ArrowLeftRight, Camera, Circle, Columns2, Film, Layers, LayoutGrid, PictureInPicture2, RotateCw, SlidersHorizontal, Square } from 'lucide-react';
 import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
+import { useHudStore } from '../../stores/hud-store';
 import { useFleetVehicles, type FleetVehicle } from '../../hooks/useFleet';
 import { secondaryFeedId, useCameraStore } from '../../stores/camera-store';
 import type { OsdLayers, CameraRenderMode, CameraFeedLayout, CameraSourceConfig } from '../../../shared/camera-types';
@@ -79,6 +80,8 @@ export function CameraPanel() {
   const [settingsSourceId, setSettingsSourceId] = useState<string | null>(null);
   const [showMoreMenu, setShowMoreMenu] = useState(false);
   const [showOsdMenu, setShowOsdMenu] = useState(false);
+  const hudOverlays = useHudStore((st) => st.config.overlays);
+  const setHudOverlay = useHudStore((st) => st.setOverlay);
   const [recordingSourceId, setRecordingSourceId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; filePath?: string } | null>(null);
   const [showGallery, setShowGallery] = useState(false);
@@ -280,6 +283,18 @@ export function CameraPanel() {
                     {t(OSD_LABEL_KEYS[k]!)}
                   </label>
                 ))}
+
+                {osd.hud && (
+                  <div className="mt-1 border-t border-subtle pt-1">
+                    <div className="px-1.5 pb-1 pt-1 text-[10px] uppercase tracking-wide text-content-tertiary">{t('camera:panel.hudPanels')}</div>
+                    {(['guidePanel', 'roiPanel', 'fps'] as const).map((k) => (
+                      <label key={k} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[11px] text-content hover:bg-surface-raised">
+                        <input type="checkbox" checked={hudOverlays[k]} onChange={() => setHudOverlay(k, !hudOverlays[k])} className="accent-blue-500" />
+                        {t(`camera:panel.hudPanel.${k}`)}
+                      </label>
+                    ))}
+                  </div>
+                )}
 
                 <div className="mt-1 border-t border-subtle pt-1">
                   <label className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[11px] text-content hover:bg-surface-raised">

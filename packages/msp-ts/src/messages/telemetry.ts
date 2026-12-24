@@ -229,8 +229,8 @@ export function deserializeAnalog(payload: Uint8Array): MSPAnalog {
     current = reader.readS16(); // 0.01A
   }
 
-  // High-resolution voltage (if present)
-  let voltageHr = voltage;
+  // High-resolution voltage (Betaflight only, iNav stops after current)
+  let voltageHr = 0;
   if (reader.remaining() >= 2) {
     voltageHr = reader.readU16() / 100; // Convert to volts
   }
@@ -499,11 +499,13 @@ export function deserializeBatteryState(payload: Uint8Array): MSPBatteryState {
   const mAhDrawn = reader.readU16();
   const current = reader.readU16(); // 0.01A
   const state = reader.readU8();
+  // The 0.1V byte tops out at 25.5V, newer Betaflight appends 0.01V
+  const voltageHr = reader.remaining() >= 2 ? reader.readU16() / 100 : 0;
 
   return {
     cellCount,
     capacity,
-    voltage: voltage / 10, // Return in volts
+    voltage: voltageHr || voltage / 10, // Return in volts
     mAhDrawn,
     current: current / 100, // Return in amps
     state,

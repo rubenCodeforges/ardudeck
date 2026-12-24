@@ -28,11 +28,16 @@ export function hasBootloaderImage(firmwarePath: string): boolean {
   return /_with_bl\.hex$/i.test(firmwarePath);
 }
 
+/** iNav and Betaflight have no bootloader of their own: their release image is the whole flash. */
+function isWholeFlashImage(firmwarePath: string): boolean {
+  return /(^|[\\/])(inav|betaflight)_[^\\/]*\.hex$/i.test(firmwarePath);
+}
+
 // The ArduPilot bootloader erases only the app area; ROM serial always mass-erases; DFU mass erase also removes the bootloader.
 export type FullEraseMode = 'unavailable' | 'always' | 'optional' | 'needs-bl-image';
 
 export function fullEraseMode(route: FlashRoute, firmwarePath: string): FullEraseMode {
   if (route === 'serial') return 'always';
-  if (route === 'dfu') return hasBootloaderImage(firmwarePath) ? 'optional' : 'needs-bl-image';
+  if (route === 'dfu') return hasBootloaderImage(firmwarePath) || isWholeFlashImage(firmwarePath) ? 'optional' : 'needs-bl-image';
   return 'unavailable';
 }

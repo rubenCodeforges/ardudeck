@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { whileFlashing } from './flash-guard-store';
 import { t } from '../../shared/i18n/index.js';
 import type {
   DetectedBoard,
@@ -789,7 +790,7 @@ export const useFirmwareStore = create<FirmwareStore>((set, get) => ({
       });
 
       try {
-        const downloadResult = await window.electronAPI?.downloadFirmware?.(versionToDownload);
+        const downloadResult = await whileFlashing(async () => window.electronAPI?.downloadFirmware?.(versionToDownload));
         if (!downloadResult?.success || !downloadResult.filePath) {
           set({
             flashState: 'error',
@@ -815,7 +816,7 @@ export const useFirmwareStore = create<FirmwareStore>((set, get) => ({
     try {
       const { noRebootSequence, fullChipErase } = get();
       const options = { noRebootSequence, fullChipErase };
-      const result = await window.electronAPI?.flashFirmware?.(firmwarePath, boardWithPort, options);
+      const result = await whileFlashing(async () => window.electronAPI?.flashFirmware?.(firmwarePath, boardWithPort, options));
       if (!result?.success) {
         set({
           flashState: 'error',
@@ -853,10 +854,10 @@ export const useFirmwareStore = create<FirmwareStore>((set, get) => ({
     });
 
     try {
-      const result = await window.electronAPI?.flashFirmware?.(firmwarePath, boardWithPort, {
+      const result = await whileFlashing(async () => window.electronAPI?.flashFirmware?.(firmwarePath, boardWithPort, {
         noRebootSequence,
         fullChipErase,
-      });
+      }));
       if (!result?.success) {
         set({
           flashState: 'error',

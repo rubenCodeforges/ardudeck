@@ -7,6 +7,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { InavReadProblem } from './InavReadProblem';
 import { pendingDraft, usePendingWritesStore } from '../../stores/msp-pending-writes-store';
 import { DraftNumberInput } from '../../hooks/useNumericDraft';
 import { DraggableSlider } from '../ui/DraggableSlider';
@@ -95,60 +96,61 @@ const WIGGLE_OPTIONS = [
 
 const PENDING_ID = 'auto-launch';
 
-/** Every nav_fw_launch_* setting the tab edits, written by name. */
-async function writeAutoLaunch(config: AutoLaunchConfig): Promise<boolean> {
-  const settings: Record<string, string | number> = { ...config };
-  return window.electronAPI.mspSetSettings(settings);
+interface LaunchDraft {
+  config: AutoLaunchConfig;
+  /** As shown after reading the board. */
+  base: AutoLaunchConfig;
+  /** Settings this board has and answered for. */
+  known: string[];
+}
+
+/** Only what the board has and the user changed: versions differ in which settings exist. */
+async function writeAutoLaunch({ config, base, known }: LaunchDraft): Promise<boolean> {
+  const settings: Record<string, string | number> = {};
+  for (const name of known as (keyof AutoLaunchConfig)[]) {
+    if (config[name] !== base[name]) settings[name] = config[name];
+  }
+  return Object.keys(settings).length === 0 || window.electronAPI.mspSetSettings(settings);
 }
 
 export default function AutoLaunchTab() {
   const { t } = useTranslation();
-  const draft = pendingDraft<AutoLaunchConfig>(PENDING_ID);
-  const [config, setConfig] = useState<AutoLaunchConfig>(draft ?? DEFAULT_LAUNCH_CONFIG);
+  const draft = pendingDraft<LaunchDraft>(PENDING_ID);
+  const [config, setConfig] = useState<AutoLaunchConfig>(draft?.config ?? DEFAULT_LAUNCH_CONFIG);
+  const [base, setBase] = useState<AutoLaunchConfig>(draft?.base ?? DEFAULT_LAUNCH_CONFIG);
+  const [known, setKnown] = useState<string[]>(draft?.known ?? []);
   const [dirty, setDirty] = useState(!!draft);
   const [loading, setLoading] = useState(!draft);
   const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<'unanswered' | 'outdated' | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
   useEffect(() => {
     if (!dirty) return;
-    usePendingWritesStore.getState().put<AutoLaunchConfig>(PENDING_ID, { label: t('parameters:autoLaunchTab.pendingLabel'), draft: config, write: writeAutoLaunch });
-  }, [dirty, config, t]);
+    usePendingWritesStore.getState().put<LaunchDraft>(PENDING_ID, { label: t('parameters:autoLaunchTab.pendingLabel'), draft: { config, base, known }, write: writeAutoLaunch });
+  }, [dirty, config, base, known, t]);
 
   // Load configuration
   const loadConfig = useCallback(async () => {
     setLoading(true);
     setError(null);
+    setProblem(null);
     setSuccess(null);
     try {
-      const settings = await window.electronAPI.mspGetSettings(LAUNCH_SETTINGS);
-
-      // Check if we got valid settings
-      const hasValidSettings = Object.values(settings).some((v) => v !== null);
-
-      if (hasValidSettings) {
-        setConfig({
-          nav_fw_launch_accel: Number(settings.nav_fw_launch_accel ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_accel),
-          nav_fw_launch_velocity: Number(settings.nav_fw_launch_velocity ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_velocity),
-          nav_fw_launch_detect_time: Number(settings.nav_fw_launch_detect_time ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_detect_time),
-          nav_fw_launch_max_angle: Number(settings.nav_fw_launch_max_angle ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_max_angle),
-          nav_fw_launch_idle_thr: Number(settings.nav_fw_launch_idle_thr ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_idle_thr),
-          nav_fw_launch_idle_motor_delay: Number(settings.nav_fw_launch_idle_motor_delay ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_idle_motor_delay),
-          nav_fw_launch_wiggle_to_wake_idle: String(settings.nav_fw_launch_wiggle_to_wake_idle ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_wiggle_to_wake_idle),
-          nav_fw_launch_motor_delay: Number(settings.nav_fw_launch_motor_delay ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_motor_delay),
-          nav_fw_launch_spinup_time: Number(settings.nav_fw_launch_spinup_time ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_spinup_time),
-          nav_fw_launch_thr: Number(settings.nav_fw_launch_thr ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_thr),
-          nav_fw_launch_climb_angle: Number(settings.nav_fw_launch_climb_angle ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_climb_angle),
-          nav_fw_launch_max_altitude: Number(settings.nav_fw_launch_max_altitude ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_max_altitude),
-          nav_fw_launch_min_time: Number(settings.nav_fw_launch_min_time ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_min_time),
-          nav_fw_launch_timeout: Number(settings.nav_fw_launch_timeout ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_timeout),
-          nav_fw_launch_end_time: Number(settings.nav_fw_launch_end_time ?? DEFAULT_LAUNCH_CONFIG.nav_fw_launch_end_time),
-        });
-        console.log('[AutoLaunch] Loaded settings:', settings);
-      } else {
-        console.log('[AutoLaunch] No settings returned, using defaults');
-        setError(t('parameters:autoLaunchTab.notAvailable'));
+      const read = await window.electronAPI.mspReadSettingSet?.(LAUNCH_SETTINGS);
+      // Our defaults must never stand in for a value the board did not give
+      if (!read || read.unanswered.length > 0) {
+        setProblem(read ? 'unanswered' : 'outdated');
+        return;
       }
+      const next = { ...DEFAULT_LAUNCH_CONFIG } as unknown as Record<string, string | number>;
+      for (const [name, setting] of Object.entries(read.found)) {
+        next[name] = typeof next[name] === 'number' ? Number(setting.value) : setting.value;
+      }
+      setConfig(next as unknown as AutoLaunchConfig);
+      setBase(next as unknown as AutoLaunchConfig);
+      setKnown(Object.keys(read.found));
+      if (Object.keys(read.found).length === 0) setError(t('parameters:autoLaunchTab.notAvailable'));
     } catch (err) {
       console.error('[AutoLaunch] Load error:', err);
       setError(err instanceof Error ? err.message : t('parameters:autoLaunchTab.loadFailed'));
@@ -160,6 +162,14 @@ export default function AutoLaunchTab() {
   useEffect(() => {
     if (!pendingDraft(PENDING_ID)) loadConfig();
   }, [loadConfig]);
+
+  // Once the main Save has written the edits, the board's values are the new starting point
+  const unsaved = usePendingWritesStore((s) => PENDING_ID in s.pending);
+  useEffect(() => {
+    if (!dirty || unsaved) return;
+    setDirty(false);
+    void loadConfig();
+  }, [unsaved]);
 
   const refresh = () => {
     usePendingWritesStore.getState().drop(PENDING_ID);
@@ -188,6 +198,8 @@ export default function AutoLaunchTab() {
       </div>
     );
   }
+
+  if (problem) return <InavReadProblem problem={problem} onRetry={() => void loadConfig()} />;
 
   return (
     <div className="space-y-6">
@@ -329,6 +341,7 @@ export default function AutoLaunchTab() {
             />
             <p className="text-[10px] text-content-tertiary -mt-2">{t('parameters:autoLaunchTab.idleDelayHint')}</p>
 
+            {known.includes('nav_fw_launch_wiggle_to_wake_idle') && (
             <div>
               <label className="text-xs text-content-secondary block mb-1.5">{t('parameters:autoLaunchTab.wiggle')}</label>
               <select
@@ -344,6 +357,7 @@ export default function AutoLaunchTab() {
               </select>
               <p className="text-[10px] text-content-tertiary mt-1">{t('parameters:autoLaunchTab.wiggleHint')}</p>
             </div>
+            )}
           </div>
 
           <div className="space-y-4">

@@ -1,6 +1,6 @@
 // Top views of the supported boards, drawn to scale against each other (1 unit = 1 mm).
 
-const PCB = '#1f2a37';
+const PCB = '#0f1822';
 const PIN = '#d4a72c';
 const METAL = '#c9ced6';
 
@@ -67,10 +67,96 @@ function XiaoS3(): JSX.Element {
   );
 }
 
+function S2Mini(): JSX.Element {
+  // 34.3 x 25.4 mm, bare ESP32-S2 chip, PCB antenna on the left, USB-C right, two pin rows per side.
+  return (
+    <g>
+      <rect x="0" y="0" width="34.3" height="25.4" rx="1.5" fill={PCB} />
+      {[1.5, 4, 21.4, 23.9].map((y) => <Pins key={y} x={8} y={y} count={8} pitch={2.54} />)}
+      <path d="M2 6 h3 v2.4 h-3 v2.4 h3 v2.4 h-3 v2.4 h3 v2.4 h-3" stroke={PIN} strokeWidth="0.6" fill="none" />
+      <rect x="12" y="9" width="7" height="7" rx="0.4" fill="#0b0f14" />
+      <rect x="31" y="8.2" width="4.5" height="9" rx="0.8" fill={METAL} />
+      <rect x="25" y="6.6" width="2.4" height="2.4" rx="0.3" fill="#e5e7eb" />
+      <rect x="25" y="16.4" width="2.4" height="2.4" rx="0.3" fill="#e5e7eb" />
+    </g>
+  );
+}
+
+function C6DevKit(): JSX.Element {
+  // 52 x 28 mm, ESP32-C6-WROOM-1 module with its antenna on the left, two USB-C ports right.
+  return (
+    <g>
+      <rect x="0" y="0" width="52" height="28" rx="1.5" fill={PCB} />
+      <Pins x={6} y={1.6} count={16} pitch={2.54} />
+      <Pins x={6} y={26.4} count={16} pitch={2.54} />
+      <rect x="-1" y="5" width="25.5" height="18" rx="0.8" fill="#0d1117" />
+      <path d="M0 8 h4 v2 h-3 v2 h3 v2 h-3 v2 h3 v2 h-3 v2 h4" stroke={PIN} strokeWidth="0.5" fill="none" />
+      <rect x="7" y="6.5" width="16.5" height="15" rx="0.6" fill={METAL} />
+      <rect x="48.5" y="3.8" width="5" height="8" rx="0.8" fill={METAL} />
+      <rect x="48.5" y="16.2" width="5" height="8" rx="0.8" fill={METAL} />
+      <rect x="31" y="11.5" width="5" height="5" rx="0.4" fill="#0b0f14" />
+      <rect x="41" y="12.6" width="2.6" height="2.6" rx="0.4" fill="#e5e7eb" />
+    </g>
+  );
+}
+
+/** Boards with an ESP32 module on the left, USB on the right and one pin row per side. */
+function ModuleBoard({ w, h, pins, usb }: { w: number; h: number; pins: number; usb: number[] }): JSX.Element {
+  const start = (w - (pins - 1) * 2.54) / 2; const top = (h - 18) / 2;
+  return (
+    <g>
+      <rect x="0" y="0" width={w} height={h} rx="1.5" fill={PCB} />
+      <Pins x={start} y={1.5} count={pins} pitch={2.54} />
+      <Pins x={start} y={h - 1.5} count={pins} pitch={2.54} />
+      <rect x="0" y={top + 1.2} width="24.5" height="15.6" rx="0.8" fill="#0d1117" />
+      <path d={`M1 ${top + 3} h4 v2 h-3 v2 h3 v2 h-3 v2 h3 v2 h-3 v2 h4`} stroke={PIN} strokeWidth="0.5" fill="none" />
+      <rect x="7" y={top + 2.5} width="16.5" height="13" rx="0.6" fill={METAL} />
+      <rect x={w * 0.62} y={h / 2 - 2.5} width="5" height="5" rx="0.4" fill="#0b0f14" />
+      {usb.map((y) => <rect key={y} x={w - 4.5} y={y - 3.5} width="5.5" height="7" rx="0.6" fill={METAL} />)}
+    </g>
+  );
+}
+
+function D1Mini32(): JSX.Element {
+  // 39 x 31.5 mm, WROOM module on the left, two rows of ten per side, micro-USB right.
+  return (
+    <g>
+      <rect x="0" y="0" width="39" height="31.5" rx="1.5" fill={PCB} />
+      {[1.5, 4.04, 27.46, 30].map((y) => <Pins key={y} x={7.5} y={y} count={10} pitch={2.54} />)}
+      <rect x="0.5" y="6.6" width="24.5" height="18" rx="0.8" fill="#0d1117" />
+      <path d="M1.5 9 h4 v2 h-3 v2 h3 v2 h-3 v2 h3 v2 h-3 v2 h4" stroke={PIN} strokeWidth="0.5" fill="none" />
+      <rect x="7.5" y="8" width="16.5" height="15.2" rx="0.6" fill={METAL} />
+      <rect x="34.5" y="12.2" width="5.5" height="7" rx="0.6" fill={METAL} />
+    </g>
+  );
+}
+
+/** Raspberry Pi or Jetson: 40-pin header on the top edge, sockets right. */
+function Computer(): JSX.Element {
+  return (
+    <g>
+      <rect x="0" y="0" width="85" height="56" rx="3" fill={PCB} />
+      <rect x="6" y="1" width="52" height="5.4" rx="0.4" fill="#0b0f14" />
+      {[2.4, 4.94].map((y) => <Pins key={y} x={7.8} y={y} count={20} pitch={2.54} />)}
+      <rect x="21" y="20" width="16" height="16" rx="1" fill={METAL} />
+      <rect x="43" y="22" width="10" height="12" rx="0.6" fill="#0b0f14" />
+      {[3, 21, 39].map((y) => <rect key={y} x="69" y={y} width="17.5" height="14" rx="0.8" fill={METAL} stroke="#6b7280" strokeWidth="0.4" />)}
+    </g>
+  );
+}
+
 const ART: Record<string, { w: number; h: number; draw: () => JSX.Element }> = {
   devkitc38: { w: 58, h: 28, draw: DevKitC38 },
+  pi: { w: 86.5, h: 56, draw: Computer },
+  jetson: { w: 86.5, h: 56, draw: Computer },
+  devkit30: { w: 53, h: 28, draw: () => <ModuleBoard w={51.5} h={28} pins={15} usb={[14]} /> },
+  nodemcu32s: { w: 50, h: 25.4, draw: () => <ModuleBoard w={48.5} h={25.4} pins={19} usb={[12.7]} /> },
+  d1mini32: { w: 40.5, h: 31.5, draw: D1Mini32 },
+  's3-devkitc1': { w: 64.5, h: 25.4, draw: () => <ModuleBoard w={63} h={25.4} pins={22} usb={[6.5, 18.9]} /> },
   'c3-supermini': { w: 24, h: 18, draw: C3SuperMini },
   'xiao-s3': { w: 22.5, h: 17.5, draw: XiaoS3 },
+  's2-mini': { w: 36.5, h: 25.4, draw: S2Mini },
+  'c6-devkit': { w: 54.5, h: 28, draw: C6DevKit },
 };
 
 /** Same scale on every card, so the size difference between boards shows. */

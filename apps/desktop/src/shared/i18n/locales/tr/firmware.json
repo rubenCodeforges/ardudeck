@@ -52,6 +52,8 @@
     "waitingTitle": "Bootloader bekleniyor..."
   },
   "firmwareFlashView": {
+    "fullChipEraseSettings": "Karttaki tüm ayarlar silinir. Bağlı bir karta önce yedek önerilir; DFU modundaki kart yedeklenemez.",
+    "writtenNotVerified": "Karta yazıldı ancak kontrol için geri okunamadı.",
     "alreadyInBootloader": "(kart zaten bootloader'da)",
     "autoDetect": "Otomatik algıla",
     "autoDetectBoard": "Kartı otomatik algıla",
@@ -146,7 +148,6 @@
   "radioSdView": {
     "afterInstallNote": "Kurulumdan sonra: SD birimini çıkar, USB'yi çek, ardından vericide widget'ı bir model ekranına ekle (TELE'ye uzun bas, tam ekran widget). Paketler kurulum sırasında resmi depolarından indirilir.",
     "bwInstallNote": "Monokrom vericilerde widget yoktur, bu yüzden kurulum her modelin telemetri ekranını da betiğe yönlendirir. Vericide ayarlanacak bir şey yok: çıkar, USB'yi çek, ana görünümde <b>PAGE</b> tuşuna bas.",
-    "configureInHud": "Bu widget'ı <link>Radio HUD</link> görünümünde yapılandır ve önizle.",
     "detectedFromCard": " · karttan algılandı",
     "ejectPressPage": "Çıkar, USB'yi çek, ardından ana görünümde <b>PAGE</b> tuşuna bas.",
     "installFailed": "Kurulum başarısız",
@@ -169,11 +170,21 @@
     "removeTip": "Bu paketin kurduğu tüm dosyaları kaldır",
     "screensSetUp_one": "Vericide ayarlandı: {{count}} modelde telemetri ekranı HUD'a yönlendirildi.",
     "screensSetUp_other": "Vericide ayarlandı: {{count}} modelde telemetri ekranı HUD'a yönlendirildi.",
-    "sdVersionMismatch": "SD kart içeriği EdgeTX {{sdVersion}} sürümünden ama verici {{fwVersion}} çalıştırıyor. Seslere veya temalara güvenmeden önce kartı EdgeTX sdcard sürümünden güncelle.",
     "title": "Verici SD Kartı",
     "update": "Güncelle",
     "versionUnknown": "sürüm bilinmiyor",
-    "working": "Çalışıyor…"
+    "working": "Çalışıyor…",
+    "hudLine": "Uçuşun kumandada, bir bakışta okunan büyük rakamlarla.",
+    "yaapuLine": "HUD, GPS, batarya ve sesli uyarılarla ArduPilot telemetrisi.",
+    "hudLive": "Batarya, yükseklik, ev ve mesajlar canlı",
+    "hudWhy": "Telemetrinin neden gelmediğini söyler",
+    "hudOwn": "ArduDeck'te düzenlediğin kendi ekranların",
+    "installAndSetUp": "Yükle ve ayarla",
+    "setUp": "Ayarla",
+    "connectToSee": "Yüklü olanları görmek için kumandayı bağlayın",
+    "removeAsk": "{{name}} kumandadan kaldırılsın mı?",
+    "removeSettings": "Buna ait ayarlarımı da sil",
+    "phaseRemove": "Kaldırılıyor, kumandayı bağlı tutun. Kalan dosya: {{left}}"
   },
   "customBuild": {
     "addedTag": "Eklendi",
@@ -294,5 +305,259 @@
     "freeKb": "{{kb}} KB bos",
     "sizeKb": "{{kb}} KB",
     "changedFromDefaults": "varsayilandan {{count}} degisiklik"
+  },
+  "elrsView": {
+    "what": "Neyi güncellemek istiyorsun?",
+    "group": {
+      "rx": {
+        "title": "Alıcı",
+        "sub": "Hava aracında",
+        "name": "alıcı",
+        "waiting": "Alıcın bekleniyor",
+        "read": "Alıcıyı oku",
+        "update": "Alıcıyı güncelle"
+      },
+      "module": {
+        "title": "Verici modülü",
+        "sub": "Ranger ve diğerleri",
+        "name": "modül",
+        "waiting": "Modülün bekleniyor",
+        "read": "Modülü oku",
+        "update": "Modülü güncelle"
+      },
+      "radio": {
+        "title": "Dahili ELRS'li kumanda",
+        "sub": "TX15, TX16S ve diğerleri",
+        "name": "kumanda",
+        "waiting": "Kumandan bekleniyor",
+        "read": "Kumandayı oku",
+        "update": "ExpressLRS'i güncelle"
+      }
+    },
+    "way": {
+      "wifi": "Wi-Fi",
+      "usb": "USB adaptörü",
+      "usbCable": "USB kablosu",
+      "file": "Dosyayı kaydet"
+    },
+    "connectTitle": "Bağla",
+    "connectSub": "Bu adımları izle",
+    "saveTitle": "Dosyayı kaydet",
+    "saveSub": "Dosyayı sen yüklersin. Adımlar internetsiz çalışır.",
+    "noConnection": "Bağlantı gerekmez",
+    "notConnected": "Bağlı değil",
+    "thisComputer": "Bu bilgisayar",
+    "noPort": "USB aygıtı bulunamadı",
+    "steps": {
+      "rx": {
+        "wifi": {
+          "1": "Kumandanı kapat.",
+          "2": "Hava aracına güç ver ve bir dakika bekle. Alıcı kendi Wi-Fi ağını açar.",
+          "3": "ExpressLRS RX Wi-Fi ağına bağlan. Parola expresslrs."
+        },
+        "usb": {
+          "1": "Alıcıyı bir USB seri adaptörüne bağla: 5V, toprak, RX ve TX.",
+          "2": "Adaptörü takarken alıcının düğmesini basılı tut.",
+          "3": "Aşağıdan adaptörü seç ve alıcıyı oku. Yaklaşık bir dakika sürer."
+        },
+        "file": {
+          "1": "Ayarlar'da tam modelini seç ve dosyayı kaydet.",
+          "2": "Kumanda kapalı, araç açık. Bir dakika sonra alıcı Wi-Fi ağını açar.",
+          "3": "ExpressLRS RX Wi-Fi ağına bağlan. Parola expresslrs.",
+          "4": "Tarayıcıda 10.0.0.1 adresini aç ve dosyayı oraya yükle."
+        }
+      },
+      "module": {
+        "usb": {
+          "1": "USB kablosunu kumandaya değil, modülün kendisine tak.",
+          "2": "Aşağıdan seç ve modülü oku. Yaklaşık bir dakika sürer."
+        },
+        "wifi": {
+          "1": "Kumandada ExpressLRS betiğini aç, Wi-Fi Connectivity ve ardından Enable WiFi seç.",
+          "2": "ExpressLRS TX Wi-Fi ağına bağlan. Parola expresslrs."
+        },
+        "file": {
+          "1": "Ayarlar'da tam modelini seç ve dosyayı kaydet.",
+          "2": "Kumandada ExpressLRS betiğini aç, Wi-Fi Connectivity ve ardından Enable WiFi seç.",
+          "3": "ExpressLRS TX Wi-Fi ağına bağlan. Parola expresslrs.",
+          "4": "Tarayıcıda 10.0.0.1 adresini aç ve dosyayı oraya yükle."
+        }
+      },
+      "radio": {
+        "wifi": {
+          "1": "Kumandada ExpressLRS betiğini aç, Wi-Fi Connectivity ve ardından Enable WiFi seç.",
+          "2": "ExpressLRS TX Wi-Fi ağına bağlan. Parola expresslrs."
+        },
+        "etx": {
+          "1": "Kumandayı aç.",
+          "2": "USB kablosunu kumandaya tak.",
+          "3": "Kumandada USB Serial (VCP) seç. Sonra aşağıdan oku, yaklaşık bir dakika sürer."
+        },
+        "file": {
+          "1": "Ayarlar'da tam modelini seç ve dosyayı kaydet.",
+          "2": "Kumandada ExpressLRS betiğini aç, Wi-Fi Connectivity ve ardından Enable WiFi seç.",
+          "3": "ExpressLRS TX Wi-Fi ağına bağlan. Parola expresslrs.",
+          "4": "Tarayıcıda 10.0.0.1 adresini aç ve dosyayı oraya yükle."
+        }
+      }
+    },
+    "settingsFile": "Dosyaya yazılır",
+    "settingsUpdate": "Güncellemeyle birlikte yazılır",
+    "showAdvanced": "Gelişmiş seçenekler",
+    "hideAdvanced": "Gelişmiş seçenekleri gizle",
+    "showSettings": "Sürümü veya ayarları değiştir",
+    "hideSettings": "Ayarları gizle",
+    "model": "Model",
+    "pickOne": "Seç",
+    "latest": "{{version}}, en son kararlı",
+    "testVersion": "{{version}}, test sürümü",
+    "region": "Bölge",
+    "region24": "Bölge, 2.4 GHz",
+    "region900": "Bölge, 900 MHz",
+    "regionEu": "Avrupa (EU CE)",
+    "regionIsm": "Dünya geneli (ISM)",
+    "phrase": "Bağlama ifadesi",
+    "unchanged": "Olduğu gibi kalır",
+    "required": "Gerekli",
+    "optional": "İsteğe bağlı",
+    "ssid": "Ev Wi-Fi adı",
+    "wifiPassword": "Ev Wi-Fi parolası",
+    "wifiAfter": "Wi-Fi başlama süresi, saniye",
+    "telemetry": "Telemetri raporu, milisaniye",
+    "baud": "Uçuş kontrolcüsüne seri hız",
+    "lock": "İlk bağlantıdan sonra paket hızını kilitle",
+    "rxAsTx": "Bu alıcıyı verici olarak kullan",
+    "rxAsTxOff": "Hayır",
+    "rxAsTxInternal": "Evet, iki tel (tam çift yönlü)",
+    "rxAsTxExternal": "Evet, tek tel (yarı çift yönlü)",
+    "now": "Şimdi",
+    "new": "Yeni",
+    "stage": {
+      "download": "İndir",
+      "check": "Kontrol",
+      "write": "Yazma",
+      "restart": "Yeniden başlat",
+      "save": "Kaydet"
+    },
+    "state": {
+      "reading": "Okunuyor, %{{percent}}",
+      "readingSub": "ArduDeck ayarlarını korumak için kopyalar",
+      "updating": "Güncelleniyor",
+      "keepPower": "Gücü ve bağlantıyı kesme",
+      "saving": "Dosya hazırlanıyor",
+      "saved": "Dosya kaydedildi",
+      "done": "Güncellendi",
+      "pickModel": "Modelini seç",
+      "found": "Bulundu, güncellemeye hazır",
+      "upToDate": "Zaten güncel",
+      "settingsLeft": "Soldaki Ayarlar bölümünde",
+      "stepsLeft": "Soldaki adımları izle",
+      "haveLatest": "Zaten en son sürüme sahipsiniz",
+      "reinstalled": "Yeniden yüklendi",
+      "sameInstalled": "Bu sürüm zaten yüklü"
+    },
+    "restart": {
+      "self": "Dosyayı kontrol edip kendisi yeniden başlar. Geri gelene kadar gücünü kesme.",
+      "power": "Yeni sürümün başlaması için çıkar ve yeniden güç ver.",
+      "radio": "Kabloyu çıkar, sonra kumandayı kapatıp aç."
+    },
+    "fileSecret": "Bağlama ifaden ve Wi-Fi parolan bu dosyada saklanır. Paylaşma.",
+    "firmwareReady": "{{version}} bu bilgisayarda, internet gerekmez",
+    "firmwareLoading": "{{version}} indiriliyor, %{{percent}}. Bitene kadar çevrimiçi kal.",
+    "firmwareFailed": "{{version}} indirilemedi.",
+    "settingsKept": "Bağlama ifadesi, bölge ve tüm ayarlar aynı kalır",
+    "settingsChanged": "Değişikliklerin yazılır, geri kalan her şey aynı kalır",
+    "radioMajor": "Kumandan da {{major}}.x olmalı, yoksa bağlanmazlar",
+    "receiversMajor": "Alıcıların da {{major}}.x olmalı, yoksa bağlanmazlar",
+    "isTransmitter": "Bu bir verici. Yukarıdan modül veya kumandayı seç.",
+    "isReceiver": "Bu bir alıcı. Yukarıdan Alıcı'yı seç.",
+    "missing": {
+      "model": "Ayarlar'da tam modelini seç.",
+      "region": "Ayarlar'da bölgeni seç.",
+      "domain": "Ayarlar'da 900 MHz bölgeni seç.",
+      "phrase": "Ayarlar'da bağlama ifadeni gir, yoksa alıcıların bağlanmaz."
+    },
+    "edgetxHint": "Kumandanın kendi sistemi diğer sekmede güncellenir",
+    "saveButton": "Yazılım dosyasını kaydet",
+    "savedButton": "Kaydedildi",
+    "installAgain": "Yeniden yükle",
+    "another": "Başka birini güncelle",
+    "anotherFile": "Başka dosya kaydet",
+    "error": {
+      "offline": "ExpressLRS sunucusuna ulaşılamıyor. İnternete bağlanıp yeniden dene.",
+      "badDownload": "İndirme bozuk. Hiçbir şey yazılmadı. Yeniden dene.",
+      "unknownModel": "Bu model için bu sürüm veya seçenek yok. Hiçbir şey yazılmadı.",
+      "wrongFirmware": "Bu model, {{detail}} çalıştıran aygıtla eşleşmiyor. Hiçbir şey yazılmadı.",
+      "settingsTooLong": "Wi-Fi adı veya parolası çok uzun.",
+      "needSettings": "Önce bağlama ifadeni gir.",
+      "badPhrase": "Bağlama ifadesi boşlukla başlıyor veya bitiyor.",
+      "noDevice": "Bağlantı kesildi: {{device}}. Yeniden bağla.",
+      "notElrs": "ExpressLRS 3 veya üstü bulunamadı. Wi-Fi'yi veya başka bir portu dene.",
+      "portBusy": "Port başka bir program tarafından kullanılıyor. {{detail}}",
+      "noTool": "Yazma aracı indirilemedi veya başlatılamadı. İnternete bağlanıp yeniden dene.",
+      "noConnect": "Çip yanıt vermedi. Çıkar, adımları yeniden izle ve tekrar dene.",
+      "noCli": "Bu portta yanıt yok. Kumanda USB Serial (VCP) modunda olmalı. Çıkarıp yeniden dene.",
+      "rejected": "Aygıt dosyayı reddetti: {{detail}}",
+      "writeFailed": "Yazma durdu: {{detail}} Yeniden bağla ve güncellemeyi tekrarla.",
+      "cancelled": "İptal edildi.",
+      "busy": "Başka bir güncelleme sürüyor.",
+      "other": "Bir sorun oluştu: {{detail}}",
+      "unreadable": "Kayıtlı ayarları okunamadı, bu yüzden hiçbir şey yazılmadı. Bunun için Wi-Fi kullan.",
+      "phraseForOlder": "Eski sürüm bağlantıyı unutur. Önce Ayarlar'da bağlama ifadeni gir.",
+      "readFailed": "Okuma yarıda kaldı. Hiçbir şey yazılmadı. Kabloyu çıkar, kapatıp aç ve yeniden oku."
+    },
+    "goingBack": "Bu daha eski bir sürüm. Modeller ve pinler gibi diğer ayarları sıfırlayabilir.",
+    "radioPaused": "Şimdi güncellemeyecek misin? Kabloyu çıkar, kumandayı kapatıp aç. O zamana kadar ELRS duraklatılmıştır.",
+    "listChecked": "{{version}} en yeni sürüm. Kontrol: {{time}}.",
+    "listOld": "ExpressLRS sunucusuna ulaşılamıyor. Bu sürüm listesinin tarihi: {{time}}.",
+    "checkAgain": "Yeniden kontrol et"
+  },
+  "edgetxUpdate": {
+    "title": "Bu kumandadaki EdgeTX",
+    "upToDate": "EdgeTX ve SD kartı güncel",
+    "newFirmware": "Yeni bir sürüm hazır",
+    "newCard": "Bir adım kaldı: SD kart",
+    "offline": "EdgeTX indirmelerine şu an ulaşılamıyor",
+    "unknown": "Bu kart hangi kumandaya ait olduğunu söylemiyor",
+    "written": "EdgeTX yazıldı, kumanda yeniden başlıyor",
+    "afterWrite": "Geri geldiğinde yeniden USB Storage (SD) seç. ArduDeck sonra SD kartı kontrol eder.",
+    "modelsFirst": "Modellerin önce bu bilgisayara kaydedilir",
+    "cable": "USB-A - USB-C kablo kullan. C - C burada çoğu zaman çalışmaz.",
+    "cardKeeps": "Modeller, ayarlar ve widget'ların kartta kalır",
+    "backupAt": "Modellerin şurada kayıtlı: {{path}}",
+    "uf2": {
+      "1": "Kumandayı kapat ve kabloyu çıkar.",
+      "2": "Alttaki iki trimi içe doğru tutup güç düğmesine bas.",
+      "3": "Kabloyu yeniden tak. Gerisini ArduDeck yapar ve kumanda yeniden başlar."
+    },
+    "bin": {
+      "1": "Kartı çıkar, kabloyu ayır ve kumandayı kapat.",
+      "2": "Alttaki iki trimi içe doğru tutup güç düğmesine bas.",
+      "3": "Write Firmware seç, {{file}} dosyasını seç ve ENTER'ı basılı tut."
+    },
+    "step": {
+      "backup": "Modellerin kaydediliyor",
+      "download": "İndiriliyor, %{{percent}}",
+      "check": "İndirme kontrol ediliyor",
+      "wait": "Kumandanın güncelleme modu bekleniyor",
+      "write": "EdgeTX yazılıyor, %{{percent}}. Kabloyu çıkarma.",
+      "card": "SD kart güncelleniyor, %{{percent}}"
+    },
+    "update": "EdgeTX'i güncelle",
+    "updateCard": "SD kartı güncelle",
+    "tryAgain": "Kumandayı yeniden ara",
+    "error": {
+      "offline": "EdgeTX indirmelerine ulaşılamıyor. İnternetini kontrol edip yeniden dene.",
+      "badDownload": "İndirme bozuk. Hiçbir şey yazılmadı. Yeniden dene.",
+      "noCard": "Kumandanın SD kartı kayboldu. Kumandada yeniden USB Storage (SD) seç.",
+      "boardUnknown": "EdgeTX'in bu kumanda için güncellemesi yok. Hiçbir şey yazılmadı. {{detail}}",
+      "wrongBoard": "Bu başka bir kumanda ({{detail}}). Hiçbir şey yazılmadı.",
+      "noSpace": "Kumandada yeterli boş alan yok.",
+      "timeout": "Kumanda işlemi bitirmedi. Adımları tekrarlayıp yeniden ara.",
+      "other": "Bir sorun oluştu: {{detail}}"
+    },
+    "testVersion": "Son kararlı sürüm {{latest}} sürümünden daha yeni bir test sürümü kullanıyorsunuz",
+    "cardDiffers": "SD kart {{sd}} için, kumandanız {{fw}} çalıştırıyor",
+    "noCardPack": "EdgeTX'in bu sürüm için henüz uygun bir SD kart paketi yok"
   }
 }

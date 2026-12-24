@@ -54,10 +54,9 @@ export const ADVISOR_CARGO_SLUG = 'ardudeck.advisor';
  * Slug of the ArduDeck Trainer, which is an APP rather than a cargo: a separate native program,
  * one binary per platform, that this app launches instead of loading.
  *
- * So its rail entry is NOT gated through CAPABILITIES below. Those ask whether a cargo is
- * installed and enabled, and the Trainer can legitimately be present without the Hangar ever
- * having installed it - somebody downloads it from the website, or runs a dev checkout. The
- * honest test is the locator's, and `TrainerStatus.available` is what the rail reads.
+ * Being replaced by the browser Trainer, which every ArduDeck offers. This one can be present
+ * without the Hangar having installed it, so the locator decides (`TrainerStatus.available`),
+ * not CAPABILITIES below.
  *
  * Must match `TRAINER_APP_SLUG` in `main/trainer/trainer-locator.ts`.
  */

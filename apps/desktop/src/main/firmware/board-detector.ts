@@ -10,6 +10,7 @@
  */
 
 import { listSerialPorts } from '@ardudeck/comms';
+import { DfuDevice } from '@ardudeck/stm32-dfu';
 import { KNOWN_BOARDS, type DetectedBoard } from '../../shared/firmware-types.js';
 import { detectSTM32Chip } from './stm32-bootloader.js';
 
@@ -120,7 +121,31 @@ export async function detectBoards(): Promise<DetectedBoard[]> {
     }
   }
 
+  // A board already in DFU has no serial port. A radio in DFU looks the same, so it never outranks a recognised board
+  const dfu = findDfuBoard();
+  if (dfu) detectedBoards[detectedBoards.some((b) => b.flasher !== 'unknown') ? 'push' : 'unshift'](dfu);
+
   return detectedBoards;
+}
+
+function findDfuBoard(): DetectedBoard | null {
+  try {
+    const device = DfuDevice.findAll(0x0483)[0];
+    if (!device) return null;
+    return {
+      name: 'STM32 DFU', // i18n-exempt
+      boardId: 'stm32-dfu',
+      mcuType: 'STM32',
+      flasher: 'dfu',
+      usbVid: device.info.vendorId,
+      usbPid: device.info.productId,
+      inBootloader: true,
+      detectionMethod: 'bootloader',
+    };
+  } catch (error) {
+    console.error('[DFU] Detection failed:', error);
+    return null;
+  }
 }
 
 /**

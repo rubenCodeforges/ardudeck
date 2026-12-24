@@ -2679,5 +2679,112 @@
       "trim": "Trim",
       "hint": "Réglez le mode servo manuel sur Mid, puis ajustez le trim de chaque servo jusqu'à ce que le plateau soit à niveau et que les pales soient à pas nul. Les modifications sont envoyées au fur et à mesure de la saisie."
     }
+  },
+  "rangefinderCard": {
+    "add": "Ajouter un télémètre",
+    "empty": "Aucun télémètre n'est configuré. Ajoutez-en un pour choisir l'appareil et son branchement.",
+    "sensorN": "Télémètre {{n}}",
+    "noReading": "Pas encore de mesure",
+    "beyond": "Rien à portée",
+    "tooClose": "Trop près pour mesurer",
+    "range": "Mesure de {{min}} à {{max}} m",
+    "more": "Plus de réglages ({{count}})",
+    "removed": "Sera désactivé à l'enregistrement.",
+    "typeChanged": "Enregistrez et redémarrez la carte : les autres réglages de ce type apparaîtront ensuite.",
+    "noPort": "Aucun port série n'est réglé sur télémètre. Utilisez Ajouter un télémètre pour régler le port, ou changez-le dans les ports série.",
+    "sameDirection": "Un autre télémètre pointe dans la même direction : la mesure peut venir de l'un ou de l'autre.",
+    "direction": {
+      "25": "Vers le bas",
+      "0": "Vers l'avant",
+      "4": "Vers l'arrière",
+      "6": "Vers la gauche",
+      "2": "Vers la droite",
+      "24": "Vers le haut",
+      "7": "Avant gauche",
+      "1": "Avant droite",
+      "5": "Arrière gauche",
+      "3": "Arrière droite"
+    },
+    "position": {
+      "title": "Emplacement du capteur",
+      "hint": "Faites glisser le point orange ou saisissez les distances. Mesurez du milieu du contrôleur de vol (FC) jusqu'au capteur.",
+      "fromAbove": "Vu de dessus",
+      "fromTheSide": "Vu de côté",
+      "frontOfVehicle": "AVANT",
+      "ground": "Sol",
+      "front": "Devant",
+      "behind": "Derrière",
+      "right": "À droite",
+      "left": "À gauche",
+      "below": "En dessous",
+      "above": "Au-dessus",
+      "why": "Nécessaire car le capteur monte et descend quand le véhicule s'incline. Plus il est éloigné, plus c'est important."
+    },
+    "landed": {
+      "label": "Hauteur du capteur au sol",
+      "use": "Utiliser la mesure actuelle ({{m}} m)",
+      "useNone": "Utiliser la mesure actuelle",
+      "help": "Posez le véhicule au sol, puis appuyez sur le bouton. Il saura ainsi ce que ce capteur mesure une fois posé. Ensuite, la hauteur affiche 0 une fois posé.",
+      "max": "Ce firmware enregistre au maximum {{max}} m ici : c'est cette valeur qui sera enregistrée. Cela convient."
+    },
+    "field": {
+      "TYPE": {
+        "label": "Modèle du capteur",
+        "help": "L'appareil qui est branché."
+      },
+      "ORIENT": {
+        "label": "Direction visée",
+        "help": "Vers le bas pour la hauteur au-dessus du sol."
+      },
+      "MIN": {
+        "label": "Distance minimale mesurable",
+        "help": "Voir la fiche technique du capteur."
+      },
+      "MAX": {
+        "label": "Distance maximale mesurable",
+        "help": "Voir la fiche technique du capteur. Doit dépasser la hauteur du capteur au sol."
+      },
+      "ADDR": {
+        "label": "Adresse sur le bus",
+        "help": "Seulement pour les capteurs I2C, DroneCAN et MAVLink. 0 garde la valeur par défaut."
+      },
+      "PIN": {
+        "label": "Broche du signal",
+        "help": "Seulement pour les capteurs analogiques et PWM : la broche du fil de signal."
+      },
+      "STOP_PIN": {
+        "label": "Broche marche/arrêt",
+        "help": "Seulement pour les capteurs PWM avec un fil de mise en marche. -1 signifie aucune."
+      },
+      "SCALING": {
+        "label": "Distance par volt",
+        "help": "Seulement pour les capteurs analogiques : convertit la tension en distance."
+      },
+      "OFFSET": {
+        "label": "Correction du zéro",
+        "help": "Seulement pour les capteurs analogiques (volts) et PWM (centimètres) : corrige un écart toujours identique."
+      },
+      "FUNCTION": {
+        "label": "Courbe de tension",
+        "help": "Seulement pour les capteurs analogiques : comment la tension varie avec la distance."
+      },
+      "RMETRIC": {
+        "label": "Suit la tension d'alimentation",
+        "help": "Seulement pour les capteurs analogiques : oui si le signal varie avec l'alimentation, comme la plupart."
+      },
+      "PWRRNG": {
+        "label": "Veille au-dessus de cette hauteur",
+        "help": "Éteint le capteur au-dessus de cette hauteur pour économiser l'énergie. 0 le laisse allumé."
+      },
+      "RECV_ID": {
+        "label": "ID de réception CAN",
+        "help": "Seulement pour les capteurs CAN. 0 accepte tous les ID."
+      },
+      "SNR_MIN": {
+        "label": "Signal minimal accepté",
+        "help": "Seulement pour les radars CAN : les mesures plus faibles sont ignorées."
+      }
+    },
+    "aboveGround": "au-dessus du sol (le capteur mesure {{m}} m)"
   }
 }

@@ -239,6 +239,9 @@ function PortRow({ port, boardLabel, isVcp, isSoftSerial, onUpdateFunction, onUp
             <option key={opt.label} value={opt.bit ?? -1}>{opt.labelKey ? t(opt.labelKey) : opt.label}</option>
           ))}
         </select>
+        {activeTelemetry >= 0 && (
+          <BaudSelect value={port.telemetryBaudrate} onChange={(v) => onUpdateBaudrate(port.identifier, 'telemetry', v)} label={t('common:baud')} className={selectStyle} />
+        )}
       </td>
 
       {/* RX */}
@@ -258,6 +261,9 @@ function PortRow({ port, boardLabel, isVcp, isSoftSerial, onUpdateFunction, onUp
             <option key={opt.label} value={opt.bit ?? -1}>{opt.labelKey ? t(opt.labelKey) : opt.label}</option>
           ))}
         </select>
+        {activeSensor >= 0 && (
+          <BaudSelect value={port.sensorsBaudrate} onChange={(v) => onUpdateBaudrate(port.identifier, 'sensors', v)} label={t('common:baud')} className={selectStyle} />
+        )}
       </td>
 
       {/* Peripherals */}
@@ -267,6 +273,9 @@ function PortRow({ port, boardLabel, isVcp, isSoftSerial, onUpdateFunction, onUp
             <option key={opt.label} value={opt.bit ?? -1}>{opt.labelKey ? t(opt.labelKey) : opt.label}</option>
           ))}
         </select>
+        {activePeripheral >= 0 && (
+          <BaudSelect value={port.peripheralsBaudrate} onChange={(v) => onUpdateBaudrate(port.identifier, 'peripherals', v)} label={t('common:baud')} className={selectStyle} />
+        )}
       </td>
 
       {/* MSP Baud */}
@@ -282,6 +291,14 @@ function PortRow({ port, boardLabel, isVcp, isSoftSerial, onUpdateFunction, onUp
         </select>
       </td>
     </tr>
+  );
+}
+
+function BaudSelect({ value, onChange, label, className }: { value: number; onChange: (v: number) => void; label: string; className: string }) {
+  return (
+    <select aria-label={label} title={label} value={value} onChange={(e) => onChange(Number(e.target.value))} className={`${className} mt-1`}>
+      {BAUD_RATES.map((rate, i) => <option key={rate} value={i}>{rate}</option>)}
+    </select>
   );
 }
 

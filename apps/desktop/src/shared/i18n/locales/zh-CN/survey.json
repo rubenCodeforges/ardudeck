@@ -358,6 +358,7 @@
     "buttonTitle": "规划测绘：区域（多边形网格）或廊道（中心线条带）",
     "corridorSurvey": "廊道测绘",
     "corridorSurveyDesc": "画一条中心线（道路、铁路、电力线），条带平行延伸",
+    "fromWaypointsDesc": "按顺序使用任务航点作为边界（至少 3 个）",
     "newBadge": "新",
     "panoramaCapture": "全景拍摄",
     "panoramaCaptureDesc": "画出拍摄对象（海岸线、悬崖、临街面）；飞行路径、相机偏航与触发都会为你计算",

@@ -50,8 +50,10 @@ export interface TelemetryScreenSummary {
 }
 
 export interface InstallProgress {
-  phase: 'resolve' | 'download' | 'extract' | 'copy' | 'done';
+  phase: 'resolve' | 'download' | 'extract' | 'copy' | 'remove' | 'done';
   percent: number;
+  /** Files still to go while removing. */
+  left?: number;
   detail?: string;
 }
 

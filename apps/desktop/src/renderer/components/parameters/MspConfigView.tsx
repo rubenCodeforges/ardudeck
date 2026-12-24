@@ -27,6 +27,8 @@ import AutoLaunchTab from './AutoLaunchTab';
 import FilterConfigTab from './FilterConfigTab';
 import VtxConfigTab from './VtxConfigTab';
 import ReceiverTab from './ReceiverTab';
+import { InavSetupTab } from './InavSetupTab';
+import { InavSettingsTab } from './InavSettingsTab';
 import PortsTab from './PortsTab';
 import ReceiverWizard from './ReceiverWizard';
 import { useReceiverStore } from '../../stores/receiver-store';
@@ -100,6 +102,7 @@ interface MSPPidCoefficients {
   p: number;
   i: number;
   d: number;
+  ff?: number; // iNav only
 }
 
 interface MSPPid {
@@ -313,11 +316,11 @@ const MODE_INFO: Record<number, { name: string; icon: LucideIcon; color: string;
   35: { name: 'TURN ASSIST', icon: RotateCw, color: 'bg-lime-500' },
   36: { name: 'NAV LAUNCH', icon: Rocket, color: 'bg-orange-500', configureTab: 'auto-launch' },
   37: { name: 'SERVO AUTOTRIM', icon: Scissors, color: 'bg-gray-500' },
-  45: { name: 'NAV CRUISE', icon: Plane, color: 'bg-sky-500' },
+  45: { name: 'COURSE HOLD', icon: Compass, color: 'bg-violet-500' },
   46: { name: 'MC BRAKING', icon: OctagonX, color: 'bg-red-500' },
   51: { name: 'PREARM', icon: KeyRound, color: 'bg-yellow-600' },
   52: { name: 'TURTLE', icon: Turtle, color: 'bg-stone-500' },
-  53: { name: 'COURSE HOLD', icon: Compass, color: 'bg-violet-500' },
+  53: { name: 'NAV CRUISE', icon: Plane, color: 'bg-sky-500' },
   55: { name: 'WP PLANNER', icon: Waypoints, color: 'bg-fuchsia-500' },
   56: { name: 'SOARING', icon: CloudSun, color: 'bg-sky-400' },
 };
@@ -927,7 +930,7 @@ function PidTuningTab({
 }: {
   pid: MSPPid;
   setPid: (pids: MSPPid) => void;
-  updatePid: (axis: 'roll' | 'pitch' | 'yaw', field: 'p' | 'i' | 'd', value: number) => void;
+  updatePid: (axis: 'roll' | 'pitch' | 'yaw', field: 'p' | 'i' | 'd' | 'ff', value: number) => void;
   setModified: (v: boolean) => void;
 }) {
   const { t } = useTranslation();
@@ -941,18 +944,27 @@ function PidTuningTab({
     setCustomProfiles(loadCustomProfiles<MSPPid>(PID_PROFILES_KEY));
   }, []);
 
+  // Per axis, so values the source does not carry (FF) stay as the board has them
+  const withAxes = (current: MSPPid, next: Partial<MSPPid>): MSPPid => ({
+    ...current,
+    ...next,
+    roll: { ...current.roll, ...next.roll },
+    pitch: { ...current.pitch, ...next.pitch },
+    yaw: { ...current.yaw, ...next.yaw },
+  });
+
   // Apply a PID preset (merge with current to preserve altHold, posHold, etc.)
   const applyPreset = (presetKey: keyof typeof PID_PRESETS) => {
     const preset = PID_PRESETS[presetKey]!;
     // IMPORTANT: Merge with current pid to preserve optional PIDs (altHold, posHold, level, mag, etc.)
     // Without this, MSP_SET_PID sends 9 bytes instead of 30, causing the command to fail
-    setPid({ ...pid, ...preset.pids });
+    setPid(withAxes(pid, preset.pids));
     setModified(true);
   };
 
   // Reset to Betaflight defaults (merge to preserve optional PIDs)
   const resetToDefaults = () => {
-    setPid({ ...pid, ...DEFAULT_PIDS });
+    setPid(withAxes(pid, DEFAULT_PIDS));
     setModified(true);
   };
 
@@ -977,7 +989,7 @@ function PidTuningTab({
   const loadProfile = (id: string) => {
     const profile = customProfiles[id];
     if (profile) {
-      setPid({ ...pid, ...profile.data });
+      setPid(withAxes(pid, profile.data));
       setModified(true);
     }
   };
@@ -1088,6 +1100,9 @@ function PidTuningTab({
             <DraggableSlider label={t('parameters:mspConfigView.pidTab.pLabel')} value={pid.roll.p} onChange={(v) => updatePid('roll', 'p', v)} color="#3B82F6" hint={t('parameters:mspConfigView.pidTab.pHint')} />
             <DraggableSlider label={t('parameters:mspConfigView.pidTab.iLabel')} value={pid.roll.i} onChange={(v) => updatePid('roll', 'i', v)} color="#10B981" hint={t('parameters:mspConfigView.pidTab.iHint')} />
             <DraggableSlider label={t('parameters:mspConfigView.pidTab.dLabel')} value={pid.roll.d} onChange={(v) => updatePid('roll', 'd', v)} color="#8B5CF6" hint={t('parameters:mspConfigView.pidTab.dHint')} />
+            {pid.roll.ff !== undefined && (
+              <DraggableSlider label={t('parameters:mspConfigView.pidTab.ffLabel')} value={pid.roll.ff} onChange={(v) => updatePid('roll', 'ff', v)} max={255} color="#F59E0B" hint={t('parameters:mspConfigView.pidTab.ffHint')} />
+            )}
           </div>
         </div>
 
@@ -1106,6 +1121,9 @@ function PidTuningTab({
             <DraggableSlider label={t('parameters:mspConfigView.pidTab.pLabel')} value={pid.pitch.p} onChange={(v) => updatePid('pitch', 'p', v)} color="#3B82F6" hint={t('parameters:mspConfigView.pidTab.pHint')} />
             <DraggableSlider label={t('parameters:mspConfigView.pidTab.iLabel')} value={pid.pitch.i} onChange={(v) => updatePid('pitch', 'i', v)} color="#10B981" hint={t('parameters:mspConfigView.pidTab.iHint')} />
             <DraggableSlider label={t('parameters:mspConfigView.pidTab.dLabel')} value={pid.pitch.d} onChange={(v) => updatePid('pitch', 'd', v)} color="#8B5CF6" hint={t('parameters:mspConfigView.pidTab.dHint')} />
+            {pid.pitch.ff !== undefined && (
+              <DraggableSlider label={t('parameters:mspConfigView.pidTab.ffLabel')} value={pid.pitch.ff} onChange={(v) => updatePid('pitch', 'ff', v)} max={255} color="#F59E0B" hint={t('parameters:mspConfigView.pidTab.ffHint')} />
+            )}
           </div>
         </div>
 
@@ -1124,6 +1142,9 @@ function PidTuningTab({
             <DraggableSlider label={t('parameters:mspConfigView.pidTab.pLabel')} value={pid.yaw.p} onChange={(v) => updatePid('yaw', 'p', v)} color="#3B82F6" hint={t('parameters:mspConfigView.pidTab.pHint')} />
             <DraggableSlider label={t('parameters:mspConfigView.pidTab.iLabel')} value={pid.yaw.i} onChange={(v) => updatePid('yaw', 'i', v)} color="#10B981" hint={t('parameters:mspConfigView.pidTab.iHint')} />
             <DraggableSlider label={t('parameters:mspConfigView.pidTab.dLabel')} value={pid.yaw.d} onChange={(v) => updatePid('yaw', 'd', v)} color="#8B5CF6" hint={t('parameters:mspConfigView.pidTab.dHint')} />
+            {pid.yaw.ff !== undefined && (
+              <DraggableSlider label={t('parameters:mspConfigView.pidTab.ffLabel')} value={pid.yaw.ff} onChange={(v) => updatePid('yaw', 'ff', v)} max={255} color="#F59E0B" hint={t('parameters:mspConfigView.pidTab.ffHint')} />
+            )}
           </div>
         </div>
       </div>
@@ -1850,7 +1871,7 @@ function ModesTabContent({ onNavigateToTab }: { onNavigateToTab?: (tabId: string
   );
 }
 
-type TabId = 'tuning' | 'rates' | 'modes' | 'receiver' | 'ports' | 'sensors' | 'servo-tuning' | 'servo-mixer' | 'motor-mixer' | 'navigation' | 'auto-launch' | 'safety' | 'filters' | 'vtx';
+type TabId = 'setup' | 'autotune' | 'tuning' | 'rates' | 'modes' | 'receiver' | 'ports' | 'sensors' | 'servo-tuning' | 'servo-mixer' | 'motor-mixer' | 'navigation' | 'auto-launch' | 'safety' | 'filters' | 'vtx';
 
 export function MspConfigView() {
   const { t } = useTranslation();
@@ -1875,7 +1896,10 @@ export function MspConfigView() {
   const [modes, setModes] = useState<MSPModeRange[]>([]);
   const [features, setFeatures] = useState<number>(0);
   const [featureSaving, setFeatureSaving] = useState(false); // Saving feature toggle
-  const [pidRatesModified, setPidRatesModified] = useState(false);
+  const [pidModified, setPidModified] = useState(false);
+  const [ratesModified, setRatesModified] = useState(false);
+  // The filter tab saves itself; this only keeps its unsaved state apart from PIDs and rates
+  const [filtersModified, setFiltersModified] = useState(false);
   const [currentPlatformType, setCurrentPlatformType] = useState<number>(0); // 0=multirotor, 1=airplane
   const [configActiveSensors, setConfigActiveSensors] = useState<number>(0); // Fetched once on config load
 
@@ -1890,7 +1914,7 @@ export function MspConfigView() {
 
   // Combined modified state: PIDs/rates, modes, receiver store, or any tab's queued write
   const pendingTabWrites = usePendingWritesStore((s) => Object.keys(s.pending).length);
-  const modified = pidRatesModified || modesHaveChanges() || receiverHasChanges() || pendingTabWrites > 0;
+  const modified = pidModified || ratesModified || filtersModified || modesHaveChanges() || receiverHasChanges() || pendingTabWrites > 0;
 
   // Sensors - use activeSensors from config load or telemetry
   // Betaflight sensor flags (from sensor_helpers.js):
@@ -2200,7 +2224,8 @@ export function MspConfigView() {
         console.log('[UI] Active sensors:', statusData.activeSensors.toString(2).padStart(8, '0'));
       }
       console.log('[UI] loadConfig complete, setting modified=false');
-      setPidRatesModified(false);
+      setPidModified(false);
+      setRatesModified(false);
       setRebootNeeded(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : t('parameters:mspConfigView.errors.loadConfig'));
@@ -2218,11 +2243,6 @@ export function MspConfigView() {
 
   // Track previous Quick Setup open state to detect when it closes
   const prevQuickSetupOpenRef = useRef(quickSetupOpen);
-
-  // Queued edits belong to the board they were made on
-  useEffect(() => {
-    if (!connectionState.isConnected) usePendingWritesStore.getState().clearAll();
-  }, [connectionState.isConnected]);
 
   // Refresh config after Quick Setup wizard closes successfully
   useEffect(() => {
@@ -2247,7 +2267,7 @@ export function MspConfigView() {
     let wroteSomething = false;
 
     try {
-      if (pid && pidRatesModified) {
+      if (pid && pidModified) {
         if (!(await window.electronAPI?.mspSetPid(pid))) {
           setError(t('parameters:mspConfigView.errors.savePids'));
           return;
@@ -2255,11 +2275,12 @@ export function MspConfigView() {
         wroteSomething = true;
       }
 
-      if (rcTuning && pidRatesModified) {
+      if (rcTuning && ratesModified) {
         if (!(await window.electronAPI?.mspSetRcTuning(rcTuning))) {
           setError(t('parameters:mspConfigView.errors.saveRates'));
           return;
         }
+        wroteSomething = true;
       }
 
       // modes saveToFC writes its own EEPROM
@@ -2283,7 +2304,7 @@ export function MspConfigView() {
       if (tabs.wrote > 0) wroteSomething = true;
 
       if (wroteSomething && !(await window.electronAPI?.mspSaveEeprom())) {
-        setError(t('parameters:mspConfigView.errors.eepromFailed'));
+        setError((await window.electronAPI?.mspLastWriteError?.()) || t('parameters:mspConfigView.errors.eepromFailed'));
         return;
       }
 
@@ -2293,11 +2314,13 @@ export function MspConfigView() {
         return;
       }
 
-      setPidRatesModified(false);
+      setPidModified(false);
+      setRatesModified(false);
       // Show what the FC actually holds now, not what we sent
       await loadConfig();
       // After the reload, which clears the flag
-      if (tabs.needsReboot) setRebootNeeded(true);
+      // Port and receiver changes take effect only after a restart
+      if (tabs.needsReboot || receiverModified) setRebootNeeded(true);
     } catch (err) {
       console.error('[UI] Save error:', err);
       setError(err instanceof Error ? err.message : t('common:failedToSave'));
@@ -2307,11 +2330,11 @@ export function MspConfigView() {
   };
 
   // Update handlers
-  const updatePid = (axis: 'roll' | 'pitch' | 'yaw', field: 'p' | 'i' | 'd', value: number) => {
+  const updatePid = (axis: 'roll' | 'pitch' | 'yaw', field: 'p' | 'i' | 'd' | 'ff', value: number) => {
     if (!pid) return;
     console.log(`[UI] updatePid: ${axis}.${field} = ${value}, setting modified=true`);
     setPid({ ...pid, [axis]: { ...pid[axis], [field]: value } });
-    setPidRatesModified(true);
+    setPidModified(true);
     console.log('[UI] modified state set to true');
   };
 
@@ -2335,7 +2358,7 @@ export function MspConfigView() {
     }
 
     setRcTuning({ ...rcTuning, ...updates });
-    setPidRatesModified(true);
+    setRatesModified(true);
   };
 
   if (loading) {
@@ -2517,7 +2540,7 @@ export function MspConfigView() {
               disabled={rebooting}
               className={`px-4 py-2 text-sm rounded-lg flex items-center gap-2 transition-all ${
                 rebootNeeded
-                  ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30 animate-pulse'
+                  ? 'bg-amber-500/20 text-amber-300 [.light_&]:!text-amber-800 border-amber-500/40 hover:bg-amber-500/30 animate-pulse'
                   : 'bg-surface-raised hover:bg-surface-raised text-content border'
               }`}
               title={rebootNeeded ? t('parameters:mspConfigView.header.rebootNeededTip') : t('common:rebootFlightController')}
@@ -2543,6 +2566,7 @@ export function MspConfigView() {
         <div className="flex gap-1.5 mt-4 flex-wrap items-center">
           {/* Main tabs */}
           {[
+            ...(isInav ? [{ id: 'setup', label: t('parameters:mspConfigView.tabs.setup'), icon: Cog, color: 'text-amber-400' }] : []),
             { id: 'tuning', label: t('parameters:mspConfigView.tabs.pidTuning'), icon: SlidersHorizontal, color: 'text-blue-400' },
             { id: 'rates', label: t('common:rates'), icon: Gauge, color: 'text-purple-400' },
             { id: 'modes', label: t('common:modes'), icon: Gamepad2, color: 'text-green-400' },
@@ -2682,8 +2706,22 @@ export function MspConfigView() {
             </button>
           )}
 
-          {/* Filters (Betaflight only) */}
-          {!isInav && (
+          {/* Autotune (iNav Airplane only) */}
+          {isInav && currentPlatformType === 1 && (
+            <button
+              onClick={() => setActiveTab('autotune')}
+              className={`px-3 py-2 rounded-lg flex items-center gap-2 transition-all ${
+                activeTab === 'autotune'
+                  ? 'bg-surface-raised text-content shadow-lg'
+                  : 'text-content-secondary hover:text-content hover:bg-surface'
+              }`}
+            >
+              <SlidersHorizontal className={`w-4 h-4 ${activeTab === 'autotune' ? 'text-green-400' : 'text-green-400 opacity-50'}`} />
+              <span className="text-sm font-medium">{t('parameters:mspConfigView.tabs.autotune')}</span>
+            </button>
+          )}
+
+          {/* Filters */}
             <button
               onClick={() => setActiveTab('filters')}
               className={`px-3 py-2 rounded-lg flex items-center gap-2 transition-all ${
@@ -2695,7 +2733,6 @@ export function MspConfigView() {
               <Waves className={`w-4 h-4 ${activeTab === 'filters' ? 'text-purple-400' : 'text-purple-400 opacity-50'}`} />
               <span className="text-sm font-medium">{t('parameters:mspConfigView.tabs.filters')}</span>
             </button>
-          )}
 
           {/* VTX Config */}
           <button
@@ -2761,7 +2798,7 @@ export function MspConfigView() {
 
       {/* Reboot needed banner */}
       {rebootNeeded && !rebooting && (
-        <div className="px-6 py-3 bg-amber-500/10 border-b border-amber-500/30 text-amber-300 text-sm flex items-center gap-2">
+        <div className="px-6 py-3 bg-amber-500/10 border-b border-amber-500/30 text-amber-300 [.light_&]:!text-amber-800 text-sm flex items-center gap-2">
           <RotateCw className="w-4 h-4" />
           <span>{t('parameters:mspConfigView.rebootBanner')}</span>
           <button
@@ -2781,7 +2818,7 @@ export function MspConfigView() {
             pid={pid}
             setPid={setPid}
             updatePid={updatePid}
-            setModified={setPidRatesModified}
+            setModified={setPidModified}
           />
         )}
 
@@ -2792,7 +2829,7 @@ export function MspConfigView() {
             rcTuning={rcTuning}
             updateRcTuning={updateRcTuning}
             setRcTuning={setRcTuning}
-            setModified={setPidRatesModified}
+            setModified={setRatesModified}
             isLegacyInav={isLegacyInav}
             isInav={isInav}
           />
@@ -2841,7 +2878,7 @@ export function MspConfigView() {
 
         {/* Filter Config Tab (Betaflight only) */}
         {activeTab === 'filters' && !isInav && (
-          <FilterConfigTab modified={modified} setModified={setPidRatesModified} />
+          <FilterConfigTab modified={modified} setModified={setFiltersModified} />
         )}
 
         {/* VTX Config Tab */}
@@ -2857,6 +2894,10 @@ export function MspConfigView() {
             onNavigateToTab={(tabId) => setActiveTab(tabId as TabId)}
           />
         )}
+
+        {activeTab === 'setup' && isInav && <InavSetupTab />}
+        {activeTab === 'filters' && isInav && <InavSettingsTab key="filters" kind="filters" />}
+        {activeTab === 'autotune' && isInav && <InavSettingsTab key="autotune" kind="autotune" />}
 
         {/* Ports Tab */}
         {activeTab === 'ports' && (

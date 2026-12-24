@@ -1,4 +1,5 @@
 {
+  "mspCommandsUnavailable": "Недоступно через MSP. Для цих команд потрібне з'єднання MAVLink.",
   "airspaceLegend": {
     "danger": "Небезпечна",
     "restricted": "Обмежена"
@@ -234,7 +235,8 @@
     "visionN": "Відео {{n}} (SVT / камера)",
     "batteryPacks": "Акумулятори",
     "actionsN": "Кнопки дій {{n}}",
-    "mavlinkFieldsN": "Поля MAVLink {{n}}"
+    "mavlinkFieldsN": "Поля MAVLink {{n}}",
+    "navDisplay": "Навігаційний дисплей"
   },
   "instrumentsCatalog": {
     "arrange": "Розташування",
@@ -1241,5 +1243,17 @@
     "pinnedGone": "SYS {{sysid}} не підключено",
     "noCamera": "Для {{label}} не налаштовано відеопотік камери. Додайте його на вкладці Відео.",
     "nextFeedTip": "Показано {{label}}. Натисніть для наступного потоку"
+  },
+  "navDisplay": {
+    "tip": "Коліщатком змінюйте дальність. Клацніть дальність унизу праворуч, щоб перейти до наступної.",
+    "range": "Дальність",
+    "km": "км",
+    "m": "м",
+    "orientation": "Орієнтація",
+    "headingUp": "Курс угорі",
+    "northUp": "Північ угорі",
+    "layers": "Показувати",
+    "fence": "Геозона",
+    "traffic": "Трафік"
   }
 }

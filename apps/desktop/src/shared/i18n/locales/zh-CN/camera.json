@@ -103,6 +103,13 @@
     "osdCrosshair": "十字准线",
     "osdFlightHud": "飞行 HUD",
     "osdHorizon": "地平线",
+    "hudStyle": "HUD 样式",
+    "hudPanels": "HUD 面板",
+    "hudPanel": {
+      "guidePanel": "参考图形读数",
+      "roiPanel": "ROI 读数",
+      "fps": "帧率标记"
+    },
     "osdLayers": "OSD 图层",
     "overlaysTip": "叠加层：OSD 图层、链接统计、地形",
     "quality": {

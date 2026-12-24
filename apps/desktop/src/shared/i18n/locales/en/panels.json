@@ -205,7 +205,9 @@
       "lengthShort": "Short",
       "lengthSpeed": "30 s",
       "lengthEdge": "Edge",
-      "vehicleMenuHint": "Right-click: vehicle menu and lines"
+      "vehicleMenuHint": "Right-click: vehicle menu and lines",
+      "trailMinutes": "{{minutes}} min",
+      "trailWhole": "Whole"
     },
     "height": "Height",
     "hideControls": "Hide map controls",

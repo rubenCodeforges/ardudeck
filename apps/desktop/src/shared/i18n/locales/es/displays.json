@@ -196,7 +196,9 @@
       "button": "Pulsador en la placa",
       "rc": "Interruptor de la emisora RC",
       "stay": "Quedarse en la primera página"
-    }
+    },
+    "follows": "Muestra la página en la que está la placa. Haz clic en una página para mostrarla allí.",
+    "noShow": "La placa no ha mostrado esa página. Comprueba su conexión."
   },
   "alerts": {
     "battery": "Failsafe de batería",
@@ -238,17 +240,10 @@
     "wifiFailed": "Ninguna pantalla ArduDeck respondió en {{address}}.",
     "savedHint": "Guardada aquí, se envía cuando la placa se conecte",
     "howTo": "Conecta un ESP32 por USB para configurar una, o envía cualquier instrumento a una pantalla con su botón azul.",
-    "noAnswer": "{{link}}, no responde"
-  },
-  "housing": {
-    "title": "Imprimir una carcasa",
-    "subtitle": "Carcasas para las placas compatibles. Guarda los archivos STL e imprímelos.",
-    "files_one": "{{count}} archivo STL",
-    "files_many": "{{count}} archivos STL",
-    "files_other": "{{count}} archivos STL",
-    "save": "Guardar archivos STL",
-    "saved": "{{count}} guardados en {{folder}}",
-    "failed": "No se pudieron guardar los archivos."
+    "noAnswer": "{{link}}, no responde",
+    "useAs": "Usar como {{name}}",
+    "addBoard": "Añadir esta pantalla",
+    "notAdded": "Aún no está en tus pantallas"
   },
   "wifi": {
     "joining": "Conectando a la red Wi-Fi {{ssid}}",
@@ -269,14 +264,13 @@
     "text": "Convierte una pantalla en una máquina de Doom. Juega con tu mando y luego vuelve a los instrumentos.",
     "running": "{{name}} ejecuta Doom",
     "ready": "{{name}} por USB",
-    "plug": "Conecta un ESP32 DevKitC por USB para jugar",
+    "plug": "Conecta una pantalla con ESP32, ESP32-C3 o ESP32-S3 por USB para jugar",
     "play": "Jugar a Doom",
     "back": "Volver a los instrumentos",
     "restart": "Disponible tras reiniciar ArduDeck.",
-    "boards": "Ahora DevKitC. C3 SuperMini y XIAO S3 más adelante.",
     "license": "Motor de Doom: GPL. Los datos del juego se quedan en este ordenador y en la placa.",
     "dialogTitle": "Jugar a Doom en {{name}}",
-    "dialogSub": "ESP32 DevKitC en {{port}}",
+    "dialogSub": "ESP32 en {{port}}",
     "flashing": "Grabando Doom. Tus ajustes de instrumentos se guardan para después.",
     "restoring": "Volviendo a grabar el firmware de instrumentos. Se restauran páginas, entradas y alertas.",
     "flashed": "Firmware de Doom grabado. Tus ajustes de instrumentos se guardan para después.",
@@ -312,7 +306,7 @@
       "tooLarge": "Este WAD no cabe en la placa. Usa doom1.wad.",
       "noFirmware": "El firmware de Doom no está en esta versión de ArduDeck.",
       "noData": "Primero obtén los datos del juego.",
-      "notDevkit": "Doom necesita un ESP32 DevKitC. Esta placa es un {{chip}}."
+      "notDevkit": "Doom necesita un ESP32, ESP32-C3 o ESP32-S3. Esta placa es un {{chip}}."
     },
     "step": {
       "flash": "Grabar Doom",
@@ -344,24 +338,16 @@
   "empty": {
     "title": "Instrumentos de vuelo en su propia pantalla",
     "text": "Un ESP32 con una pantalla pequeña muestra actitud, velocidad, altitud y alertas del vehículo, junto a tu emisora.",
-    "setUp": "Configurar una pantalla",
     "plan": "Planificar sin placa",
-    "noBoard": "No se encontró ningún ESP32. Conecta la placa por USB e inténtalo de nuevo.",
     "board": "Placa ESP32",
     "boardText": "DevKitC, C3 SuperMini o XIAO S3",
     "screen": "Pantalla",
     "screenText": "Ahora 1,28 in, más tamaños en camino",
     "housing": "Carcasa",
-    "housingText": "Archivos STL para imprimir",
-    "gettingTool": "Obteniendo la herramienta ESP32...",
-    "looking": "Buscando la placa...",
-    "noTool": "No se pudo descargar la herramienta ESP32. Revisa la conexión a internet e inténtalo de nuevo."
+    "housingText": "Archivos STL para imprimir"
   },
   "case": {
-    "title": "Carcasa impresa en 3D",
-    "text": "Para las tres placas, con montaje de aviación de 57 mm o en panel",
-    "soon": "Archivos STL próximamente",
-    "open": "Archivos STL en GitHub"
+    "title": "Carcasa impresa en 3D"
   },
   "cockpit": {
     "style": "Estilo",

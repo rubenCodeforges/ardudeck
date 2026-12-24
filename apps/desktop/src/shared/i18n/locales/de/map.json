@@ -1,4 +1,5 @@
 {
+  "mspCommandsUnavailable": "Über MSP nicht verfügbar. Diese Befehle brauchen eine MAVLink-Verbindung.",
   "airspaceLegend": {
     "danger": "Gefahrengebiet",
     "restricted": "Beschränkt"
@@ -234,7 +235,8 @@
     "visionN": "Vision {{n}} (SVT / Kamera)",
     "batteryPacks": "Akkupacks",
     "actionsN": "Aktionstasten {{n}}",
-    "mavlinkFieldsN": "MAVLink-Felder {{n}}"
+    "mavlinkFieldsN": "MAVLink-Felder {{n}}",
+    "navDisplay": "Navigationsanzeige"
   },
   "instrumentsCatalog": {
     "arrange": "Anordnen",
@@ -1217,5 +1219,17 @@
     "pinnedGone": "SYS {{sysid}} ist nicht verbunden",
     "noCamera": "{{label}} hat keinen Kamerastream. Fügen Sie einen im Tab Vision hinzu.",
     "nextFeedTip": "Zeigt {{label}}. Klicken für das nächste Bild"
+  },
+  "navDisplay": {
+    "tip": "Mit dem Mausrad die Reichweite ändern. Ein Klick auf die Reichweite unten rechts schaltet weiter.",
+    "range": "Reichweite",
+    "km": "km",
+    "m": "m",
+    "orientation": "Ausrichtung",
+    "headingUp": "Kurs oben",
+    "northUp": "Norden oben",
+    "layers": "Anzeigen",
+    "fence": "Geofence",
+    "traffic": "Verkehr"
   }
 }

@@ -153,6 +153,11 @@ export const INSTRUMENT_SEMANTICS: Record<string, InstrumentSemantics> = {
     priority: 74,
     idealSectors: ['E4', 'F3'],
   },
+  'nav-display': {
+    role: 'navigation',
+    priority: 66,
+    idealSectors: ['E3', 'F3'],
+  },
   vision: {
     role: 'video',
     priority: 60,

@@ -1,7 +1,7 @@
 import { ControlBanner } from '../input/take-control';
 import { ControllerNotice, ControllerPill } from '../input/ControllerShell';
 import { DisplayNotice } from '../instrument-displays/DisplayNotice';
-import { DISPLAYS_ENABLED } from '../instrument-displays/enabled';
+import { FlashGuard } from './FlashGuard';
 import { type ReactNode, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useConnectionStore } from '../../stores/connection-store';
@@ -190,7 +190,8 @@ export function AppShell({ children }: AppShellProps) {
         <div className="relative flex-1 min-w-0 min-h-0 overflow-hidden">
           {children}
           <ControllerNotice />
-          {DISPLAYS_ENABLED && <DisplayNotice />}
+          <DisplayNotice />
+          <FlashGuard />
           {/* Over the content only, so the rail and top bar never flash. */}
           <CargoThemeOverlays />
         </div>

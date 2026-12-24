@@ -92,6 +92,7 @@ const INSTRUMENT_ROLE: Record<string, InstrumentRole> = {
   home: 'navigation',
   mission: 'navigation',
   survey: 'navigation',
+  'nav-display': 'navigation',
   'flight-mode': 'status',
   link: 'status',
   annunciator: 'status',

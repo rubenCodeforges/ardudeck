@@ -161,7 +161,7 @@
     "sharedLayout": "das gemeinsame Layout",
     "sharesLayout": " - nutzt das gemeinsame Layout",
     "stateNoLink": "Zustand: NO LINK",
-    "stateNoMavlink": "Zustand: NO MAVLINK",
+    "stateNoMavlink": "Zustand: NO DATA",
     "stateStreamsOff": "Zustand: STREAMS OFF",
     "subtitle": "ArduDeck-Widget für EdgeTX-Fernsteuerungen",
     "theme": "Design",
@@ -430,12 +430,12 @@
     "placeTitle": "Widget platzieren",
     "placeBody": "Einmal pro Modell, am Sender: Einstellungen der <b>Bildschirme</b> öffnen, ein Layout mit einem großen Bereich wählen und das Widget <b>ArduDeck</b> hinzufügen. Im Vollbild lässt sich zwischen den Bildschirmen wischen.",
     "telemetryTitle": "Telemetrie senden",
-    "telemetryBody": "Das Widget liest die Passthrough-Telemetrie von ArduPilot. Bei FrSky den seriellen Port des Empfängers auf <b>SERIALn_PROTOCOL = 10</b> stellen. Bei CRSF oder ExpressLRS in <b>RC_OPTIONS</b> Bit 8 setzen (Passthrough für CRSF-Telemetrie). Danach am Sender <b>neue Sensoren suchen</b>.",
+    "telemetryBody": "Das Widget funktioniert mit ArduPilot, INAV und Betaflight. Zuerst am Sender <b>neue Sensoren suchen</b>: Mit INAV und Betaflight reicht das. ArduPilot kann mehr senden (Meldungen, Wind, Mission): bei CRSF oder ExpressLRS in <b>RC_OPTIONS</b> Bit 8 setzen, bei FrSky den seriellen Port des Empfängers auf <b>SERIALn_PROTOCOL = 10</b> stellen.",
     "statesTitle": "Wenn etwas fehlt",
     "statesHint": "Was der Sender statt der Bildschirme zeigt, und was zu prüfen ist.",
     "state": {
       "no-link": "<b>NO LINK</b>: Der Sender hört nichts vom Empfänger. Prüfen, ob der Empfänger Strom hat und gebunden ist.",
-      "no-mavlink": "<b>NO MAVLINK</b>: Die Verbindung steht, aber es kommen keine Telemetrie-Frames. Passthrough-Einstellung oder ELRS-MAVLink-Modus prüfen.",
+      "no-mavlink": "<b>NO DATA</b>: Die Verbindung steht, aber es kommt keine Telemetrie an. Bei diesem Modell neue Sensoren suchen und prüfen, ob die Telemetrie im Flugcontroller eingeschaltet ist.",
       "streams-off": "<b>STREAMS OFF</b>: Frames kommen an, aber der Flugcontroller sendet zu wenig. ArduDeck einmal verbinden, um die Telemetrieraten zu setzen."
     }
   },

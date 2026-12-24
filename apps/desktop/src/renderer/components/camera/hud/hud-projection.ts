@@ -25,12 +25,18 @@ export function effectiveVfovDeg(vfovDeg: number, hfovDeg: number | undefined, a
   return Math.max(vfovDeg, (2 * Math.atan(Math.tan((hfovDeg * RAD) / 2) / aspect)) / RAD);
 }
 
+/** Screen pixels per degree at the middle of a perspective view of this vertical FOV. */
+export function conformalScreenPxPerDeg(viewW: number, viewH: number, vfovDeg: number, hfovDeg?: number): number | null {
+  if (!(viewW > 0) || !(viewH > 0) || !(vfovDeg > 0) || vfovDeg >= 179) return null;
+  const vfov = effectiveVfovDeg(vfovDeg, hfovDeg, viewW / viewH);
+  return (viewH / 2 / Math.tan((vfov * RAD) / 2)) * RAD;
+}
+
 /** viewBox units per degree that make the HUD conformal with a perspective camera of
  *  this vertical FOV filling a viewW x viewH view (SVG fitted with xMidYMid meet). */
 export function conformalPxPerDeg(viewW: number, viewH: number, vfovDeg: number, hfovDeg?: number): number | null {
-  if (!(viewW > 0) || !(viewH > 0) || !(vfovDeg > 0) || vfovDeg >= 179) return null;
-  const vfov = effectiveVfovDeg(vfovDeg, hfovDeg, viewW / viewH);
-  const screenPxPerDeg = (viewH / 2 / Math.tan((vfov * RAD) / 2)) * RAD;
+  const screenPxPerDeg = conformalScreenPxPerDeg(viewW, viewH, vfovDeg, hfovDeg);
+  if (screenPxPerDeg == null) return null;
   const screenPxPerUnit = Math.min(viewW / HUD_VIEWBOX_W, viewH / HUD_VIEWBOX_H);
   return screenPxPerDeg / screenPxPerUnit;
 }

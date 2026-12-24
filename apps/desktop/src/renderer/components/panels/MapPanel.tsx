@@ -19,6 +19,7 @@ import { resolveTileCacheUrl } from '../../utils/tile-cache-url';
 import { useIpLocation } from '../../utils/ip-geolocation';
 import { useEditModeStore } from '../../stores/edit-mode-store';
 import { useSettingsStore } from '../../stores/settings-store';
+import { EMPTY_TRAIL, updateTrail, type FlightTrail } from '../map/flight-trail';
 import { Mission3DPanel } from '../mission/Mission3DPanel';
 import { TAKEOFF_AT_HOME_ICON } from '../mission/takeoff-icon';
 import { createTacticalVehicleIcon, updateTacticalIconDOM } from '../map/TacticalVehicleIcon';
@@ -1504,12 +1505,13 @@ const TelemetryMap3D = React.memo(function TelemetryMap3D() {
   const [showTerrain, setShowTerrain] = useState(true);
   const [useRealVehicleSize, setUseRealVehicleSize] = useState(false);
   const [showMoreTools, setShowMoreTools] = useState(false);
-  const [trail, setTrail] = useState<[number, number][]>([]);
+  const [trail, setTrail] = useState<FlightTrail>(EMPTY_TRAIL);
+  const trailMinutes = useSettingsStore((s) => s.telemTrailMinutes);
+  const trailLngLat = useMemo(() => trail.points.map(([lat, lon]) => [lon, lat] as [number, number]), [trail]);
   const homePosition = useMapHomeStore((s) => s.home);
   const [headingLineLength] = useState(100); // meters
 
   const mapInstanceRef = useRef<import('maplibre-gl').Map | null>(null);
-  const lastTrailUpdateRef = useRef<number>(0);
 
   // IP geolocation fallback (same as 2D)
   const [ipLocation] = useIpLocation();
@@ -1557,25 +1559,15 @@ const TelemetryMap3D = React.memo(function TelemetryMap3D() {
 
   // The trail is one vehicle's path: switching focus starts a new one instead of joining the two.
   const trailFix = useTrailFix();
-  useEffect(() => { setTrail([]); }, [trailFix.key]);
+  useEffect(() => { setTrail(EMPTY_TRAIL); }, [trailFix.key]);
 
-  // Trail recording — 100-point buffer, 500ms throttle (same as 2D)
   useEffect(() => {
-    if (!trailFix.valid) return;
-    const now = Date.now();
-    if (now - lastTrailUpdateRef.current > 500) {
-      lastTrailUpdateRef.current = now;
-      setTrail(prev => {
-        const newTrail = [...prev, [trailFix.lon, trailFix.lat] as [number, number]]; // [lon, lat] for MapLibre
-        if (newTrail.length > 100) return newTrail.slice(-100);
-        return newTrail;
-      });
-    }
+    if (trailFix.valid) setTrail(prev => updateTrail(prev, trailFix.lat, trailFix.lon, Date.now(), trailMinutes));
     if (gpsPosition && hasValidGps) {
       // Set home on first valid GPS fix, on the ground only
       setHomePosition(prev => seedHome(prev, gpsPosition));
     }
-  }, [trailFix.lat, trailFix.lon, trailFix.valid, gpsPosition, hasValidGps]);
+  }, [trailFix.lat, trailFix.lon, trailFix.valid, gpsPosition, hasValidGps, trailMinutes]);
 
   // Map-readiness flag so the command-overlay effect knows when the MapLibre
   // instance is wired up and styles are loaded.
@@ -1750,7 +1742,7 @@ const TelemetryMap3D = React.memo(function TelemetryMap3D() {
     return cleanup;
   }, [activeTarget3D, vehicleLngLat, mapReady]);
 
-  const clearTrail = useCallback(() => { setTrail([]); }, []);
+  const clearTrail = useCallback(() => { setTrail(EMPTY_TRAIL); }, []);
 
   const setHome = useCallback(() => {
     if (gpsPosition) setHomePosition(gpsPosition);
@@ -1884,7 +1876,7 @@ const TelemetryMap3D = React.memo(function TelemetryMap3D() {
         headingLineEnd={headingLineEnd}
         headingLineColor={headingLineColor}
         headingLineLength={headingLineLength}
-        trail={trail}
+        trail={trailLngLat}
         showMission={showMission}
         showTerrain={showTerrain}
         toolbarContent={toolbarContent}
@@ -2267,25 +2259,17 @@ function useTrailFix(): { key: string | null; lat: number; lon: number; valid: b
 
 // Renderless: appends throttled trail points and seeds home on first fix.
 function TrailAndHomeUpdater({ setTrail }: {
-  setTrail: React.Dispatch<React.SetStateAction<[number, number][]>>;
+  setTrail: React.Dispatch<React.SetStateAction<FlightTrail>>;
 }): null {
   const { key: vehicleKey, lat, lon, valid: hasValidGps } = useTrailFix();
-  const lastUpdateRef = useRef<number>(0);
+  const minutes = useSettingsStore((s) => s.telemTrailMinutes);
   // The trail is one vehicle's path: switching focus starts a new one instead of joining the two.
-  useEffect(() => { setTrail([]); }, [vehicleKey, setTrail]);
+  useEffect(() => { setTrail(EMPTY_TRAIL); }, [vehicleKey, setTrail]);
   useEffect(() => {
     if (!hasValidGps) return;
-    const now = Date.now();
-    if (now - lastUpdateRef.current > 500) {
-      lastUpdateRef.current = now;
-      const gpsPosition: [number, number] = [lat, lon];
-      setTrail(prev => {
-        const newTrail = [...prev, gpsPosition];
-        return newTrail.length > 100 ? newTrail.slice(-100) : newTrail;
-      });
-      setHomePosition(prev => seedHome(prev, gpsPosition));
-    }
-  }, [lat, lon, hasValidGps, setTrail]);
+    setTrail(prev => updateTrail(prev, lat, lon, Date.now(), minutes));
+    setHomePosition(prev => seedHome(prev, [lat, lon]));
+  }, [lat, lon, hasValidGps, setTrail, minutes]);
   return null;
 }
 
@@ -2468,7 +2452,7 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
   const speedUnit = useSettingsStore((s) => s.unitPreferences.speed);
   const connectionState = useConnectionStore((s) => s.connectionState);
   const [followVehicle, setFollowVehicle] = useState(true);
-  const [trail, setTrail] = useState<[number, number][]>([]);
+  const [trail, setTrail] = useState<FlightTrail>(EMPTY_TRAIL);
   const homePosition = useMapHomeStore((s) => s.home);
   const sharedMapLayer = useEditModeStore((s) => s.mapLayer);
   const setSharedMapLayer = useEditModeStore((s) => s.setMapLayer);
@@ -2661,6 +2645,10 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
   // While "go to" is not available, right-click still drops a marker; the menu says why it cannot fly there.
   const handleMapContextMenu = useCallback((lat: number, lon: number) => {
     if (isRemoteDeck()) return;
+    if (useConnectionStore.getState().connectionState.protocol === 'msp') {
+      setMarkerMenu({ lat, lon, reason: t('map:mspCommandsUnavailable') });
+      return;
+    }
     if (!isSelected) {
       setMarkerMenu({ lat, lon, reason: t('panels:mapPanel.noVehicleSelected') });
       return;
@@ -2674,6 +2662,10 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
   }, [isSelected, t]);
 
   const handleFlyToMarker = useCallback((lat: number, lon: number) => {
+    if (useConnectionStore.getState().connectionState.protocol === 'msp') {
+      showMapNotice(t('map:mspCommandsUnavailable'));
+      return;
+    }
     if (!isSelected) {
       showMapNotice(t('panels:mapPanel.noVehicleSelected'));
       return;
@@ -2901,7 +2893,7 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
   }, [localTarget, flightMode, connectionState.firmware]);
 
   const clearTrail = useCallback(() => {
-    setTrail([]);
+    setTrail(EMPTY_TRAIL);
   }, []);
 
   const setHome = useCallback(() => {
@@ -3205,11 +3197,11 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
         <ModulePolygonPick />
 
         {/* Flight trail */}
-        {showTrail && trail.length > 1 && (
+        {showTrail && trail.points.length > 1 && (
           <>
             {/* Dark outline for contrast */}
             <Polyline
-              positions={trail}
+              positions={trail.points}
               pathOptions={{
                 color: '#000',
                 weight: 5,
@@ -3218,7 +3210,7 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
             />
             {/* Main trail */}
             <Polyline
-              positions={trail}
+              positions={trail.points}
               pathOptions={{
                 color: '#a855f7', // Purple for trail
                 weight: 3,

@@ -14,6 +14,8 @@ import {
   type MapLineLength,
   type MapLinesMode,
 } from '../../stores/map-lines-store';
+import { useSettingsStore } from '../../stores/settings-store';
+import { TRAIL_MINUTES } from './flight-trail';
 
 const SMART_LABEL_KEYS: Partial<Record<MapLineId, string>> = {
   gpsTrack: 'motion',
@@ -29,6 +31,8 @@ export function VehicleLinesSection(): ReactElement {
   const lengths = useMapLinesStore((s) => s.lengths);
   const { toggle, setMode, setLength } = useMapLinesStore.getState();
   const colors = mode === 'smart' ? SMART_LINE_COLORS : MAP_LINE_COLORS;
+  const trailMinutes = useSettingsStore((s) => s.telemTrailMinutes);
+  const setTrailMinutes = useSettingsStore((s) => s.setTelemTrailMinutes);
 
   const label = (id: MapLineId) => {
     const smartKey = mode === 'smart' ? SMART_LABEL_KEYS[id] : undefined;
@@ -77,6 +81,20 @@ export function VehicleLinesSection(): ReactElement {
                     className={`flex-1 whitespace-nowrap px-1.5 py-0.5 transition-colors ${current === l ? 'bg-surface-raised text-content font-medium' : 'text-content-tertiary hover:text-content'}`}
                   >
                     {lengthLabel(l)}
+                  </button>
+                ))}
+              </div>
+            )}
+            {id === 'trail' && (
+              <div className={`ml-[2.75rem] mt-1 flex overflow-hidden rounded border border-subtle text-[10.5px] ${on ? '' : 'opacity-50'}`}>
+                {TRAIL_MINUTES.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setTrailMinutes(m)}
+                    className={`flex-1 whitespace-nowrap px-1.5 py-0.5 transition-colors ${trailMinutes === m ? 'bg-surface-raised text-content font-medium' : 'text-content-tertiary hover:text-content'}`}
+                  >
+                    {m > 0 ? t('panels:mapPanel.lines.trailMinutes', { minutes: m }) : t('panels:mapPanel.lines.trailWhole')}
                   </button>
                 ))}
               </div>

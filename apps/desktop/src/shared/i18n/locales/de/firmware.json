@@ -52,6 +52,8 @@
     "waitingTitle": "Warten auf Bootloader..."
   },
   "firmwareFlashView": {
+    "fullChipEraseSettings": "Alle Einstellungen auf dem Board werden gelöscht. Bei einem verbundenen Board wird zuerst eine Sicherung angeboten; ein Board im DFU-Modus kann nicht gesichert werden.",
+    "writtenNotVerified": "Auf das Board geschrieben, konnte aber nicht zur Kontrolle zurückgelesen werden.",
     "alreadyInBootloader": "(Board bereits im Bootloader)",
     "autoDetect": "Automatisch erkennen",
     "autoDetectBoard": "Board automatisch erkennen",
@@ -146,7 +148,6 @@
   "radioSdView": {
     "afterInstallNote": "Nach der Installation: SD-Laufwerk auswerfen, USB trennen und dann an der Fernsteuerung das Widget zu einem Modellbildschirm hinzufügen (TELE lange drücken, Vollbild-Widget). Pakete werden bei der Installation aus ihren offiziellen Repositories heruntergeladen.",
     "bwInstallNote": "Monochrome Fernsteuerungen haben keine Widgets, daher richtet die Installation zusätzlich den Telemetriebildschirm jedes Modells auf das Skript aus. An der Fernsteuerung ist nichts einzurichten: auswerfen, trennen, in der Hauptansicht <b>PAGE</b> drücken.",
-    "configureInHud": "Dieses Widget in der Ansicht <link>Radio-HUD</link> konfigurieren und in der Vorschau ansehen.",
     "detectedFromCard": " · von der Karte erkannt",
     "ejectPressPage": "Auswerfen, trennen, dann in der Hauptansicht <b>PAGE</b> drücken.",
     "installFailed": "Installation fehlgeschlagen",
@@ -169,11 +170,21 @@
     "removeTip": "Alle von diesem Paket installierten Dateien entfernen",
     "screensSetUp_one": "An der Fernsteuerung eingerichtet: Telemetriebildschirm bei {{count}} Modell auf das HUD ausgerichtet.",
     "screensSetUp_other": "An der Fernsteuerung eingerichtet: Telemetriebildschirm bei {{count}} Modellen auf das HUD ausgerichtet.",
-    "sdVersionMismatch": "Der Inhalt der SD-Karte stammt von EdgeTX {{sdVersion}}, auf der Fernsteuerung läuft jedoch {{fwVersion}}. Aktualisieren Sie die Karte mit dem EdgeTX-sdcard-Release, bevor Sie sich auf Sounds oder Themes verlassen.",
     "title": "SD-Karte der Fernsteuerung",
     "update": "Aktualisieren",
     "versionUnknown": "Version unbekannt",
-    "working": "In Arbeit…"
+    "working": "In Arbeit…",
+    "hudLine": "Dein Flug auf der Fernsteuerung, in großen Zahlen auf einen Blick.",
+    "yaapuLine": "ArduPilot-Telemetrie mit HUD, GPS, Akku und Sprachansagen.",
+    "hudLive": "Akku, Höhe, Home und Meldungen, live",
+    "hudWhy": "Sagt dir, warum Telemetrie fehlt",
+    "hudOwn": "Deine eigenen Seiten, in ArduDeck gestaltet",
+    "installAndSetUp": "Installieren und einrichten",
+    "setUp": "Einrichten",
+    "connectToSee": "Verbinde den Sender, um zu sehen, was installiert ist",
+    "removeAsk": "{{name}} vom Sender entfernen?",
+    "removeSettings": "Auch meine Einstellungen dafür löschen",
+    "phaseRemove": "Wird entfernt, Sender verbunden lassen. Verbleibende Dateien: {{left}}"
   },
   "customBuild": {
     "addedTag": "Aktiviert",
@@ -294,5 +305,259 @@
     "freeKb": "{{kb}} KB frei",
     "sizeKb": "{{kb}} KB",
     "changedFromDefaults": "{{count}} vom Standard geaendert"
+  },
+  "elrsView": {
+    "what": "Was möchtest du aktualisieren?",
+    "group": {
+      "rx": {
+        "title": "Empfänger",
+        "sub": "In deinem Fluggerät",
+        "name": "Empfänger",
+        "waiting": "Warte auf deinen Empfänger",
+        "read": "Empfänger auslesen",
+        "update": "Empfänger aktualisieren"
+      },
+      "module": {
+        "title": "Sendemodul",
+        "sub": "Ranger und andere",
+        "name": "Modul",
+        "waiting": "Warte auf dein Modul",
+        "read": "Modul auslesen",
+        "update": "Modul aktualisieren"
+      },
+      "radio": {
+        "title": "Fernsteuerung mit ELRS",
+        "sub": "TX15, TX16S und andere",
+        "name": "Fernsteuerung",
+        "waiting": "Warte auf deine Fernsteuerung",
+        "read": "Fernsteuerung auslesen",
+        "update": "ExpressLRS aktualisieren"
+      }
+    },
+    "way": {
+      "wifi": "WLAN",
+      "usb": "USB-Adapter",
+      "usbCable": "USB-Kabel",
+      "file": "Datei speichern"
+    },
+    "connectTitle": "Verbinden",
+    "connectSub": "Folge diesen Schritten",
+    "saveTitle": "Datei speichern",
+    "saveSub": "Du lädst sie selbst hoch. Die Schritte gehen ohne Internet.",
+    "noConnection": "Keine Verbindung nötig",
+    "notConnected": "Nicht verbunden",
+    "thisComputer": "Dieser Computer",
+    "noPort": "Kein USB-Gerät gefunden",
+    "steps": {
+      "rx": {
+        "wifi": {
+          "1": "Schalte deine Fernsteuerung aus.",
+          "2": "Schalte das Fluggerät ein und warte eine Minute. Der Empfänger öffnet sein eigenes WLAN.",
+          "3": "Verbinde dich mit dem WLAN ExpressLRS RX. Das Passwort ist expresslrs."
+        },
+        "usb": {
+          "1": "Verbinde den Empfänger mit einem seriellen USB-Adapter: 5V, Masse, RX und TX.",
+          "2": "Halte den Knopf am Empfänger gedrückt, während du den Adapter einsteckst.",
+          "3": "Wähle unten den Adapter und lies den Empfänger aus. Das dauert etwa eine Minute."
+        },
+        "file": {
+          "1": "Wähle unter Einstellungen dein genaues Modell und speichere die Datei.",
+          "2": "Fernsteuerung aus, Fluggerät an. Nach einer Minute öffnet der Empfänger sein WLAN.",
+          "3": "Verbinde dich mit dem WLAN ExpressLRS RX. Das Passwort ist expresslrs.",
+          "4": "Öffne 10.0.0.1 im Browser und lade die Datei dort hoch."
+        }
+      },
+      "module": {
+        "usb": {
+          "1": "Stecke das USB-Kabel in das Modul selbst, nicht in die Fernsteuerung.",
+          "2": "Wähle es unten und lies das Modul aus. Das dauert etwa eine Minute."
+        },
+        "wifi": {
+          "1": "Öffne auf der Fernsteuerung das ExpressLRS-Skript und wähle Wi-Fi Connectivity, dann Enable WiFi.",
+          "2": "Verbinde dich mit dem WLAN ExpressLRS TX. Das Passwort ist expresslrs."
+        },
+        "file": {
+          "1": "Wähle unter Einstellungen dein genaues Modell und speichere die Datei.",
+          "2": "Öffne auf der Fernsteuerung das ExpressLRS-Skript und wähle Wi-Fi Connectivity, dann Enable WiFi.",
+          "3": "Verbinde dich mit dem WLAN ExpressLRS TX. Das Passwort ist expresslrs.",
+          "4": "Öffne 10.0.0.1 im Browser und lade die Datei dort hoch."
+        }
+      },
+      "radio": {
+        "wifi": {
+          "1": "Öffne auf der Fernsteuerung das ExpressLRS-Skript und wähle Wi-Fi Connectivity, dann Enable WiFi.",
+          "2": "Verbinde dich mit dem WLAN ExpressLRS TX. Das Passwort ist expresslrs."
+        },
+        "etx": {
+          "1": "Schalte die Fernsteuerung ein.",
+          "2": "Stecke das USB-Kabel in die Fernsteuerung.",
+          "3": "Wähle auf der Fernsteuerung USB Serial (VCP). Lies sie dann unten aus, das dauert etwa eine Minute."
+        },
+        "file": {
+          "1": "Wähle unter Einstellungen dein genaues Modell und speichere die Datei.",
+          "2": "Öffne auf der Fernsteuerung das ExpressLRS-Skript und wähle Wi-Fi Connectivity, dann Enable WiFi.",
+          "3": "Verbinde dich mit dem WLAN ExpressLRS TX. Das Passwort ist expresslrs.",
+          "4": "Öffne 10.0.0.1 im Browser und lade die Datei dort hoch."
+        }
+      }
+    },
+    "settingsFile": "Sie werden in die Datei geschrieben",
+    "settingsUpdate": "Sie werden mit dem Update geschrieben",
+    "showAdvanced": "Erweiterte Optionen",
+    "hideAdvanced": "Erweiterte Optionen ausblenden",
+    "showSettings": "Version oder Einstellungen ändern",
+    "hideSettings": "Einstellungen ausblenden",
+    "model": "Modell",
+    "pickOne": "Auswählen",
+    "latest": "{{version}}, neueste stabile",
+    "testVersion": "{{version}}, Testversion",
+    "region": "Region",
+    "region24": "Region, 2,4 GHz",
+    "region900": "Region, 900 MHz",
+    "regionEu": "Europa (EU CE)",
+    "regionIsm": "Weltweit (ISM)",
+    "phrase": "Bindephrase",
+    "unchanged": "Bleibt, wie es ist",
+    "required": "Erforderlich",
+    "optional": "Optional",
+    "ssid": "Name des Heim-WLANs",
+    "wifiPassword": "Passwort des Heim-WLANs",
+    "wifiAfter": "WLAN startet nach, Sekunden",
+    "telemetry": "Telemetriebericht, Millisekunden",
+    "baud": "Serielle Geschwindigkeit zum Flugcontroller",
+    "lock": "Paketrate nach der ersten Verbindung sperren",
+    "rxAsTx": "Diesen Empfänger als Sender nutzen",
+    "rxAsTxOff": "Nein",
+    "rxAsTxInternal": "Ja, zwei Leitungen (Vollduplex)",
+    "rxAsTxExternal": "Ja, eine Leitung (Halbduplex)",
+    "now": "Jetzt",
+    "new": "Neu",
+    "stage": {
+      "download": "Laden",
+      "check": "Prüfen",
+      "write": "Schreiben",
+      "restart": "Neustart",
+      "save": "Speichern"
+    },
+    "state": {
+      "reading": "Wird ausgelesen, {{percent}} %",
+      "readingSub": "ArduDeck kopiert die Einstellungen, damit sie erhalten bleiben",
+      "updating": "Wird aktualisiert",
+      "keepPower": "Lass es eingeschaltet und verbunden",
+      "saving": "Datei wird vorbereitet",
+      "saved": "Datei gespeichert",
+      "done": "Aktualisiert",
+      "pickModel": "Wähle dein Modell",
+      "found": "Gefunden, bereit zum Aktualisieren",
+      "upToDate": "Bereits aktuell",
+      "settingsLeft": "Links unter Einstellungen",
+      "stepsLeft": "Folge den Schritten links",
+      "haveLatest": "Du hast bereits die neueste Version",
+      "reinstalled": "Erneut installiert",
+      "sameInstalled": "Diese Version ist bereits installiert"
+    },
+    "restart": {
+      "self": "Es prüft die Datei und startet von selbst neu. Lass es an, bis es wieder da ist.",
+      "power": "Stecke es ab und schalte es wieder ein, damit die neue Version startet.",
+      "radio": "Ziehe das Kabel ab und schalte die Fernsteuerung aus und wieder ein."
+    },
+    "fileSecret": "Deine Bindephrase und dein WLAN-Passwort stehen in dieser Datei. Gib sie nicht weiter.",
+    "firmwareReady": "{{version}} ist auf diesem Computer, kein Internet nötig",
+    "firmwareLoading": "{{version}} wird geladen, {{percent}} %. Bleib bis dahin online.",
+    "firmwareFailed": "{{version}} konnte nicht geladen werden.",
+    "settingsKept": "Bindephrase, Region und alle Einstellungen bleiben, wie sie sind",
+    "settingsChanged": "Deine Änderungen werden geschrieben, alles andere bleibt",
+    "radioMajor": "Deine Fernsteuerung braucht auch {{major}}.x, sonst verbinden sie sich nicht mehr",
+    "receiversMajor": "Deine Empfänger brauchen auch {{major}}.x, sonst verbinden sie sich nicht mehr",
+    "isTransmitter": "Das ist ein Sender. Wähle oben Modul oder Fernsteuerung.",
+    "isReceiver": "Das ist ein Empfänger. Wähle oben Empfänger.",
+    "missing": {
+      "model": "Wähle dein genaues Modell in den Einstellungen.",
+      "region": "Wähle deine Region in den Einstellungen.",
+      "domain": "Wähle deine 900-MHz-Region in den Einstellungen.",
+      "phrase": "Gib deine Bindephrase in den Einstellungen ein, sonst verbinden sich deine Empfänger nicht."
+    },
+    "edgetxHint": "Das System der Fernsteuerung aktualisierst du im anderen Tab",
+    "saveButton": "Firmware-Datei speichern",
+    "savedButton": "Gespeichert",
+    "installAgain": "Erneut installieren",
+    "another": "Ein weiteres aktualisieren",
+    "anotherFile": "Weitere Datei speichern",
+    "error": {
+      "offline": "Der ExpressLRS-Server ist nicht erreichbar. Geh einmal online und versuche es erneut.",
+      "badDownload": "Der Download ist beschädigt. Es wurde nichts geschrieben. Versuche es erneut.",
+      "unknownModel": "Diese Version oder Option gibt es für dieses Modell nicht. Es wurde nichts geschrieben.",
+      "wrongFirmware": "Dieses Modell passt nicht zum Gerät, auf dem {{detail}} läuft. Es wurde nichts geschrieben.",
+      "settingsTooLong": "Der WLAN-Name oder das Passwort ist zu lang.",
+      "needSettings": "Gib zuerst deine Bindephrase ein.",
+      "badPhrase": "Die Bindephrase beginnt oder endet mit einem Leerzeichen.",
+      "noDevice": "Verbindung verloren: {{device}}. Verbinde das Gerät erneut.",
+      "notElrs": "Darauf wurde kein ExpressLRS 3 oder neuer gefunden. Versuche WLAN oder einen anderen Port.",
+      "portBusy": "Der Port wird von einem anderen Programm benutzt. {{detail}}",
+      "noTool": "Das Flash-Werkzeug konnte nicht geladen oder gestartet werden. Geh online und versuche es erneut.",
+      "noConnect": "Der Chip hat nicht geantwortet. Zieh ihn ab, folge den Schritten und versuche es noch einmal.",
+      "noCli": "Keine Antwort auf diesem Port. Die Fernsteuerung muss auf USB Serial (VCP) stehen. Zieh das Kabel ab und versuche es erneut.",
+      "rejected": "Das Gerät hat die Datei abgelehnt: {{detail}}",
+      "writeFailed": "Das Schreiben wurde unterbrochen: {{detail}} Verbinde das Gerät erneut und wiederhole das Update.",
+      "cancelled": "Abgebrochen.",
+      "busy": "Ein anderes Update läuft noch.",
+      "other": "Etwas ist schiefgegangen: {{detail}}",
+      "unreadable": "Die gespeicherten Einstellungen waren nicht lesbar, deshalb wurde nichts geschrieben. Nimm für dieses Gerät WLAN.",
+      "phraseForOlder": "Eine ältere Version vergisst die Bindung. Gib zuerst deine Bindephrase in den Einstellungen ein.",
+      "readFailed": "Das Auslesen brach ab. Es wurde nichts geschrieben. Zieh das Kabel ab, schalte das Gerät aus und wieder ein und lies es erneut aus."
+    },
+    "goingBack": "Das ist eine ältere Version. Sie kann andere Einstellungen des Geräts zurücksetzen, etwa Modelle und Pins.",
+    "radioPaused": "Kein Update jetzt? Zieh das Kabel ab und schalte die Fernsteuerung aus und wieder ein. ELRS ist bis dahin angehalten.",
+    "listChecked": "{{version}} ist die neueste Version. Geprüft: {{time}}.",
+    "listOld": "Der ExpressLRS-Server ist nicht erreichbar. Diese Versionsliste ist vom {{time}}.",
+    "checkAgain": "Erneut prüfen"
+  },
+  "edgetxUpdate": {
+    "title": "EdgeTX auf dieser Fernsteuerung",
+    "upToDate": "EdgeTX und die SD-Karte sind aktuell",
+    "newFirmware": "Eine neue Version ist da",
+    "newCard": "Noch ein Schritt: die SD-Karte",
+    "offline": "Die EdgeTX-Downloads sind gerade nicht erreichbar",
+    "unknown": "Die Karte verrät nicht, zu welcher Fernsteuerung sie gehört",
+    "written": "EdgeTX ist geschrieben, die Fernsteuerung startet neu",
+    "afterWrite": "Wähle danach wieder USB Storage (SD). ArduDeck prüft dann die SD-Karte.",
+    "modelsFirst": "Deine Modelle werden zuerst auf diesem Computer gesichert",
+    "cable": "Nimm ein Kabel von USB-A auf USB-C. C auf C klappt hier oft nicht.",
+    "cardKeeps": "Modelle, Einstellungen und deine Widgets bleiben auf der Karte",
+    "backupAt": "Deine Modelle liegen in {{path}}",
+    "uf2": {
+      "1": "Schalte die Fernsteuerung aus und zieh das Kabel ab.",
+      "2": "Drücke beide unteren Trimmer nach innen und schalte dabei ein.",
+      "3": "Steck das Kabel wieder ein. ArduDeck macht den Rest, und die Fernsteuerung startet neu."
+    },
+    "bin": {
+      "1": "Wirf die Karte aus, zieh das Kabel ab und schalte die Fernsteuerung aus.",
+      "2": "Drücke beide unteren Trimmer nach innen und schalte dabei ein.",
+      "3": "Wähle Write Firmware, dann {{file}}, und halte ENTER."
+    },
+    "step": {
+      "backup": "Modelle werden gesichert",
+      "download": "Wird geladen, {{percent}} %",
+      "check": "Download wird geprüft",
+      "wait": "Warte auf den Update-Modus der Fernsteuerung",
+      "write": "EdgeTX wird geschrieben, {{percent}} %. Lass das Kabel stecken.",
+      "card": "SD-Karte wird aktualisiert, {{percent}} %"
+    },
+    "update": "EdgeTX aktualisieren",
+    "updateCard": "SD-Karte aktualisieren",
+    "tryAgain": "Fernsteuerung erneut suchen",
+    "error": {
+      "offline": "Die EdgeTX-Downloads sind nicht erreichbar. Prüfe dein Internet und versuche es erneut.",
+      "badDownload": "Der Download ist beschädigt. Es wurde nichts geschrieben. Versuche es erneut.",
+      "noCard": "Die SD-Karte ist weg. Wähle auf der Fernsteuerung wieder USB Storage (SD).",
+      "boardUnknown": "EdgeTX hat kein Update für diese Fernsteuerung. Es wurde nichts geschrieben. {{detail}}",
+      "wrongBoard": "Das ist eine andere Fernsteuerung ({{detail}}). Es wurde nichts geschrieben.",
+      "noSpace": "Auf der Fernsteuerung ist nicht genug Platz frei.",
+      "timeout": "Die Fernsteuerung ist nicht fertig geworden. Wiederhole die Schritte und suche sie erneut.",
+      "other": "Etwas ist schiefgegangen: {{detail}}"
+    },
+    "testVersion": "Du nutzt eine Testversion, neuer als die letzte stabile {{latest}}",
+    "cardDiffers": "SD-Karte ist für {{sd}}, dein Sender läuft mit {{fw}}",
+    "noCardPack": "EdgeTX hat für diese Version noch kein passendes SD-Karten-Paket"
   }
 }

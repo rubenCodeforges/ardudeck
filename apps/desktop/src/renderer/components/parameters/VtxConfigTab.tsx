@@ -254,9 +254,9 @@ export default function VtxConfigTab() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto p-4">
+    <div className="grid items-start gap-6 p-4 2xl:grid-cols-2">
       {/* Header Info */}
-      <div className="bg-purple-500/10 rounded-xl border-purple-500/30 p-5">
+      <div className="col-span-full bg-purple-500/10 rounded-xl border-purple-500/30 p-5">
         <div className="flex items-start gap-4">
           <div className="w-12 h-12 rounded-xl bg-purple-500/20 flex items-center justify-center shrink-0">
             <Radio className="w-6 h-6 text-purple-400" />
@@ -290,7 +290,7 @@ export default function VtxConfigTab() {
 
       {/* Error */}
       {error && (
-        <div className="bg-red-500/10 border-red-500/30 rounded-xl p-4 flex items-center gap-3">
+        <div className="col-span-full bg-red-500/10 border-red-500/30 rounded-xl p-4 flex items-center gap-3">
           <AlertTriangle className="w-5 h-5 text-red-400" />
           <p className="text-sm text-red-400">{error}</p>
           <button onClick={() => setError(null)} className="ml-auto text-red-400 hover:text-red-300">
@@ -301,7 +301,7 @@ export default function VtxConfigTab() {
 
       {/* Success */}
       {success && (
-        <div className="bg-green-500/10 border-green-500/30 rounded-xl p-4 flex items-center gap-3">
+        <div className="col-span-full bg-green-500/10 border-green-500/30 rounded-xl p-4 flex items-center gap-3">
           <CheckCircle className="w-5 h-5 text-green-400" />
           <p className="text-sm text-green-400">{success}</p>
           <button onClick={() => setSuccess(null)} className="ml-auto text-green-400 hover:text-green-300">
@@ -510,7 +510,7 @@ export default function VtxConfigTab() {
       </div>
 
       {/* Action buttons */}
-      <div className="flex justify-end gap-3">
+      <div className="col-span-full flex justify-end gap-3">
         <button
           onClick={refresh}
           disabled={loading}

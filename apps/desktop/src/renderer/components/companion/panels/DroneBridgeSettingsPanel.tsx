@@ -6,9 +6,9 @@ import { ESP32_MODE_LABELS, PROTOCOL_LABELS, esp32ModeLabel } from '../../../../
 import type { DroneBridgeSettings } from '../../../../shared/dronebridge-types';
 import { useTranslation } from 'react-i18next';
 
-const BAUD_RATES = [9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600];
+export const BAUD_RATES = [9600, 19200, 38400, 57600, 115200, 230400, 460800, 921600];
 
-function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <button
       onClick={() => onChange(!checked)}
@@ -23,7 +23,7 @@ function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean
   );
 }
 
-function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
+export function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 py-1.5">
       <span className="text-xs text-content-secondary shrink-0">{label}</span>
@@ -32,7 +32,7 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
   );
 }
 
-function TextInput({ value, onChange, type = 'text', placeholder, className = '' }: {
+export function TextInput({ value, onChange, type = 'text', placeholder, className = '' }: {
   value: string;
   onChange: (v: string) => void;
   type?: string;
@@ -45,12 +45,12 @@ function TextInput({ value, onChange, type = 'text', placeholder, className = ''
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className={`bg-surface-raised border border rounded px-2 py-1 text-sm text-content font-mono placeholder-content-tertiary focus:outline-none focus:border-blue-500 w-40 ${className}`}
+      className={`bg-surface-raised border border rounded px-2 py-1 text-sm text-content font-mono placeholder-content-tertiary focus:outline-none focus:border-blue-500 ${className || 'w-40'}`}
     />
   );
 }
 
-function NumberInput({ value, onChange, min, max, className = '' }: {
+export function NumberInput({ value, onChange, min, max, className = '' }: {
   value: number;
   onChange: (v: number) => void;
   min?: number;
@@ -69,7 +69,7 @@ function NumberInput({ value, onChange, min, max, className = '' }: {
   );
 }
 
-function SelectInput<T extends string | number>({ value, onChange, options }: {
+export function SelectInput<T extends string | number>({ value, onChange, options }: {
   value: T;
   onChange: (v: T) => void;
   options: { value: T; label: string }[];
@@ -180,8 +180,12 @@ export function DroneBridgeSettingsPanel() {
     setSaving(true);
     setError(null);
     try {
-      await window.electronAPI.dronebridgeUpdateSettings(droneBridgeIp, form);
+      const result = await window.electronAPI.dronebridgeUpdateSettings(droneBridgeIp, form);
       setSaving(false);
+      if (!result || result.status === 'error') {
+        setError([t('companion:dbSettings.saveFailed'), result?.msg].filter(Boolean).join(': '));
+        return;
+      }
       setRebooting(true);
 
       // Wait for reboot
@@ -190,8 +194,8 @@ export function DroneBridgeSettingsPanel() {
       // Re-fetch settings to confirm
       try {
         const settings = await window.electronAPI.dronebridgeGetSettings(droneBridgeIp);
-        setLoaded(settings);
-        setForm(settings);
+        if (settings) { setLoaded(settings); setForm(settings); }
+        else setError(t('companion:dbSettings.reconnectFailed'));
       } catch {
         setError(t('companion:dbSettings.reconnectFailed'));
       }

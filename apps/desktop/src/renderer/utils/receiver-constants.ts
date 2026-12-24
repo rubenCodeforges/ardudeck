@@ -26,6 +26,10 @@ export const INAV_QUICK_SELECT = [
   { value: 'SPEK2048', label: 'Spektrum' }, // i18n-exempt
 ] as const;
 
+/** The rest of iNav's serial_rx values, by the names its settings use. */
+export const INAV_OTHER_PROVIDERS = Object.values(INAV_SERIALRX_PROVIDER_NAMES)
+  .filter((name) => !INAV_QUICK_SELECT.some((p) => p.value === name));
+
 // =============================================================================
 // Betaflight
 // =============================================================================

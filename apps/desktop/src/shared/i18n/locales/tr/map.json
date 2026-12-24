@@ -1,4 +1,5 @@
 {
+  "mspCommandsUnavailable": "MSP üzerinden kullanılamaz. Bu komutlar MAVLink bağlantısı gerektirir.",
   "airspaceLegend": {
     "danger": "Tehlikeli",
     "restricted": "Kısıtlı"
@@ -234,7 +235,8 @@
     "visionN": "Görüş {{n}} (SVT / kamera)",
     "batteryPacks": "Batarya paketleri",
     "actionsN": "Eylem düğmeleri {{n}}",
-    "mavlinkFieldsN": "MAVLink alanları {{n}}"
+    "mavlinkFieldsN": "MAVLink alanları {{n}}",
+    "navDisplay": "Seyrüsefer ekranı"
   },
   "instrumentsCatalog": {
     "arrange": "Düzenle",
@@ -1217,5 +1219,17 @@
     "pinnedGone": "SYS {{sysid}} bağlı değil",
     "noCamera": "{{label}} için kamera yayını ayarlanmamış. Görüş sekmesinden ekle.",
     "nextFeedTip": "{{label}} gösteriliyor. Sonraki görüntü için tıklayın"
+  },
+  "navDisplay": {
+    "tip": "Menzili değiştirmek için tekerleği kullanın. Sonraki adım için sağ alttaki menzile tıklayın.",
+    "range": "Menzil",
+    "km": "km",
+    "m": "m",
+    "orientation": "Yönlendirme",
+    "headingUp": "Rota yukarıda",
+    "northUp": "Kuzey yukarıda",
+    "layers": "Göster",
+    "fence": "Coğrafi çit",
+    "traffic": "Trafik"
   }
 }

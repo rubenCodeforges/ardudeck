@@ -103,6 +103,13 @@
     "osdCrosshair": "Перехрестя",
     "osdFlightHud": "Польотний HUD",
     "osdHorizon": "Горизонт",
+    "hudStyle": "Styl HUD",
+    "hudPanels": "Панелі HUD",
+    "hudPanel": {
+      "guidePanel": "Показ орієнтирів",
+      "roiPanel": "Показ ROI",
+      "fps": "Індикатор частоти кадрів"
+    },
     "osdLayers": "Шари OSD",
     "overlaysTip": "Накладки: шари OSD, статистика зв’язку, рельєф",
     "quality": {

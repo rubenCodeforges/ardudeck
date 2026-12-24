@@ -2,20 +2,25 @@ import { create } from 'zustand';
 import type { TrainerStatus } from '../../shared/trainer-types';
 
 /**
- * Whether the Trainer belongs on screen, and what it would say if asked to fly.
+ * Whether the INSTALLED Trainer is on this machine, and what it would say if asked to fly. The
+ * browser Trainer needs none of this and is always offered.
  *
  * The answer cannot come from `capabilities.ts` alone. That map is synchronous and knows only
  * about installed cargo, and the Trainer is also reachable through a local path override, which
- * only the main process can see. So availability is asked for once and cached, and the rail and
- * the SITL button both read the same answer instead of each deciding for themselves.
+ * only the main process can see.
  */
 interface TrainerStore {
   status: TrainerStatus | null;
   refresh: () => Promise<void>;
+  /** The Trainer page shows the installed Trainer instead of the browser one. */
+  showOld: boolean;
+  setShowOld: (on: boolean) => void;
 }
 
 export const useTrainerStore = create<TrainerStore>((set) => ({
   status: null,
+  showOld: false,
+  setShowOld: (showOld) => set({ showOld }),
   refresh: async () => {
     try {
       set({ status: await window.electronAPI.trainerStatus() });
@@ -27,7 +32,7 @@ export const useTrainerStore = create<TrainerStore>((set) => ({
   },
 }));
 
-/** True when the Trainer surfaces should be shown at all. */
+/** True when the installed Trainer is on this machine. */
 export function useTrainerAvailable(): boolean {
   return useTrainerStore((s) => s.status?.available === true);
 }

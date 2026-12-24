@@ -1,14 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, ChevronRight, Loader2, X } from 'lucide-react';
+import { Check, Loader2, X } from 'lucide-react';
 import type { FlashProgress } from '../../../shared/firmware-types';
 import type { DisplayConfig } from '../../../shared/instrument-display-types';
 import { useInstrumentDisplayStore } from '../../stores/instrument-display-store';
 import { useConnectionStore } from '../../stores/connection-store';
+import { useUsbBoards } from '../../stores/usb-board-store';
+import { leaveCockpit } from '../companion/plugged-boards';
 import { useNavigationStore } from '../../stores/navigation-store';
 import { CAN_COLORS, DISPLAY_BOARDS, boardFits, chipId, defaultConfig, findBoard, type DisplayBoard } from './catalog';
-import { displayLinkReady, ensureForward, firmwarePath, hello, sendConfig, syncUsbFeed, watchWifi } from './display-api';
+import { DOOM_ON_BOARD_KEY, displayLinkReady, ensureForward, firmwarePath, hello, sendConfig, syncUsbFeed, watchWifi } from './display-api';
+import { leaveUnlessFlashing, whileFlashing } from '../../stores/flash-guard-store';
 import { CaseRow } from './CaseRow';
+import { FlashBar, FlashLog, FlashStages, SetupSteps } from './FlashParts';
 import { AlertsEditor, InputsEditor, PagesEditor } from './editors';
 import { BoardArt, ScreenArt, type ScreenShape } from './BoardArt';
 import { BLK_COLOR, BoardPinout, SCREEN_NAMES, printedName } from './BoardPinout';
@@ -105,10 +109,13 @@ export function DisplaySetupDialog(): JSX.Element | null {
   const [test, setTest] = useState<'running' | 'ok' | 'noAck'>('running');
   const [saving, setSaving] = useState(false);
   const started = useRef(false);
+  /** The board still has its own Wi-Fi password, so an empty field here must not clear it. */
+  const keptSettings = useRef(false);
 
   useEffect(() => {
     if (!setup) return;
     started.current = false;
+    keptSettings.current = false;
     setStep('board');
     setStage('detect');
     setProgress(0);
@@ -162,26 +169,34 @@ export function DisplaySetupDialog(): JSX.Element | null {
       }
       // A board that already runs the display firmware keeps its Wi-Fi and screen settings.
       const running = await hello({ port });
-      const result = await window.electronAPI.esp32Flash({ port, chip: chip ?? 'esp32', firmwarePath: image, flashOffset: '0x0', eraseAll: !running, ...(running ? { displaySettings: 'keep' as const } : {}) });
+      const result = await window.electronAPI.esp32Flash({ port, chip: chip ?? 'esp32', firmwarePath: image, flashOffset: '0x0', eraseAll: !running, ...(running ? { displaySettings: 'keep' as const } : { displaySettings: 'restore' as const, mac: setup.mac || undefined }) });
       if (!result.success) throw new Error(result.error ?? t('displays:flash.failed'));
+      // Whatever ran here before, the other pages let go of the board now.
+      leaveCockpit(port);
+      if (useUsbBoards.getState().boards.find((b) => b.port === port)?.fw === 'doom') localStorage.removeItem(DOOM_ON_BOARD_KEY);
+      useUsbBoards.getState().put(port, { state: 'read', fw: 'display', ver: undefined, chip: setup.chip, mac: setup.mac, name: undefined, ssid: undefined, hello: undefined });
+      // Settings saved before the board got another firmware are back on it.
+      const back = running ?? (result.settingsKept ? await hello({ port }) : null);
+      keptSettings.current = !!back;
       setStage('colour');
-      const screen = { ...config.screen, ...running?.cfg?.screen, board: boardId };
+      const screen = { ...config.screen, ...back?.cfg?.screen, board: boardId };
       patch({ screen });
       const { wifi: _w, ...screenOnly } = { ...config, screen };
       await sendConfig({ port }, screenOnly);
       setStage('done');
-      await runColourTest(port);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
       setStage('error');
       started.current = false;
+      return;
     } finally {
       off();
     }
+    void runColourTest(port);
   };
 
   useEffect(() => {
-    if (step === 'flash' && stage === 'detect' && !started.current) void runFlash();
+    if (step === 'flash' && stage === 'detect' && !started.current) void whileFlashing(runFlash);
   }, [step]);
 
   /** Asks the board to show red, green, blue, white and waits for its ack, so the question is only asked when the screen really showed it. */
@@ -215,11 +230,13 @@ export function DisplaySetupDialog(): JSX.Element | null {
       if (pass) store.setPendingPass(id, pass);
     } else {
       const { port, mac } = setup;
-      await sendConfig({ port }, full);
-      if (setup.asId) store.claimDisplay(setup.asId, { id: mac, chip: chip ?? 'esp32', port, usbSerial: setup.usbSerial });
+      const { wifi } = full;
+      await sendConfig({ port }, wifi && !wifi.pass && keptSettings.current ? { ...full, wifi: { ssid: wifi.ssid } as NonNullable<DisplayConfig['wifi']> } : full);
+      if (setup.asId && setup.asId !== mac) store.claimDisplay(setup.asId, { id: mac, chip: chip ?? 'esp32', port, usbSerial: setup.usbSerial });
       store.upsertDisplay({ id: mac, chip: chip ?? 'esp32', port, usbSerial: setup.usbSerial, lastSeen: Date.now(), config: stored as DisplayConfig });
       const reply = await hello({ port });
       if (reply) {
+        useUsbBoards.getState().put(port, { ver: reply.ver });
         store.patchDisplay(mac, { fw: reply.ver, ip: reply.ip, live: reply.live, wifi: reply.wifi, fwPages: reply.pages, fwPageModes: reply.pageModes });
         if (reply.ip && !config.off.includes('net')) await ensureForward(reply.ip);
       }
@@ -249,18 +266,8 @@ export function DisplaySetupDialog(): JSX.Element | null {
             <h2 className="text-sm font-semibold text-content">{t(offline ? 'displays:setup.offlineTitle' : 'displays:setup.title')}</h2>
             <p className="mt-0.5 truncate text-[11px] text-content-secondary">{subtitle}</p>
           </div>
-          <div className="flex items-center gap-2">
-            {STEPS.map((s, i) => (
-              <div key={s} className="flex items-center gap-2">
-                <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-semibold ${i < index ? 'bg-green-600 text-white' : i === index ? 'bg-blue-600 text-white' : 'border border-subtle text-content-tertiary'}`}>
-                  {i < index ? <Check className="h-3 w-3" /> : i + 1}
-                </span>
-                <span className={`text-xs ${i === index ? 'font-semibold text-content' : 'text-content-secondary'}`}>{t(`displays:setup.step.${s}`)}</span>
-                {i < STEPS.length - 1 && <span className="h-px w-5 bg-[var(--border-subtle,currentColor)] opacity-30" />}
-              </div>
-            ))}
-          </div>
-          <button type="button" onClick={close} aria-label={t('common:close')} className="rounded-lg p-1.5 text-content-secondary hover:bg-surface hover:text-content"><X className="h-4 w-4" /></button>
+          <SetupSteps labels={STEPS.map((s) => t(`displays:setup.step.${s}`))} index={index} />
+          <button type="button" onClick={() => leaveUnlessFlashing(close)} aria-label={t('common:close')} className="rounded-lg p-1.5 text-content-secondary hover:bg-surface hover:text-content"><X className="h-4 w-4" /></button>
         </div>
 
         <div className="flex-1 overflow-y-auto px-6 py-5">
@@ -293,7 +300,7 @@ export function DisplaySetupDialog(): JSX.Element | null {
                   );
                 })}
               </div>
-              <CaseRow />
+              <CaseRow what={{ kind: 'housing', board: boardId, page: config.pages[0] }} browse={false} />
             </div>
           )}
 
@@ -316,29 +323,14 @@ export function DisplaySetupDialog(): JSX.Element | null {
           {step === 'flash' && (
             <div className="grid grid-cols-[1fr_220px] gap-6">
               <div className="space-y-3">
-                {FLASH_STAGES.map((s) => {
-                  const order = FLASH_STAGES.indexOf(s);
-                  const now = stage === 'done' ? FLASH_STAGES.length : stage === 'error' ? -1 : FLASH_STAGES.indexOf(stage as FlashStage);
-                  const done = order < now;
-                  const active = order === now;
-                  return (
-                    <div key={s} className="flex items-center gap-3">
-                      <span className={`flex h-6 w-6 items-center justify-center rounded-full ${done ? 'bg-green-600 text-white' : active ? 'bg-blue-600 text-white' : 'border border-subtle text-content-tertiary'}`}>
-                        {done ? <Check className="h-3.5 w-3.5" /> : active ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <span className="text-[10px]">{order + 1}</span>}
-                      </span>
-                      <span className={`text-sm ${active ? 'font-semibold text-content' : done ? 'text-content' : 'text-content-tertiary'}`}>{t(`displays:flash.stage.${s}`)}</span>
-                      {active && s === 'write' && <span className="ml-auto font-mono text-xs text-content-secondary">{progress}%</span>}
-                    </div>
-                  );
-                })}
-                <div className="h-1.5 overflow-hidden rounded-full bg-surface-raised">
-                  <div className="h-full bg-blue-600 transition-all" style={{ width: `${stage === 'done' ? 100 : progress}%` }} />
-                </div>
+                <FlashStages labels={FLASH_STAGES.map((s) => t(`displays:flash.stage.${s}`))} writeIndex={FLASH_STAGES.indexOf('write')} percent={progress}
+                  active={stage === 'done' ? FLASH_STAGES.length : stage === 'error' ? -1 : FLASH_STAGES.indexOf(stage)} />
+                <FlashBar percent={stage === 'done' ? 100 : progress} />
                 <FlashLog lines={log} open={stage === 'error'} />
                 {stage === 'error' && (
                   <div className="flex items-center gap-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-500">
                     <span className="flex-1">{error}</span>
-                    <button type="button" onClick={() => void runFlash()} className="rounded-md border border-red-500/40 px-2 py-0.5">{t('displays:flash.retry')}</button>
+                    <button type="button" onClick={() => void whileFlashing(runFlash)} className="rounded-md border border-red-500/40 px-2 py-0.5">{t('displays:flash.retry')}</button>
                   </div>
                 )}
                 {!displayLinkReady() && <p className="text-[11px] text-amber-500">{t('displays:restartNeeded')}</p>}
@@ -413,31 +405,6 @@ export function DisplaySetupDialog(): JSX.Element | null {
           </button>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** Raw flash output behind a Details toggle; follows new lines unless the user scrolled up. */
-function FlashLog({ lines, open: forceOpen }: { lines: string[]; open: boolean }): JSX.Element {
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLPreElement>(null);
-  const follow = useRef(true);
-  const shown = open || forceOpen;
-  useEffect(() => {
-    const el = box.current;
-    if (el && follow.current) el.scrollTop = el.scrollHeight;
-  }, [lines, shown]);
-  return (
-    <div>
-      <button type="button" onClick={() => setOpen((o) => !o)} className="flex items-center gap-1 text-[11px] text-content-tertiary hover:text-content">
-        <ChevronRight className={`h-3 w-3 transition-transform ${shown ? 'rotate-90' : ''}`} />
-        {t('displays:flash.details', 'Details')}
-      </button>
-      {shown && (
-        <pre ref={box} onScroll={(e) => { const el = e.currentTarget; follow.current = el.scrollHeight - el.scrollTop - el.clientHeight < 12; }}
-          className="mt-1.5 h-28 overflow-y-auto rounded-lg bg-surface-input p-2 font-mono text-[10px] leading-relaxed text-content-tertiary">{lines.join('\n')}</pre>
-      )}
     </div>
   );
 }

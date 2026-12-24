@@ -35,6 +35,8 @@ export interface EdgeTxPackage {
   homepage: string;
   license: string;
   source: PackageSource;
+  /** Folders on the card that are only this package's; what is left in them after a removal are the user's settings. */
+  ownFolders?: string[];
   /**
    * Mappings per variant id. The special key "common" applies to every
    * variant and is installed in addition to the variant mapping.
@@ -72,6 +74,7 @@ export const EDGETX_PACKAGES: EdgeTxPackage[] = [
     homepage: 'https://github.com/yaapu/FrskyTelemetryScript',
     license: 'GPL-3.0',
     source: { kind: 'github', repo: 'yaapu/FrskyTelemetryScript' },
+    ownFolders: ['WIDGETS/yaapu', 'MODELS/yaapu'],
     mappings: {
       common: [{ archivePath: 'OTX_ETX/color_common/SD' }],
       c480x320: [{ archivePath: 'OTX_ETX/c480x320/SD' }],
@@ -92,7 +95,8 @@ export const EDGETX_PACKAGES: EdgeTxPackage[] = [
       'Glanceable ArduDeck-styled flight screen: big honest numbers, armed/mode bar, live STATUSTEXT ticker, and a diagnostic ladder that tells you exactly why telemetry is missing instead of "no telemetry". Config is generated from your connected vehicle. All color radios; layouts rescale to the screen. B&W radios get a dense telemetry script, installed and wired to a telemetry screen for you.', // i18n-exempt
     homepage: 'https://ardudeck.com',
     license: 'GPL-3.0',
-    source: { kind: 'bundled', dir: 'ardudeck-hud', version: '0.5.5' },
+    source: { kind: 'bundled', dir: 'ardudeck-hud', version: '0.5.8' },
+    ownFolders: ['WIDGETS/ardudeck'],
     // One payload for every color class: the widget rescales layouts to
     // LCD_W/LCD_H at load (hud.cfg carries the authored screen=WxH).
     // B&W radios have no widget API: they get a telemetry SCRIPT (SDBW)

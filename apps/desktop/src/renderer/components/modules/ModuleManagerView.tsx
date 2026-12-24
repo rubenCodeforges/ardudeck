@@ -1303,7 +1303,7 @@ export function ModuleManagerView() {
     <div className="h-full flex flex-col bg-surface-input">
       {/* Header (pinned) */}
       <div className="shrink-0 px-6 pt-6 pb-4">
-        <div className="max-w-6xl mx-auto">
+        <div>
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <div className="w-10 h-10 rounded-lg bg-purple-500/10 border border-purple-500/20 flex items-center justify-center shrink-0">
@@ -1389,7 +1389,7 @@ export function ModuleManagerView() {
 
       {/* Tabs (pinned) */}
       <div className="shrink-0 px-4 py-2 border-b border-subtle bg-surface-overlay-subtle overflow-x-auto">
-        <div {...ui('tabs')} className="max-w-6xl mx-auto flex gap-1">
+        <div {...ui('tabs')} className="flex gap-1">
           {CARGO_TABS.map((tab) => {
             const isActive = activeTab === tab.id;
             const Icon = tab.icon;
@@ -1431,7 +1431,7 @@ export function ModuleManagerView() {
       {/* Cross-tab banners: error, install progress, restart prompt */}
       {(error || (progress && progress.stage !== 'complete') || restartRequired) && (
         <div className="shrink-0 px-6 pt-4 bg-surface-input">
-          <div className="max-w-6xl mx-auto space-y-3">
+          <div className="space-y-3">
             {error && (
               <div className="flex items-center gap-2 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
                 <AlertIcon className="w-4 h-4 text-red-400 shrink-0" />
@@ -1481,7 +1481,7 @@ export function ModuleManagerView() {
 
       {/* Active tab content (scrolls) */}
       <div className="flex-1 overflow-auto">
-        <div className="max-w-6xl mx-auto p-6">
+        <div className="p-6">
           {activeTab === 'browse' && (
             <div className="space-y-4">
               <div className="card">
@@ -1489,7 +1489,7 @@ export function ModuleManagerView() {
                   <Boxes className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
                   <div className="space-y-1">
                     <h3 className="text-sm font-medium text-content">{t('modules:moduleManager.whatIsCargo')}</h3>
-                    <p className="text-xs text-content-secondary leading-relaxed">
+                    <p className="max-w-4xl text-xs text-content-secondary leading-relaxed">
                       {t('modules:moduleManager.whatIsCargoBody')}
                     </p>
                   </div>
@@ -1574,7 +1574,7 @@ export function ModuleManagerView() {
                   </div>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
                   {visibleCatalog.map((cargo) => {
                     const installed = installedBySlug.get(cargo.slug) ?? null;
                     return (

@@ -1,4 +1,5 @@
 {
+  "mspCommandsUnavailable": "Indisponible en MSP. Ces commandes nécessitent une liaison MAVLink.",
   "airspaceLegend": {
     "danger": "Danger",
     "restricted": "Restreint"
@@ -234,7 +235,8 @@
     "visionN": "Vision {{n}} (SVT / caméra)",
     "batteryPacks": "Batteries",
     "actionsN": "Boutons d'action {{n}}",
-    "mavlinkFieldsN": "Champs MAVLink {{n}}"
+    "mavlinkFieldsN": "Champs MAVLink {{n}}",
+    "navDisplay": "Écran de navigation"
   },
   "instrumentsCatalog": {
     "arrange": "Organiser",
@@ -1227,5 +1229,17 @@
     "pinnedGone": "SYS {{sysid}} n'est pas connecté",
     "noCamera": "{{label}} n'a pas de flux caméra. Ajoutez-en un dans l'onglet Vision.",
     "nextFeedTip": "Affiche {{label}}. Cliquez pour le flux suivant"
+  },
+  "navDisplay": {
+    "tip": "La molette change la portée. Cliquez sur la portée en bas à droite pour passer à la suivante.",
+    "range": "Portée",
+    "km": "km",
+    "m": "m",
+    "orientation": "Orientation",
+    "headingUp": "Cap en haut",
+    "northUp": "Nord en haut",
+    "layers": "Afficher",
+    "fence": "Géoclôture",
+    "traffic": "Trafic"
   }
 }

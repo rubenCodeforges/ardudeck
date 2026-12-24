@@ -63,8 +63,10 @@ import { useTelemetryFresh } from './useTelemetryFresh';
 import { RtkInstrument } from './RtkInstrument';
 import { FleetMatrixInstrument, FleetSeparationInstrument, FleetOpsInstrument, FleetRadarInstrument, FleetMatrixCompact, FleetSeparationCompact, FleetOpsCompact } from './FleetInstruments';
 import { makeVisionComponents, forgetVisionWindow, useVisionChipTag } from './VisionInstrument';
+import { VISION_FREE_SIZE, type FreeSizeSpec } from './instrument-size-context';
 import { useCoordinateFormat } from '../../../utils/coordinate-format';
 import { SurveyInstrument, SurveyDetailedInstrument } from './SurveyInstrument';
+import { NavDisplayMedium, NavDisplaySmall, NavDisplayLarge, NavDisplaySettings } from './NavDisplayInstrument';
 
 /** An alternative rendering of an instrument, chosen per-instrument and
  * persisted alongside the analog/numeric choice. */
@@ -92,6 +94,8 @@ export interface MapInstrumentDef {
   Component: () => JSX.Element;
   /** Numeric readout alternative; instruments without one are analog-only. */
   NumericComponent?: () => JSX.Element;
+  /** Pixel-resizable instruments: the corner grip sets a width and height instead of a zoom factor. */
+  freeSize?: FreeSizeSpec;
   /** Extra display forms (strip/cell/inline) offered beside analog/numeric.
    * Instruments without any behave exactly as before. */
   variants?: MapInstrumentVariant[];
@@ -1578,10 +1582,11 @@ const VISION_DEFAULT_POS = [
   'absolute right-[490px] bottom-[340px] z-[1000]',
 ];
 
-function visionParts(id: string): Pick<MapInstrumentDef, 'Component' | 'defaultLabelKey' | 'variants'> {
+function visionParts(id: string): Pick<MapInstrumentDef, 'Component' | 'defaultLabelKey' | 'variants' | 'freeSize'> {
   const c = makeVisionComponents(id);
   return {
     Component: c.Medium,
+    freeSize: VISION_FREE_SIZE,
     defaultLabelKey: 'map:instrumentDisplay.medium',
     variants: [
       { id: 'small', labelKey: 'map:instrumentDisplay.small', Component: c.Small },
@@ -1731,6 +1736,20 @@ export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
   { id: 'fleet-ops', labelKey: 'map:instrumentRegistry.fleetOps', defaultClassName: 'absolute right-3 bottom-3 z-[1000]', defaultVisible: false, Component: FleetOpsInstrument, variants: [{ id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: FleetOpsCompact }] },
   { id: 'fleet-radar', labelKey: 'map:instrumentRegistry.fleetRadar', defaultClassName: 'absolute right-[260px] bottom-3 z-[1000]', defaultVisible: false, Component: FleetRadarInstrument },
   VISION_INSTRUMENT,
+  {
+    id: 'nav-display',
+    labelKey: 'map:instrumentRegistry.navDisplay',
+    defaultClassName: 'absolute right-3 bottom-[260px] z-[1000]',
+    defaultVisible: false,
+    Component: NavDisplayMedium,
+    defaultLabelKey: 'map:instrumentDisplay.medium',
+    Settings: NavDisplaySettings,
+    settingsWidth: 380,
+    variants: [
+      { id: 'small', labelKey: 'map:instrumentDisplay.small', Component: NavDisplaySmall },
+      { id: 'large', labelKey: 'map:instrumentDisplay.large', Component: NavDisplayLarge },
+    ],
+  },
   { id: 'in-flight-adjust', profiles: ['air'], labelKey: 'map:instrumentRegistry.inFlightAdjust', defaultClassName: 'absolute left-[124px] top-[540px] z-[1000]', defaultVisible: false, Component: InFlightAdjustInstrument, variants: [
     { id: 'compact', labelKey: 'map:instrumentDisplay.compact', Component: () => <InFlightAdjustInstrument variant="compact" /> },
     { id: 'bar', labelKey: 'map:instrumentDisplay.bar', Component: () => <InFlightAdjustInstrument variant="bar" /> },

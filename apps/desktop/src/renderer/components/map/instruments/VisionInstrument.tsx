@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { create } from 'zustand';
@@ -12,6 +12,7 @@ import { CameraView } from '../../camera/CameraView';
 import type { OsdLayers } from '../../../../shared/camera-types';
 import { GAUGE_COLORS } from './RoundGauge';
 import { useInDock, useInPreview } from './dock-context';
+import { InstrumentSizeContext, VISION_SIZES } from './instrument-size-context';
 
 type VisionSource = 'auto' | 'camera' | 'synthetic';
 
@@ -71,8 +72,13 @@ const SMALL_OSD: OsdLayers = {
   waypoints: false,
 };
 
-const SIZES = { small: [240, 135], medium: [320, 180], large: [480, 270] } as const;
+const SIZES = VISION_SIZES;
 type VisionSize = keyof typeof SIZES;
+
+/** The window's pixel size: the one the pilot dragged, else its small/medium/large preset. */
+function visionDims(custom: { w: number; h: number } | null, size: VisionSize): readonly [number, number] {
+  return custom ? [custom.w, custom.h] : SIZES[size];
+}
 
 function SourceButton({ on, onClick, tip, children }: { on: boolean; onClick: () => void; tip: string; children: React.ReactNode }): JSX.Element {
   return (
@@ -90,7 +96,7 @@ function SourceButton({ on, onClick, tip, children }: { on: boolean; onClick: ()
   );
 }
 
-interface VisionMount { size: VisionSize; inDock: boolean; placeholder: HTMLElement | null }
+interface VisionMount { size: VisionSize; dims: readonly [number, number]; inDock: boolean; placeholder: HTMLElement | null }
 
 /** Live windows: the body renders once in VisionHosts and its DOM moves between slots, so docking never rebuilds the 3D view. */
 const useVisionMounts = create<{
@@ -125,7 +131,9 @@ function VisionWindow({ id, size }: { id: string; size: VisionSize }): JSX.Eleme
   const inDock = useInDock();
   const inPreview = useInPreview();
   const ref = useRef<HTMLDivElement | null>(null);
-  const [w, h] = SIZES[size];
+  const custom = useContext(InstrumentSizeContext);
+  const dims = visionDims(custom, size);
+  const [w, h] = dims;
 
   useLayoutEffect(() => {
     if (inPreview) return;
@@ -134,7 +142,7 @@ function VisionWindow({ id, size }: { id: string; size: VisionSize }): JSX.Eleme
     const pending = dropTimers.get(id);
     if (pending !== undefined) { window.clearTimeout(pending); dropTimers.delete(id); }
     placeholder.appendChild(hostEl(id));
-    useVisionMounts.getState().set(id, { size, inDock, placeholder });
+    useVisionMounts.getState().set(id, { size, dims: [w, h], inDock, placeholder });
     return () => {
       const el = hostEls.get(id);
       if (el?.parentElement === placeholder) placeholder.removeChild(el);
@@ -143,9 +151,9 @@ function VisionWindow({ id, size }: { id: string; size: VisionSize }): JSX.Eleme
         useVisionMounts.getState().drop(id, placeholder);
       }, DROP_GRACE_MS));
     };
-  }, [id, size, inDock, inPreview]);
+  }, [id, size, w, h, inDock, inPreview]);
 
-  if (inPreview) return <VisionBody id={id} size={size} inDock={inDock} inPreview />;
+  if (inPreview) return <VisionBody id={id} size={size} dims={dims} inDock={inDock} inPreview />;
   return (
     <div
       ref={ref}
@@ -161,12 +169,12 @@ export function VisionHosts(): JSX.Element {
   const mounts = useVisionMounts((s) => s.mounts);
   return (
     <>
-      {Object.entries(mounts).map(([id, m]) => createPortal(<VisionBody id={id} size={m.size} inDock={m.inDock} inPreview={false} />, hostEl(id), id))}
+      {Object.entries(mounts).map(([id, m]) => createPortal(<VisionBody id={id} size={m.size} dims={m.dims} inDock={m.inDock} inPreview={false} />, hostEl(id), id))}
     </>
   );
 }
 
-function VisionBody({ id, size, inDock, inPreview }: { id: string; size: VisionSize; inDock: boolean; inPreview: boolean }): JSX.Element {
+function VisionBody({ id, size, dims, inDock, inPreview }: { id: string; size: VisionSize; dims: readonly [number, number]; inDock: boolean; inPreview: boolean }): JSX.Element {
   const { t } = useTranslation();
   const vehicles = useFleetVehicles();
   const source = useVisionInstrumentStore((s) => s.windows[id]?.source ?? DEFAULT_CONFIG.source);
@@ -193,8 +201,9 @@ function VisionBody({ id, size, inDock, inPreview }: { id: string; size: VisionS
   const [failedId, setFailedId] = useState<string | null>(null);
   useEffect(() => setFailedId(null), [camera?.id, source]);
 
-  const [w, h] = SIZES[size];
-  const large = size === 'large';
+  const [w, h] = dims;
+  // A dragged size follows the same rule as the presets: the full HUD and OSD layers from 200 px of height up.
+  const large = size === 'large' || Math.min(w, h) >= 200;
   const hud = hudPref ?? (large && globalOsd.hud);
   const osd = useMemo(() => ({ ...(large ? globalOsd : SMALL_OSD), hud }), [large, globalOsd, hud]);
   const showCamera = !!camera && source !== 'synthetic' && !(source === 'auto' && failedId === camera.id);

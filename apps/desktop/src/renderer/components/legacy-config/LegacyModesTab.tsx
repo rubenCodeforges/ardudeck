@@ -33,14 +33,16 @@ const MODE_INFO: Record<number, { name: string; icon: LucideIcon; color: string;
   26: { name: 'BLACKBOX', icon: Package, color: 'bg-pink-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m26' }, // i18n-exempt
   27: { name: 'FAILSAFE', icon: ShieldAlert, color: 'bg-red-600', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m27' }, // i18n-exempt
   28: { name: 'NAV WP', icon: Map, color: 'bg-emerald-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m28' }, // i18n-exempt
-  35: { name: 'FLAPERON', icon: Plane, color: 'bg-sky-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m35' }, // i18n-exempt
-  36: { name: 'TURN ASSIST', icon: CornerDownLeft, color: 'bg-violet-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m36' }, // i18n-exempt
-  38: { name: 'SERVO AUTOTRIM', icon: Settings, color: 'bg-amber-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m38' }, // i18n-exempt
+  34: { name: 'FLAPERON', icon: Plane, color: 'bg-sky-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m35' }, // i18n-exempt
+  35: { name: 'TURN ASSIST', icon: CornerDownLeft, color: 'bg-violet-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m36' }, // i18n-exempt
+  36: { name: 'NAV LAUNCH', icon: Rocket, color: 'bg-orange-500', descriptionKey: 'modes:modePresets.navLaunch.description' }, // i18n-exempt
+  37: { name: 'SERVO AUTOTRIM', icon: Settings, color: 'bg-amber-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m38' }, // i18n-exempt
   39: { name: 'CAMERA 1', icon: Camera, color: 'bg-rose-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m39' }, // i18n-exempt
   40: { name: 'CAMERA 2', icon: Camera, color: 'bg-rose-400', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m40' }, // i18n-exempt
   41: { name: 'CAMERA 3', icon: Camera, color: 'bg-rose-300', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m41' }, // i18n-exempt
-  45: { name: 'NAV CRUISE', icon: Rocket, color: 'bg-lime-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m45' }, // i18n-exempt
+  45: { name: 'NAV COURSE HOLD', icon: Rocket, color: 'bg-lime-500', descriptionKey: 'modes:modePresets.navCourseHold.description' }, // i18n-exempt
   46: { name: 'MC BRAKING', icon: OctagonX, color: 'bg-red-400', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m46' }, // i18n-exempt
+  53: { name: 'NAV CRUISE', icon: Rocket, color: 'bg-lime-500', descriptionKey: 'legacy-config:legacyModesTab.modeDescriptions.m45' }, // i18n-exempt
 };
 
 const AUX_CHANNELS = [

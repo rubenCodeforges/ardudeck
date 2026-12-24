@@ -17,14 +17,12 @@ import {
   rcTuningToInavRateProfile,
   inavRateProfileToRcTuning,
   deserializeInavPid,
-  serializeInavPid,
   inavPidToPid,
-  pidToInavPid,
-  mergeInavPid,
   type MSPPid,
   type MSPRcTuning,
 } from '@ardudeck/msp-ts';
 import { ctx } from './msp-context.js';
+import { patchInavPid } from './inav-pid-patch.js';
 import {
   sendMspRequest,
   sendMspRequestWithPayload,
@@ -74,19 +72,12 @@ export async function setPid(pid: MSPPid): Promise<boolean> {
   if (ctx.usesMsp2Pid()) {
     return withConfigLock(async () => {
       try {
-        if (!ctx.cachedInavPid) {
-          ctx.sendLog('info', 'Reading current PIDs before saving...'); // i18n-exempt
-          const payload = await sendMspV2Request(MSP2.INAV_PID, 2000);
-          ctx.cachedInavPid = deserializeInavPid(payload);
-        }
-
-        const partialUpdates = pidToInavPid(pid);
-        const fullPid = mergeInavPid(ctx.cachedInavPid, partialUpdates);
-        ctx.cachedInavPid = fullPid;
-
-        const payload = serializeInavPid(fullPid);
+        // A cached copy goes stale after a CLI change, a profile switch or another board.
+        ctx.sendLog('info', 'Reading current PIDs before saving...'); // i18n-exempt
+        const payload = patchInavPid(await sendMspV2Request(MSP2.INAV_PID, 2000), pid);
         ctx.sendLog('info', `Sending PIDs via MSP2 (${payload.length} bytes)...`);
         await sendMspV2RequestWithPayload(MSP2.INAV_SET_PID, payload, 2000);
+        ctx.cachedInavPid = deserializeInavPid(payload);
         ctx.sendLog('info', 'PIDs sent to FC (MSP2)');
         return true;
       } catch (error) {
@@ -156,11 +147,8 @@ export async function setRcTuning(rcTuning: MSPRcTuning): Promise<boolean> {
     return withConfigLock(async () => {
       try {
         // MSPRcTuning cannot carry MANUAL rates, so merge onto the profile read from the FC.
-        if (!ctx.cachedInavRateProfile) {
-          const current = await sendMspV2Request(MSP2.INAV_RATE_PROFILE, 2000);
-          ctx.cachedInavRateProfile = deserializeInavRateProfile(current);
-        }
-        const inavProfile = rcTuningToInavRateProfile(rcTuning, ctx.cachedInavRateProfile);
+        const current = deserializeInavRateProfile(await sendMspV2Request(MSP2.INAV_RATE_PROFILE, 2000));
+        const inavProfile = rcTuningToInavRateProfile(rcTuning, current);
         const payload = serializeInavRateProfile(inavProfile);
         ctx.sendLog('info', `Sending rates via MSP2 0x2008 (${payload.length} bytes)...`);
         await sendMspV2RequestWithPayload(MSP2.INAV_SET_RATE_PROFILE, payload, 2000);

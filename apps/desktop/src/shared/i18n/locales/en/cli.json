@@ -15,6 +15,14 @@
     "previousSession": "--- Previous session output ---"
   },
   "cliView": {
+    "backup": "Back up settings",
+    "restore": "Restore settings",
+    "backupDone": "Settings saved to the file.",
+    "backupFailed": "The backup was not written: the board did not send its settings completely.",
+    "restoreDone": "Settings restored and saved. The board is rebooting.",
+    "restoreEmpty": "That file holds no settings.",
+    "restoreFailed": "The restore stopped before the end and nothing was saved. Restart the board before you save anything else.",
+    "restoreErrors": "Nothing was saved and the board is restarting with its old settings. Refused lines:",
     "autocompleteActive": "Autocomplete Active",
     "clearTitle": "Clear terminal output",
     "cliModeInfo": "<b>CLI Mode</b> - MSP telemetry paused while in CLI.",

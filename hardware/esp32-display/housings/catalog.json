@@ -1,0 +1,8424 @@
+{
+ "version": 1,
+ "nozzle": 0.4,
+ "line": 0.45,
+ "bed": [
+  256,
+  256
+ ],
+ "levels": {
+  "Draft": {
+   "layer": 0.28,
+   "walls": 2,
+   "infill": 10,
+   "pattern": "grid"
+  },
+  "Prototype": {
+   "layer": 0.2,
+   "walls": 4,
+   "infill": 15,
+   "pattern": "gyroid"
+  },
+  "Finish": {
+   "layer": 0.12,
+   "walls": 5,
+   "infill": 25,
+   "pattern": "gyroid"
+  }
+ },
+ "filaments": {
+  "PLA": {
+   "density": 1.24,
+   "nozzle_c": 215,
+   "bed_c": 60
+  },
+  "PETG": {
+   "density": 1.27,
+   "nozzle_c": 240,
+   "bed_c": 85
+  },
+  "ASA": {
+   "density": 1.07,
+   "nozzle_c": 260,
+   "bed_c": 105,
+   "note": "enclosure"
+  }
+ },
+ "items": [
+  {
+   "id": "128-round-gc9a01/compact-57mm",
+   "kind": "housing",
+   "dir": "128-round-gc9a01/compact-57mm",
+   "use": "panel57",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "gc9a01-128",
+     "center": [
+      1.0,
+      0,
+      0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    21.3,
+    62.0,
+    62.0
+   ],
+   "parts": [
+    {
+     "name": "Aviation 57 mm compact bezel",
+     "file": "aviation_57_mm_compact_bezel.stl",
+     "group": "Mount: 57 mm aviation",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      62.0,
+      62.0,
+      9.8
+     ],
+     "volume_mm3": 21989.0,
+     "area_mm2": 9389.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Round insulating spacer & MCU tray",
+     "file": "round_insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      36.0,
+      46.0,
+      3.6
+     ],
+     "volume_mm3": 2389.0,
+     "area_mm2": 3121.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact round rear cover",
+     "file": "compact_round_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      52.0,
+      52.0,
+      11.5
+     ],
+     "volume_mm3": 8105.0,
+     "area_mm2": 7984.0,
+     "color": "#3b424c"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/5654ab7fb9.stl",
+     "color": "#1b5e4a",
+     "name": "GC9A01 1.28 in display"
+    },
+    {
+     "file": "models/2003f18580.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 14"
+    },
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M4 x 4.0"
+    },
+    {
+     "kind": "panelScrew",
+     "qty": 4,
+     "size": "M4"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "128-round-gc9a01",
+   "cutout": {
+    "mm": "\u00d857.15",
+    "files": []
+   }
+  },
+  {
+   "id": "128-round-gc9a01/compact-desk",
+   "kind": "housing",
+   "dir": "128-round-gc9a01/compact-desk",
+   "use": "desk",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "gc9a01-128",
+     "center": [
+      1.0,
+      0,
+      0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    39.6,
+    52.0,
+    63.7
+   ],
+   "parts": [
+    {
+     "name": "Compact round bezel",
+     "file": "compact_round_bezel.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      52.0,
+      52.0,
+      6.2
+     ],
+     "volume_mm3": 6180.0,
+     "area_mm2": 4287.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Round insulating spacer & MCU tray",
+     "file": "round_insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      36.0,
+      46.0,
+      3.6
+     ],
+     "volume_mm3": 2389.0,
+     "area_mm2": 3121.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact round rear cover",
+     "file": "compact_round_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      52.0,
+      52.0,
+      11.5
+     ],
+     "volume_mm3": 8105.0,
+     "area_mm2": 7984.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Round desk stand leg (left)",
+     "file": "round_desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      56.9,
+      36.6,
+      6.4
+     ],
+     "volume_mm3": 2798.0,
+     "area_mm2": 2353.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Round desk stand leg (right)",
+     "file": "round_desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      56.9,
+      36.6,
+      6.4
+     ],
+     "volume_mm3": 2798.0,
+     "area_mm2": 2353.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/5654ab7fb9.stl",
+     "color": "#1b5e4a",
+     "name": "GC9A01 1.28 in display"
+    },
+    {
+     "file": "models/2003f18580.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 18"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "128-round-gc9a01"
+  },
+  {
+   "id": "128-round-gc9a01/compact-panel",
+   "kind": "housing",
+   "dir": "128-round-gc9a01/compact-panel",
+   "use": "panel",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "gc9a01-128",
+     "center": [
+      1.0,
+      0,
+      0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    19.8,
+    58.9,
+    60.0
+   ],
+   "parts": [
+    {
+     "name": "Panel compact round bezel",
+     "file": "panel_compact_round_bezel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      56.0,
+      56.0,
+      6.2
+     ],
+     "volume_mm3": 7194.0,
+     "area_mm2": 4998.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Round insulating spacer & MCU tray",
+     "file": "round_insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      36.0,
+      46.0,
+      3.6
+     ],
+     "volume_mm3": 2389.0,
+     "area_mm2": 3121.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact round rear cover",
+     "file": "compact_round_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      52.0,
+      52.0,
+      11.5
+     ],
+     "volume_mm3": 8105.0,
+     "area_mm2": 7984.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Compact round clamp ring",
+     "file": "compact_round_clamp_ring.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      60.0,
+      58.9,
+      13.8
+     ],
+     "volume_mm3": 9855.0,
+     "area_mm2": 7418.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/5654ab7fb9.stl",
+     "color": "#1b5e4a",
+     "name": "GC9A01 1.28 in display"
+    },
+    {
+     "file": "models/2003f18580.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 16"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "128-round-gc9a01",
+   "cutout": {
+    "mm": "\u00d853.0",
+    "files": [
+     "128-round-gc9a01/panel-cutout.svg",
+     "128-round-gc9a01/panel-cutout.pdf",
+     "128-round-gc9a01/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "130-st7789/compact-desk",
+   "kind": "housing",
+   "dir": "130-st7789/compact-desk",
+   "use": "desk",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-13",
+     "center": [
+      1.5,
+      0.0,
+      3.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 23.4,
+     "h": 23.4,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    45.7,
+    45.4,
+    61.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.8,
+      45.4,
+      7.7
+     ],
+     "volume_mm3": 8584.0,
+     "area_mm2": 5848.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      44.9,
+      40.6,
+      3.6
+     ],
+     "volume_mm3": 2800.0,
+     "area_mm2": 3706.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.8,
+      45.4,
+      11.4
+     ],
+     "volume_mm3": 8787.0,
+     "area_mm2": 8626.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      59.7,
+      42.2,
+      6.4
+     ],
+     "volume_mm3": 3138.0,
+     "area_mm2": 2592.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      59.7,
+      42.2,
+      6.4
+     ],
+     "volume_mm3": 3138.0,
+     "area_mm2": 2592.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/27dd6e5032.stl",
+     "color": "#1b5e4a",
+     "name": "1.3\" ST7789 240x240 display"
+    },
+    {
+     "file": "models/a82fb32ca4.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 18"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "130-st7789"
+  },
+  {
+   "id": "130-st7789/compact-panel",
+   "kind": "housing",
+   "dir": "130-st7789/compact-panel",
+   "use": "panel",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-13",
+     "center": [
+      1.5,
+      0.0,
+      3.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 23.4,
+     "h": 23.4,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    21.5,
+    53.4,
+    60.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      57.8,
+      53.4,
+      7.7
+     ],
+     "volume_mm3": 11453.0,
+     "area_mm2": 7593.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      44.9,
+      40.6,
+      3.6
+     ],
+     "volume_mm3": 2800.0,
+     "area_mm2": 3706.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.8,
+      45.4,
+      11.4
+     ],
+     "volume_mm3": 8787.0,
+     "area_mm2": 8626.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      45.0,
+      15.0
+     ],
+     "volume_mm3": 4380.0,
+     "area_mm2": 2828.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      45.0,
+      15.0
+     ],
+     "volume_mm3": 4380.0,
+     "area_mm2": 2828.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/27dd6e5032.stl",
+     "color": "#1b5e4a",
+     "name": "1.3\" ST7789 240x240 display"
+    },
+    {
+     "file": "models/a82fb32ca4.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 16"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "130-st7789",
+   "cutout": {
+    "mm": "46.4 x 50.8",
+    "files": [
+     "130-st7789/panel-cutout.svg",
+     "130-st7789/panel-cutout.pdf",
+     "130-st7789/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "130-st7789/normal-desk",
+   "kind": "housing",
+   "dir": "130-st7789/normal-desk",
+   "use": "desk",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-13",
+     "center": [
+      1.5,
+      0.0,
+      3.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 23.4,
+     "h": 23.4,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    97.9,
+    45.4,
+    65.7
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.8,
+      45.4,
+      7.7
+     ],
+     "volume_mm3": 8584.0,
+     "area_mm2": 5848.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Axial DevKitC rear barrel",
+     "file": "axial_devkitc_rear_barrel.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front flange down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.8,
+      45.4,
+      66.0
+     ],
+     "volume_mm3": 19882.0,
+     "area_mm2": 20314.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "DevKitC sled",
+     "file": "devkitc_sled.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      57.2,
+      32.5,
+      4.8
+     ],
+     "volume_mm3": 3664.0,
+     "area_mm2": 4569.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Axial rear end cap",
+     "file": "axial_rear_end_cap.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      35.4,
+      37.4,
+      2.2
+     ],
+     "volume_mm3": 2339.0,
+     "area_mm2": 2693.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Axial desk stand leg (left)",
+     "file": "axial_desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      58.4,
+      86.4,
+      6.4
+     ],
+     "volume_mm3": 3822.0,
+     "area_mm2": 3116.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Axial desk stand leg (right)",
+     "file": "axial_desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      58.4,
+      86.4,
+      6.4
+     ],
+     "volume_mm3": 3822.0,
+     "area_mm2": 3116.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/27dd6e5032.stl",
+     "color": "#1b5e4a",
+     "name": "1.3\" ST7789 240x240 display"
+    },
+    {
+     "file": "models/138235a5a5.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 8"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "130-st7789"
+  },
+  {
+   "id": "130-st7789/normal-panel",
+   "kind": "housing",
+   "dir": "130-st7789/normal-panel",
+   "use": "panel",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-13",
+     "center": [
+      1.5,
+      0.0,
+      3.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 23.4,
+     "h": 23.4,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    75.9,
+    53.4,
+    60.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      57.8,
+      53.4,
+      7.7
+     ],
+     "volume_mm3": 11453.0,
+     "area_mm2": 7593.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Axial DevKitC rear barrel",
+     "file": "axial_devkitc_rear_barrel.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front flange down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.8,
+      45.4,
+      66.0
+     ],
+     "volume_mm3": 19882.0,
+     "area_mm2": 20314.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "DevKitC sled",
+     "file": "devkitc_sled.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      57.2,
+      32.5,
+      4.8
+     ],
+     "volume_mm3": 3664.0,
+     "area_mm2": 4569.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Axial rear end cap",
+     "file": "axial_rear_end_cap.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      35.4,
+      37.4,
+      2.2
+     ],
+     "volume_mm3": 2339.0,
+     "area_mm2": 2693.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      45.0,
+      6.6
+     ],
+     "volume_mm3": 2349.0,
+     "area_mm2": 1899.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      45.0,
+      6.6
+     ],
+     "volume_mm3": 2349.0,
+     "area_mm2": 1899.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/27dd6e5032.stl",
+     "color": "#1b5e4a",
+     "name": "1.3\" ST7789 240x240 display"
+    },
+    {
+     "file": "models/138235a5a5.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 8"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "130-st7789",
+   "cutout": {
+    "mm": "46.4 x 50.8",
+    "files": [
+     "130-st7789/panel-cutout.svg",
+     "130-st7789/panel-cutout.pdf",
+     "130-st7789/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "154-st7789/compact-desk",
+   "kind": "housing",
+   "dir": "154-st7789/compact-desk",
+   "use": "desk",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-154",
+     "center": [
+      1.5,
+      0.0,
+      3.5
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 27.72,
+     "h": 27.72,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    49.6,
+    49.4,
+    67.0
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      49.4,
+      8.2
+     ],
+     "volume_mm3": 10178.0,
+     "area_mm2": 6716.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.9,
+      44.6,
+      3.6
+     ],
+     "volume_mm3": 3484.0,
+     "area_mm2": 4541.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      49.4,
+      11.3
+     ],
+     "volume_mm3": 10098.0,
+     "area_mm2": 9887.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      64.9,
+      46.1,
+      6.4
+     ],
+     "volume_mm3": 3489.0,
+     "area_mm2": 2870.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      64.9,
+      46.1,
+      6.4
+     ],
+     "volume_mm3": 3489.0,
+     "area_mm2": 2870.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/94a293468f.stl",
+     "color": "#1b5e4a",
+     "name": "1.54\" ST7789 240x240 display"
+    },
+    {
+     "file": "models/8e9bdf8c11.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 18"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "154-st7789"
+  },
+  {
+   "id": "154-st7789/compact-panel",
+   "kind": "housing",
+   "dir": "154-st7789/compact-panel",
+   "use": "panel",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-154",
+     "center": [
+      1.5,
+      0.0,
+      3.5
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 27.72,
+     "h": 27.72,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    22.0,
+    57.4,
+    65.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      62.8,
+      57.4,
+      8.2
+     ],
+     "volume_mm3": 13298.0,
+     "area_mm2": 8605.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.9,
+      44.6,
+      3.6
+     ],
+     "volume_mm3": 3484.0,
+     "area_mm2": 4541.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      49.4,
+      11.3
+     ],
+     "volume_mm3": 10098.0,
+     "area_mm2": 9887.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      49.0,
+      15.5
+     ],
+     "volume_mm3": 4896.0,
+     "area_mm2": 3115.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      49.0,
+      15.5
+     ],
+     "volume_mm3": 4896.0,
+     "area_mm2": 3115.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/94a293468f.stl",
+     "color": "#1b5e4a",
+     "name": "1.54\" ST7789 240x240 display"
+    },
+    {
+     "file": "models/8e9bdf8c11.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 16"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "154-st7789",
+   "cutout": {
+    "mm": "50.4 x 55.8",
+    "files": [
+     "154-st7789/panel-cutout.svg",
+     "154-st7789/panel-cutout.pdf",
+     "154-st7789/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "154-st7789/normal-desk",
+   "kind": "housing",
+   "dir": "154-st7789/normal-desk",
+   "use": "desk",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-154",
+     "center": [
+      1.5,
+      0.0,
+      3.5
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 27.72,
+     "h": 27.72,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    98.4,
+    49.4,
+    68.3
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      49.4,
+      8.2
+     ],
+     "volume_mm3": 10178.0,
+     "area_mm2": 6716.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Axial DevKitC rear barrel",
+     "file": "axial_devkitc_rear_barrel.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front flange down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      49.4,
+      66.0
+     ],
+     "volume_mm3": 21221.0,
+     "area_mm2": 21260.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "DevKitC sled",
+     "file": "devkitc_sled.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      57.2,
+      32.5,
+      4.8
+     ],
+     "volume_mm3": 3664.0,
+     "area_mm2": 4569.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Axial rear end cap",
+     "file": "axial_rear_end_cap.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      35.4,
+      37.4,
+      2.2
+     ],
+     "volume_mm3": 2339.0,
+     "area_mm2": 2693.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Axial desk stand leg (left)",
+     "file": "axial_desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      58.5,
+      86.9,
+      6.4
+     ],
+     "volume_mm3": 3836.0,
+     "area_mm2": 3127.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Axial desk stand leg (right)",
+     "file": "axial_desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      58.5,
+      86.9,
+      6.4
+     ],
+     "volume_mm3": 3836.0,
+     "area_mm2": 3127.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/94a293468f.stl",
+     "color": "#1b5e4a",
+     "name": "1.54\" ST7789 240x240 display"
+    },
+    {
+     "file": "models/e186edaf2b.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 8"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "154-st7789"
+  },
+  {
+   "id": "154-st7789/normal-panel",
+   "kind": "housing",
+   "dir": "154-st7789/normal-panel",
+   "use": "panel",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-154",
+     "center": [
+      1.5,
+      0.0,
+      3.5
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 27.72,
+     "h": 27.72,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    76.4,
+    57.4,
+    65.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      62.8,
+      57.4,
+      8.2
+     ],
+     "volume_mm3": 13298.0,
+     "area_mm2": 8605.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Axial DevKitC rear barrel",
+     "file": "axial_devkitc_rear_barrel.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front flange down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      49.4,
+      66.0
+     ],
+     "volume_mm3": 21221.0,
+     "area_mm2": 21260.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "DevKitC sled",
+     "file": "devkitc_sled.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      57.2,
+      32.5,
+      4.8
+     ],
+     "volume_mm3": 3664.0,
+     "area_mm2": 4569.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Axial rear end cap",
+     "file": "axial_rear_end_cap.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      35.4,
+      37.4,
+      2.2
+     ],
+     "volume_mm3": 2339.0,
+     "area_mm2": 2693.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      49.0,
+      7.1
+     ],
+     "volume_mm3": 2809.0,
+     "area_mm2": 2211.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      49.0,
+      7.1
+     ],
+     "volume_mm3": 2809.0,
+     "area_mm2": 2211.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/94a293468f.stl",
+     "color": "#1b5e4a",
+     "name": "1.54\" ST7789 240x240 display"
+    },
+    {
+     "file": "models/e186edaf2b.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 8"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "154-st7789",
+   "cutout": {
+    "mm": "50.4 x 55.8",
+    "files": [
+     "154-st7789/panel-cutout.svg",
+     "154-st7789/panel-cutout.pdf",
+     "154-st7789/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "180-st7735/compact-desk",
+   "kind": "housing",
+   "dir": "180-st7735/compact-desk",
+   "use": "desk",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7735-18",
+     "center": [
+      1.5,
+      -2.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 35.04,
+     "h": 28.03,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    42.3,
+    72.4,
+    51.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      39.3,
+      72.4,
+      9.0
+     ],
+     "volume_mm3": 9576.0,
+     "area_mm2": 7124.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      34.4,
+      67.6,
+      3.6
+     ],
+     "volume_mm3": 3677.0,
+     "area_mm2": 4780.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      39.3,
+      72.4,
+      11.4
+     ],
+     "volume_mm3": 10677.0,
+     "area_mm2": 10471.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.7,
+      38.8,
+      6.4
+     ],
+     "volume_mm3": 2607.0,
+     "area_mm2": 2155.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.7,
+      38.8,
+      6.4
+     ],
+     "volume_mm3": 2607.0,
+     "area_mm2": 2155.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/c720fdf356.stl",
+     "color": "#1b5e4a",
+     "name": "1.8\" ST7735 128x160 display"
+    },
+    {
+     "file": "models/007a7bc42c.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 18"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "180-st7735"
+  },
+  {
+   "id": "180-st7735/compact-panel",
+   "kind": "housing",
+   "dir": "180-st7735/compact-panel",
+   "use": "panel",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7735-18",
+     "center": [
+      1.5,
+      -2.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 35.04,
+     "h": 28.03,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    22.8,
+    80.4,
+    50.3
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      47.3,
+      80.4,
+      9.0
+     ],
+     "volume_mm3": 12906.0,
+     "area_mm2": 9133.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      34.4,
+      67.6,
+      3.6
+     ],
+     "volume_mm3": 3677.0,
+     "area_mm2": 4780.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      39.3,
+      72.4,
+      11.4
+     ],
+     "volume_mm3": 10677.0,
+     "area_mm2": 10471.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      72.0,
+      16.2
+     ],
+     "volume_mm3": 7499.0,
+     "area_mm2": 4597.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      72.0,
+      16.2
+     ],
+     "volume_mm3": 7499.0,
+     "area_mm2": 4597.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/c720fdf356.stl",
+     "color": "#1b5e4a",
+     "name": "1.8\" ST7735 128x160 display"
+    },
+    {
+     "file": "models/007a7bc42c.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 16"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "180-st7735",
+   "cutout": {
+    "mm": "73.4 x 40.3",
+    "files": [
+     "180-st7735/panel-cutout.svg",
+     "180-st7735/panel-cutout.pdf",
+     "180-st7735/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "180-st7735/normal-desk",
+   "kind": "housing",
+   "dir": "180-st7735/normal-desk",
+   "use": "desk",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7735-18",
+     "center": [
+      1.5,
+      -2.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 35.04,
+     "h": 28.03,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    55.1,
+    72.4,
+    56.5
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      39.3,
+      72.4,
+      9.0
+     ],
+     "volume_mm3": 9576.0,
+     "area_mm2": 7124.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      34.4,
+      67.6,
+      1.8
+     ],
+     "volume_mm3": 1152.0,
+     "area_mm2": 1944.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      39.3,
+      72.4,
+      24.1
+     ],
+     "volume_mm3": 19476.0,
+     "area_mm2": 19352.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.4,
+      51.6,
+      6.4
+     ],
+     "volume_mm3": 2971.0,
+     "area_mm2": 2443.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.4,
+      51.6,
+      6.4
+     ],
+     "volume_mm3": 2971.0,
+     "area_mm2": 2443.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/c720fdf356.stl",
+     "color": "#1b5e4a",
+     "name": "1.8\" ST7735 128x160 display"
+    },
+    {
+     "file": "models/e3fab145d0.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "180-st7735"
+  },
+  {
+   "id": "180-st7735/normal-panel",
+   "kind": "housing",
+   "dir": "180-st7735/normal-panel",
+   "use": "panel",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7735-18",
+     "center": [
+      1.5,
+      -2.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 35.04,
+     "h": 28.03,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    35.5,
+    80.4,
+    50.3
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      47.3,
+      80.4,
+      9.0
+     ],
+     "volume_mm3": 12906.0,
+     "area_mm2": 9133.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      34.4,
+      67.6,
+      1.8
+     ],
+     "volume_mm3": 1152.0,
+     "area_mm2": 1944.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      39.3,
+      72.4,
+      24.1
+     ],
+     "volume_mm3": 19476.0,
+     "area_mm2": 19352.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      72.0,
+      29.0
+     ],
+     "volume_mm3": 12180.0,
+     "area_mm2": 6563.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      72.0,
+      29.0
+     ],
+     "volume_mm3": 12180.0,
+     "area_mm2": 6563.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/c720fdf356.stl",
+     "color": "#1b5e4a",
+     "name": "1.8\" ST7735 128x160 display"
+    },
+    {
+     "file": "models/e3fab145d0.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "180-st7735",
+   "cutout": {
+    "mm": "73.4 x 40.3",
+    "files": [
+     "180-st7735/panel-cutout.svg",
+     "180-st7735/panel-cutout.pdf",
+     "180-st7735/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "200-st7789/compact-desk",
+   "kind": "housing",
+   "dir": "200-st7789/compact-desk",
+   "use": "desk",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-20",
+     "center": [
+      1.5,
+      -1.5,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 40.8,
+     "h": 30.6,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    41.8,
+    72.4,
+    54.6
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      42.3,
+      72.4,
+      8.5
+     ],
+     "volume_mm3": 8978.0,
+     "area_mm2": 6944.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      37.4,
+      67.6,
+      3.6
+     ],
+     "volume_mm3": 4001.0,
+     "area_mm2": 5186.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      42.3,
+      72.4,
+      11.4
+     ],
+     "volume_mm3": 11270.0,
+     "area_mm2": 11034.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      52.5,
+      38.3,
+      6.4
+     ],
+     "volume_mm3": 2680.0,
+     "area_mm2": 2228.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      52.5,
+      38.3,
+      6.4
+     ],
+     "volume_mm3": 2680.0,
+     "area_mm2": 2228.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/569173f414.stl",
+     "color": "#1b5e4a",
+     "name": "2.0\" ST7789 240x320 display"
+    },
+    {
+     "file": "models/20b6b1181d.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 18"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "200-st7789"
+  },
+  {
+   "id": "200-st7789/compact-panel",
+   "kind": "housing",
+   "dir": "200-st7789/compact-panel",
+   "use": "panel",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-20",
+     "center": [
+      1.5,
+      -1.5,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 40.8,
+     "h": 30.6,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    22.2,
+    80.4,
+    53.3
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      50.3,
+      80.4,
+      8.5
+     ],
+     "volume_mm3": 12394.0,
+     "area_mm2": 9002.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      37.4,
+      67.6,
+      3.6
+     ],
+     "volume_mm3": 4001.0,
+     "area_mm2": 5186.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      42.3,
+      72.4,
+      11.4
+     ],
+     "volume_mm3": 11270.0,
+     "area_mm2": 11034.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      72.0,
+      15.8
+     ],
+     "volume_mm3": 7319.0,
+     "area_mm2": 4523.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      72.0,
+      15.8
+     ],
+     "volume_mm3": 7319.0,
+     "area_mm2": 4523.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/569173f414.stl",
+     "color": "#1b5e4a",
+     "name": "2.0\" ST7789 240x320 display"
+    },
+    {
+     "file": "models/20b6b1181d.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 16"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "200-st7789",
+   "cutout": {
+    "mm": "73.4 x 43.3",
+    "files": [
+     "200-st7789/panel-cutout.svg",
+     "200-st7789/panel-cutout.pdf",
+     "200-st7789/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "200-st7789/normal-desk",
+   "kind": "housing",
+   "dir": "200-st7789/normal-desk",
+   "use": "desk",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-20",
+     "center": [
+      1.5,
+      -1.5,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 40.8,
+     "h": 30.6,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    54.6,
+    72.4,
+    59.3
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      42.3,
+      72.4,
+      8.5
+     ],
+     "volume_mm3": 8978.0,
+     "area_mm2": 6944.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      37.4,
+      67.6,
+      1.8
+     ],
+     "volume_mm3": 1237.0,
+     "area_mm2": 2061.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      42.3,
+      72.4,
+      24.1
+     ],
+     "volume_mm3": 20224.0,
+     "area_mm2": 20070.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      57.2,
+      51.1,
+      6.4
+     ],
+     "volume_mm3": 3045.0,
+     "area_mm2": 2516.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      57.2,
+      51.1,
+      6.4
+     ],
+     "volume_mm3": 3045.0,
+     "area_mm2": 2516.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/569173f414.stl",
+     "color": "#1b5e4a",
+     "name": "2.0\" ST7789 240x320 display"
+    },
+    {
+     "file": "models/1a81efc478.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "200-st7789"
+  },
+  {
+   "id": "200-st7789/normal-panel",
+   "kind": "housing",
+   "dir": "200-st7789/normal-panel",
+   "use": "panel",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7789-20",
+     "center": [
+      1.5,
+      -1.5,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 40.8,
+     "h": 30.6,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    35.0,
+    80.4,
+    53.3
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      50.3,
+      80.4,
+      8.5
+     ],
+     "volume_mm3": 12394.0,
+     "area_mm2": 9002.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      37.4,
+      67.6,
+      1.8
+     ],
+     "volume_mm3": 1237.0,
+     "area_mm2": 2061.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      42.3,
+      72.4,
+      24.1
+     ],
+     "volume_mm3": 20224.0,
+     "area_mm2": 20070.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      72.0,
+      28.5
+     ],
+     "volume_mm3": 12004.0,
+     "area_mm2": 6490.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      72.0,
+      28.5
+     ],
+     "volume_mm3": 12004.0,
+     "area_mm2": 6490.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/569173f414.stl",
+     "color": "#1b5e4a",
+     "name": "2.0\" ST7789 240x320 display"
+    },
+    {
+     "file": "models/1a81efc478.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "200-st7789",
+   "cutout": {
+    "mm": "73.4 x 43.3",
+    "files": [
+     "200-st7789/panel-cutout.svg",
+     "200-st7789/panel-cutout.pdf",
+     "200-st7789/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "240-ili9341/compact-desk",
+   "kind": "housing",
+   "dir": "240-ili9341/compact-desk",
+   "use": "desk",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "ili9341-24",
+     "center": [
+      1.5,
+      -3.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 48.96,
+     "h": 36.72,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    46.7,
+    91.6,
+    60.9
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      48.1,
+      91.6,
+      9.8
+     ],
+     "volume_mm3": 14256.0,
+     "area_mm2": 9887.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      43.2,
+      86.8,
+      3.6
+     ],
+     "volume_mm3": 6074.0,
+     "area_mm2": 7709.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      48.1,
+      91.6,
+      11.3
+     ],
+     "volume_mm3": 15132.0,
+     "area_mm2": 14738.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      58.8,
+      43.2,
+      6.4
+     ],
+     "volume_mm3": 3083.0,
+     "area_mm2": 2549.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      58.8,
+      43.2,
+      6.4
+     ],
+     "volume_mm3": 3083.0,
+     "area_mm2": 2549.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/794b74c89d.stl",
+     "color": "#1b5e4a",
+     "name": "2.4\" ILI9341 240x320 display"
+    },
+    {
+     "file": "models/94d2d9daa9.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 18"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "240-ili9341"
+  },
+  {
+   "id": "240-ili9341/compact-panel",
+   "kind": "housing",
+   "dir": "240-ili9341/compact-panel",
+   "use": "panel",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "ili9341-24",
+     "center": [
+      1.5,
+      -3.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 48.96,
+     "h": 36.72,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    23.5,
+    99.6,
+    59.1
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      56.1,
+      99.6,
+      9.8
+     ],
+     "volume_mm3": 18370.0,
+     "area_mm2": 12344.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      43.2,
+      86.8,
+      3.6
+     ],
+     "volume_mm3": 6074.0,
+     "area_mm2": 7709.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      48.1,
+      91.6,
+      11.3
+     ],
+     "volume_mm3": 15132.0,
+     "area_mm2": 14738.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      91.2,
+      17.0
+     ],
+     "volume_mm3": 9875.0,
+     "area_mm2": 5916.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      91.2,
+      17.0
+     ],
+     "volume_mm3": 9875.0,
+     "area_mm2": 5916.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/794b74c89d.stl",
+     "color": "#1b5e4a",
+     "name": "2.4\" ILI9341 240x320 display"
+    },
+    {
+     "file": "models/94d2d9daa9.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 16"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "240-ili9341",
+   "cutout": {
+    "mm": "92.6 x 49.1",
+    "files": [
+     "240-ili9341/panel-cutout.svg",
+     "240-ili9341/panel-cutout.pdf",
+     "240-ili9341/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "240-ili9341/normal-desk",
+   "kind": "housing",
+   "dir": "240-ili9341/normal-desk",
+   "use": "desk",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "ili9341-24",
+     "center": [
+      1.5,
+      -3.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 48.96,
+     "h": 36.72,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    59.4,
+    91.6,
+    65.5
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      48.1,
+      91.6,
+      9.8
+     ],
+     "volume_mm3": 14256.0,
+     "area_mm2": 9887.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      43.2,
+      86.8,
+      1.8
+     ],
+     "volume_mm3": 1608.0,
+     "area_mm2": 2652.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      48.1,
+      91.6,
+      24.1
+     ],
+     "volume_mm3": 25359.0,
+     "area_mm2": 25046.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      63.4,
+      55.9,
+      6.4
+     ],
+     "volume_mm3": 3448.0,
+     "area_mm2": 2837.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      63.4,
+      55.9,
+      6.4
+     ],
+     "volume_mm3": 3448.0,
+     "area_mm2": 2837.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/794b74c89d.stl",
+     "color": "#1b5e4a",
+     "name": "2.4\" ILI9341 240x320 display"
+    },
+    {
+     "file": "models/d91269a3f6.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "240-ili9341"
+  },
+  {
+   "id": "240-ili9341/normal-panel",
+   "kind": "housing",
+   "dir": "240-ili9341/normal-panel",
+   "use": "panel",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "ili9341-24",
+     "center": [
+      1.5,
+      -3.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 48.96,
+     "h": 36.72,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    36.3,
+    99.6,
+    59.1
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      56.1,
+      99.6,
+      9.8
+     ],
+     "volume_mm3": 18370.0,
+     "area_mm2": 12344.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      43.2,
+      86.8,
+      1.8
+     ],
+     "volume_mm3": 1608.0,
+     "area_mm2": 2652.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      48.1,
+      91.6,
+      24.1
+     ],
+     "volume_mm3": 25359.0,
+     "area_mm2": 25046.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      91.2,
+      29.8
+     ],
+     "volume_mm3": 15803.0,
+     "area_mm2": 8371.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      91.2,
+      29.8
+     ],
+     "volume_mm3": 15803.0,
+     "area_mm2": 8371.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/794b74c89d.stl",
+     "color": "#1b5e4a",
+     "name": "2.4\" ILI9341 240x320 display"
+    },
+    {
+     "file": "models/d91269a3f6.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "240-ili9341",
+   "cutout": {
+    "mm": "92.6 x 49.1",
+    "files": [
+     "240-ili9341/panel-cutout.svg",
+     "240-ili9341/panel-cutout.pdf",
+     "240-ili9341/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "280-ili9341/compact-desk",
+   "kind": "housing",
+   "dir": "280-ili9341/compact-desk",
+   "use": "desk",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "ili9341-28",
+     "center": [
+      1.5,
+      -3.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 57.6,
+     "h": 43.2,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    51.4,
+    100.4,
+    67.7
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      100.4,
+      10.0
+     ],
+     "volume_mm3": 16531.0,
+     "area_mm2": 11365.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.9,
+      95.6,
+      3.6
+     ],
+     "volume_mm3": 7811.0,
+     "area_mm2": 9805.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      100.4,
+      11.4
+     ],
+     "volume_mm3": 18114.0,
+     "area_mm2": 17568.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      65.6,
+      47.9,
+      6.4
+     ],
+     "volume_mm3": 3540.0,
+     "area_mm2": 2910.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      65.6,
+      47.9,
+      6.4
+     ],
+     "volume_mm3": 3540.0,
+     "area_mm2": 2910.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/5b170a96f6.stl",
+     "color": "#1b5e4a",
+     "name": "2.8\" ILI9341 240x320 display"
+    },
+    {
+     "file": "models/40ab76c62c.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 18"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "280-ili9341"
+  },
+  {
+   "id": "280-ili9341/compact-panel",
+   "kind": "housing",
+   "dir": "280-ili9341/compact-panel",
+   "use": "panel",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "ili9341-28",
+     "center": [
+      1.5,
+      -3.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 57.6,
+     "h": 43.2,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    23.8,
+    108.4,
+    65.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      62.8,
+      108.4,
+      10.0
+     ],
+     "volume_mm3": 21080.0,
+     "area_mm2": 14070.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.9,
+      95.6,
+      3.6
+     ],
+     "volume_mm3": 7811.0,
+     "area_mm2": 9805.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      100.4,
+      11.4
+     ],
+     "volume_mm3": 18114.0,
+     "area_mm2": 17568.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      100.0,
+      17.2
+     ],
+     "volume_mm3": 10934.0,
+     "area_mm2": 6507.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      100.0,
+      17.2
+     ],
+     "volume_mm3": 10934.0,
+     "area_mm2": 6507.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/5b170a96f6.stl",
+     "color": "#1b5e4a",
+     "name": "2.8\" ILI9341 240x320 display"
+    },
+    {
+     "file": "models/40ab76c62c.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 16"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "280-ili9341",
+   "cutout": {
+    "mm": "101.4 x 55.8",
+    "files": [
+     "280-ili9341/panel-cutout.svg",
+     "280-ili9341/panel-cutout.pdf",
+     "280-ili9341/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "280-ili9341/normal-desk",
+   "kind": "housing",
+   "dir": "280-ili9341/normal-desk",
+   "use": "desk",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "ili9341-28",
+     "center": [
+      1.5,
+      -3.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 57.6,
+     "h": 43.2,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    64.2,
+    100.4,
+    72.3
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      100.4,
+      10.0
+     ],
+     "volume_mm3": 16531.0,
+     "area_mm2": 11365.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.9,
+      95.6,
+      1.8
+     ],
+     "volume_mm3": 1892.0,
+     "area_mm2": 3080.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      100.4,
+      24.1
+     ],
+     "volume_mm3": 29131.0,
+     "area_mm2": 28668.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      70.2,
+      60.7,
+      6.4
+     ],
+     "volume_mm3": 3905.0,
+     "area_mm2": 3198.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      70.2,
+      60.7,
+      6.4
+     ],
+     "volume_mm3": 3905.0,
+     "area_mm2": 3198.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/5b170a96f6.stl",
+     "color": "#1b5e4a",
+     "name": "2.8\" ILI9341 240x320 display"
+    },
+    {
+     "file": "models/009eb0a15b.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "280-ili9341"
+  },
+  {
+   "id": "280-ili9341/normal-panel",
+   "kind": "housing",
+   "dir": "280-ili9341/normal-panel",
+   "use": "panel",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "ili9341-28",
+     "center": [
+      1.5,
+      -3.0,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 57.6,
+     "h": 43.2,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    36.5,
+    108.4,
+    65.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      62.8,
+      108.4,
+      10.0
+     ],
+     "volume_mm3": 21080.0,
+     "area_mm2": 14070.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      49.9,
+      95.6,
+      1.8
+     ],
+     "volume_mm3": 1892.0,
+     "area_mm2": 3080.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      54.8,
+      100.4,
+      24.1
+     ],
+     "volume_mm3": 29131.0,
+     "area_mm2": 28668.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      100.0,
+      30.0
+     ],
+     "volume_mm3": 17436.0,
+     "area_mm2": 9187.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      100.0,
+      30.0
+     ],
+     "volume_mm3": 17436.0,
+     "area_mm2": 9187.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/5b170a96f6.stl",
+     "color": "#1b5e4a",
+     "name": "2.8\" ILI9341 240x320 display"
+    },
+    {
+     "file": "models/009eb0a15b.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "280-ili9341",
+   "cutout": {
+    "mm": "101.4 x 55.8",
+    "files": [
+     "280-ili9341/panel-cutout.svg",
+     "280-ili9341/panel-cutout.pdf",
+     "280-ili9341/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "350-st7796/compact-desk",
+   "kind": "housing",
+   "dir": "350-st7796/compact-desk",
+   "use": "desk",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7796-35",
+     "center": [
+      1.5,
+      -2.5,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 73.44,
+     "h": 48.96,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    58.5,
+    112.4,
+    78.5
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      65.8,
+      112.4,
+      9.6
+     ],
+     "volume_mm3": 20260.0,
+     "area_mm2": 13495.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      60.9,
+      107.6,
+      3.6
+     ],
+     "volume_mm3": 10841.0,
+     "area_mm2": 13448.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      65.8,
+      112.4,
+      11.4
+     ],
+     "volume_mm3": 23122.0,
+     "area_mm2": 22299.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      76.4,
+      55.0,
+      6.4
+     ],
+     "volume_mm3": 4271.0,
+     "area_mm2": 3487.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      76.4,
+      55.0,
+      6.4
+     ],
+     "volume_mm3": 4271.0,
+     "area_mm2": 3487.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/09246b5cbb.stl",
+     "color": "#1b5e4a",
+     "name": "3.5\" ST7796 320x480 display"
+    },
+    {
+     "file": "models/2ce41805db.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 18"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "350-st7796"
+  },
+  {
+   "id": "350-st7796/compact-panel",
+   "kind": "housing",
+   "dir": "350-st7796/compact-panel",
+   "use": "panel",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7796-35",
+     "center": [
+      1.5,
+      -2.5,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 73.44,
+     "h": 48.96,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    23.4,
+    120.4,
+    76.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      73.8,
+      120.4,
+      9.6
+     ],
+     "volume_mm3": 25453.0,
+     "area_mm2": 16568.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Insulating spacer & MCU tray",
+     "file": "insulating_spacer_mcu_tray.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      60.9,
+      107.6,
+      3.6
+     ],
+     "volume_mm3": 10841.0,
+     "area_mm2": 13448.0,
+     "color": "#e06c2b"
+    },
+    {
+     "name": "Compact rear cover",
+     "file": "compact_rear_cover.stl",
+     "group": "Compact wired core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      65.8,
+      112.4,
+      11.4
+     ],
+     "volume_mm3": 23122.0,
+     "area_mm2": 22299.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      112.0,
+      16.9
+     ],
+     "volume_mm3": 12020.0,
+     "area_mm2": 7166.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      112.0,
+      16.9
+     ],
+     "volume_mm3": 12020.0,
+     "area_mm2": 7166.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/09246b5cbb.stl",
+     "color": "#1b5e4a",
+     "name": "3.5\" ST7796 320x480 display"
+    },
+    {
+     "file": "models/2ce41805db.stl",
+     "color": "#2b1e3a",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 16"
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    },
+    {
+     "kind": "kapton",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "350-st7796",
+   "cutout": {
+    "mm": "113.4 x 66.8",
+    "files": [
+     "350-st7796/panel-cutout.svg",
+     "350-st7796/panel-cutout.pdf",
+     "350-st7796/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "350-st7796/normal-desk",
+   "kind": "housing",
+   "dir": "350-st7796/normal-desk",
+   "use": "desk",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7796-35",
+     "center": [
+      1.5,
+      -2.5,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 73.44,
+     "h": 48.96,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    71.2,
+    112.4,
+    83.2
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (desk)",
+     "file": "front_bezel_desk.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      65.8,
+      112.4,
+      9.6
+     ],
+     "volume_mm3": 20260.0,
+     "area_mm2": 13495.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      60.9,
+      107.6,
+      1.8
+     ],
+     "volume_mm3": 2333.0,
+     "area_mm2": 3735.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      65.8,
+      112.4,
+      24.1
+     ],
+     "volume_mm3": 35313.0,
+     "area_mm2": 34572.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Desk stand leg (left)",
+     "file": "desk_stand_leg_left.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      81.1,
+      67.7,
+      6.4
+     ],
+     "volume_mm3": 4635.0,
+     "area_mm2": 3774.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Desk stand leg (right)",
+     "file": "desk_stand_leg_right.stl",
+     "group": "Mount: Desk stand",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Flat side down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      81.1,
+      67.7,
+      6.4
+     ],
+     "volume_mm3": 4635.0,
+     "area_mm2": 3774.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/09246b5cbb.stl",
+     "color": "#1b5e4a",
+     "name": "3.5\" ST7796 320x480 display"
+    },
+    {
+     "file": "models/c938eb3c2d.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "350-st7796"
+  },
+  {
+   "id": "350-st7796/normal-panel",
+   "kind": "housing",
+   "dir": "350-st7796/normal-panel",
+   "use": "panel",
+   "build": "normal",
+   "boards": [
+    "devkitc38"
+   ],
+   "boardCount": 1,
+   "screens": [
+    {
+     "module": "st7796-35",
+     "center": [
+      1.5,
+      -2.5,
+      0.0
+     ],
+     "right": [
+      0,
+      1,
+      0
+     ],
+     "up": [
+      0,
+      0,
+      1
+     ],
+     "w": 73.44,
+     "h": 48.96,
+     "round": false,
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    36.1,
+    120.4,
+    76.8
+   ],
+   "parts": [
+    {
+     "name": "Front bezel (panel)",
+     "file": "front_bezel_panel.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      73.8,
+      120.4,
+      9.6
+     ],
+     "volume_mm3": 25453.0,
+     "area_mm2": 16568.0,
+     "color": "#2d3238"
+    },
+    {
+     "name": "Display retainer frame",
+     "file": "display_retainer_frame.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Display-side flat face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      60.9,
+      107.6,
+      1.8
+     ],
+     "volume_mm3": 2333.0,
+     "area_mm2": 3735.0,
+     "color": "#525c68"
+    },
+    {
+     "name": "Normal rear cover (DevKitC)",
+     "file": "normal_rear_cover_devkitc.stl",
+     "group": "Normal DevKitC core",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer rear face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      65.8,
+      112.4,
+      24.1
+     ],
+     "volume_mm3": 35313.0,
+     "area_mm2": 34572.0,
+     "color": "#3b424c"
+    },
+    {
+     "name": "Panel clamp bar (top)",
+     "file": "panel_clamp_bar_top.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      112.0,
+      29.6
+     ],
+     "volume_mm3": 19303.0,
+     "area_mm2": 10152.0,
+     "color": "#434b56"
+    },
+    {
+     "name": "Panel clamp bar (bottom)",
+     "file": "panel_clamp_bar_bottom.stl",
+     "group": "Mount: Panel",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Rear flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      14.1,
+      112.0,
+      29.6
+     ],
+     "volume_mm3": 19303.0,
+     "area_mm2": 10152.0,
+     "color": "#434b56"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/09246b5cbb.stl",
+     "color": "#1b5e4a",
+     "name": "3.5\" ST7796 320x480 display"
+    },
+    {
+     "file": "models/c938eb3c2d.stl",
+     "color": "#1f252d",
+     "name": "ESP32-DevKitC 38-pin"
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M2 x 3.0"
+    },
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 30"
+    },
+    {
+     "kind": "dupont",
+     "qty": 1
+    }
+   ],
+   "thumb": "thumb.jpg",
+   "family": "350-st7796",
+   "cutout": {
+    "mm": "113.4 x 66.8",
+    "files": [
+     "350-st7796/panel-cutout.svg",
+     "350-st7796/panel-cutout.pdf",
+     "350-st7796/panel-cutout.dxf"
+    ]
+   }
+  },
+  {
+   "id": "cockpits/cessna",
+   "kind": "cockpit",
+   "slug": "cessna",
+   "dir": "cockpits/cessna",
+   "use": "cockpit",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "family": "cessna",
+   "boardCount": 2,
+   "look": "cessna",
+   "screens": [
+    {
+     "module": "gc9a01-128",
+     "center": [
+      13.541,
+      39.805,
+      72.73
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.17365,
+      0.0,
+      0.98481
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "face": "asi",
+     "board": 0,
+     "cs": 0
+    },
+    {
+     "module": "gc9a01-128",
+     "center": [
+      13.541,
+      0.005,
+      72.73
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.17365,
+      0.0,
+      0.98481
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "face": "adi",
+     "board": 0,
+     "cs": 1
+    },
+    {
+     "module": "gc9a01-128",
+     "center": [
+      13.541,
+      -39.795,
+      72.73
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.17365,
+      0.0,
+      0.98481
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "face": "alt",
+     "board": 0,
+     "cs": 2
+    },
+    {
+     "module": "gc9a01-128",
+     "center": [
+      6.628,
+      39.795,
+      33.525
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.17365,
+      0.0,
+      0.98481
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "face": "turn",
+     "board": 1,
+     "cs": 0
+    },
+    {
+     "module": "gc9a01-128",
+     "center": [
+      6.628,
+      -0.005,
+      33.525
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.17365,
+      0.0,
+      0.98481
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "face": "hsi",
+     "board": 1,
+     "cs": 1
+    },
+    {
+     "module": "gc9a01-128",
+     "center": [
+      6.628,
+      -39.805,
+      33.525
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.17365,
+      0.0,
+      0.98481
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "face": "vsi",
+     "board": 1,
+     "cs": 2
+    }
+   ],
+   "size": [
+    46.7,
+    124.0,
+    103.9
+   ],
+   "parts": [
+    {
+     "name": "Instrument panel bezel",
+     "file": "instrument_panel_bezel.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      -0.985,
+      0.0,
+      0.174
+     ],
+     "supports": false,
+     "size": [
+      98.5,
+      124.0,
+      6.1
+     ],
+     "volume_mm3": 16201.0,
+     "area_mm2": 22547.0,
+     "color": "#252930"
+    },
+    {
+     "name": "Display & MCU backplate",
+     "file": "display_mcu_backplate.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Panel-facing side down",
+     "down": [
+      -0.985,
+      0.0,
+      0.174
+     ],
+     "supports": false,
+     "size": [
+      98.2,
+      123.7,
+      7.6
+     ],
+     "volume_mm3": 12987.0,
+     "area_mm2": 21292.0,
+     "color": "#3c434d"
+    },
+    {
+     "name": "Glare shield",
+     "file": "glare_shield.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Top outer brow down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "size": [
+      37.3,
+      124.0,
+      15.0
+     ],
+     "volume_mm3": 7550.0,
+     "area_mm2": 10371.0,
+     "color": "#1f2328"
+    },
+    {
+     "name": "Left side gusset",
+     "file": "left_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer left face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      99.1,
+      31.0,
+      1.5
+     ],
+     "volume_mm3": 2725.0,
+     "area_mm2": 4064.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Right side gusset",
+     "file": "right_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer right face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      99.1,
+      31.0,
+      1.5
+     ],
+     "volume_mm3": 1604.0,
+     "area_mm2": 2869.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Cockpit base tray",
+     "file": "cockpit_base_tray.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      44.5,
+      93.6,
+      6.1
+     ],
+     "volume_mm3": 5363.0,
+     "area_mm2": 7911.0,
+     "color": "#4a525e"
+    },
+    {
+     "name": "Fuselage slide-in dock",
+     "file": "fuselage_slide_in_dock.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom glue face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      46.7,
+      100.0,
+      3.2
+     ],
+     "volume_mm3": 3592.0,
+     "area_mm2": 5461.0,
+     "color": "#d96b27"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/d58bb66785.stl",
+     "color": "#142334",
+     "name": "Display top-left 1.28in GC9A01"
+    },
+    {
+     "file": "models/cac101ebe5.stl",
+     "color": "#142334",
+     "name": "Display top-center 1.28in GC9A01"
+    },
+    {
+     "file": "models/22d0b29220.stl",
+     "color": "#142334",
+     "name": "Display top-right 1.28in GC9A01"
+    },
+    {
+     "file": "models/e86a84228f.stl",
+     "color": "#142334",
+     "name": "Display bot-left 1.28in GC9A01"
+    },
+    {
+     "file": "models/1af3b1fbf6.stl",
+     "color": "#142334",
+     "name": "Display bot-center 1.28in GC9A01"
+    },
+    {
+     "file": "models/cecfcad7fc.stl",
+     "color": "#142334",
+     "name": "Display bot-right 1.28in GC9A01"
+    },
+    {
+     "file": "models/54c01279cd.stl",
+     "color": "#1e6091",
+     "name": "ESP32-C3 SuperMini Board A"
+    },
+    {
+     "file": "models/c004b0e6b9.stl",
+     "color": "#1e6091",
+     "name": "ESP32-C3 SuperMini Board B"
+    }
+   ],
+   "eye": {
+    "pos": [
+     -108.0,
+     0.0,
+     118.0
+    ],
+    "pitch": -6.0
+   },
+   "hardware": [
+    {
+     "kind": "screw",
+     "qty": 6,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "dockScrew",
+     "qty": 4,
+     "size": "M2.5"
+    },
+    {
+     "kind": "velcro",
+     "qty": 1
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    }
+   ],
+   "cutout": {
+    "mm": null,
+    "files": [
+     "cockpits/cessna/cut_template.svg",
+     "cockpits/cessna/cut_template.pdf",
+     "cockpits/cessna/cut_template.dxf"
+    ]
+   },
+   "thumb": "thumb.jpg",
+   "levels": {
+    "Draft": {
+     "layer": 0.28,
+     "walls": 2,
+     "infill": 10,
+     "pattern": "grid"
+    },
+    "Prototype": {
+     "layer": 0.2,
+     "walls": 4,
+     "infill": 15,
+     "pattern": "gyroid"
+    },
+    "Finish": {
+     "layer": 0.12,
+     "walls": 5,
+     "infill": 25,
+     "pattern": "gyroid"
+    }
+   }
+  },
+  {
+   "id": "cockpits/cessna_single",
+   "kind": "cockpit",
+   "slug": "cessna_single",
+   "dir": "cockpits/cessna_single",
+   "use": "cockpit",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "family": "cessna",
+   "boardCount": 1,
+   "look": "cessna",
+   "screens": [
+    {
+     "module": "st7796-35",
+     "center": [
+      7.332,
+      0.0,
+      37.519
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.17365,
+      0.0,
+      0.98481
+     ],
+     "w": 73.44,
+     "h": 48.96,
+     "round": false,
+     "face": "asi",
+     "board": 0,
+     "cs": 0,
+     "areas": [
+      {
+       "x": 0.025,
+       "y": 0.0375,
+       "w": 0.2833333333333333,
+       "h": 0.425,
+       "face": "asi"
+      },
+      {
+       "x": 0.35833333333333334,
+       "y": 0.0375,
+       "w": 0.2833333333333333,
+       "h": 0.425,
+       "face": "adi"
+      },
+      {
+       "x": 0.6916666666666667,
+       "y": 0.0375,
+       "w": 0.2833333333333333,
+       "h": 0.425,
+       "face": "alt"
+      },
+      {
+       "x": 0.025,
+       "y": 0.5375,
+       "w": 0.2833333333333333,
+       "h": 0.425,
+       "face": "turn"
+      },
+      {
+       "x": 0.35833333333333334,
+       "y": 0.5375,
+       "w": 0.2833333333333333,
+       "h": 0.425,
+       "face": "hsi"
+      },
+      {
+       "x": 0.6916666666666667,
+       "y": 0.5375,
+       "w": 0.2833333333333333,
+       "h": 0.425,
+       "face": "vsi"
+      }
+     ],
+     "bezel": [
+      {
+       "face": "asi",
+       "x": 12,
+       "y": 12,
+       "w": 136,
+       "h": 136,
+       "round": true,
+       "window": {
+        "x": 8.0,
+        "y": 8.1,
+        "w": 143.9,
+        "h": 143.9
+       }
+      },
+      {
+       "face": "adi",
+       "x": 172,
+       "y": 12,
+       "w": 136,
+       "h": 136,
+       "round": true,
+       "window": {
+        "x": 168.0,
+        "y": 8.1,
+        "w": 143.9,
+        "h": 143.9
+       }
+      },
+      {
+       "face": "alt",
+       "x": 332,
+       "y": 12,
+       "w": 136,
+       "h": 136,
+       "round": true,
+       "window": {
+        "x": 328.0,
+        "y": 8.1,
+        "w": 143.9,
+        "h": 143.9
+       }
+      },
+      {
+       "face": "turn",
+       "x": 12,
+       "y": 172,
+       "w": 136,
+       "h": 136,
+       "round": true,
+       "window": {
+        "x": 8.0,
+        "y": 168.1,
+        "w": 143.9,
+        "h": 143.9
+       }
+      },
+      {
+       "face": "hsi",
+       "x": 172,
+       "y": 172,
+       "w": 136,
+       "h": 136,
+       "round": true,
+       "window": {
+        "x": 168.0,
+        "y": 168.1,
+        "w": 143.9,
+        "h": 143.9
+       }
+      },
+      {
+       "face": "vsi",
+       "x": 332,
+       "y": 172,
+       "w": 136,
+       "h": 136,
+       "round": true,
+       "window": {
+        "x": 328.0,
+        "y": 168.1,
+        "w": 143.9,
+        "h": 143.9
+       }
+      }
+     ]
+    }
+   ],
+   "size": [
+    40.2,
+    112.0,
+    72.6
+   ],
+   "parts": [
+    {
+     "name": "Instrument panel bezel",
+     "file": "instrument_panel_bezel.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      -0.985,
+      0.0,
+      0.174
+     ],
+     "supports": false,
+     "size": [
+      66.5,
+      112.0,
+      6.3
+     ],
+     "volume_mm3": 14064.0,
+     "area_mm2": 17050.0,
+     "color": "#252930"
+    },
+    {
+     "name": "Display & MCU backplate",
+     "file": "display_mcu_backplate.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Panel-facing side down",
+     "down": [
+      -0.985,
+      0.0,
+      0.174
+     ],
+     "supports": false,
+     "size": [
+      66.2,
+      111.7,
+      7.6
+     ],
+     "volume_mm3": 9252.0,
+     "area_mm2": 14796.0,
+     "color": "#3c434d"
+    },
+    {
+     "name": "Glare shield",
+     "file": "glare_shield.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Top outer brow down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "size": [
+      34.0,
+      112.0,
+      14.0
+     ],
+     "volume_mm3": 5998.0,
+     "area_mm2": 8540.0,
+     "color": "#1f2328"
+    },
+    {
+     "name": "Left side gusset",
+     "file": "left_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer left face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      67.8,
+      24.8,
+      1.5
+     ],
+     "volume_mm3": 1616.0,
+     "area_mm2": 2447.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Right side gusset",
+     "file": "right_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer right face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      67.8,
+      24.8,
+      1.5
+     ],
+     "volume_mm3": 1072.0,
+     "area_mm2": 1908.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Cockpit base tray",
+     "file": "cockpit_base_tray.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      38.0,
+      85.6,
+      6.1
+     ],
+     "volume_mm3": 4248.0,
+     "area_mm2": 6356.0,
+     "color": "#4a525e"
+    },
+    {
+     "name": "Fuselage slide-in dock",
+     "file": "fuselage_slide_in_dock.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom glue face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      40.2,
+      92.0,
+      3.2
+     ],
+     "volume_mm3": 3170.0,
+     "area_mm2": 4843.0,
+     "color": "#d96b27"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/0651105bff.stl",
+     "color": "#142334",
+     "name": "Display 3.5in ST7796"
+    },
+    {
+     "file": "models/7ca3774638.stl",
+     "color": "#1e6091",
+     "name": "Seeed XIAO ESP32-S3"
+    }
+   ],
+   "eye": {
+    "pos": [
+     -92.0,
+     0.0,
+     86.0
+    ],
+    "pitch": -5.5
+   },
+   "hardware": [
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "dockScrew",
+     "qty": 4,
+     "size": "M2.5"
+    },
+    {
+     "kind": "velcro",
+     "qty": 1
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    }
+   ],
+   "cutout": {
+    "mm": null,
+    "files": [
+     "cockpits/cessna_single/cut_template.svg",
+     "cockpits/cessna_single/cut_template.pdf",
+     "cockpits/cessna_single/cut_template.dxf"
+    ]
+   },
+   "thumb": "thumb.jpg",
+   "levels": {
+    "Draft": {
+     "layer": 0.28,
+     "walls": 2,
+     "infill": 10,
+     "pattern": "grid"
+    },
+    "Prototype": {
+     "layer": 0.2,
+     "walls": 4,
+     "infill": 15,
+     "pattern": "gyroid"
+    },
+    "Finish": {
+     "layer": 0.12,
+     "walls": 5,
+     "infill": 25,
+     "pattern": "gyroid"
+    }
+   }
+  },
+  {
+   "id": "cockpits/fighter",
+   "kind": "cockpit",
+   "slug": "fighter",
+   "dir": "cockpits/fighter",
+   "use": "cockpit",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "family": "fighter",
+   "boardCount": 1,
+   "look": "fighter",
+   "screens": [
+    {
+     "module": "st7789-20",
+     "center": [
+      9.042,
+      -0.0,
+      39.992
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.20791,
+      0.0,
+      0.97815
+     ],
+     "w": 30.6,
+     "h": 40.8,
+     "round": false,
+     "face": "fighter",
+     "board": 0,
+     "cs": 1
+    },
+    {
+     "module": "st7789-154",
+     "center": [
+      9.863,
+      36.44,
+      43.855
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.20791,
+      0.0,
+      0.97815
+     ],
+     "w": 27.72,
+     "h": 27.72,
+     "round": false,
+     "face": "radar",
+     "board": 0,
+     "cs": 0
+    },
+    {
+     "module": "st7789-154",
+     "center": [
+      9.863,
+      -36.44,
+      43.855
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.20791,
+      0.0,
+      0.97815
+     ],
+     "w": 27.72,
+     "h": 27.72,
+     "round": false,
+     "face": "systems",
+     "board": 0,
+     "cs": 2
+    }
+   ],
+   "size": [
+    40.9,
+    110.0,
+    72.2
+   ],
+   "parts": [
+    {
+     "name": "Instrument panel bezel",
+     "file": "instrument_panel_bezel.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      -0.978,
+      0.0,
+      0.208
+     ],
+     "supports": false,
+     "size": [
+      66.8,
+      110.0,
+      6.1
+     ],
+     "volume_mm3": 13009.0,
+     "area_mm2": 14779.0,
+     "color": "#252930"
+    },
+    {
+     "name": "Display & MCU backplate",
+     "file": "display_mcu_backplate.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Panel-facing side down",
+     "down": [
+      -0.978,
+      0.0,
+      0.208
+     ],
+     "supports": false,
+     "size": [
+      66.5,
+      109.7,
+      7.6
+     ],
+     "volume_mm3": 7845.0,
+     "area_mm2": 12935.0,
+     "color": "#3c434d"
+    },
+    {
+     "name": "Glare shield",
+     "file": "glare_shield.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Top outer brow down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "size": [
+      36.8,
+      110.0,
+      14.0
+     ],
+     "volume_mm3": 6405.0,
+     "area_mm2": 9082.0,
+     "color": "#1f2328"
+    },
+    {
+     "name": "Left side gusset",
+     "file": "left_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer left face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      67.4,
+      25.2,
+      1.5
+     ],
+     "volume_mm3": 1532.0,
+     "area_mm2": 2333.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Right side gusset",
+     "file": "right_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer right face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      67.4,
+      25.2,
+      1.5
+     ],
+     "volume_mm3": 1049.0,
+     "area_mm2": 1869.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Cockpit base tray",
+     "file": "cockpit_base_tray.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      38.7,
+      77.6,
+      6.1
+     ],
+     "volume_mm3": 3864.0,
+     "area_mm2": 5824.0,
+     "color": "#4a525e"
+    },
+    {
+     "name": "Fuselage slide-in dock",
+     "file": "fuselage_slide_in_dock.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom glue face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      40.9,
+      84.0,
+      3.2
+     ],
+     "volume_mm3": 3013.0,
+     "area_mm2": 4565.0,
+     "color": "#d96b27"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/e3be8d96b5.stl",
+     "color": "#142334",
+     "name": "Display center 2.0in ST7789"
+    },
+    {
+     "file": "models/5a401c8ced.stl",
+     "color": "#142334",
+     "name": "Display left 1.54in ST7789"
+    },
+    {
+     "file": "models/0b666c2a68.stl",
+     "color": "#142334",
+     "name": "Display right 1.54in ST7789"
+    },
+    {
+     "file": "models/c07588d1e5.stl",
+     "color": "#1e6091",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "eye": {
+    "pos": [
+     -82.0,
+     0.0,
+     85.0
+    ],
+    "pitch": -5.0
+   },
+   "hardware": [
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "dockScrew",
+     "qty": 4,
+     "size": "M2.5"
+    },
+    {
+     "kind": "velcro",
+     "qty": 1
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    }
+   ],
+   "cutout": {
+    "mm": null,
+    "files": [
+     "cockpits/fighter/cut_template.svg",
+     "cockpits/fighter/cut_template.pdf",
+     "cockpits/fighter/cut_template.dxf"
+    ]
+   },
+   "thumb": "thumb.jpg",
+   "levels": {
+    "Draft": {
+     "layer": 0.28,
+     "walls": 2,
+     "infill": 10,
+     "pattern": "grid"
+    },
+    "Prototype": {
+     "layer": 0.2,
+     "walls": 4,
+     "infill": 15,
+     "pattern": "gyroid"
+    },
+    "Finish": {
+     "layer": 0.12,
+     "walls": 5,
+     "infill": 25,
+     "pattern": "gyroid"
+    }
+   }
+  },
+  {
+   "id": "cockpits/fighter_single",
+   "kind": "cockpit",
+   "slug": "fighter_single",
+   "dir": "cockpits/fighter_single",
+   "use": "cockpit",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "family": "fighter",
+   "boardCount": 1,
+   "look": "fighter",
+   "screens": [
+    {
+     "module": "ili9341-28",
+     "center": [
+      7.886,
+      -0.0,
+      34.553
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.20791,
+      0.0,
+      0.97815
+     ],
+     "w": 57.6,
+     "h": 43.2,
+     "round": false,
+     "face": "radar",
+     "board": 0,
+     "cs": 0,
+     "areas": [
+      {
+       "x": 0.0125,
+       "y": 0.016666666666666666,
+       "w": 0.375,
+       "h": 0.4583333333333333,
+       "face": "radar"
+      },
+      {
+       "x": 0.0125,
+       "y": 0.5666666666666667,
+       "w": 0.375,
+       "h": 0.4166666666666667,
+       "face": "systems"
+      },
+      {
+       "x": 0.45625,
+       "y": 0.016666666666666666,
+       "w": 0.53125,
+       "h": 0.9666666666666667,
+       "face": "fighter"
+      }
+     ],
+     "bezel": [
+      {
+       "face": "radar",
+       "x": 4,
+       "y": 4,
+       "w": 120,
+       "h": 110,
+       "window": {
+        "x": 0.0,
+        "y": 0.0,
+        "w": 128.0,
+        "h": 118.0
+       }
+      },
+      {
+       "face": "systems",
+       "x": 4,
+       "y": 136,
+       "w": 120,
+       "h": 100,
+       "window": {
+        "x": 0.0,
+        "y": 132.0,
+        "w": 128.0,
+        "h": 108.0
+       }
+      },
+      {
+       "face": "fighter",
+       "x": 146,
+       "y": 4,
+       "w": 170,
+       "h": 232,
+       "window": {
+        "x": 142.0,
+        "y": 0.0,
+        "w": 178.0,
+        "h": 240.0
+       }
+      }
+     ]
+    }
+   ],
+   "size": [
+    40.2,
+    104.0,
+    66.8
+   ],
+   "parts": [
+    {
+     "name": "Instrument panel bezel",
+     "file": "instrument_panel_bezel.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      -0.978,
+      0.0,
+      0.208
+     ],
+     "supports": false,
+     "size": [
+      61.0,
+      104.0,
+      6.3
+     ],
+     "volume_mm3": 12338.0,
+     "area_mm2": 14134.0,
+     "color": "#252930"
+    },
+    {
+     "name": "Display & MCU backplate",
+     "file": "display_mcu_backplate.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Panel-facing side down",
+     "down": [
+      -0.978,
+      0.0,
+      0.208
+     ],
+     "supports": false,
+     "size": [
+      60.7,
+      103.7,
+      7.6
+     ],
+     "volume_mm3": 7843.0,
+     "area_mm2": 12596.0,
+     "color": "#3c434d"
+    },
+    {
+     "name": "Glare shield",
+     "file": "glare_shield.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Top outer brow down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "size": [
+      36.0,
+      104.0,
+      13.5
+     ],
+     "volume_mm3": 5982.0,
+     "area_mm2": 8500.0,
+     "color": "#1f2328"
+    },
+    {
+     "name": "Left side gusset",
+     "file": "left_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer left face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      62.0,
+      24.8,
+      1.5
+     ],
+     "volume_mm3": 1398.0,
+     "area_mm2": 2139.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Right side gusset",
+     "file": "right_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer right face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      62.0,
+      24.8,
+      1.5
+     ],
+     "volume_mm3": 989.0,
+     "area_mm2": 1757.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Cockpit base tray",
+     "file": "cockpit_base_tray.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      38.0,
+      77.6,
+      6.1
+     ],
+     "volume_mm3": 3792.0,
+     "area_mm2": 5724.0,
+     "color": "#4a525e"
+    },
+    {
+     "name": "Fuselage slide-in dock",
+     "file": "fuselage_slide_in_dock.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom glue face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      40.2,
+      84.0,
+      3.2
+     ],
+     "volume_mm3": 2988.0,
+     "area_mm2": 4531.0,
+     "color": "#d96b27"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/9927cf3d8b.stl",
+     "color": "#142334",
+     "name": "Display 2.8in ILI9341"
+    },
+    {
+     "file": "models/38c0541ec9.stl",
+     "color": "#1e6091",
+     "name": "Seeed XIAO ESP32-S3"
+    }
+   ],
+   "eye": {
+    "pos": [
+     -82.0,
+     0.0,
+     80.0
+    ],
+    "pitch": -5.0
+   },
+   "hardware": [
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "dockScrew",
+     "qty": 4,
+     "size": "M2.5"
+    },
+    {
+     "kind": "velcro",
+     "qty": 1
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    }
+   ],
+   "cutout": {
+    "mm": null,
+    "files": [
+     "cockpits/fighter_single/cut_template.svg",
+     "cockpits/fighter_single/cut_template.pdf",
+     "cockpits/fighter_single/cut_template.dxf"
+    ]
+   },
+   "thumb": "thumb.jpg",
+   "levels": {
+    "Draft": {
+     "layer": 0.28,
+     "walls": 2,
+     "infill": 10,
+     "pattern": "grid"
+    },
+    "Prototype": {
+     "layer": 0.2,
+     "walls": 4,
+     "infill": 15,
+     "pattern": "gyroid"
+    },
+    "Finish": {
+     "layer": 0.12,
+     "walls": 5,
+     "infill": 25,
+     "pattern": "gyroid"
+    }
+   }
+  },
+  {
+   "id": "cockpits/heli",
+   "kind": "cockpit",
+   "slug": "heli",
+   "dir": "cockpits/heli",
+   "use": "cockpit",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "family": "heli",
+   "boardCount": 1,
+   "look": "apache",
+   "screens": [
+    {
+     "module": "st7789-20",
+     "center": [
+      18.4,
+      0.0,
+      72.334
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.24192,
+      0.0,
+      0.9703
+     ],
+     "w": 40.8,
+     "h": 30.6,
+     "round": false,
+     "face": "heli",
+     "board": 0,
+     "cs": 0
+    },
+    {
+     "module": "st7789-154",
+     "center": [
+      7.772,
+      17.1,
+      29.709
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.24192,
+      0.0,
+      0.9703
+     ],
+     "w": 27.72,
+     "h": 27.72,
+     "round": false,
+     "face": "map",
+     "board": 0,
+     "cs": 1
+    },
+    {
+     "module": "st7789-154",
+     "center": [
+      7.772,
+      -17.1,
+      29.709
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.24192,
+      0.0,
+      0.9703
+     ],
+     "w": 27.72,
+     "h": 27.72,
+     "round": false,
+     "face": "systems",
+     "board": 0,
+     "cs": 2
+    }
+   ],
+   "size": [
+    48.0,
+    74.0,
+    97.7
+   ],
+   "parts": [
+    {
+     "name": "Instrument panel bezel",
+     "file": "instrument_panel_bezel.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      -0.97,
+      0.0,
+      0.242
+     ],
+     "supports": false,
+     "size": [
+      93.6,
+      74.0,
+      6.1
+     ],
+     "volume_mm3": 13351.0,
+     "area_mm2": 14315.0,
+     "color": "#252930"
+    },
+    {
+     "name": "Display & MCU backplate",
+     "file": "display_mcu_backplate.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Panel-facing side down",
+     "down": [
+      -0.97,
+      0.0,
+      0.242
+     ],
+     "supports": false,
+     "size": [
+      93.3,
+      73.7,
+      7.6
+     ],
+     "volume_mm3": 7913.0,
+     "area_mm2": 12886.0,
+     "color": "#3c434d"
+    },
+    {
+     "name": "Glare shield",
+     "file": "glare_shield.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Top outer brow down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "size": [
+      36.4,
+      74.0,
+      10.5
+     ],
+     "volume_mm3": 4376.0,
+     "area_mm2": 6251.0,
+     "color": "#1f2328"
+    },
+    {
+     "name": "Left side gusset",
+     "file": "left_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer left face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      92.9,
+      34.7,
+      1.5
+     ],
+     "volume_mm3": 1789.0,
+     "area_mm2": 2945.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Right side gusset",
+     "file": "right_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer right face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      92.9,
+      34.7,
+      1.5
+     ],
+     "volume_mm3": 1557.0,
+     "area_mm2": 2783.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Cockpit base tray",
+     "file": "cockpit_base_tray.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      45.8,
+      63.6,
+      6.1
+     ],
+     "volume_mm3": 3307.0,
+     "area_mm2": 5097.0,
+     "color": "#4a525e"
+    },
+    {
+     "name": "Fuselage slide-in dock",
+     "file": "fuselage_slide_in_dock.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom glue face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      48.0,
+      70.0,
+      3.2
+     ],
+     "volume_mm3": 2955.0,
+     "area_mm2": 4356.0,
+     "color": "#d96b27"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/774cbdcbf9.stl",
+     "color": "#142334",
+     "name": "Display upper 2.0in ST7789"
+    },
+    {
+     "file": "models/369f15f17a.stl",
+     "color": "#142334",
+     "name": "Display lower-left 1.54in ST7789"
+    },
+    {
+     "file": "models/87aeb3cc99.stl",
+     "color": "#142334",
+     "name": "Display lower-right 1.54in ST7789"
+    },
+    {
+     "file": "models/56d8fc83f1.stl",
+     "color": "#1e6091",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "eye": {
+    "pos": [
+     -95.0,
+     0.0,
+     108.0
+    ],
+    "pitch": -6.0
+   },
+   "hardware": [
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "dockScrew",
+     "qty": 4,
+     "size": "M2.5"
+    },
+    {
+     "kind": "velcro",
+     "qty": 1
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    }
+   ],
+   "cutout": {
+    "mm": null,
+    "files": [
+     "cockpits/heli/cut_template.svg",
+     "cockpits/heli/cut_template.pdf",
+     "cockpits/heli/cut_template.dxf"
+    ]
+   },
+   "thumb": "thumb.jpg",
+   "levels": {
+    "Draft": {
+     "layer": 0.28,
+     "walls": 2,
+     "infill": 10,
+     "pattern": "grid"
+    },
+    "Prototype": {
+     "layer": 0.2,
+     "walls": 4,
+     "infill": 15,
+     "pattern": "gyroid"
+    },
+    "Finish": {
+     "layer": 0.12,
+     "walls": 5,
+     "infill": 25,
+     "pattern": "gyroid"
+    }
+   }
+  },
+  {
+   "id": "cockpits/heli_single",
+   "kind": "cockpit",
+   "slug": "heli_single",
+   "dir": "cockpits/heli_single",
+   "use": "cockpit",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "family": "heli",
+   "boardCount": 1,
+   "look": "apache",
+   "screens": [
+    {
+     "module": "ili9341-24",
+     "center": [
+      11.823,
+      0.0,
+      53.079
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.20791,
+      0.0,
+      0.97815
+     ],
+     "w": 36.72,
+     "h": 48.96,
+     "round": false,
+     "face": "heli",
+     "board": 0,
+     "cs": 0,
+     "areas": [
+      {
+       "x": 0.016666666666666666,
+       "y": 0.0125,
+       "w": 0.9666666666666667,
+       "h": 0.5375,
+       "face": "heli"
+      },
+      {
+       "x": 0.016666666666666666,
+       "y": 0.625,
+       "w": 0.43333333333333335,
+       "h": 0.3625,
+       "face": "map"
+      },
+      {
+       "x": 0.55,
+       "y": 0.625,
+       "w": 0.43333333333333335,
+       "h": 0.3625,
+       "face": "systems"
+      }
+     ],
+     "bezel": [
+      {
+       "face": "heli",
+       "x": 4,
+       "y": 4,
+       "w": 232,
+       "h": 172,
+       "window": {
+        "x": 0,
+        "y": 0,
+        "w": 240,
+        "h": 180.0
+       }
+      },
+      {
+       "face": "map",
+       "x": 4,
+       "y": 200,
+       "w": 104,
+       "h": 116,
+       "window": {
+        "x": 0,
+        "y": 196.0,
+        "w": 112.0,
+        "h": 124.0
+       }
+      },
+      {
+       "face": "systems",
+       "x": 132,
+       "y": 200,
+       "w": 104,
+       "h": 116,
+       "window": {
+        "x": 128.0,
+        "y": 196.0,
+        "w": 112.0,
+        "h": 124.0
+       }
+      }
+     ]
+    }
+   ],
+   "size": [
+    42.2,
+    50.0,
+    93.9
+   ],
+   "parts": [
+    {
+     "name": "Instrument panel bezel",
+     "file": "instrument_panel_bezel.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      -0.978,
+      0.0,
+      0.208
+     ],
+     "supports": false,
+     "size": [
+      88.7,
+      50.0,
+      6.3
+     ],
+     "volume_mm3": 9631.0,
+     "area_mm2": 9460.0,
+     "color": "#252930"
+    },
+    {
+     "name": "Display & MCU backplate",
+     "file": "display_mcu_backplate.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Panel-facing side down",
+     "down": [
+      -0.978,
+      0.0,
+      0.208
+     ],
+     "supports": false,
+     "size": [
+      88.4,
+      49.7,
+      7.6
+     ],
+     "volume_mm3": 5616.0,
+     "area_mm2": 9080.0,
+     "color": "#3c434d"
+    },
+    {
+     "name": "Glare shield",
+     "file": "glare_shield.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Top outer brow down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "size": [
+      32.5,
+      50.0,
+      11.0
+     ],
+     "volume_mm3": 2718.0,
+     "area_mm2": 3956.0,
+     "color": "#1f2328"
+    },
+    {
+     "name": "Left side gusset",
+     "file": "left_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer left face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      89.1,
+      28.3,
+      1.5
+     ],
+     "volume_mm3": 1682.0,
+     "area_mm2": 2717.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Right side gusset",
+     "file": "right_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer right face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      89.1,
+      28.3,
+      1.5
+     ],
+     "volume_mm3": 1553.0,
+     "area_mm2": 2617.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Cockpit base tray",
+     "file": "cockpit_base_tray.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      40.0,
+      39.6,
+      6.1
+     ],
+     "volume_mm3": 2712.0,
+     "area_mm2": 3969.0,
+     "color": "#4a525e"
+    },
+    {
+     "name": "Fuselage slide-in dock",
+     "file": "fuselage_slide_in_dock.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom glue face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      42.2,
+      46.0,
+      3.2
+     ],
+     "volume_mm3": 2250.0,
+     "area_mm2": 3231.0,
+     "color": "#d96b27"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/1809b76ed3.stl",
+     "color": "#142334",
+     "name": "Display 2.4in ILI9341"
+    },
+    {
+     "file": "models/98169c9bfa.stl",
+     "color": "#1e6091",
+     "name": "Seeed XIAO ESP32-S3"
+    }
+   ],
+   "eye": {
+    "pos": [
+     -86.0,
+     0.0,
+     104.0
+    ],
+    "pitch": -6.0
+   },
+   "hardware": [
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "dockScrew",
+     "qty": 4,
+     "size": "M2.5"
+    },
+    {
+     "kind": "velcro",
+     "qty": 1
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    }
+   ],
+   "cutout": {
+    "mm": null,
+    "files": [
+     "cockpits/heli_single/cut_template.svg",
+     "cockpits/heli_single/cut_template.pdf",
+     "cockpits/heli_single/cut_template.dxf"
+    ]
+   },
+   "thumb": "thumb.jpg",
+   "levels": {
+    "Draft": {
+     "layer": 0.28,
+     "walls": 2,
+     "infill": 10,
+     "pattern": "grid"
+    },
+    "Prototype": {
+     "layer": 0.2,
+     "walls": 4,
+     "infill": 15,
+     "pattern": "gyroid"
+    },
+    "Finish": {
+     "layer": 0.12,
+     "walls": 5,
+     "infill": 25,
+     "pattern": "gyroid"
+    }
+   }
+  },
+  {
+   "id": "cockpits/micro",
+   "kind": "cockpit",
+   "slug": "micro",
+   "dir": "cockpits/micro",
+   "use": "cockpit",
+   "build": "compact",
+   "boards": [
+    "c3-supermini",
+    "xiao-s3"
+   ],
+   "family": "micro",
+   "boardCount": 1,
+   "look": "fighter",
+   "screens": [
+    {
+     "module": "gc9a01-128",
+     "center": [
+      6.645,
+      -0.005,
+      33.624
+     ],
+     "right": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "up": [
+      0.17365,
+      0.0,
+      0.98481
+     ],
+     "w": 32.4,
+     "h": 32.4,
+     "round": true,
+     "face": "fighter",
+     "board": 0,
+     "cs": 0
+    }
+   ],
+   "size": [
+    39.2,
+    44.0,
+    57.0
+   ],
+   "parts": [
+    {
+     "name": "Instrument panel bezel",
+     "file": "instrument_panel_bezel.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Front face down",
+     "down": [
+      -0.985,
+      0.0,
+      0.174
+     ],
+     "supports": false,
+     "size": [
+      50.5,
+      44.0,
+      6.1
+     ],
+     "volume_mm3": 4149.0,
+     "area_mm2": 5320.0,
+     "color": "#252930"
+    },
+    {
+     "name": "Display & MCU backplate",
+     "file": "display_mcu_backplate.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Panel-facing side down",
+     "down": [
+      -0.985,
+      0.0,
+      0.174
+     ],
+     "supports": false,
+     "size": [
+      50.2,
+      43.7,
+      7.6
+     ],
+     "volume_mm3": 3504.0,
+     "area_mm2": 5521.0,
+     "color": "#3c434d"
+    },
+    {
+     "name": "Glare shield",
+     "file": "glare_shield.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Top outer brow down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "size": [
+      34.0,
+      44.0,
+      11.5
+     ],
+     "volume_mm3": 2575.0,
+     "area_mm2": 3662.0,
+     "color": "#1f2328"
+    },
+    {
+     "name": "Left side gusset",
+     "file": "left_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer left face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      52.1,
+      24.5,
+      1.5
+     ],
+     "volume_mm3": 1263.0,
+     "area_mm2": 1932.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Right side gusset",
+     "file": "right_side_gusset.stl",
+     "group": "Cockpit",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Outer right face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "size": [
+      52.1,
+      24.5,
+      1.5
+     ],
+     "volume_mm3": 916.0,
+     "area_mm2": 1615.0,
+     "color": "#353b44"
+    },
+    {
+     "name": "Cockpit base tray",
+     "file": "cockpit_base_tray.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      37.0,
+      33.6,
+      4.7
+     ],
+     "volume_mm3": 2027.0,
+     "area_mm2": 3019.0,
+     "color": "#4a525e"
+    },
+    {
+     "name": "Fuselage slide-in dock",
+     "file": "fuselage_slide_in_dock.stl",
+     "group": "Mounting",
+     "count": 1,
+     "filament": "PETG",
+     "on": "Bottom glue face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "size": [
+      39.2,
+      40.0,
+      3.2
+     ],
+     "volume_mm3": 1997.0,
+     "area_mm2": 2846.0,
+     "color": "#d96b27"
+    }
+   ],
+   "models": [
+    {
+     "file": "models/7cae87732d.stl",
+     "color": "#142334",
+     "name": "Display 1.28in GC9A01"
+    },
+    {
+     "file": "models/9c3410d08f.stl",
+     "color": "#1e6091",
+     "name": "ESP32-C3 SuperMini"
+    }
+   ],
+   "eye": {
+    "pos": [
+     -68.0,
+     0.0,
+     68.0
+    ],
+    "pitch": -6.0
+   },
+   "hardware": [
+    {
+     "kind": "screw",
+     "qty": 4,
+     "size": "M2 x 6"
+    },
+    {
+     "kind": "dockScrew",
+     "qty": 4,
+     "size": "M2.5"
+    },
+    {
+     "kind": "velcro",
+     "qty": 1
+    },
+    {
+     "kind": "siliconeWire",
+     "qty": 1
+    }
+   ],
+   "cutout": {
+    "mm": null,
+    "files": [
+     "cockpits/micro/cut_template.svg",
+     "cockpits/micro/cut_template.pdf",
+     "cockpits/micro/cut_template.dxf"
+    ]
+   },
+   "thumb": "thumb.jpg",
+   "levels": {
+    "Draft": {
+     "layer": 0.28,
+     "walls": 2,
+     "infill": 10,
+     "pattern": "grid"
+    },
+    "Prototype": {
+     "layer": 0.2,
+     "walls": 4,
+     "infill": 15,
+     "pattern": "gyroid"
+    },
+    "Finish": {
+     "layer": 0.12,
+     "walls": 5,
+     "infill": 25,
+     "pattern": "gyroid"
+    }
+   }
+  }
+ ]
+}

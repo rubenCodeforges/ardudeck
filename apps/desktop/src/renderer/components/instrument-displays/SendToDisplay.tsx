@@ -5,17 +5,12 @@ import { Cast, ChevronRight } from 'lucide-react';
 import { useInstrumentDisplayStore } from '../../stores/instrument-display-store';
 import { PAGE_FOR_INSTRUMENT } from './catalog';
 import { pushLater } from './display-api';
-import { DISPLAYS_ENABLED } from './enabled';
 import { useNavigationStore } from '../../stores/navigation-store';
 
 interface SendToDisplayProps { instrumentId: string; label: string; round: boolean; visible?: boolean }
 
 /** Blue chip on a telemetry instrument once a display is known: one click shows it on a display. */
-export function SendToDisplayButton(props: SendToDisplayProps): JSX.Element | null {
-  return DISPLAYS_ENABLED ? <SendChip {...props} /> : null;
-}
-
-function SendChip({ instrumentId, label, round, visible }: SendToDisplayProps): JSX.Element | null {
+export function SendToDisplayButton({ instrumentId, label, round, visible }: SendToDisplayProps): JSX.Element | null {
   const { t } = useTranslation();
   const displays = useInstrumentDisplayStore((s) => s.displays);
   const [open, setOpen] = useState(false);

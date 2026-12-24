@@ -21,6 +21,8 @@ export interface CompanionTemplate {
   requirementKeys: string[];
   projectUrl?: string; // Link to upstream project
   projectName?: string; // Name of upstream project
+  /** Who makes the firmware: ArduDeck's own, or the open source project it comes from. */
+  maker?: { ours: true } | { ours: false; name: string };
 }
 
 // ── Board family metadata ──────────────────────────────────────
@@ -119,6 +121,7 @@ export const COMPANION_TEMPLATES: CompanionTemplate[] = [
     requirementKeys: ['companion:templates.dronebridgeWifi.requirement1', 'companion:templates.dronebridgeWifi.requirement2', 'companion:templates.dronebridgeWifi.requirement3'],
     projectUrl: 'https://github.com/DroneBridge/ESP32',
     projectName: 'DroneBridge for ESP32',
+    maker: { ours: false, name: 'DroneBridge' },
   },
   {
     id: 'dronebridge-espnow',
@@ -132,31 +135,34 @@ export const COMPANION_TEMPLATES: CompanionTemplate[] = [
     requirementKeys: ['companion:templates.dronebridgeEspnow.requirement1', 'companion:templates.dronebridgeEspnow.requirement2', 'companion:templates.dronebridgeEspnow.requirement3'],
     projectUrl: 'https://github.com/DroneBridge/ESP32',
     projectName: 'DroneBridge for ESP32',
+    maker: { ours: false, name: 'DroneBridge' },
   },
   {
     id: 'esp32-mavlink-bridge',
     nameKey: 'companion:templates.esp32MavlinkBridge.name',
     descriptionKey: 'companion:templates.esp32MavlinkBridge.description',
     board: 'esp32',
-    boardVariants: ['ESP32', 'ESP32-S3', 'ESP32-C3'],
+    boardVariants: ['ESP32', 'ESP32-S2', 'ESP32-S3', 'ESP32-C3', 'ESP32-C6'],
     category: 'Telemetry',
     flashMethod: 'serial',
     featureKeys: ['companion:templates.esp32MavlinkBridge.feature1', 'companion:templates.esp32MavlinkBridge.feature2', 'companion:templates.esp32MavlinkBridge.feature3', 'companion:templates.esp32MavlinkBridge.feature4'],
     requirementKeys: ['companion:templates.esp32MavlinkBridge.requirement1', 'companion:templates.esp32MavlinkBridge.requirement2', 'companion:templates.esp32MavlinkBridge.requirement3'],
-    projectName: 'mavesp8266 (ESP32 fork)',
+    projectName: 'ArduDeck',
+    maker: { ours: true },
   },
   {
     id: 'esp32-xbee-ntrip',
     nameKey: 'companion:templates.esp32XbeeNtrip.name',
     descriptionKey: 'companion:templates.esp32XbeeNtrip.description',
     board: 'esp32',
-    boardVariants: ['ESP32', 'ESP32-S3'],
+    boardVariants: ['ESP32'],
     category: 'RTK',
     flashMethod: 'serial',
     featureKeys: ['companion:templates.esp32XbeeNtrip.feature1', 'companion:templates.esp32XbeeNtrip.feature2', 'companion:templates.esp32XbeeNtrip.feature3', 'companion:templates.esp32XbeeNtrip.feature4', 'companion:templates.esp32XbeeNtrip.feature5'],
     requirementKeys: ['companion:templates.esp32XbeeNtrip.requirement1', 'companion:templates.esp32XbeeNtrip.requirement2', 'companion:templates.esp32XbeeNtrip.requirement3'],
     projectUrl: 'https://github.com/nebkat/esp32-xbee',
     projectName: 'ESP32 XBee',
+    maker: { ours: false, name: 'ESP32 XBee' },
   },
 
   // ── Raspberry Pi Templates ───────────────────────────────────

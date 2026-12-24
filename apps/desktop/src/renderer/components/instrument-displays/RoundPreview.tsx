@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { useTelemetryStore } from '../../stores/telemetry-store';
-import { useConnectionStore } from '../../stores/connection-store';
+import { usePreviewIsLive } from '../cockpit/use-flight';
 import { BoardPreview, DisplayFace, EXTRA_FACES } from './DisplayFaces';
 import { DepthFace, hasDepthArt } from './depth/DepthFace';
 import { SourceBadge } from './depth/SourceBadge';
@@ -25,7 +25,8 @@ function arc(r: number, a0: number, a1: number): string {
 interface Live { roll: number; pitch: number; hdg: number; alt: number; spd: number; climb: number; batt: number; volt: number; amps: number; sats: number; fix: number }
 
 function useLive(): Live {
-  const connected = useConnectionStore((s) => s.connectionState.isConnected);
+  // Live unless the user picked the sample flight while connected, like the cockpit pictures.
+  const connected = usePreviewIsLive();
   const att = useTelemetryStore((s) => s.attitude);
   const vfr = useTelemetryStore((s) => s.vfrHud);
   const pos = useTelemetryStore((s) => s.position);

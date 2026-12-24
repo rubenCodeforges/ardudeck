@@ -1,0 +1,208 @@
+{
+  "tab": "Boîtiers",
+  "back": "Tous les boîtiers",
+  "gallery": {
+    "title": "Boîtiers et cockpits FPV",
+    "subtitle": "Imprimez un boîtier pour votre écran, ou un cockpit complet pour un modèle FPV. Voyez-le en 3D avec vos instruments, puis enregistrez les fichiers et câblez-le.",
+    "forYou": "Pour votre matériel",
+    "size": "{{y}} × {{z}} × {{x}} mm",
+    "missing": "Les fichiers des boîtiers ne sont pas dans cette copie d’ArduDeck.",
+    "none": "Rien ne correspond à ces filtres."
+  },
+  "group": {
+    "cockpits": "Cockpits",
+    "housings": "Boîtiers d’instruments"
+  },
+  "filter": {
+    "display": "Écran",
+    "board": "Carte",
+    "use": "Usage",
+    "all": "Tous",
+    "mineHint": "Les vôtres : depuis Vos écrans et la page Cockpit"
+  },
+  "use": {
+    "desk": "support de bureau",
+    "panel": "montage sur panneau",
+    "panel57": "trou d’instrument de 57 mm",
+    "cockpit": "dans le modèle"
+  },
+  "build": {
+    "compact": "Compact, carte câblée à l’arrière",
+    "normal": "Normal, DevKitC avec connecteurs à broches"
+  },
+  "option": {
+    "cockpit": "Version",
+    "housing": "Montage",
+    "screens_one": "{{count}} écran, {{boards}}",
+    "screens_other": "{{count}} écrans, {{boards}}",
+    "boards_one": "{{count}} carte",
+    "boards_other": "{{count}} cartes",
+    "build": "Construction",
+    "mount": "Fixation",
+    "board": "Carte",
+    "compact": "Compact",
+    "normal": "Avec broches"
+  },
+  "cockpit": {
+    "fighter": {
+      "name": "Cockpit de chasseur",
+      "text": "Cockpit en verre de jet : radar, écran de vol principal et systèmes sur trois écrans, une carte."
+    },
+    "cessna": {
+      "name": "Six instruments d’avion léger",
+      "text": "Six cadrans ronds comme sur le tableau d’un avion léger, sur deux cartes de trois écrans chacune."
+    },
+    "heli": {
+      "name": "Cockpit d’hélicoptère",
+      "text": "Console étroite : écran de vol d’hélicoptère en haut, carte et systèmes en bas, une carte."
+    },
+    "micro": {
+      "name": "Micro-cockpit",
+      "text": "Un cadran rond pour petits avions et ailes volantes."
+    }
+  },
+  "view": {
+    "loading": "Chargement du modèle...",
+    "failed": "Le modèle n’a pas pu être chargé.",
+    "pilot": "Vue du pilote",
+    "reset": "Réinitialiser la vue",
+    "hint": "Faites glisser pour tourner, molette pour zoomer"
+  },
+  "data": {
+    "live": "En direct : votre appareil",
+    "sample": "Simulé : vol d’exemple",
+    "useSample": "Afficher le vol d’exemple",
+    "useLive": "Afficher votre appareil"
+  },
+  "print": {
+    "title": "Réglages d’impression",
+    "material": "Matériau",
+    "quality": "Qualité",
+    "level": {
+      "draft": "Brouillon",
+      "prototype": "Normale",
+      "finish": "Fine"
+    },
+    "nozzle": "Buse",
+    "mm": "{{n}} mm",
+    "layer": "Hauteur de couche",
+    "walls": "Parois",
+    "infill": "Remplissage",
+    "infillValue": "{{n}} %, {{pattern}}",
+    "supports": "Supports",
+    "none": "Aucun",
+    "temps": "Températures",
+    "tempsValue": "{{nozzle}} °C buse, {{bed}} °C plateau",
+    "filament": "Filament",
+    "grams": "environ {{n}} g",
+    "enclosure": "L’ASA s’imprime mieux dans une imprimante fermée.",
+    "estimate": "Estimation d’après la forme des pièces. Votre trancheur donne les valeurs exactes.",
+    "parts_one": "{{count}} pièce imprimée",
+    "parts_other": "{{count}} pièces imprimées",
+    "size": "{{x}} × {{y}} × {{z}} mm",
+    "buy": "À acheter",
+    "saveStl_one": "Enregistrer {{count}} fichier STL",
+    "saveStl_other": "Enregistrer {{count}} fichiers STL",
+    "saveTemplate": "Enregistrer le gabarit de découpe",
+    "saveCutout": "Enregistrer la découpe du panneau",
+    "hole": "Trou du panneau : {{size}} mm",
+    "hole57": "Trou du panneau : trou d’instrument standard de {{size}} mm",
+    "saveHint": "Chaque pièce repose déjà sur sa face d’impression. Imprimez sans supports.",
+    "saved_one": "{{count}} fichier enregistré dans {{folder}}",
+    "saved_other": "{{count}} fichiers enregistrés dans {{folder}}",
+    "failed": "Les fichiers n’ont pas pu être enregistrés."
+  },
+  "hardware": {
+    "insert": "Insert fileté en laiton {{size}} mm",
+    "screw": "Vis {{size}} mm",
+    "panelScrew": "Vis de panneau {{size}}",
+    "dockScrew": "Vis {{size}} pour le support, ou colle",
+    "siliconeWire": "Fil silicone 28 à 30 AWG, 35 à 50 mm par fil",
+    "kapton": "Ruban Kapton",
+    "dupont": "Câbles DuPont femelle-femelle, 100 mm",
+    "velcro": "Sangle velcro, 15 mm"
+  },
+  "wiring": {
+    "title": "Câblage",
+    "board": "Carte",
+    "boards_one": "{{count}} carte, jusqu’à {{per}} écrans chacune",
+    "boards_other": "{{count}} cartes, jusqu’à {{per}} écrans chacune",
+    "boardN_one": "Carte {{letter}} : {{count}} écran",
+    "boardN_other": "Carte {{letter}} : {{count}} écrans",
+    "fcTitle": "Contrôleur de vol",
+    "fcOne": "Reliez le port de télémétrie du contrôleur de vol à la carte : FC TX vers GPIO {{rx}}, FC RX vers GPIO {{tx}}, et la masse.",
+    "fcTwo": "FC TX va vers GPIO {{rx}} sur les deux cartes. FC RX vient uniquement de GPIO {{tx}} sur la carte A : ne reliez jamais deux broches TX. Masse commune.",
+    "compactTitle": "Montage compact",
+    "normalTitle": "Montage normal",
+    "note": {
+      "noHeaders": "Sans connecteurs à broches : soudez les fils directement sur la carte et l’écran, et retirez les broches de l’écran s’il en a.",
+      "wire": "Utilisez du fil silicone 28 à 30 AWG de 35 à 50 mm, pour que le capot s’ouvre sans pincer.",
+      "flat": "La carte repose à plat dans son berceau à l’arrière, USB-C face à l’ouverture latérale.",
+      "kapton": "Posez du ruban Kapton sur les soudures avant de fermer.",
+      "usb": "Flashez et alimentez par le port USB-C sans ouvrir le boîtier.",
+      "dupont": "Branchez des câbles DuPont femelle-femelle sur les broches de l’écran et de la DevKitC.",
+      "bay": "Rangez les câbles dans le logement prévu avant de fermer le capot."
+    }
+  },
+  "row": {
+    "title": "Boîtier imprimé en 3D",
+    "text": "Voyez-le en 3D avec votre instrument, choisissez support ou montage sur panneau, puis enregistrez les fichiers d'impression",
+    "open": "Choisir un boîtier",
+    "cockpitTitle": "Cockpit imprimé en 3D",
+    "cockpitText": "Voyez-le en 3D avec vos écrans et enregistrez les fichiers d'impression",
+    "all": "Tous les boîtiers et cockpits"
+  },
+  "part": {
+    "aviation-57-mm-compact-bezel": "Lunette compacte pour trou de 57 mm",
+    "axial-devkitc-rear-barrel": "Fût arrière axial pour DevKitC",
+    "axial-desk-stand-leg-left": "Pied de support axial (gauche)",
+    "axial-desk-stand-leg-right": "Pied de support axial (droit)",
+    "axial-rear-end-cap": "Capuchon arrière axial",
+    "cockpit-base-tray": "Plateau de base du cockpit",
+    "compact-rear-cover": "Capot arrière compact",
+    "compact-round-bezel": "Lunette ronde compacte",
+    "compact-round-clamp-ring": "Bague de serrage ronde compacte",
+    "compact-round-rear-cover": "Capot arrière rond compact",
+    "desk-stand-leg-left": "Pied de support (gauche)",
+    "desk-stand-leg-right": "Pied de support (droit)",
+    "devkitc-sled": "Chariot pour DevKitC",
+    "display-and-mcu-backplate": "Plaque arrière écran et MCU",
+    "display-retainer-frame": "Cadre de maintien de l’écran",
+    "front-bezel-desk": "Lunette avant (bureau)",
+    "front-bezel-panel": "Lunette avant (panneau)",
+    "fuselage-slide-in-dock": "Support coulissant dans le fuselage",
+    "glare-shield": "Casquette anti-reflets",
+    "instrument-panel-bezel": "Lunette du tableau de bord",
+    "insulating-spacer-and-mcu-tray": "Entretoise isolante avec berceau MCU",
+    "left-side-gusset": "Renfort latéral gauche",
+    "normal-rear-cover-devkitc": "Capot arrière normal (DevKitC)",
+    "panel-clamp-bar-bottom": "Barre de serrage du panneau (bas)",
+    "panel-clamp-bar-top": "Barre de serrage du panneau (haut)",
+    "panel-compact-round-bezel": "Lunette ronde compacte pour panneau",
+    "right-side-gusset": "Renfort latéral droit",
+    "round-desk-stand-leg-left": "Pied de support rond (gauche)",
+    "round-desk-stand-leg-right": "Pied de support rond (droit)",
+    "round-insulating-spacer-and-mcu-tray": "Entretoise isolante ronde avec berceau MCU"
+  },
+  "bed": {
+    "bottom-flat-face-down": "Face plate inférieure vers le bas",
+    "bottom-glue-face-down": "Face de collage inférieure vers le bas",
+    "display-side-flat-face-down": "Face plate côté écran vers le bas",
+    "flat-side-down": "Côté plat vers le bas",
+    "front-face-down": "Face avant vers le bas",
+    "front-flange-down": "Collerette avant vers le bas",
+    "outer-left-face-down": "Face extérieure gauche vers le bas",
+    "outer-rear-face-down": "Face extérieure arrière vers le bas",
+    "outer-right-face-down": "Face extérieure droite vers le bas",
+    "panel-facing-side-down": "Côté panneau vers le bas",
+    "rear-flat-face-down": "Face plate arrière vers le bas",
+    "top-outer-brow-down": "Bord extérieur supérieur vers le bas"
+  },
+  "bezel": {
+    "lineUp": "Aligner sur ce cadre",
+    "offer": "Ce cockpit a un cadre imprimé avec un trou par instrument. Aligner place chaque instrument de ton cockpit dans son trou.",
+    "done": "Ton cockpit utilise maintenant ce cadre. Déplace ce que tu veux sur la page Cockpit.",
+    "openCockpit": "Ouvrir la page Cockpit",
+    "note": "Les parties grises sont couvertes par le cadre imprimé."
+  }
+}

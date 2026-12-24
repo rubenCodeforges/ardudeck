@@ -27,6 +27,7 @@ import { PRIMARY_CHANNEL_COUNT, getChannelName } from '../../utils/rc-channel-co
 import {
   INAV_RECEIVER_TYPES,
   INAV_QUICK_SELECT,
+  INAV_OTHER_PROVIDERS,
   BF_QUICK_SELECT,
   BF_PROVIDERS,
   PROTOCOL_HINTS,
@@ -237,12 +238,8 @@ function ChannelMapDragRow({ rxMap, setRxMap }: { rxMap: number[]; setRxMap: (ma
       setOverIdx(null);
       return;
     }
-    // Swap the two positions
-    const newMap = [...rxMap];
-    const temp = newMap[dragIdx]!;
-    newMap[dragIdx] = newMap[dropIdx]!;
-    newMap[dropIdx] = temp;
-    setRxMap(newMap);
+    // The boxes are radio channels, so swapping two swaps which function reads each
+    setRxMap(rxMap.map((slot) => (slot === dragIdx ? dropIdx : slot === dropIdx ? dragIdx : slot)));
     setDragIdx(null);
     setOverIdx(null);
   };
@@ -254,7 +251,8 @@ function ChannelMapDragRow({ rxMap, setRxMap }: { rxMap: number[]; setRxMap: (ma
 
   return (
     <div className="flex gap-2">
-      {rxMap.map((ch, i) => {
+      {/* rxMap is function -> radio channel; show the function sitting on each channel */}
+      {rxMap.map((_, slot) => rxMap.indexOf(slot)).map((ch, i) => {
         const isDragging = dragIdx === i;
         const isOver = overIdx === i && dragIdx !== i;
         return (
@@ -539,6 +537,14 @@ export default function ReceiverTab({ isInav, onNavigateToTab }: ReceiverTabProp
                           {p.label}
                         </button>
                       ))}
+                      <select
+                        value={INAV_QUICK_SELECT.some((p) => p.value === inavSerialrxProvider) ? '' : inavSerialrxProvider ?? ''}
+                        onChange={(e) => e.target.value && setInavSerialrxProvider(e.target.value)}
+                        className="px-3 py-2 rounded-lg text-sm bg-surface-raised text-content-secondary border-subtle"
+                      >
+                        <option value="">{t('parameters:receiverTab.otherProtocol')}</option>
+                        {INAV_OTHER_PROVIDERS.map((name) => <option key={name} value={name}>{name}</option>)}
+                      </select>
                     </div>
                   )}
                   {inavSerialrxProvider && PROTOCOL_HINTS[inavSerialrxProvider] && (

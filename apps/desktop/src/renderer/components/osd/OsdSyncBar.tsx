@@ -24,6 +24,7 @@ export function OsdSyncBar() {
   const readFromFc = useOsdStore((s) => s.readFromFc);
   const uploadToFc = useOsdStore((s) => s.uploadToFc);
   const uploadFontToFc = useOsdStore((s) => s.uploadFontToFc);
+  const isInav = useConnectionStore((s) => s.connectionState.fcVariant === 'INAV');
   const refreshTarget = useOsdStore((s) => s.refreshTarget);
 
   const connectionState = useConnectionStore((s) => s.connectionState);
@@ -87,7 +88,8 @@ export function OsdSyncBar() {
           <DownloadIcon /> {t('osd:osdSyncBar.loadFromFc')}
         </button>
         <UploadButton offline={offline} busy={fc.busy} onUpload={uploadToFc} label={t('osd:osdSyncBar.uploadLayout')} confirmLabel={t('osd:osdSyncBar.confirmLayout')} tip={offline ? t('osd:osdSyncBar.connectFirst') : t('osd:osdSyncBar.uploadLayoutTip')} />
-        {target === 'msp' && (
+        {target === 'msp' && isInav && <span className="max-w-xs text-xs text-content-secondary">{t('osd:osdSyncBar.inavFontOff')}</span>}
+        {target === 'msp' && !isInav && (
           <UploadButton offline={offline} busy={fc.busy} onUpload={uploadFontToFc} label={t('osd:osdSyncBar.uploadFont')} confirmLabel={t('osd:osdSyncBar.confirmFont')} tip={t('osd:osdSyncBar.uploadFontTip')} />
         )}
       </div>

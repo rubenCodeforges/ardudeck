@@ -42,7 +42,8 @@ import type {
   ProgressCallback,
   MemoryLayout,
 } from './types.js';
-import { DfuError, UsbError } from './types.js';
+import {
+  VerifyMismatchError, DfuError, UsbError } from './types.js';
 
 /**
  * Main class for STM32 DFU device interaction
@@ -465,7 +466,9 @@ export class DfuDevice {
       if (verify) {
         try {
           await dfuseVerify(this.device, this._info.interfaceNumber, segment.address, segment.data, this.transferSize, onProgress);
-        } catch {
+        } catch (err) {
+          // Different bytes read back means a bad flash; that is never passed over
+          if (err instanceof VerifyMismatchError) throw err;
           // Verify failed — likely read protection (RDP) blocking flash readback
           // This is non-fatal: the download succeeded, we just can't read it back
           // Recover device state for next segment

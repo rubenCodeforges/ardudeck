@@ -1,4 +1,5 @@
 {
+  "mspCommandsUnavailable": "MSP 下不可用。这些命令需要 MAVLink 连接。",
   "airspaceLegend": {
     "danger": "危险",
     "restricted": "限制"
@@ -234,7 +235,8 @@
     "visionN": "视觉 {{n}}（SVT / 摄像头）",
     "batteryPacks": "电池组",
     "actionsN": "动作按钮 {{n}}",
-    "mavlinkFieldsN": "MAVLink 字段 {{n}}"
+    "mavlinkFieldsN": "MAVLink 字段 {{n}}",
+    "navDisplay": "导航显示"
   },
   "instrumentsCatalog": {
     "arrange": "排列",
@@ -1207,5 +1209,17 @@
     "pinnedGone": "SYS {{sysid}} 未连接",
     "noCamera": "{{label}} 未设置摄像头视频流。请在视觉标签页中添加。",
     "nextFeedTip": "正在显示 {{label}}。点击切换到下一路画面"
+  },
+  "navDisplay": {
+    "tip": "滚动鼠标滚轮可更改量程。点击右下角的量程切换到下一档。",
+    "range": "量程",
+    "km": "公里",
+    "m": "米",
+    "orientation": "方向",
+    "headingUp": "航向向上",
+    "northUp": "北向上",
+    "layers": "显示",
+    "fence": "地理围栏",
+    "traffic": "交通"
   }
 }

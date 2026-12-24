@@ -7,6 +7,7 @@ import type { NonDefaultColorKey } from '../components/parameters/non-default-pa
 import { DEFAULT_NON_DEFAULT_COLOR } from '../components/parameters/non-default-palette.js';
 import { DEFAULT_USER_UNIT_PREFERENCES, normalizeUserUnitPreferences, type UserUnitPreferences } from '../../shared/user-units.js';
 import type { AltReferenceFrame } from '../../shared/mission-types.js';
+import { DEFAULT_TRAIL_MINUTES } from '../components/map/flight-trail';
 
 /**
  * Vehicle type for visualization
@@ -325,8 +326,6 @@ interface SettingsStore {
   setPendingSitlSwitch: (value: boolean) => void;
 
   // Experimental features
-  companionUnlocked: boolean;
-  setCompanionUnlocked: (enabled: boolean) => void;
   /**
    * Advanced map commands - one experimental umbrella covering:
    *  - Orbit and Land tabs in the map command popup (mode-changing ops)
@@ -474,6 +473,9 @@ interface SettingsStore {
   /** Draw guides and markers on the telemetry map. */
   telemShowGuides: boolean;
   setTelemShowGuides: (show: boolean) => void;
+  /** Telemetry map trail length in minutes, 0 keeps the whole flight. */
+  telemTrailMinutes: number;
+  setTelemTrailMinutes: (minutes: number) => void;
   setMapGuides: (guides: Record<string, unknown>[]) => void;
   /** Last mission-map camera, restored across sessions so the map opens where you work. */
   missionMapViewport: { lat: number; lng: number; zoom: number } | null;
@@ -869,10 +871,6 @@ export const useSettingsStore = create<SettingsStore>()(
   setPendingSitlSwitch: (value: boolean) => set({ pendingSitlSwitch: value }),
 
   // Experimental features
-  companionUnlocked: false,
-  setCompanionUnlocked: (enabled: boolean) => {
-    set({ companionUnlocked: enabled });
-  },
   advancedCommandsUnlocked: false,
   setAdvancedCommandsUnlocked: (enabled: boolean) => {
     set({ advancedCommandsUnlocked: enabled });
@@ -1005,6 +1003,11 @@ export const useSettingsStore = create<SettingsStore>()(
     set({ telemShowGuides: show });
     void get()._saveSettings();
   },
+  telemTrailMinutes: DEFAULT_TRAIL_MINUTES,
+  setTelemTrailMinutes: (minutes: number) => {
+    set({ telemTrailMinutes: minutes });
+    void get()._saveSettings();
+  },
   missionMapViewport: null as { lat: number; lng: number; zoom: number } | null,
   saveSurveyPreset: (preset: PersistedSurveyPreset) => {
     set((s) => {
@@ -1114,7 +1117,6 @@ export const useSettingsStore = create<SettingsStore>()(
             ...BEGINNER_UI_VISIBILITY,
             ...(settingsRecord.uiVisibility as Partial<UiVisibility> | undefined),
           },
-          companionUnlocked: !!settingsRecord.companionUnlocked,
           advancedCommandsUnlocked: !!settingsRecord.advancedCommandsUnlocked,
           defaultCommandAltFrame: (['relative', 'terrain', 'asl'].includes(settingsRecord.defaultCommandAltFrame as string)
             ? settingsRecord.defaultCommandAltFrame as AltReferenceFrame
@@ -1150,6 +1152,7 @@ export const useSettingsStore = create<SettingsStore>()(
           surveySavedConfig: (settings.surveySavedConfig as Record<string, unknown> | undefined) ?? null,
           mapGuides: (settingsRecord.mapGuides as Record<string, unknown>[] | undefined) ?? [],
           telemShowGuides: settingsRecord.telemShowGuides !== false,
+          telemTrailMinutes: typeof settingsRecord.telemTrailMinutes === 'number' ? settingsRecord.telemTrailMinutes : DEFAULT_TRAIL_MINUTES,
           missionMapViewport: (settingsRecord.missionMapViewport as { lat: number; lng: number; zoom: number } | undefined) ?? null,
           userCameraPresets: (settingsRecord.userCameraPresets as CameraPreset[] | undefined) ?? [],
           _isInitialized: true,
@@ -1197,7 +1200,6 @@ export const useSettingsStore = create<SettingsStore>()(
         ...(state.experienceLevel ? { experienceLevel: state.experienceLevel } : {}),
         ...(state.experienceLevelVersion ? { experienceLevelVersion: state.experienceLevelVersion } : {}),
         uiVisibility: state.uiVisibility,
-        companionUnlocked: state.companionUnlocked,
         advancedCommandsUnlocked: state.advancedCommandsUnlocked,
         defaultCommandAltFrame: state.defaultCommandAltFrame,
         tourPromptsEnabled: state.tourPromptsEnabled,
@@ -1215,6 +1217,7 @@ export const useSettingsStore = create<SettingsStore>()(
         userCameraPresets: state.userCameraPresets,
         mapGuides: state.mapGuides,
         telemShowGuides: state.telemShowGuides,
+        telemTrailMinutes: state.telemTrailMinutes,
     missionMapViewport: state.missionMapViewport,
         ...(state.missionMapViewport ? { missionMapViewport: state.missionMapViewport } : {}),
       };
@@ -1544,7 +1547,6 @@ useSettingsStore.subscribe(
     experienceLevel: state.experienceLevel,
     experienceLevelVersion: state.experienceLevelVersion,
     uiVisibility: state.uiVisibility,
-    companionUnlocked: state.companionUnlocked,
     advancedCommandsUnlocked: state.advancedCommandsUnlocked,
     defaultCommandAltFrame: state.defaultCommandAltFrame,
     voiceAlertsMuted: state.voiceAlertsMuted,
@@ -1556,6 +1558,7 @@ useSettingsStore.subscribe(
     surveyPresets: state.surveyPresets,
     mapGuides: state.mapGuides,
     telemShowGuides: state.telemShowGuides,
+    telemTrailMinutes: state.telemTrailMinutes,
     lastSurveyPresetId: state.lastSurveyPresetId,
     surveySavedConfig: state.surveySavedConfig,
     userCameraPresets: state.userCameraPresets,

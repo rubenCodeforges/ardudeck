@@ -1,4 +1,5 @@
 {
+  "mspCommandsUnavailable": "MSP 下無法使用。這些指令需要 MAVLink 連線。",
   "airspaceLegend": {
     "danger": "危險",
     "restricted": "限制"
@@ -234,7 +235,8 @@
     "visionN": "視覺 {{n}}（SVT / 攝影機）",
     "batteryPacks": "電池組",
     "actionsN": "動作按鈕 {{n}}",
-    "mavlinkFieldsN": "MAVLink 欄位 {{n}}"
+    "mavlinkFieldsN": "MAVLink 欄位 {{n}}",
+    "navDisplay": "導航顯示"
   },
   "instrumentsCatalog": {
     "arrange": "排列",
@@ -1207,5 +1209,17 @@
     "pinnedGone": "SYS {{sysid}} 未連線",
     "noCamera": "{{label}} 未設定攝影機串流。請在視覺分頁中新增。",
     "nextFeedTip": "正在顯示 {{label}}。點擊切換到下一路畫面"
+  },
+  "navDisplay": {
+    "tip": "捲動滑鼠滾輪可變更量程。點擊右下角的量程切換到下一檔。",
+    "range": "量程",
+    "km": "公里",
+    "m": "公尺",
+    "orientation": "方向",
+    "headingUp": "航向朝上",
+    "northUp": "北方朝上",
+    "layers": "顯示",
+    "fence": "地理圍欄",
+    "traffic": "交通"
   }
 }

@@ -21,7 +21,7 @@ const SIGNATURE_DIRS = ['SCRIPTS', 'RADIO'];
  * or a telemetry script (monochrome); an unlisted board stays null so the UI
  * asks instead of guessing wrong.
  */
-const BOARDS: Record<string, { variant: string; label: string }> = {
+const BOARDS: Record<string, { variant?: string; label: string }> = {
   // 128x64 monochrome
   pocket: { variant: 'bw128x64', label: 'RadioMaster Pocket' },
   boxer: { variant: 'bw128x64', label: 'RadioMaster Boxer' },
@@ -51,6 +51,7 @@ const BOARDS: Record<string, { variant: string; label: string }> = {
   // colour
   tx15: { variant: 'c480x320', label: 'RadioMaster TX15' },
   tx16s: { variant: 'c480x272', label: 'RadioMaster TX16S' },
+  tx16smk3: { label: 'RadioMaster TX16S MK3' },
   t16: { variant: 'c480x272', label: 'Jumper T16' },
   t18: { variant: 'c480x272', label: 'Jumper T18' },
   x10: { variant: 'c480x272', label: 'FrSky Horus X10' },
@@ -127,7 +128,7 @@ export async function probeVolume(volumePath: string): Promise<EdgeTxSdCard | nu
 }
 
 /** Candidate mount roots per platform. */
-async function candidateVolumes(): Promise<string[]> {
+export async function candidateVolumes(): Promise<string[]> {
   if (process.platform === 'darwin') {
     try {
       const entries = await readdir('/Volumes');

@@ -1,4 +1,66 @@
 {
+  "inavTuning": {
+    "autotuneHow": "AUTO TUNE’u bir anahtara atayın, düz uçun, açın ve tepki oturana kadar her seferinde tek eksende tam roll ve pitch girdileri verin. İnin ve sonucu kaydedin.",
+    "autotuneAssigned": "AUTO TUNE bir anahtara atanmış.",
+    "autotuneUnassigned": "AUTO TUNE henüz hiçbir anahtarda değil. Modlar bölümünden ekleyin.",
+    "setting": {
+      "gyro_main_lpf_hz": "Jiroskop alçak geçiren (Hz)",
+      "gyro_filter_mode": "Jiroskop alçak geçiren türü",
+      "dterm_lpf_hz": "D terimi alçak geçiren (Hz)",
+      "dterm_lpf_type": "D terimi alçak geçiren türü",
+      "dynamic_gyro_notch_enabled": "Dinamik çentik",
+      "dynamic_gyro_notch_mode": "Dinamik çentik türü",
+      "dynamic_gyro_notch_q": "Dinamik çentik Q",
+      "dynamic_gyro_notch_min_hz": "Dinamik çentik alt sınırı (Hz)",
+      "setpoint_kalman_enabled": "Ayar noktası Kalman filtresi",
+      "setpoint_kalman_q": "Kalman filtresi Q",
+      "rpm_gyro_filter_enabled": "RPM filtresi (ESC telemetrisi gerekir)",
+      "rpm_gyro_harmonics": "RPM filtresi harmonikleri",
+      "rpm_gyro_min_hz": "RPM filtresi alt sınırı (Hz)",
+      "rpm_gyro_q": "RPM filtresi Q",
+      "fw_autotune_min_stick": "Kayıt için en az çubuk (%)",
+      "fw_autotune_rate_adjustment": "Oran ayarı",
+      "fw_autotune_max_rate_deflection": "Oranlar için hedef mikser çıkışı (%)"
+    }
+  },
+  "inavSetup": {
+    "restartNeeded": "Bunu kullanmak için ArduDeck’i yeniden başlatın.",
+    "motorStillRunning": "Motor hâlâ dönüyor olabilir, pili çıkarın",
+    "batteryUnplugged": "Pil çıkarıldı",
+    "refused": {"reversible": "Kartta ters dönebilen motorlar açıkken motor testi kullanılamaz.", "armed": "Kart arm durumunda. Motorları test etmek için disarm edin.", "unreadable": "Kartın durumu okunamadı, bu yüzden hiçbir motor çalıştırılmadı.", "stopPending": "Son motor durdurma henüz doğrulanmadı."},
+    "reading": "Kart okunuyor...",
+    "readFailed": "Kart yanıt vermedi. Yeniden bağlanıp bu sayfayı tekrar açın.",
+    "alignmentTitle": "Kart hizalaması",
+    "outputsTitle": "Çıkışlar",
+    "batteryTitle": "Pil",
+    "motorTitle": "Motor testi",
+    "motorWarning": "Tüm pervaneleri sökün. Bir motor dönerken bağlantı koparsa pili çıkarın.",
+    "outputsOff": "Kartta çıkışlar kapalı. Önce yukarıdan açıp kaydedin.",
+    "propsOff": "Tüm pervaneler söküldü",
+    "testThrottle": "Test gazı: %{{percent}}",
+    "motor": "Motor {{number}}",
+    "stopAll": "Hepsini durdur",
+    "field": {
+      "roll": "Roll (derece)",
+      "pitch": "Pitch (derece)",
+      "yaw": "Yaw (derece)",
+      "outputsEnabled": "Motor ve servo çıkışları etkin",
+      "escProtocol": "ESC protokolü",
+      "pwmRate": "Motor güncelleme hızı (Hz)",
+      "voltageMonitor": "Pil voltajını ölç",
+      "currentMonitor": "Akımı ölç",
+      "cells": "Hücre sayısı (0 = algıla)",
+      "voltageScale": "Voltaj ölçeği",
+      "currentScale": "Akım ölçeği",
+      "currentOffset": "Akım ofseti",
+      "cellMin": "En düşük hücre voltajı (V)",
+      "cellWarning": "Uyarı hücre voltajı (V)",
+      "cellMax": "En yüksek hücre voltajı (V)",
+      "capacity": "Kapasite",
+      "capacityWarning": "Kapasite uyarısı",
+      "capacityCritical": "Kritik kapasite"
+    }
+  },
   "autoLaunchTab": {
     "accel": "Eşik İvme",
     "accelHint": "1G = 981. Yüksek = daha sert atış gerekir. Varsayılan: 1863",
@@ -388,6 +450,8 @@
       }
     },
     "pidTab": {
+      "ffHint": "Yüksek = çubukları daha güçlü takip eder",
+      "ffLabel": "FF - Çubuk tepkisi",
       "dHelp": "Aşmayı sönümler. Çok yüksek = sıcak motorlar ve gürültü. Çok düşük = zıplayan duruşlar.",
       "dHint": "Yüksek = daha yumuşak",
       "dLabel": "D - Yumuşaklık",
@@ -506,6 +570,8 @@
       "sats": "{{count}} uydu"
     },
     "tabs": {
+      "autotune": "Otomatik ayar",
+      "setup": "Kurulum",
       "autoLaunch": "Otomatik Fırlatma",
       "filters": "Filtreler",
       "launchControl": "Launch Control",
@@ -781,6 +847,7 @@
     "title": "UART Port Yapılandırması"
   },
   "receiverTab": {
+    "otherProtocol": "Diğer protokol",
     "altHoldDeadband": "Alt Hold Ölü Bandı",
     "boardMapping": "Kart eşlemesi:",
     "changeToPreset": "Ön ayara geç",
@@ -844,6 +911,8 @@
     "title": "Alıcı Kurulumu"
   },
   "safetyTab": {
+    "motorOffDelay": "Motor durdurma gecikmesi",
+    "motorOffDelayHint": "Motorlar failsafe inişi başladıktan {{seconds}}s sonra durur",
     "activationDelay": "Etkinleşme Gecikmesi",
     "activationDelayHint": "Failsafe tetiklenmeden önce {{seconds}} sn",
     "advancedParen": "(Gelişmiş)",

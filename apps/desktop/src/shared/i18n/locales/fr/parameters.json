@@ -1,4 +1,66 @@
 {
+  "inavTuning": {
+    "autotuneHow": "Affectez AUTO TUNE à un interrupteur, volez à plat, activez-le puis donnez des ordres complets en roulis et en tangage, un axe à la fois, jusqu’à ce que la réponse se stabilise. Atterrissez et enregistrez le résultat.",
+    "autotuneAssigned": "AUTO TUNE est affecté à un interrupteur.",
+    "autotuneUnassigned": "AUTO TUNE n’est encore sur aucun interrupteur. Ajoutez-le dans Modes.",
+    "setting": {
+      "gyro_main_lpf_hz": "Passe-bas gyro (Hz)",
+      "gyro_filter_mode": "Type de passe-bas gyro",
+      "dterm_lpf_hz": "Passe-bas terme D (Hz)",
+      "dterm_lpf_type": "Type de passe-bas terme D",
+      "dynamic_gyro_notch_enabled": "Notch dynamique",
+      "dynamic_gyro_notch_mode": "Type de notch dynamique",
+      "dynamic_gyro_notch_q": "Q du notch dynamique",
+      "dynamic_gyro_notch_min_hz": "Minimum du notch dynamique (Hz)",
+      "setpoint_kalman_enabled": "Filtre de Kalman de consigne",
+      "setpoint_kalman_q": "Q du filtre de Kalman",
+      "rpm_gyro_filter_enabled": "Filtre RPM (télémétrie ESC requise)",
+      "rpm_gyro_harmonics": "Harmoniques du filtre RPM",
+      "rpm_gyro_min_hz": "Minimum du filtre RPM (Hz)",
+      "rpm_gyro_q": "Q du filtre RPM",
+      "fw_autotune_min_stick": "Débattement minimal pour enregistrer (%)",
+      "fw_autotune_rate_adjustment": "Ajustement des taux",
+      "fw_autotune_max_rate_deflection": "Sortie de mixage visée pour les taux (%)"
+    }
+  },
+  "inavSetup": {
+    "restartNeeded": "Redémarrez ArduDeck pour utiliser cette fonction.",
+    "motorStillRunning": "Un moteur tourne peut-être encore, débranchez la batterie",
+    "batteryUnplugged": "La batterie est débranchée",
+    "refused": {"reversible": "Le test des moteurs est indisponible tant que les moteurs réversibles sont activés sur la carte.", "armed": "La carte est armée. Désarmez-la pour tester les moteurs.", "unreadable": "Impossible de lire l’état de la carte, aucun moteur n’a été démarré.", "stopPending": "Le dernier arrêt des moteurs n’est pas encore confirmé."},
+    "reading": "Lecture de la carte...",
+    "readFailed": "La carte n’a pas répondu. Reconnectez et rouvrez cette page.",
+    "alignmentTitle": "Alignement de la carte",
+    "outputsTitle": "Sorties",
+    "batteryTitle": "Batterie",
+    "motorTitle": "Test des moteurs",
+    "motorWarning": "Retirez toutes les hélices. Si la connexion tombe pendant qu’un moteur tourne, débranchez la batterie.",
+    "outputsOff": "Les sorties sont désactivées sur la carte. Activez-les ci-dessus et enregistrez d’abord.",
+    "propsOff": "Toutes les hélices sont retirées",
+    "testThrottle": "Gaz de test : {{percent}} %",
+    "motor": "Moteur {{number}}",
+    "stopAll": "Tout arrêter",
+    "field": {
+      "roll": "Roulis (degrés)",
+      "pitch": "Tangage (degrés)",
+      "yaw": "Lacet (degrés)",
+      "outputsEnabled": "Sorties moteurs et servos activées",
+      "escProtocol": "Protocole ESC",
+      "pwmRate": "Fréquence moteurs (Hz)",
+      "voltageMonitor": "Mesurer la tension batterie",
+      "currentMonitor": "Mesurer le courant",
+      "cells": "Nombre de cellules (0 = détecter)",
+      "voltageScale": "Échelle de tension",
+      "currentScale": "Échelle de courant",
+      "currentOffset": "Décalage de courant",
+      "cellMin": "Tension minimale par cellule (V)",
+      "cellWarning": "Tension d’alerte par cellule (V)",
+      "cellMax": "Tension maximale par cellule (V)",
+      "capacity": "Capacité",
+      "capacityWarning": "Alerte de capacité",
+      "capacityCritical": "Capacité critique"
+    }
+  },
   "autoLaunchTab": {
     "accel": "Accélération seuil",
     "accelHint": "1G = 981. Plus élevé = lancer plus fort requis. Défaut : 1863",
@@ -388,6 +450,8 @@
       }
     },
     "pidTab": {
+      "ffHint": "Plus haut = suit les sticks plus fermement",
+      "ffLabel": "FF - Réponse aux sticks",
       "dHelp": "Amortit les dépassements. Trop élevé = moteurs chauds et bruit. Trop bas = arrêts rebondissants.",
       "dHint": "Plus élevé = plus fluide",
       "dLabel": "D - Fluidité",
@@ -506,6 +570,8 @@
       "sats": "{{count}} sats"
     },
     "tabs": {
+      "autotune": "Autotune",
+      "setup": "Configuration",
       "autoLaunch": "Lancer auto",
       "filters": "Filtres",
       "launchControl": "Launch Control",
@@ -781,6 +847,7 @@
     "title": "Configuration des ports UART"
   },
   "receiverTab": {
+    "otherProtocol": "Autre protocole",
     "altHoldDeadband": "Zone morte du maintien d'altitude",
     "boardMapping": "Affectation de la carte :",
     "changeToPreset": "Passer au préréglage",
@@ -844,6 +911,8 @@
     "title": "Configuration du récepteur"
   },
   "safetyTab": {
+    "motorOffDelay": "Délai d'arrêt moteurs",
+    "motorOffDelayHint": "Les moteurs s'arrêtent {{seconds}}s après le début de l'atterrissage failsafe",
     "activationDelay": "Délai d'activation",
     "activationDelayHint": "{{seconds}}s avant le déclenchement du failsafe",
     "advancedParen": "(Avancé)",

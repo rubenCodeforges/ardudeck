@@ -161,7 +161,7 @@
     "sharedLayout": "共用版面",
     "sharesLayout": " - 共用版面",
     "stateNoLink": "狀態:NO LINK",
-    "stateNoMavlink": "狀態:NO MAVLINK",
+    "stateNoMavlink": "狀態:NO DATA",
     "stateStreamsOff": "狀態:STREAMS OFF",
     "subtitle": "適用於 EdgeTX 遙控器的 ArduDeck 小工具",
     "theme": "主題",
@@ -430,12 +430,12 @@
     "placeTitle": "Place the widget",
     "placeBody": "Once per model, on the radio: open the <b>Screens</b> setup, choose a layout with one large area, and add the <b>ArduDeck</b> widget to it. In full screen you can swipe between your screens.",
     "telemetryTitle": "Send telemetry",
-    "telemetryBody": "The widget reads ArduPilot passthrough telemetry. With FrSky, set the receiver's serial port to <b>SERIALn_PROTOCOL = 10</b>. With CRSF or ExpressLRS, turn on <b>RC_OPTIONS</b> bit 8 (passthrough for CRSF telemetry). Then let the radio <b>discover new sensors</b>.",
+    "telemetryBody": "小工具支援 ArduPilot、INAV 和 Betaflight。先讓遙控器<b>搜尋新感測器</b>：使用 INAV 和 Betaflight 時，這樣就夠了。ArduPilot 可以傳送更多資料（訊息、風、任務）：使用 CRSF 或 ExpressLRS 時，開啟 <b>RC_OPTIONS</b> 第 8 位元；使用 FrSky 時，將接收機的序列埠設為 <b>SERIALn_PROTOCOL = 10</b>。",
     "statesTitle": "When something is missing",
     "statesHint": "What the radio shows instead of your screens, and what to check.",
     "state": {
       "no-link": "<b>NO LINK</b>: the radio hears nothing from the receiver. Check that the receiver has power and is bound.",
-      "no-mavlink": "<b>NO MAVLINK</b>: the link is up but no telemetry frames arrive. Check the passthrough setting, or ELRS MAVLink mode.",
+      "no-mavlink": "<b>NO DATA</b>：鏈路已建立，但沒有收到遙測資料。請在此模型上搜尋新感測器，並檢查飛控是否已開啟遙測。",
       "streams-off": "<b>STREAMS OFF</b>: frames arrive but the flight controller sends too little. Connect ArduDeck once to set the telemetry rates."
     }
   },

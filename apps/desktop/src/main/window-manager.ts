@@ -10,7 +10,7 @@
  * multi-instance components like field graphs).
  */
 
-import { BrowserWindow, ipcMain, screen } from 'electron';
+import { app, BrowserWindow, ipcMain, screen } from 'electron';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import Store from 'electron-store';
@@ -372,8 +372,24 @@ export function getLastMapOverlaysMirror(): unknown {
   return lastMapOverlaysMirror;
 }
 
+/** Between two of our windows the first loses focus before the second gets it. */
+const FOCUS_SETTLE_MS = 150;
+
+/** The joystick stays in control while any ArduDeck window is in front, a pop-out included. */
+function watchAppInFront(): void {
+  let settle: NodeJS.Timeout | undefined;
+  const tell = () => {
+    const inFront = BrowserWindow.getFocusedWindow() !== null;
+    for (const win of getAllWindows()) win.webContents.send(IPC_CHANNELS.APP_IN_FRONT, inFront);
+  };
+  app.on('browser-window-focus', () => { clearTimeout(settle); tell(); });
+  app.on('browser-window-blur', () => { clearTimeout(settle); settle = setTimeout(tell, FOCUS_SETTLE_MS); });
+  ipcMain.handle(IPC_CHANNELS.APP_IN_FRONT_GET, () => BrowserWindow.getFocusedWindow() !== null);
+}
+
 /** Wire renderer→main IPC for the window manager. Idempotent. */
 export function setupWindowManagerIpc(): void {
+  watchAppInFront();
   ipcMain.handle(IPC_CHANNELS.REMOTE_DECK_START, () => remoteDeckServer.start());
   ipcMain.handle(IPC_CHANNELS.REMOTE_DECK_STOP, () => remoteDeckServer.stop());
   ipcMain.handle(IPC_CHANNELS.REMOTE_DECK_STATUS, () => remoteDeckServer.status());

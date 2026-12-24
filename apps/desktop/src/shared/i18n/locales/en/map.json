@@ -1,4 +1,5 @@
 {
+  "mspCommandsUnavailable": "Not available over MSP. These commands need a MAVLink link.",
   "airspaceLegend": {
     "danger": "Danger",
     "restricted": "Restricted"
@@ -234,7 +235,8 @@
     "visionN": "Vision {{n}} (SVT / camera)",
     "batteryPacks": "Battery packs",
     "actionsN": "Action buttons {{n}}",
-    "mavlinkFieldsN": "MAVLink fields {{n}}"
+    "mavlinkFieldsN": "MAVLink fields {{n}}",
+    "navDisplay": "Nav display"
   },
   "instrumentsCatalog": {
     "arrange": "Arrange",
@@ -1217,5 +1219,17 @@
     "pinnedGone": "SYS {{sysid}} is not connected",
     "noCamera": "{{label}} has no camera stream set up. Add one in the Vision tab.",
     "nextFeedTip": "Showing {{label}}. Click for the next feed"
+  },
+  "navDisplay": {
+    "tip": "Scroll to change range. Click the range at the bottom right for the next step.",
+    "range": "Range",
+    "km": "km",
+    "m": "m",
+    "orientation": "Orientation",
+    "headingUp": "Heading up",
+    "northUp": "North up",
+    "layers": "Show",
+    "fence": "Fence",
+    "traffic": "Traffic"
   }
 }

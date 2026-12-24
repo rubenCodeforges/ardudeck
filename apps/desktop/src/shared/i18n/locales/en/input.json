@@ -1,4 +1,28 @@
 {
+  "inavSticks": {
+    "title": "INAV stick order",
+    "intro": "INAV does not tell ArduDeck its channel map over MAVLink. Pick it here; ArduDeck then checks it against the board before any stick is sent.",
+    "propsOff": "Take the props off. Control surfaces may move a little during the check.",
+    "choose": "Channel map on this board",
+    "other": "Other",
+    "roll": "Roll",
+    "pitch": "Pitch",
+    "throttle": "Throttle",
+    "yaw": "Yaw",
+    "channel": "Channel {{n}}",
+    "check": "Check with the board",
+    "checking": "Checking...",
+    "cancel": "Cancel",
+    "mismatch": "The board reads the channels in a different order: {{order}}",
+    "useReported": "Use this order",
+    "silent": "The board did not echo the test values. In INAV, the receiver must be set to MAVLink.",
+    "armed": "Disarm first. The order can only be checked while disarmed.",
+    "verified": "The order matches. Turn the sticks on again when ready.",
+    "releaseWarning": "Letting go of control sends nothing more, so INAV goes into failsafe.",
+    "armedMismatch": "The stick order no longer matches what the board reads. Land and check the channel map.",
+    "done": "Done",
+    "offTitle": "Stick order not confirmed"
+  },
   "title": "Input",
   "vehicleOwnRadio": "Vehicle: own radio",
   "tabs": {
@@ -43,7 +67,7 @@
   "release": {
     "noDevice": "No controller connected.",
     "deviceLostNamed": "{{name}} disconnected, the vehicle is back on its own radio.",
-    "focusLost": "ArduDeck lost focus, so the controller can no longer be read. Control released.",
+    "focusLost": "Another program came to the front, so ArduDeck released control.",
     "byButton": "Released with the controller button.",
     "trainer": "A trainer session took over the sticks.",
     "deviceLost": "{{name}} disconnected."
@@ -334,5 +358,10 @@
     "twist": "Twist"
   },
   "experimental": "Experimental",
-  "experimentalTip": "New and not yet tested on many controllers. Tell us how it works with yours."
+  "experimentalTip": "New and not yet tested on many controllers. Tell us how it works with yours.",
+  "behind": {
+    "title": "Keep control while another program is in front",
+    "hint": "For a separate video window. ArduDeck's own windows always keep control.",
+    "warning": "Your sticks keep flying the vehicle while you use another program. Before you fly, disarm, bring that program to the front and check that the sticks still respond. Control is released if the controller is unplugged."
+  }
 }

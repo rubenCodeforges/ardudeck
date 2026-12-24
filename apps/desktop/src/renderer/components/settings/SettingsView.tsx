@@ -2720,8 +2720,6 @@ function AiAnalysisSection() {
 
 function ExperimentalFeaturesSection() {
   const { t } = useTranslation();
-  const companionUnlocked = useSettingsStore((s) => s.companionUnlocked);
-  const setCompanionUnlocked = useSettingsStore((s) => s.setCompanionUnlocked);
   const advancedCommandsUnlocked = useSettingsStore((s) => s.advancedCommandsUnlocked);
   const setAdvancedCommandsUnlocked = useSettingsStore((s) => s.setAdvancedCommandsUnlocked);
   const defaultCommandAltFrame = useSettingsStore((s) => s.defaultCommandAltFrame);
@@ -2746,26 +2744,6 @@ function ExperimentalFeaturesSection() {
         </p>
 
         <div className="space-y-3">
-          {/* Companion Computer */}
-          <div className="flex items-center justify-between bg-surface-input rounded-lg p-3">
-            <div className="flex-1 mr-3">
-              <div className="text-sm text-content font-medium">{t('settings:settingsView.experimental.companion')}</div>
-              <div className="text-xs text-content-secondary mt-0.5">
-                {t('settings:settingsView.experimental.companionHint')}
-              </div>
-            </div>
-            <button
-              onClick={() => setCompanionUnlocked(!companionUnlocked)}
-              className={`w-9 h-5 rounded-full transition-colors relative flex-shrink-0 ${
-                companionUnlocked ? 'bg-purple-600' : 'bg-surface-inset'
-              }`}
-            >
-              <div className={`w-4 h-4 rounded-full bg-white border border-strong shadow-sm absolute top-0.5 transition-all ${
-                companionUnlocked ? 'left-[18px]' : 'left-0.5'
-              }`} />
-            </button>
-          </div>
-
           {/* Advanced map commands (Orbit, Land + FC-side Lua install path) */}
           <div className="bg-surface-input rounded-lg p-3">
             <div className="flex items-center justify-between">

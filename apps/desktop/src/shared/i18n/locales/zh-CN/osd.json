@@ -44,7 +44,8 @@
     "units": "单位",
     "vehicleProfile": "载具配置文件",
     "presetClean": "简洁",
-    "presetFighter": "战机"
+    "presetFighter": "战机",
+    "presetGlass": "玻璃座舱"
   },
   "osdDemoPanel": {
     "altitudeSpeed": "高度与速度",
@@ -105,6 +106,7 @@
     "on": "开"
   },
   "osdSyncBar": {
+    "inavFontOff": "INAV 已关闭字库上传：它会覆盖字库的前半部分。",
     "autoArrange": "自动排列到画布",
     "confirmFont": "确认字体",
     "confirmLayout": "确认布局",
@@ -148,7 +150,7 @@
     "noFont": "尚未加载字体",
     "rcLink": "RC LINK",
     "rubyHint": "依屏幕切换元素 · RubyFPV 会自动排列并绘制于你的视频之上 · 导出会写出 .mdl OSD 区块",
-    "rubyTip": "由 RubyFPV 在其地面单元上绘制的 OSD。在此编写，并通过 ArduDeck Agent 发送到主板。",
+    "rubyTip": "由 RubyFPV 在其地面单元上绘制的 OSD。在此编写，并通过 ArduDeck Companion 发送到主板。",
     "textHint": "拖拽元素以定位 · 点击以选择",
     "textHintDigital": "· 数字 OSD 由你的眼镜以其自身的 HD 字体绘制，此处预览的是布局",
     "textHintDimmed": "· 变暗的元素不在此主板上",
@@ -161,7 +163,7 @@
     "authorHere": "在此编写",
     "drawnOverVideo": "绘制于视频之上",
     "exportBlock": "导出 OSD 区块",
-    "exportTip": "保存 RubyFPV v12 OSD 区块（拼接进 ctrl-N.mdl 的确切文字）。通过 Agent 直接推送到已配对主板的功能即将推出。",
+    "exportTip": "保存 RubyFPV v12 OSD 区块（拼接进 ctrl-N.mdl 的确切文字）。通过 ArduDeck Companion 直接推送到已配对主板的功能即将推出。",
     "fcNotInvolved": "不涉及飞控（地面端 OSD）",
     "groundBoard": "RubyFPV 地面主板",
     "groundOsd": "RubyFPV 地面 OSD"

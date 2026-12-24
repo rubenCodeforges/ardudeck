@@ -26,6 +26,13 @@ export interface DoomFrame {
   fields: string[];
 }
 
+/** The Doom image for each chip it runs on. */
+export const DOOM_IMAGES: Record<string, string> = {
+  esp32: 'doom-esp32dev.bin',
+  esp32c3: 'doom-c3-supermini.bin',
+  esp32s3: 'doom-xiao-s3.bin',
+};
+
 /** Where the WHX lands in flash, and how much room the partition has. */
 export const DOOM_WHX_OFFSET = '0x190000';
 export const DOOM_WHX_MAX_BYTES = 0x1f0000;

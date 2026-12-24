@@ -14,18 +14,17 @@
  *    center and finish on the perimeter (rare in mowing but useful for
  *    inspection patterns).
  *
- * Rings are connected by a single bridge segment from the last vertex of ring
- * N to the closest vertex of ring N+1. This keeps the path continuous without
- * back-tracking around the polygon.
+ * Laps are joined by a short link that never leaves the area. When a narrow waist splits
+ * the area, each part is finished before the next one starts.
  */
 import type { LatLng, SurveyConfig, SurveyResult } from '../survey-types';
 import {
   latLngToLocal,
   localToLatLng,
   polygonCentroid,
-  offsetPolygonRings,
   distance2D,
 } from '../geo-math';
+import { walkInward } from '../polygon-inset';
 import { computeSurveyStats, getEffectiveFootprint, getEffectiveSpacing } from '../survey-stats';
 
 function emptyStats(config: SurveyConfig) {
@@ -58,48 +57,11 @@ export function generateSpiral(config: SurveyConfig): SurveyResult {
     return { waypoints: [], photoPositions: [], footprints: [], stats: emptyStats(config) };
   }
 
-  // Cap iterations to prevent runaway loops on degenerate polygons. A 200×200 m
-  // yard with 1 m lineSpacing → ~100 rings, so 500 is comfortable headroom.
-  const maxRings = 500;
-  const rings = offsetPolygonRings(localPoly, lineSpacing, maxRings);
-  if (rings.length === 0) {
+  const walk = walkInward(localPoly, lineSpacing);
+  if (walk.path.length === 0) {
     return { waypoints: [], photoPositions: [], footprints: [], stats: emptyStats(config) };
   }
-
-  // Outer-to-inner order: index 0 is the FIRST offset (just inside the polygon
-  // boundary). To start AT the polygon boundary we prepend the original poly.
-  const ringsOuterFirst: { x: number; y: number }[][] = [localPoly, ...rings];
-  const orderedRings = direction === 'inward' ? ringsOuterFirst : [...ringsOuterFirst].reverse();
-
-  // Walk each ring and emit its vertices. Connect ring N's last vertex to
-  // ring N+1's closest-starting vertex via a single bridge segment — that
-  // keeps the path continuous without a long traversal around the polygon.
-  const waypointsLocal: { x: number; y: number }[] = [];
-  for (let r = 0; r < orderedRings.length; r++) {
-    const ring = orderedRings[r]!;
-    if (r === 0) {
-      // First ring: walk all vertices, then close back to start so the loop
-      // is complete before bridging to the next ring.
-      for (const v of ring) waypointsLocal.push({ x: v.x, y: v.y });
-      waypointsLocal.push({ x: ring[0]!.x, y: ring[0]!.y });
-    } else {
-      // Find the index of this ring's vertex nearest the previous endpoint —
-      // that's where we splice into the new ring.
-      const prev = waypointsLocal[waypointsLocal.length - 1]!;
-      let bestIdx = 0;
-      let bestDist = Infinity;
-      for (let i = 0; i < ring.length; i++) {
-        const d = distance2D(prev, ring[i]!);
-        if (d < bestDist) { bestDist = d; bestIdx = i; }
-      }
-      // Walk the ring starting from the closest vertex, then close back.
-      for (let i = 0; i < ring.length; i++) {
-        const v = ring[(bestIdx + i) % ring.length]!;
-        waypointsLocal.push({ x: v.x, y: v.y });
-      }
-      waypointsLocal.push({ x: ring[bestIdx]!.x, y: ring[bestIdx]!.y });
-    }
-  }
+  const waypointsLocal = direction === 'inward' ? walk.path : [...walk.path].reverse();
 
   // Convert back to lat/lng.
   const waypoints: LatLng[] = waypointsLocal.map((p) => localToLatLng(origin, p.x, p.y));
@@ -145,7 +107,7 @@ export function generateSpiral(config: SurveyConfig): SurveyResult {
         localToLatLng(origin, p.x - halfW, p.y + halfH),
       ]);
 
-  const stats = computeSurveyStats(config, waypoints, photoPositions, orderedRings.length);
+  const stats = computeSurveyStats(config, waypoints, photoPositions, walk.rings);
 
   return { waypoints, photoPositions, footprints, stats };
 }

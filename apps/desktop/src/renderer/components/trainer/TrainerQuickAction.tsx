@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigationStore } from '../../stores/navigation-store';
+import { useTrainerStore } from '../../stores/trainer-store';
 import type { TrainerStatus } from '../../../shared/trainer-types';
 import { ui } from '../ui/ui-hooks';
 
@@ -34,6 +35,7 @@ export function TrainerQuickAction(): JSX.Element | null {
     setBusy(true);
     // Straight to the Trainer view: it carries the log and the reason if this fails, and a
     // button that silently does nothing is the worst thing this could be.
+    useTrainerStore.getState().setShowOld(true);
     setView('trainer');
     try {
       await window.electronAPI.trainerLaunch({ stream: { enabled: true } });
@@ -54,7 +56,7 @@ export function TrainerQuickAction(): JSX.Element | null {
         <path d="M12 3v18" />
         <path d="M2 10l10-2 10 2-10 3z" />
       </svg>
-      {busy ? t('trainer:trainerQuickAction.starting') : t('trainer:trainerView.flyInTrainer')}
+      {busy ? t('trainer:trainerQuickAction.starting') : t('trainer:trainerQuickAction.fly')}
     </button>
   );
 }

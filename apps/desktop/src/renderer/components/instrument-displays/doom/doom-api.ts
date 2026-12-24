@@ -6,7 +6,7 @@ interface DoomApi {
   doomGameData(): Promise<DoomGameData | null>;
   doomPrepare(source: 'file' | 'shareware'): Promise<DoomPrepareResult>;
   onDoomProgress(cb: (p: DoomPrepareProgress) => void): () => void;
-  doomFlash(port: string, part: 'firmware' | 'data'): Promise<FlashResult>;
+  doomFlash(port: string, part: 'firmware' | 'data', chip?: string): Promise<FlashResult>;
   doomWad(): Promise<Uint8Array | null>;
   doomOpen(port: string): Promise<boolean>;
   doomSend(body: string): Promise<boolean>;
@@ -28,7 +28,7 @@ export function setDoomPlaying(on: boolean): void {
 }
 
 /** True when the board on this port answers the Doom ping. Null when it cannot be asked. */
-export async function doomHello(port: string, timeoutMs = 2500): Promise<boolean | null> {
+export async function doomHello(port: string, timeoutMs = 5000): Promise<boolean | null> {
   const api = doomApi();
   if (!api || playing) return null;
   return new Promise((resolve) => {

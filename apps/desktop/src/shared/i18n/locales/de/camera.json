@@ -103,6 +103,13 @@
     "osdCrosshair": "Fadenkreuz",
     "osdFlightHud": "Flug-HUD",
     "osdHorizon": "Horizont",
+    "hudStyle": "HUD-Stil",
+    "hudPanels": "HUD-Anzeigen",
+    "hudPanel": {
+      "guidePanel": "Hilfslinien-Anzeige",
+      "roiPanel": "ROI-Anzeige",
+      "fps": "Bildraten-Anzeige"
+    },
     "osdLayers": "OSD-Ebenen",
     "overlaysTip": "Overlays: OSD-Ebenen, Verbindungsstatistik, Gelände",
     "quality": {

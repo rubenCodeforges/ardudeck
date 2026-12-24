@@ -26,7 +26,9 @@ import type { FramePoseBus } from '../hud3d/frame-pose-bus';
 const TRAFFIC_MAX_RANGE_M = 25_000;
 const MAX_TRAFFIC_CONTACTS = 16;
 
-export const LiveFighterHud = memo(function LiveFighterHud({ vfovDeg, hfovDeg, framePoses }: { vfovDeg?: number; hfovDeg?: number; framePoses?: FramePoseBus }) {
+interface LiveHudProps { vfovDeg?: number; hfovDeg?: number; framePoses?: FramePoseBus }
+
+const LiveGreenHud = memo(function LiveGreenHud({ vfovDeg, hfovDeg, framePoses }: LiveHudProps) {
   const t = useTelemetryStore();
   const missionHome = useMissionStore((s) => s.homePosition);
   const currentSeq = useMissionStore((s) => s.currentSeq);
@@ -210,4 +212,8 @@ export const LiveFighterHud = memo(function LiveFighterHud({ vfovDeg, hfovDeg, f
       : { ...config, widgets: { ...config.widgets, vtolState: true } };
 
   return <FighterHud v={v} config={hudConfig} profile={profile} vfovDeg={vfovDeg} hfovDeg={hfovDeg} framePoses={framePoses} />;
+});
+
+export const LiveFighterHud = memo(function LiveFighterHud(props: LiveHudProps) {
+  return <LiveGreenHud {...props} />;
 });

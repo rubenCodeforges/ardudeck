@@ -103,6 +103,13 @@
     "osdCrosshair": "Crosshair",
     "osdFlightHud": "Flight HUD",
     "osdHorizon": "Horizon",
+    "hudStyle": "HUD style",
+    "hudPanels": "HUD panels",
+    "hudPanel": {
+      "guidePanel": "Guide readout",
+      "roiPanel": "ROI readout",
+      "fps": "Frame rate badge"
+    },
     "osdLayers": "OSD layers",
     "overlaysTip": "Overlays: OSD layers, link stats, terrain",
     "quality": {

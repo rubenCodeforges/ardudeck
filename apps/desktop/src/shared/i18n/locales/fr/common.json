@@ -248,5 +248,12 @@
   "wind": "Vent",
   "windFrom": "Vent de",
   "writing": "Écriture...",
-  "yaw": "Lacet"
+  "yaw": "Lacet",
+  "flashGuard": {
+    "title": "Une carte est en cours de flashage",
+    "text": "Quitter maintenant peut l'interrompre et laisser la carte sans firmware fonctionnel. Ce message se ferme à la fin du flashage.",
+    "quiet": "Aucun signe depuis deux minutes, le flashage est peut-être bloqué.",
+    "leave": "Quitter quand même",
+    "stay": "Continuer le flashage"
+  }
 }

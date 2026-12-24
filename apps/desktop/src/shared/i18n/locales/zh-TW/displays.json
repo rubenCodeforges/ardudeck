@@ -195,7 +195,9 @@
       "button": "開發板上的按鈕",
       "rc": "遙控器上的開關",
       "stay": "停留在第一頁"
-    }
+    },
+    "follows": "顯示開發板目前所在的頁面。點選某個頁面即可在開發板上顯示。",
+    "noShow": "開發板沒有顯示該頁面。請檢查連線。"
   },
   "alerts": {
     "battery": "電池 Failsafe",
@@ -237,15 +239,10 @@
     "wifiFailed": "{{address}} 上沒有 ArduDeck 顯示器回應。",
     "savedHint": "已儲存在此，板子連接後傳送",
     "howTo": "透過 USB 插入 ESP32 來設定顯示器，或用儀表上的藍色按鈕將任何儀表傳送到顯示器。",
-    "noAnswer": "{{link}}，沒有回應"
-  },
-  "housing": {
-    "title": "列印外殼",
-    "subtitle": "支援板子的外殼。儲存 STL 檔案並列印。",
-    "files_other": "{{count}} 個 STL 檔案",
-    "save": "儲存 STL 檔案",
-    "saved": "已將 {{count}} 個儲存到 {{folder}}",
-    "failed": "無法儲存檔案。"
+    "noAnswer": "{{link}}，沒有回應",
+    "useAs": "用作 {{name}}",
+    "addBoard": "新增此顯示器",
+    "notAdded": "尚未加入你的顯示器清單"
   },
   "wifi": {
     "joining": "正在連線 Wi-Fi 網路 {{ssid}}",
@@ -266,14 +263,13 @@
     "text": "把一塊顯示器變成 Doom 遊戲機。用手把玩，玩完再切回儀表。",
     "running": "{{name}} 正在執行 Doom",
     "ready": "{{name}} 已透過 USB 連接",
-    "plug": "透過 USB 連接一塊 ESP32 DevKitC 即可開玩",
+    "plug": "透過 USB 連接 ESP32、ESP32-C3 或 ESP32-S3 顯示器即可開玩",
     "play": "玩 Doom",
     "back": "返回儀表",
     "restart": "重新啟動 ArduDeck 後可用。",
-    "boards": "目前支援 DevKitC。C3 SuperMini 和 XIAO S3 稍後支援。",
     "license": "Doom 引擎：GPL。遊戲資料只保存在這台電腦和板子上。",
     "dialogTitle": "在 {{name}} 上玩 Doom",
-    "dialogSub": "{{port}} 上的 ESP32 DevKitC",
+    "dialogSub": "{{port}} 上的 ESP32",
     "flashing": "正在燒錄 Doom。你的儀表設定會保留。",
     "restoring": "正在燒回儀表韌體。頁面、輸入和警報都會還原。",
     "flashed": "Doom 韌體已燒錄。你的儀表設定已保留。",
@@ -309,7 +305,7 @@
       "tooLarge": "此 WAD 放不進板子。請使用 doom1.wad。",
       "noFirmware": "此 ArduDeck 版本不包含 Doom 韌體。",
       "noData": "請先取得遊戲資料。",
-      "notDevkit": "Doom 需要 ESP32 DevKitC。這塊板子是 {{chip}}。"
+      "notDevkit": "Doom 需要 ESP32、ESP32-C3 或 ESP32-S3。這塊板子是 {{chip}}。"
     },
     "step": {
       "flash": "燒錄 Doom",
@@ -341,24 +337,16 @@
   "empty": {
     "title": "獨立顯示器上的飛行儀表",
     "text": "一塊帶小螢幕的 ESP32 可在遙控器旁顯示載具的姿態、速度、高度和警報。",
-    "setUp": "設定顯示器",
     "plan": "無板子先規劃",
-    "noBoard": "找不到 ESP32。請透過 USB 連接板子後重試。",
     "board": "ESP32 板子",
     "boardText": "DevKitC、C3 SuperMini 或 XIAO S3",
     "screen": "螢幕",
     "screenText": "目前支援 1.28 英吋，更多尺寸即將推出",
     "housing": "外殼",
-    "housingText": "可列印的 STL 檔案",
-    "gettingTool": "正在取得 ESP32 工具...",
-    "looking": "正在尋找板子...",
-    "noTool": "無法下載 ESP32 工具。請檢查網路連線後重試。"
+    "housingText": "可列印的 STL 檔案"
   },
   "case": {
-    "title": "3D 列印外殼",
-    "text": "適用於全部三種板子，可選 57 mm 航空安裝或面板安裝",
-    "soon": "STL 檔案即將推出",
-    "open": "GitHub 上的 STL 檔案"
+    "title": "3D 列印外殼"
   },
   "cockpit": {
     "style": "樣式",

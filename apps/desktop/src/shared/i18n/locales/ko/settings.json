@@ -386,8 +386,6 @@
       "advancedCommandsHint": "지도 명령 팝업에서 <b>선회</b> 및 <b>지점 착륙</b>을 잠금 해제합니다(기본값은 <b>이동</b>만 표시). 또한 기본 CIRCLE 모드가 없는 FC를 위한 선택적 <b>Lua 스크립트 설치기</b>를 활성화합니다. ArduDeck은 명시적 동의 및 소스 코드 미리보기 후 FC의 SD 카드에 작은 스크립트를 쓸 수 있습니다.",
       "advancedCommandsWarning": "비행 모드 변경을 유발하고 Parameter를 수정할 수 있습니다. 비행 전 모든 명령을 지상에서 테스트하세요.",
       "altFrameHint": "지도 명령 팝업에서 입력한 고도의 기준입니다. 지형 기준은 기체에 지형 데이터 또는 거리계가 필요합니다.",
-      "companion": "컴패니언 컴퓨터",
-      "companionHint": "원격 터미널, 지표 및 서비스 제어를 통해 컴패니언 보드(Raspberry Pi, ESP32, Jetson)를 모니터링 및 관리합니다",
       "heading": "실험적 기능",
       "hint": "이 기능들은 활발히 개발 중이며 아직 다듬어지지 않은 부분이 있을 수 있습니다. ArduPilot/MAVLink 전용입니다.",
       "risky": "위험",

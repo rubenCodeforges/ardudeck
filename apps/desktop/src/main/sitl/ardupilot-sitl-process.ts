@@ -9,7 +9,7 @@
 
 import { spawn, ChildProcess } from 'node:child_process';
 import { app, BrowserWindow } from 'electron';
-import { chmod, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import Store from 'electron-store';
 import type {
@@ -226,7 +226,7 @@ class ArduPilotSitlProcessManager {
   get logsDir(): string | null {
     const c = this._currentConfig;
     if (!this._isRunning || !c) return null;
-    return path.join(path.dirname(this.getBinaryPath(c.vehicleType, c.releaseTrack, c.model)), 'logs');
+    return path.join(this.workDir(c), 'logs');
   }
 
   get currentConfig(): ArduPilotSitlConfig | null {
@@ -336,6 +336,12 @@ class ArduPilotSitlProcessManager {
 
   getBinaryPath(vehicleType: ArduPilotVehicleType, releaseTrack: ArduPilotReleaseTrack, model?: string): string {
     return ardupilotSitlDownloader.getBinaryPath(sitlBuildFor(vehicleType, model), releaseTrack);
+  }
+
+  /** Where SITL keeps eeprom.bin and logs/. */
+  private workDir(config: ArduPilotSitlConfig): string {
+    if (config.storage === 'trainer') return path.join(app.getPath('userData'), 'ardupilot-sitl', 'trainer');
+    return path.dirname(this.getBinaryPath(config.vehicleType, config.releaseTrack, config.model));
   }
 
   private getCygwinDllPath(): string {
@@ -654,8 +660,10 @@ class ArduPilotSitlProcessManager {
       await reapSitlOnPort(5760);
       await reapOwnSitl(path.join(app.getPath('userData'), 'ardupilot-sitl'));
 
+      const cwd = this.workDir(config);
+      await mkdir(cwd, { recursive: true });
       const child = spawn(spawnCmd, args, {
-        cwd: path.dirname(binaryPath),
+        cwd,
         env,
         stdio: ['pipe', 'pipe', 'pipe'],
       });

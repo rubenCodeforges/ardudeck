@@ -386,8 +386,6 @@
       "advancedCommandsHint": "Schaltet <b>Orbit</b> und <b>Am Punkt landen</b> im Kartenbefehls-Popup frei (das Popup bietet standardmäßig nur <b>Bewegen</b>). Aktiviert außerdem den optionalen <b>Lua-Skript-Installer</b> für Flugcontroller ohne nativen CIRCLE-Modus - ArduDeck kann nach ausdrücklicher Zustimmung und Vorschau des Quellcodes ein kleines Skript auf die SD-Karte des FC schreiben.",
       "advancedCommandsWarning": "Löst Flugmoduswechsel aus und kann Parameter ändern. Testen Sie jeden Befehl vor dem Flug am Boden.",
       "altFrameHint": "Worauf sich die im Kartenbefehls-Popup eingegebene Höhe bezieht. Gelände erfordert Geländedaten oder einen Entfernungsmesser am Fahrzeug.",
-      "companion": "Companion-Computer",
-      "companionHint": "Companion-Boards (Raspberry Pi, ESP32, Jetson) mit Fernterminal, Metriken und Dienststeuerung überwachen und verwalten",
       "heading": "Experimentelle Funktionen",
       "hint": "Diese Funktionen befinden sich in aktiver Entwicklung und können Ecken und Kanten haben. Nur ArduPilot/MAVLink.",
       "risky": "RISKANT",

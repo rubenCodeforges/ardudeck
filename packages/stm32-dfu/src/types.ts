@@ -228,6 +228,11 @@ export class DfuError extends Error {
   }
 }
 
+/** Flash read back different from what was written. */
+export class VerifyMismatchError extends DfuError {
+  override name = 'VerifyMismatchError';
+}
+
 /**
  * USB communication error
  */

@@ -8,8 +8,6 @@
  */
 
 import { createHash } from 'node:crypto';
-import { createWriteStream } from 'node:fs';
-import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
@@ -17,6 +15,7 @@ import { pipeline } from 'node:stream/promises';
 import { app } from 'electron';
 import Store from 'electron-store';
 import { extractAppArchive } from './app-extract.js';
+import { isBusyFsError, rawFs, rawFsPromises, wipeAppDir, type RawFsPromises } from './raw-fs.js';
 import type {
   AppPlatform, AppProgress, HangarApp, HangarAppDetail, InstalledApp,
 } from '../../shared/app-types.js';
@@ -132,7 +131,7 @@ export async function installApp(
   const total = parseInt(res.headers.get('content-length') || '0', 10);
 
   const dir = join(app.getPath('userData'), 'apps', slug);
-  await mkdir(dir, { recursive: true });
+  await rawFsPromises.mkdir(dir, { recursive: true });
   const zipPath = join(dir, 'download.zip');
 
   // Hashed as the bytes arrive, so verifying costs no second read of a file this size.
@@ -153,20 +152,23 @@ export async function installApp(
       this.push(Buffer.from(value));
     },
   });
-  await pipeline(source, createWriteStream(zipPath));
-
-  onProgress({ stage: 'verifying', message: t('main:appManager.verifying', { slug }) });
-  const localHash = digest.digest('hex');
-  if (declaredHash && localHash !== declaredHash) {
-    await rm(zipPath, { force: true });
-    throw new Error(t('main:appManager.hashMismatch', { slug }));
-  }
-
-  onProgress({ stage: 'extracting', message: t('main:appManager.installing', { slug }) });
+  let localHash = '';
   const installPath = join(dir, 'current');
-  await extractAppArchive(zipPath, installPath);
-  // Hundreds of megabytes that are now redundant; keeping it doubles what the app costs on disk.
-  await rm(zipPath, { force: true });
+  try {
+    await pipeline(source, rawFs.createWriteStream(zipPath));
+
+    onProgress({ stage: 'verifying', message: t('main:appManager.verifying', { slug }) });
+    localHash = digest.digest('hex');
+    if (declaredHash && localHash !== declaredHash) {
+      throw new Error(t('main:appManager.hashMismatch', { slug }));
+    }
+
+    onProgress({ stage: 'extracting', message: t('main:appManager.installing', { slug }) });
+    await extractAppArchive(zipPath, installPath);
+  } finally {
+    // Hundreds of megabytes that are redundant after extract (or on error); keeping it doubles disk cost.
+    await rawFsPromises.rm(zipPath, { force: true }).catch(() => undefined);
+  }
 
   const record: InstalledApp = {
     slug,
@@ -185,10 +187,66 @@ export async function installApp(
 
 export async function uninstallApp(slug: string): Promise<InstalledApp[]> {
   const dir = join(app.getPath('userData'), 'apps', slug);
-  await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 250 });
+  try {
+    await wipeAppDir(dir);
+  } catch (err) {
+    if (isBusyFsError(err)) {
+      const code = (err as NodeJS.ErrnoException).code ?? 'EBUSY';
+      throw new Error(
+        `App files are in use (${code}). Close the app and try uninstalling again.`, // i18n-exempt
+      );
+    }
+    throw err;
+  }
   const left = store().get('apps').filter((a) => a.slug !== slug);
   store().set('apps', left);
   return left;
+}
+
+/**
+ * Recover and clean stray staging directories left under `<userData>/apps/<slug>` after an
+ * interrupted update or an earlier Windows ASAR `EBUSY` failure. Runs via `original-fs` so
+ * nested `resources/app.asar` files are unlinked directly without Electron ASAR interception.
+ */
+export async function cleanupStaleAppDirs(
+  appsRoot?: string,
+  fs: Pick<RawFsPromises, 'access' | 'readdir' | 'rename' | 'rm' | 'stat'> = rawFsPromises,
+): Promise<void> {
+  const root = appsRoot ?? join(app.getPath('userData'), 'apps');
+  const exists = (p: string) => fs.access(p).then(() => true, () => false);
+  let entries: string[];
+  try {
+    entries = await fs.readdir(root);
+  } catch {
+    return;
+  }
+
+  for (const slug of entries) {
+    const slugDir = join(root, slug);
+    const st = await fs.stat(slugDir).catch(() => null);
+    if (!st?.isDirectory()) continue;
+
+    const currentDir = join(slugDir, 'current');
+    const freshDir = join(slugDir, 'current.new');
+    const oldDir = join(slugDir, 'current.old');
+    const zipPath = join(slugDir, 'download.zip');
+
+    const hasCurrent = await exists(currentDir);
+    const hasOld = await exists(oldDir);
+    if (!hasCurrent && hasOld) {
+      // Mid-swap crash recovery: restore `current.old` back to `current`.
+      await fs.rename(oldDir, currentDir).catch(() => undefined);
+    } else if (hasOld) {
+      await wipeAppDir(oldDir, fs).catch(() => undefined);
+    }
+
+    if (await exists(freshDir)) {
+      await wipeAppDir(freshDir, fs).catch(() => undefined);
+    }
+    if (await exists(zipPath)) {
+      await fs.rm(zipPath, { force: true }).catch(() => undefined);
+    }
+  }
 }
 
 /**
@@ -201,7 +259,7 @@ export async function launchApp(slug: string, args: string[] = []): Promise<void
   const installed = getInstalledApp(slug);
   if (!installed) throw new Error(t('main:appManager.notInstalled', { slug }));
   const root = installed.installPath;
-  const names = await readdir(root);
+  const names = await rawFsPromises.readdir(root);
   const env = Object.fromEntries(
     Object.entries(process.env).filter(([k]) => !k.startsWith('ELECTRON_') && !k.startsWith('VITE_') && k !== 'NODE_OPTIONS'),
   );
@@ -216,7 +274,7 @@ export async function launchApp(slug: string, args: string[] = []): Promise<void
     let exe: string | undefined;
     for (const n of names) {
       const p = join(root, n);
-      const st = await stat(p).catch(() => null);
+      const st = await rawFsPromises.stat(p).catch(() => null);
       if (!st?.isFile()) continue;
       if (process.platform === 'win32' ? n.toLowerCase().endsWith('.exe') && !/unins/i.test(n) : (st.mode & 0o111) !== 0) { exe = p; break; }
     }

@@ -105,8 +105,24 @@ function readStoredMapping(): ChannelMap[] | null {
   }
 }
 
+/** Started by ArduDeck, or any other ArduPilot simulator: only simulator builds have this parameter. */
+function vehicleIsSimulated(): boolean {
+  const { connectionState } = useConnectionStore.getState();
+  if (!connectionState.isConnected) return false;
+  return connectionState.isSitl === true || useParameterStore.getState().parameters.has('SIM_SPEEDUP');
+}
+
 function api(): Window['electronAPI'] | undefined {
   return typeof window === 'undefined' ? undefined : window.electronAPI;
+}
+
+let appInFront = false;
+let awake = false;
+/** Covered windows are slowed down and stop seeing gamepads; not while a vehicle is flown from behind another window. */
+function keepAwake(on: boolean): void {
+  if (awake === on) return;
+  awake = on;
+  void api()?.joystickKeepAwake?.(on).catch(() => {});
 }
 
 /** Gamepads, HID devices and what USB reports, as one list with each controller once. */
@@ -329,12 +345,14 @@ export const usePseudoTxStore = create<PseudoTxState>((set, get) => ({
     const keys = virtual ? [VIRTUAL_DEVICE_KEY] : Array.from(new Set(get().drives.flatMap((d) => (d ? [d.device] : []))));
     set({ vehicleControl: true, controlKeys: keys, vehicleSendError: null, vehicleFps: 0, notice: null });
     announceStickOwner();
+    if (!virtual) keepAwake(true);
     return { ok: true };
   },
 
   disableVehicleControl: (reason, keepOutput = false) => {
     if (!get().vehicleControl) return;
     releaseRcOverride('joystick');
+    keepAwake(false);
     set({ vehicleControl: false, vehicleFps: 0, controlKeys: [], ...(reason ? { vehicleSendError: reason } : {}) });
     // Explicit release so the vehicle returns to its own radio instead of holding the last frame.
     void api()?.rcOverrideRelease?.('joystick').catch(() => {});
@@ -386,8 +404,11 @@ export const usePseudoTxStore = create<PseudoTxState>((set, get) => ({
     if (Object.keys(patch).length) set(patch);
     if (!connected || !get().enabled) return;
 
-    // Chromium stops refreshing gamepads for an unfocused window; on-screen sticks do not depend on that.
-    if (!virtualAxes && typeof document !== 'undefined' && !document.hasFocus()) {
+    // A real vehicle is flown while any ArduDeck window is in front, pop-outs included; a simulator also from behind its own window (#194),
+    // and behind any program when the pilot chose that.
+    // Only the window that holds the sticks goes on without focus.
+    const behind = typeof document === 'undefined' || (!document.hidden && (vehicleIsSimulated() || (get().vehicleControl && (appInFront || get().settings.flyBehind))));
+    if (!virtualAxes && !behind && !document.hasFocus()) {
       if (get().vehicleControl) get().disableVehicleControl(i18nT('input:release.focusLost'));
       return;
     }
@@ -729,6 +750,7 @@ export function initPseudoTx({ main = false }: { main?: boolean } = {}): void {
 
   void window.electronAPI?.trainerSessionActive?.().then((active) => setTrainerActive(active));
   window.electronAPI?.onTrainerSession?.((active) => setTrainerActive(active));
+  window.electronAPI?.onAppInFront?.((inFront) => { appInFront = inFront; });
 
   window.addEventListener('beforeunload', () => {
     if (usePseudoTxStore.getState().vehicleControl) {

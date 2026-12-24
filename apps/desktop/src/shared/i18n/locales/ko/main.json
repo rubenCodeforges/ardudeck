@@ -37,6 +37,12 @@
     "sixPointNotInProgress": "6점 Calibration이 진행 중이 아닙니다"
   },
   "calibrationHandlers": {
+    "opflowNotConfirmed": "보드가 이전 옵티컬 플로 배율을 그대로 유지했습니다. 카운트다운 동안 기체를 기울이며 다시 실행하세요.",
+    "sideNotCaptured": "보드가 이 면을 기록하지 못했습니다. 표시된 자세로 가만히 잡고 다시 확인하세요.",
+    "startLevel": "기체를 수평으로 가만히 둔 상태에서 시작하고 확인하세요.",
+    "compassNotConfirmed": "보드가 새 나침반 값을 보고하지 않았습니다. 기체를 모든 방향으로 돌리며 다시 실행하세요.",
+    "opflowRejected": "보드가 옵티컬 플로 보정 시작을 거부했습니다.",
+    "saveFailed": "보정 값을 보드에 저장하지 못했습니다.",
     "accCommandFailed": "ACC Calibration 명령 실패 - FC가 연결되어 있는지 확인하세요",
     "accelFailed": "Calibration 실패 - 기체가 수평이고 정지 상태인지 확인하세요",
     "calibratingAccel": "Accelerometer Calibration 중...",
@@ -68,6 +74,11 @@
     "valueNotAccepted": "{{value}}은(는) 이 카메라가 {{id}}에 대해 허용하는 값이 아닙니다."
   },
   "cliHandlers": {
+    "restoreOtherBuild": "이 백업은 {{from}}의 것이고 연결된 보드는 {{to}}입니다. 보드가 모든 줄을 받아들여도 핀과 설정이 잘못된 위치에 적용될 수 있습니다.",
+    "backupTitle": "설정 백업",
+    "restoreTitle": "설정 복원",
+    "restoreButton": "복원",
+    "restoreConfirm": "이 파일의 {{total}}줄을 보드로 보낼까요? 현재 설정을 대체한 뒤 보드가 재부팅됩니다.",
     "enterCliFailed": "CLI 모드 진입 실패",
     "notInCliMode": "CLI 모드가 아닙니다",
     "saveOutputTitle": "CLI 출력 저장",
@@ -166,6 +177,18 @@
     "usingCached": "캐시된 Firmware 사용 중"
   },
   "flasher": {
+    "otherDfuDevice": "DFU 모드인 장치가 둘 이상입니다. 다른 장치를 분리한 뒤(조종기도 같은 모드를 사용합니다) 다시 시도하세요.",
+    "eraseAsk": "전체 칩 지우기는 보드의 모든 설정을 삭제합니다.",
+    "eraseBackupFirst": "먼저 백업",
+    "eraseWithoutBackup": "백업 없이 지우기",
+    "backupNotSaved": "설정 백업이 저장되지 않아 아무것도 플래싱하지 않았습니다.",
+    "imageTooBig": "이 펌웨어는 보드의 플래시 메모리보다 큽니다. 타깃을 확인하세요.",
+    "dfuRadioWarning": "비행 컨트롤러일 수도, 조종기일 수도 있습니다. 비행 컨트롤러만 연결되어 있는지 확인하세요.",
+    "dfuEraseNoBackup": "보드의 모든 설정이 지워집니다. 이미 DFU 상태인 보드는 백업할 수 없습니다.",
+    "dfuContinue": "플래싱",
+    "bfListUnavailable": "Betaflight 릴리스 목록을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하거나 보드용 .hex 파일을 플래싱하세요.",
+    "inavListUnavailable": "iNav 릴리스 목록을 불러오지 못했습니다. 인터넷 연결을 확인하고 다시 시도하거나 보드용 .hex 파일을 플래싱하세요.",
+    "damagedHex": ".hex 파일이 손상되었습니다(체크섬 불일치). 다시 다운로드하세요.",
     "aborted": "중단됨",
     "anotherInProgress": "다른 Flash 작업이 이미 진행 중입니다. 완료될 때까지 기다려 주세요.",
     "boardIdMismatch": "보드 ID 불일치: Firmware는 보드 {{expected}}용이지만 연결된 보드는 ID {{actual}}을(를) 보고합니다.\n\n보드에 맞는 올바른 Firmware를 선택하세요.",
@@ -243,6 +266,12 @@
     "noCompatibleFirmware": "호환되는 Firmware가 감지되지 않았습니다",
     "noDjiWaypoints": "DJI 미션에서 Waypoint를 찾을 수 없습니다",
     "noExportableWaypoints": "내보낼 수 있는 Waypoint가 없습니다 (DJI KMZ에는 좌표가 포함된 일반 Waypoint가 필요합니다)",
+    "auxNotSupported": "이 비행 컨트롤러는 MAVLink에서 지오펜스나 랠리 목록을 따로 저장하지 않습니다. 아무것도 변경되지 않았으며 미션은 안전합니다.",
+    "inavStickOrderNeeded": "스틱을 사용하기 전에 이 INAV 보드의 채널 순서를 확인하세요",
+    "inavThrottleHigh": "먼저 스로틀을 내리세요",
+    "inavNoCommand": "이 INAV 버전은 MAVLink에서 해당 명령을 무시합니다. 아무것도 실행되지 않았습니다. 송신기를 사용하세요.",
+    "stickWaitVehicle": "조종 값을 보내기 전에 기체의 파라미터를 기다리는 중입니다",
+    "inavButtonNeedsSticks": "INAV에서는 조이스틱으로 조종 중일 때만 버튼이 작동합니다",
     "noFenceItems": "업로드할 Geofence 항목이 없습니다",
     "noMissionItems": "업로드할 미션 항목이 없습니다",
     "noMspResponse": "MSP 응답 없음",
@@ -519,6 +548,9 @@
     "appFailed": "Cargo는 설치되었지만 {{slug}} 앱을 설치하지 못했습니다: {{msg}}"
   },
   "msp": {
+    "eepromHeld": "보드에 저장되지 않았습니다. {{names}} 값을 복원할 수 없었습니다. 다른 변경 사항은 적용되었지만 아직 저장되지 않았습니다. 보드를 재부팅해 버리거나, 이 값들을 다시 설정하고 저장하세요.",
+    "stillActive": "{{names}} 값은 보드를 재부팅할 때까지 변경된 상태로 남습니다.",
+    "inavFontOff": "INAV에서는 글꼴 업로드가 꺼져 있습니다. 글꼴의 앞쪽 절반을 덮어쓰기 때문입니다.",
     "notConnected": "연결되지 않음"
   },
   "ntrip": {

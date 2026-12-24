@@ -6,13 +6,13 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { createHash } from 'crypto';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
-import { DOOM_WHX_MAX_BYTES, DOOM_WHX_OFFSET, type DoomGameData, type DoomPrepareProgress, type DoomPrepareResult } from '../../shared/doom-types.js';
+import { DOOM_IMAGES, DOOM_WHX_MAX_BYTES, DOOM_WHX_OFFSET, type DoomGameData, type DoomPrepareProgress, type DoomPrepareResult } from '../../shared/doom-types.js';
 import type { FlashResult } from '../../shared/firmware-types.js';
 import { convertWadToWhx } from './whd/index.js';
 import { t } from '../../shared/i18n/index.js';
-import { closePort, hasUsbFeed, setUsbFeed, withFeedPaused } from '../instrument-display/display-link.js';
+import { closePort, trackPort, startBoard } from '../firmware/board-port.js';
+import { hasUsbFeed, isUsbFeedPaused, setUsbFeed, withFeedPaused } from '../instrument-display/display-link.js';
 
-const FIRMWARE_FILE = 'doom-esp32dev.bin';
 const SERIAL_BAUD = 115200;
 
 /** Shareware doom1.wad 1.9, the only WAD the converter is verified on. */
@@ -30,13 +30,15 @@ function send(win: BrowserWindow | null, channel: string, payload: unknown): voi
 }
 
 /** The merged Doom image, shipped with the app or from the esp32-doom checkout next to the repo. */
-export function doomFirmwarePath(): string | null {
+export function doomFirmwarePath(chip = 'esp32'): string | null {
+  const file = DOOM_IMAGES[chip];
+  if (!file) return null;
   const roots = [
     path.join(process.resourcesPath ?? '', 'esp32-doom'),
     path.resolve(app.getAppPath(), '../../../esp32-doom/dist'),
     path.resolve(process.cwd(), '../../../esp32-doom/dist'),
   ];
-  return roots.map((r) => path.join(r, FIRMWARE_FILE)).find((p) => fs.existsSync(p)) ?? null;
+  return roots.map((r) => path.join(r, file)).find((p) => fs.existsSync(p)) ?? null;
 }
 
 export function doomGameData(): DoomGameData | null {
@@ -126,26 +128,32 @@ export async function doomPrepare(win: BrowserWindow | null, source: 'file' | 's
 }
 
 /** Flashes the Doom image (erasing the board) or the converted game data into its partition. */
-export async function doomFlash(win: BrowserWindow | null, portPath: string, part: 'firmware' | 'data', abort: AbortController): Promise<FlashResult> {
-  const image = part === 'firmware' ? doomFirmwarePath() : fs.existsSync(whxPath()) ? whxPath() : null;
-  if (!image) return { success: false, error: part === 'firmware' ? 'no-firmware' : 'no-data', duration: 0 };
+export async function doomFlash(win: BrowserWindow | null, portPath: string, part: 'firmware' | 'data', abort: AbortController, knownChip?: string): Promise<FlashResult> {
+  if (part === 'data' && !fs.existsSync(whxPath())) return { success: false, error: 'no-data', duration: 0 };
   await doomClose();
   // Off first, so the pause does not bring the telemetry back onto a board that now runs Doom.
   await setUsbFeed(portPath, false);
-  return (await withFeedPaused(portPath, () => writeDoom(win, portPath, part, image, abort))).result;
+  const { result } = await withFeedPaused(portPath, () => writeDoom(win, portPath, part, abort, knownChip));
+  if (!result.success) console.warn('[doom] flash of', part, 'on', portPath, 'failed:', result.error); // i18n-exempt
+  return result;
 }
 
-async function writeDoom(win: BrowserWindow | null, portPath: string, part: 'firmware' | 'data', image: string, abort: AbortController): Promise<FlashResult> {
-  const { ensureEsptool, flashEsp32, getEsptoolPath, portProblem } = await import('../firmware/esp32-flasher.js');
+async function writeDoom(win: BrowserWindow | null, portPath: string, part: 'firmware' | 'data', abort: AbortController, knownChip?: string): Promise<FlashResult> {
+  const { detectEsp32Chip, ensureEsptool, flashEsp32, getEsptoolPath, normalizeChip, portProblem } = await import('../firmware/esp32-flasher.js');
   const problem = await portProblem(portPath);
   if (problem) return { success: false, error: problem, duration: 0 };
   if (!(await ensureEsptool())) return { success: false, error: t('main:esp32Flasher.toolDownloadFailed'), duration: 0 };
+  const found = knownChip ?? (await detectEsp32Chip(portPath))?.chip;
+  if (!found) return { success: false, error: t('main:esp32Flasher.connectFailed'), duration: 0 };
+  const chip = normalizeChip(found);
+  const image = part === 'firmware' ? doomFirmwarePath(chip) : whxPath();
+  if (!image) return { success: false, error: 'no-firmware', duration: 0 };
   if (part === 'firmware') {
     const { backupDisplaySettings } = await import('../firmware/display-settings-backup.js');
     if (!(await backupDisplaySettings(getEsptoolPath(), portPath))) return { success: false, error: t('main:esp32Flasher.connectFailed'), duration: 0 };
   }
   return flashEsp32(
-    { port: portPath, chip: 'esp32', firmwarePath: image, flashOffset: part === 'firmware' ? '0x0' : DOOM_WHX_OFFSET, eraseAll: part === 'firmware' },
+    { port: portPath, chip, firmwarePath: image, flashOffset: part === 'firmware' ? '0x0' : DOOM_WHX_OFFSET, eraseAll: part === 'firmware' },
     win,
     abort,
   );
@@ -154,6 +162,8 @@ async function writeDoom(win: BrowserWindow | null, portPath: string, part: 'fir
 // ─── Serial link ─────────────────────────────────────────────────────────────
 
 let session: { port: SerialPort; path: string } | null = null;
+/** The port being opened; closing meanwhile forgets it, and it then closes itself. */
+let pending: SerialPort | null = null;
 
 function checksum(body: string): string {
   let cs = 0;
@@ -172,15 +182,21 @@ export function parseDoomLine(line: string): { type: string; fields: string[] } 
   return type ? { type: type.toUpperCase(), fields } : null;
 }
 
+const QUIET_MS = 1200;
+const BOOT_MS = 2500;
+
 export async function doomOpen(win: BrowserWindow | null, portPath: string): Promise<boolean> {
   await doomClose();
   await setUsbFeed(portPath, false);
   // Still true while a flash has the port.
   if (hasUsbFeed(portPath)) return false;
   return new Promise<boolean>((resolve) => {
-    const port = new SerialPort({ path: portPath, baudRate: SERIAL_BAUD, autoOpen: false });
+    const port = trackPort(new SerialPort({ path: portPath, baudRate: SERIAL_BAUD, autoOpen: false }));
+    pending = port;
     let buffer = '';
+    let heard = false;
     port.on('data', (chunk: Buffer) => {
+      heard = true;
       buffer += chunk.toString('latin1');
       let nl = buffer.indexOf('\n');
       while (nl >= 0) {
@@ -198,13 +214,18 @@ export async function doomOpen(win: BrowserWindow | null, portPath: string): Pro
       }
     };
     port.on('close', drop);
-    port.on('error', drop);
+    port.on('error', () => { drop(); void closePort(port); });
     port.open((err) => {
+      const wanted = pending === port && !isUsbFeedPaused(portPath);
+      if (pending === port) pending = null;
       if (err) { resolve(false); return; }
+      if (!wanted) { void closePort(port).then(() => resolve(false)); return; }
       // Held low so opening does not reset the board mid game.
       port.set({ dtr: false, rts: false }, () => undefined);
       session = { port, path: portPath };
       port.write('$P\n');
+      // Opening can leave the board halted: one that says nothing is started again.
+      setTimeout(() => { if (heard || session?.port !== port) return; void startBoard(port).then(() => setTimeout(() => { if (session?.port === port) port.write('$P\n'); }, BOOT_MS)); }, QUIET_MS);
       resolve(true);
     });
   });
@@ -218,7 +239,8 @@ export function doomSend(body: string): boolean {
 }
 
 export async function doomClose(): Promise<void> {
-  const s = session;
+  const open = [session?.port, pending];
   session = null;
-  if (s) await closePort(s.port);
+  pending = null;
+  for (const port of open) if (port) await closePort(port);
 }

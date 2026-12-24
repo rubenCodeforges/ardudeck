@@ -1,0 +1,192 @@
+#include "panel.h"
+#include <Arduino.h>
+#include <driver/gpio.h>
+#include <esp_heap_caps.h>
+
+const char *const PANEL_CHIP_IDS[PANEL_CHIPS] = {"gc9a01", "ili9341", "st7789", "st7796", "st7735"};
+
+// Start-up values from the chip makers: command, number of data bytes, data. 0xFE as the count means "wait 10 ms x data".
+static const uint8_t WAIT = 0xFE;
+static const uint8_t INIT_GC9A01[] = {
+  0xEF, 0, 0xEB, 1, 0x14, 0xFE, 0, 0xEF, 0, 0xEB, 1, 0x14, 0x84, 1, 0x40, 0x85, 1, 0xFF, 0x86, 1, 0xFF, 0x87, 1, 0xFF,
+  0x88, 1, 0x0A, 0x89, 1, 0x21, 0x8A, 1, 0x00, 0x8B, 1, 0x80, 0x8C, 1, 0x01, 0x8D, 1, 0x01, 0x8E, 1, 0xFF, 0x8F, 1, 0xFF,
+  0xB6, 2, 0x00, 0x20, 0x90, 4, 0x08, 0x08, 0x08, 0x08, 0xBD, 1, 0x06, 0xBC, 1, 0x00,
+  0xFF, 3, 0x60, 0x01, 0x04, 0xC3, 1, 0x13, 0xC4, 1, 0x13, 0xC9, 1, 0x22, 0xBE, 1, 0x11, 0xE1, 2, 0x10, 0x0E,
+  0xDF, 3, 0x21, 0x0C, 0x02, 0xF0, 6, 0x45, 0x09, 0x08, 0x08, 0x26, 0x2A, 0xF1, 6, 0x43, 0x70, 0x72, 0x36, 0x37, 0x6F,
+  0xF2, 6, 0x45, 0x09, 0x08, 0x08, 0x26, 0x2A, 0xF3, 6, 0x43, 0x70, 0x72, 0x36, 0x37, 0x6F, 0xED, 2, 0x1B, 0x0B,
+  0xAE, 1, 0x77, 0xCD, 1, 0x63, 0x70, 9, 0x07, 0x07, 0x04, 0x0E, 0x0F, 0x09, 0x07, 0x08, 0x03, 0xE8, 1, 0x34,
+  0x62, 12, 0x18, 0x0D, 0x71, 0xED, 0x70, 0x70, 0x18, 0x0F, 0x71, 0xEF, 0x70, 0x70,
+  0x63, 12, 0x18, 0x11, 0x71, 0xF1, 0x70, 0x70, 0x18, 0x13, 0x71, 0xF3, 0x70, 0x70,
+  0x64, 7, 0x28, 0x29, 0xF1, 0x01, 0xF1, 0x00, 0x07,
+  0x66, 10, 0x3C, 0x00, 0xCD, 0x67, 0x45, 0x45, 0x10, 0x00, 0x00, 0x00,
+  0x67, 10, 0x00, 0x3C, 0x00, 0x00, 0x00, 0x01, 0x54, 0x10, 0x32, 0x98,
+  0x74, 7, 0x10, 0x85, 0x80, 0x00, 0x00, 0x4E, 0x00, 0x98, 2, 0x3E, 0x07, 0x35, 0};
+static const uint8_t INIT_ILI9341[] = {
+  0xEF, 3, 0x03, 0x80, 0x02, 0xCF, 3, 0x00, 0xC1, 0x30, 0xED, 4, 0x64, 0x03, 0x12, 0x81, 0xE8, 3, 0x85, 0x00, 0x78,
+  0xCB, 5, 0x39, 0x2C, 0x00, 0x34, 0x02, 0xF7, 1, 0x20, 0xEA, 2, 0x00, 0x00, 0xC0, 1, 0x23, 0xC1, 1, 0x10,
+  0xC5, 2, 0x3E, 0x28, 0xC7, 1, 0x86, 0xB1, 2, 0x00, 0x13, 0xB6, 3, 0x08, 0x82, 0x27, 0xF2, 1, 0x00, 0x26, 1, 0x01,
+  0xE0, 15, 0x0F, 0x31, 0x2B, 0x0C, 0x0E, 0x08, 0x4E, 0xF1, 0x37, 0x07, 0x10, 0x03, 0x0E, 0x09, 0x00,
+  0xE1, 15, 0x00, 0x0E, 0x14, 0x03, 0x11, 0x07, 0x31, 0xC1, 0x48, 0x08, 0x0F, 0x0C, 0x31, 0x36, 0x0F};
+static const uint8_t INIT_ST7789[] = {
+  0x13, 0, 0xB0, 2, 0x00, 0xE0, 0xB2, 5, 0x0C, 0x0C, 0x00, 0x33, 0x33, 0xB7, 1, 0x35, 0xBB, 1, 0x28, 0xC0, 1, 0x0C,
+  0xC2, 2, 0x01, 0xFF, 0xC3, 1, 0x10, 0xC4, 1, 0x20, 0xC6, 1, 0x0F, 0xD0, 2, 0xA4, 0xA1,
+  0xE0, 14, 0xD0, 0x00, 0x02, 0x07, 0x0A, 0x28, 0x32, 0x44, 0x42, 0x06, 0x0E, 0x12, 0x14, 0x17,
+  0xE1, 14, 0xD0, 0x00, 0x02, 0x07, 0x0A, 0x28, 0x31, 0x54, 0x47, 0x0E, 0x1C, 0x17, 0x1B, 0x1E};
+static const uint8_t INIT_ST7796[] = {
+  0xF0, 1, 0xC3, 0xF0, 1, 0x96, 0xB4, 1, 0x01, 0xB6, 3, 0x80, 0x02, 0x3B,
+  0xE8, 8, 0x40, 0x8A, 0x00, 0x00, 0x29, 0x19, 0xA5, 0x33, 0xC1, 1, 0x06, 0xC2, 1, 0xA7, 0xC5, 1, 0x18, 0x00, WAIT, 12,
+  0xE0, 14, 0xF0, 0x09, 0x0B, 0x06, 0x04, 0x15, 0x2F, 0x54, 0x42, 0x3C, 0x17, 0x14, 0x18, 0x1B,
+  0xE1, 14, 0xE0, 0x09, 0x0B, 0x06, 0x04, 0x03, 0x2B, 0x43, 0x42, 0x3B, 0x16, 0x14, 0x17, 0x1B, 0x00, WAIT, 12,
+  0xF0, 1, 0x3C, 0xF0, 1, 0x69};
+
+static const uint8_t INIT_ST7735[] = {
+  0xB1, 3, 0x01, 0x2C, 0x2D, 0xB2, 3, 0x01, 0x2C, 0x2D, 0xB3, 6, 0x01, 0x2C, 0x2D, 0x01, 0x2C, 0x2D, 0xB4, 1, 0x07,
+  0xC0, 3, 0xA2, 0x02, 0x84, 0xC1, 1, 0xC5, 0xC2, 2, 0x0A, 0x00, 0xC3, 2, 0x8A, 0x2A, 0xC4, 2, 0x8A, 0xEE, 0xC5, 1, 0x0E,
+  0xE0, 16, 0x02, 0x1C, 0x07, 0x12, 0x37, 0x32, 0x29, 0x2D, 0x29, 0x25, 0x2B, 0x39, 0x00, 0x01, 0x03, 0x10,
+  0xE1, 16, 0x03, 0x1D, 0x07, 0x06, 0x2E, 0x2C, 0x29, 0x2D, 0x2E, 0x2E, 0x37, 0x3F, 0x00, 0x00, 0x02, 0x10, 0x13, 0};
+
+// Direction bits of command 0x36, per quarter turn of the picture clockwise on the glass.
+static const uint8_t MY = 0x80, MX = 0x40, MV = 0x20, BGR = 0x08;
+struct ChipTraits {
+  const uint8_t *init;
+  size_t initSize;
+  uint8_t turns[4];
+  bool bgr, inverted;
+  uint16_t memoryRows;  // rows the chip has; a shorter panel starts at the other end when turned around
+};
+static const ChipTraits TRAITS[PANEL_CHIPS] = {
+  {INIT_GC9A01, sizeof(INIT_GC9A01), {0, MX | MV, MX | MY, MV | MY}, true, true, 240},
+  {INIT_ILI9341, sizeof(INIT_ILI9341), {MX, MV, MY, MX | MY | MV}, true, false, 320},
+  {INIT_ST7789, sizeof(INIT_ST7789), {0, MX | MV, MX | MY, MV | MY}, false, true, 320},
+  {INIT_ST7796, sizeof(INIT_ST7796), {MX, MV, MY, MX | MY | MV}, true, false, 480},
+  {INIT_ST7735, sizeof(INIT_ST7735), {MX | MY, MY | MV, 0, MX | MV}, false, false, 160}};
+
+// Each transfer carries the DC pin and its level, because two buses can run at the same time.
+static void *dataLine(int pin, int level) { return (void *)(intptr_t)(pin << 1 | level); }
+static void IRAM_ATTR setDataLine(spi_transaction_t *t) {
+  const int v = (int)(intptr_t)t->user;
+  gpio_set_level((gpio_num_t)(v >> 1), v & 1);
+}
+
+void PanelBus::wait() {
+  if (!sendingTo_) return;
+  spi_transaction_t *done;
+  spi_device_get_trans_result(sendingTo_, &done, portMAX_DELAY);
+  sendingTo_ = nullptr;
+}
+
+bool PanelBus::begin(spi_host_device_t host, int sck, int mosi, int dc, int rst, int maxWidth) {
+  host_ = host;
+  dc_ = dc;
+  const size_t bytes = maxWidth * STRIP_ROWS * 2;
+  for (uint16_t *&strip : strips_) {
+    strip = (uint16_t *)heap_caps_malloc(bytes, MALLOC_CAP_DMA);
+    if (!strip) return false;
+  }
+  spi_bus_config_t bus = {};
+  bus.mosi_io_num = mosi;
+  bus.miso_io_num = -1;
+  bus.sclk_io_num = sck;
+  bus.quadwp_io_num = bus.quadhd_io_num = -1;
+  bus.max_transfer_sz = bytes;
+  if (spi_bus_initialize(host, &bus, SPI_DMA_CH_AUTO) != ESP_OK) return false;
+  pinMode(dc, OUTPUT);
+  pinMode(rst, OUTPUT);
+  digitalWrite(rst, LOW);
+  delay(20);
+  digitalWrite(rst, HIGH);
+  delay(150);
+  return true;
+}
+
+void Panel::command(uint8_t code, const uint8_t *data, size_t len) {
+  bus_->wait();
+  spi_transaction_t t = {};
+  t.length = 8;
+  t.flags = SPI_TRANS_USE_TXDATA;
+  t.tx_data[0] = code;
+  t.user = dataLine(bus_->dc_, 0);
+  spi_device_polling_transmit(device_, &t);
+  for (size_t done = 0; done < len; done += 4) {
+    // Small enough for the transaction itself, so the source may live in flash.
+    const size_t n = min((size_t)4, len - done);
+    spi_transaction_t d = {};
+    d.length = n * 8;
+    d.flags = SPI_TRANS_USE_TXDATA;
+    memcpy(d.tx_data, data + done, n);
+    d.user = dataLine(bus_->dc_, 1);
+    spi_device_polling_transmit(device_, &d);
+  }
+}
+
+void Panel::run(const uint8_t *list, size_t size) {
+  for (size_t i = 0; i < size;) {
+    const uint8_t code = list[i], count = list[i + 1];
+    if (count == WAIT) { delay(list[i + 2] * 10); i += 3; continue; }
+    command(code, list + i + 2, count);
+    i += 2 + count;
+  }
+}
+
+bool Panel::begin(PanelBus &bus, const PanelConfig &config) {
+  bus_ = &bus;
+  config_ = config;
+  const ChipTraits &chip = TRAITS[config.chip];
+  spi_device_interface_config_t dev = {};
+  dev.clock_speed_hz = config.mhz * 1000000;
+  // ST7789 modules without a CS pin only listen in mode 3; the others take mode 0.
+  dev.mode = config.chip == ST7789 ? 3 : 0;
+  dev.spics_io_num = config.cs;
+  dev.queue_size = 1;
+  dev.flags = SPI_DEVICE_NO_DUMMY;
+  dev.pre_cb = setDataLine;
+  if (spi_bus_add_device(bus.host_, &dev, &device_) != ESP_OK) { device_ = nullptr; return false; }
+
+  command(0x01);
+  delay(150);
+  command(0x11);
+  delay(120);
+  run(chip.init, chip.initSize);
+  const uint8_t format = 0x55;
+  command(0x3A, &format, 1);
+  adjust(config);
+  command(0x29);
+  delay(20);
+  return true;
+}
+
+void Panel::adjust(const PanelConfig &config) {
+  config_ = config;
+  const ChipTraits &chip = TRAITS[config.chip];
+  // A module mounted turned clockwise needs its picture turned the other way to stay upright.
+  uint8_t direction = chip.turns[(4 - config.rotation) & 3];
+  const bool turned = direction & MV;
+  if (config.flipH) direction ^= turned ? MY : MX;
+  if (config.flipV) direction ^= turned ? MX : MY;
+  // Rows the panel lacks sit at the far end of the chip's memory, which comes first once the rows run backwards.
+  const int spare = direction & MY ? max(0, (int)chip.memoryRows - (int)config.height) : 0;
+  offsetX_ = turned ? spare + config.dy : config.dx;
+  offsetY_ = turned ? config.dx : spare + config.dy;
+  direction |= chip.bgr != config.swapRB ? BGR : 0;
+  command(0x36, &direction, 1);
+  command(chip.inverted != config.invert ? 0x21 : 0x20);
+}
+
+void Panel::push(int top, int rows, int left, int count) {
+  if (!device_) return;
+  uint16_t *px = bus_->strip();
+  if (count < width()) for (int y = 0; y < rows; ++y) memmove(px + y * count, px + y * width() + left, count * 2);
+  const int x0 = offsetX_ + left, x1 = x0 + count - 1, y0 = offsetY_ + top, y1 = y0 + rows - 1;
+  const uint8_t columns[4] = {(uint8_t)(x0 >> 8), (uint8_t)x0, (uint8_t)(x1 >> 8), (uint8_t)x1};
+  const uint8_t lines[4] = {(uint8_t)(y0 >> 8), (uint8_t)y0, (uint8_t)(y1 >> 8), (uint8_t)y1};
+  command(0x2A, columns, 4);
+  command(0x2B, lines, 4);
+  command(0x2C);
+  spi_transaction_t &t = bus_->sending_;
+  t = {};
+  t.length = count * rows * 16;
+  t.tx_buffer = px;
+  t.user = dataLine(bus_->dc_, 1);
+  if (spi_device_queue_trans(device_, &t, portMAX_DELAY) == ESP_OK) bus_->sendingTo_ = device_;
+  bus_->next_ ^= 1;
+}

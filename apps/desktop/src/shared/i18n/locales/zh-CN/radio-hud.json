@@ -161,7 +161,7 @@
     "sharedLayout": "共用布局",
     "sharesLayout": " - 共用布局",
     "stateNoLink": "状态：NO LINK",
-    "stateNoMavlink": "状态：NO MAVLINK",
+    "stateNoMavlink": "状态：NO DATA",
     "stateStreamsOff": "状态：STREAMS OFF",
     "subtitle": "适用于 EdgeTX 遥控器的 ArduDeck 小工具",
     "theme": "主题",
@@ -430,12 +430,12 @@
     "placeTitle": "放置小部件",
     "placeBody": "每个机型在遥控器上操作一次：打开 <b>Screens</b> 设置，选择带一个大面积区域的布局，并把 <b>ArduDeck</b> 小部件添加到其中。全屏模式下可以在你的屏幕之间滑动。",
     "telemetryTitle": "发送遥测",
-    "telemetryBody": "小部件读取 ArduPilot 透传遥测。使用 FrSky 时，将接收机的串口设为 <b>SERIALn_PROTOCOL = 10</b>。使用 CRSF 或 ExpressLRS 时，开启 <b>RC_OPTIONS</b> 第 8 位（CRSF 遥测透传）。然后让遥控器<b>发现新传感器</b>。",
+    "telemetryBody": "小部件支持 ArduPilot、INAV 和 Betaflight。先让遥控器<b>发现新传感器</b>：使用 INAV 和 Betaflight 时，这样就够了。ArduPilot 可以发送更多数据（消息、风、任务）：使用 CRSF 或 ExpressLRS 时，开启 <b>RC_OPTIONS</b> 第 8 位；使用 FrSky 时，将接收机的串口设为 <b>SERIALn_PROTOCOL = 10</b>。",
     "statesTitle": "当某些内容缺失时",
     "statesHint": "遥控器在没有屏幕显示时显示的内容，以及需要检查什么。",
     "state": {
       "no-link": "<b>NO LINK</b>：遥控器没有收到接收机的任何信号。检查接收机是否有电且已对频。",
-      "no-mavlink": "<b>NO MAVLINK</b>：链路已建立，但没有遥测帧到达。检查透传设置或 ELRS MAVLink模式。",
+      "no-mavlink": "<b>NO DATA</b>：链路已建立，但没有收到遥测数据。请在此模型上发现新传感器，并检查飞控是否已开启遥测。",
       "streams-off": "<b>STREAMS OFF</b>：帧已到达，但飞控发送的内容太少。连接一次 ArduDeck 以设置遥测速率。"
     }
   },

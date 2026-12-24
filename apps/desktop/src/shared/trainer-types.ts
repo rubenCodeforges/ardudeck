@@ -1,5 +1,20 @@
 /** Shapes shared between the Trainer's main-process module and its renderer view. */
 
+/** The Trainer that runs in the browser. Everything else in this file belongs to the installed one, which is on its way out. */
+export const WEB_TRAINER_URL = 'https://ardudeck.com/trainer/';
+/** Off hides "Fly ArduPilot in the Trainer"; the plain link to the Trainer stays. */
+export const TRAINER_LINK_ENABLED: boolean = true;
+export const TRAINER_BRAND = ['ArduDeck', 'Trainer'] as const;
+
+/**
+ * ArduPilot SITL flown in the browser Trainer. `waiting`: the page has not reported ready yet;
+ * `lost`: the page went away and SITL is holding still until it comes back.
+ */
+export interface TrainerLinkState {
+  phase: 'off' | 'waiting' | 'starting' | 'flying' | 'paused' | 'lost';
+  error?: string;
+}
+
 /** A Trainer running on its own with its own SITL, as announced in `~/.ardudeck/trainer-live.json`. */
 export interface TrainerLive {
   pid: number;

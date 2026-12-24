@@ -8,6 +8,8 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSurveyStore } from '../../stores/survey-store';
+import { useMissionStore } from '../../stores/mission-store';
+import { locatedWaypoints, surveyFromWaypoints } from '../mission/polygon-from-waypoints';
 import { useSurveyMenuStore } from '../../stores/survey-menu-store';
 import {
   listSurveyGenerators,
@@ -47,6 +49,16 @@ const PANORAMA_ICON = (
   </svg>
 );
 
+const WAYPOINTS_ICON = (
+  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 6l12 2-2 10-10-2z" />
+    <circle cx="6" cy="6" r="2" fill="currentColor" />
+    <circle cx="18" cy="8" r="2" fill="currentColor" />
+    <circle cx="16" cy="18" r="2" fill="currentColor" />
+    <circle cx="6" cy="16" r="2" fill="currentColor" />
+  </svg>
+);
+
 const SURVEY_TYPES: SurveyType[] = [
   {
     pattern: 'grid',
@@ -82,6 +94,8 @@ export function SurveyStartButton() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- version is the registry's change counter
     [generatorsVersion],
   );
+
+  const canUseWaypoints = useMissionStore((s) => locatedWaypoints(s.missionItems).length >= 3);
 
   const open = useSurveyMenuStore((s) => s.open);
   const setOpen = useSurveyMenuStore((s) => s.setOpen);
@@ -151,6 +165,21 @@ export function SurveyStartButton() {
               </span>
             </button>
           ))}
+
+          <button
+            onClick={() => {
+              surveyFromWaypoints(useMissionStore.getState().missionItems);
+              setOpen(false);
+            }}
+            disabled={!canUseWaypoints}
+            className="w-full text-left px-3 py-2 hover:bg-surface-raised transition-colors flex items-start gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span className="text-purple-400 mt-0.5 shrink-0">{WAYPOINTS_ICON}</span>
+            <span className="min-w-0">
+              <span className="block text-xs font-medium text-content">{t('mission:waypointTable.list.makePolygonAll')}</span>
+              <span className="block text-[10px] text-content-tertiary leading-snug">{t('survey:surveyStartButton.fromWaypointsDesc')}</span>
+            </span>
+          </button>
 
           {/* Module-supplied coverage engines (installed via Hangar). */}
           {moduleGenerators.map((gen) => (

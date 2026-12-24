@@ -33,6 +33,7 @@ import { useModuleMapInstrumentsStore, openModuleInstrumentSettings, closeModule
 import { ErrorBoundary } from '../../ui/ErrorBoundary';
 import { SendToDisplayButton } from '../../instrument-displays/SendToDisplay';
 import { DockedGroup } from './DockedGroup';
+import { InstrumentSizeContext, dragFreeSize } from './instrument-size-context';
 import { VisionHosts } from './VisionInstrument';
 import { SwarmLayoutPrompt } from './SwarmLayoutPrompt';
 import { variantGlyph } from './variant-glyphs';
@@ -256,6 +257,9 @@ function InstrumentSlot({ instrument }: { instrument: MapInstrumentDef }): JSX.E
   const ownOpacity = useMapInstrumentsStore((s) => s.instrumentOpacity[instrument.id]);
   const mode = useMapInstrumentsStore((s) => s.displayMode[instrument.id] ?? 'analog');
   const [liveScale, setLiveScale] = useState<number | null>(null);
+  const setSize = useMapInstrumentsStore((s) => s.setSize);
+  const customSize = useMapInstrumentsStore((s) => s.size[instrument.id]);
+  const [liveDims, setLiveDims] = useState<{ w: number; h: number } | null>(null);
   const [hovered, setHovered] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
   const [anchorRect, setAnchorRect] = useState<DOMRect | null>(null);
@@ -332,6 +336,29 @@ function InstrumentSlot({ instrument }: { instrument: MapInstrumentDef }): JSX.E
     // The grip owns this gesture; without this the wrapper's move-drag starts.
     e.stopPropagation();
     e.preventDefault();
+    const free = instrument.freeSize;
+    if (free) {
+      // Pixel resize: the grip sets width and height (16:9 unless Shift), remembered per layout.
+      const start = customSize ?? (() => { const [w, h] = free.defaultSize(mode); return { w, h }; })();
+      const x0 = e.clientX;
+      const y0 = e.clientY;
+      let last = start;
+      const onSizeMove = (ev: globalThis.PointerEvent) => {
+        const { w, h } = dragFreeSize(start, ev.clientX - x0, ev.clientY - y0, scale, free, ev.shiftKey);
+        last = { w, h };
+        setLiveDims(last);
+        setSize(instrument.id, last, false);
+      };
+      const onSizeUp = () => {
+        window.removeEventListener('pointermove', onSizeMove);
+        window.removeEventListener('pointerup', onSizeUp);
+        setSize(instrument.id, last, true);
+        setLiveDims(null);
+      };
+      window.addEventListener('pointermove', onSizeMove);
+      window.addEventListener('pointerup', onSizeUp);
+      return;
+    }
     resize.current = { startX: e.clientX, startY: e.clientY, startScale: scale };
 
     const onMove = (ev: globalThis.PointerEvent) => {
@@ -367,7 +394,7 @@ function InstrumentSlot({ instrument }: { instrument: MapInstrumentDef }): JSX.E
       // global); hovering restores full opacity. While the config popover is
       // open the raw opacity ALWAYS shows so its slider previews live,
       // regardless of hover state.
-      style={{ ...drag.style, opacity: configOpen ? opacity : hovered || liveScale !== null ? 1 : opacity }}
+      style={{ ...drag.style, opacity: configOpen ? opacity : hovered || liveScale !== null || liveDims !== null ? 1 : opacity }}
       onPointerDown={onPointerDownWithDock}
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
@@ -375,7 +402,9 @@ function InstrumentSlot({ instrument }: { instrument: MapInstrumentDef }): JSX.E
     >
       {/* zoom is non-standard in TS's CSSProperties but supported by Chromium */}
       <div style={{ zoom: scale } as CSSProperties}>
-        <Component />
+        <InstrumentSizeContext.Provider value={customSize ?? null}>
+          <Component />
+        </InstrumentSizeContext.Provider>
       </div>
       {/* Config gear: a floating chip just OUTSIDE the instrument (a round
           gauge's square wrapper corner is already off the bezel; rectangular
@@ -419,18 +448,19 @@ function InstrumentSlot({ instrument }: { instrument: MapInstrumentDef }): JSX.E
           instead of floating in the square wrapper's empty corner. */}
       <div
         onPointerDown={onGripPointerDown}
+        onDoubleClick={instrument.freeSize ? () => setSize(instrument.id, null) : undefined}
         className={
           `absolute ${roundInstrument ? 'bottom-[11px] right-[11px]' : 'bottom-0.5 right-0.5'} w-2.5 h-2.5 rounded-br border-b-2 border-r-2 ` +
           'touch-none cursor-nwse-resize transition-opacity ' +
-          (liveScale !== null ? 'opacity-100' : 'opacity-0 group-hover:opacity-100')
+          (liveScale !== null || liveDims !== null ? 'opacity-100' : 'opacity-0 group-hover:opacity-100')
         }
         style={{ borderColor: 'var(--gauge-text-dim)' }}
       />
       {/* Scale readout while resizing: detents mean two instruments showing
           the same percentage ARE the same size. */}
-      {liveScale !== null && (
+      {(liveScale !== null || liveDims !== null) && (
         <div className="absolute -top-2 left-1/2 -translate-x-1/2 px-1.5 py-0.5 rounded text-[10px] font-semibold tabular-nums bg-surface text-content shadow-lg pointer-events-none">
-          {Math.round(scale * 100)}%
+          {liveDims ? `${liveDims.w} x ${liveDims.h}` : `${Math.round(scale * 100)}%`}
         </div>
       )}
       {configOpen && anchorRect && (

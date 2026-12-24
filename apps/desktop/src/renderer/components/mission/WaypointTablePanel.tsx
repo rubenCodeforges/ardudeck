@@ -12,7 +12,7 @@ import { useVehicleMissionStore, groupVehicleState } from '../../stores/vehicle-
 import { useMissionStore, useFcSeqOffset } from '../../stores/mission-store';
 import { useHazardsStore } from '../../stores/hazards-store';
 import { useSurveyStore } from '../../stores/survey-store';
-import { useGuideStore } from '../../stores/guide-store';
+import { locatedWaypoints, surveyFromWaypoints } from './polygon-from-waypoints';
 import { useSurveyAreaStore } from '../../stores/survey-area-store';
 import { useCargoEnabled, MISSION_LIBRARY_CARGO_SLUG } from '../../modules/capabilities';
 import { type Group, isSurveyGroup, type SurveyGroup, GROUP_COLOR_PALETTE, isAssignedToVehicle } from '../../../shared/mission-group-types';
@@ -2777,26 +2777,8 @@ function WaypointListContent({ readOnly = false }: { readOnly?: boolean }) {
     window.setTimeout(() => setCoordsCopied(false), 1200);
   };
 
-  // #164: the selected waypoints (e.g. a boundary walked or flown and downloaded) become a
-  // polygon guide in mission order, and a survey draft opens on it right away.
   const handleMakePolygon = () => {
-    makePolygonFrom(multiSelected.size > 0 ? missionItems.filter(w => multiSelected.has(w.seq)) : missionItems);
-  };
-
-  const locatedOf = (items: MissionItem[]) =>
-    items.filter(w => commandHasLocation(w.command) && hasValidCoordinates(w.latitude, w.longitude));
-
-  const makePolygonFrom = (source: MissionItem[]) => {
-    const located = locatedOf(source);
-    if (located.length < 3) return;
-    const guides = useGuideStore.getState();
-    const res = guides.addSurveyedPoints(
-      located.map((w) => ({ lat: w.latitude, lng: w.longitude, label: `WP ${w.seq + 1}` })),
-      { connect: true, name: t('mission:waypointTable.list.polygonName', { from: located[0]!.seq + 1, to: located[located.length - 1]!.seq + 1 }) },
-    );
-    if (!res.ok) return;
-    const added = useGuideStore.getState().guides.at(-1);
-    if (added) useGuideStore.getState().startSurveyFromGuide(added.id);
+    surveyFromWaypoints(multiSelected.size > 0 ? missionItems.filter(w => multiSelected.has(w.seq)) : missionItems);
   };
 
   // each line that reads as a position, in any format, becomes a waypoint
@@ -3402,8 +3384,8 @@ function WaypointListContent({ readOnly = false }: { readOnly?: boolean }) {
                         : undefined
                     }
                     onMakePolygon={
-                      group.kind !== 'survey' && locatedOf(missionItems.filter((it) => it.groupId === group.id)).length >= 3
-                        ? () => makePolygonFrom(missionItems.filter((it) => it.groupId === group.id))
+                      group.kind !== 'survey' && locatedWaypoints(missionItems.filter((it) => it.groupId === group.id)).length >= 3
+                        ? () => surveyFromWaypoints(missionItems.filter((it) => it.groupId === group.id))
                         : undefined
                     }
                     onDuplicate={() => duplicateGroup(group.id)}
@@ -3938,10 +3920,10 @@ function WaypointListContent({ readOnly = false }: { readOnly?: boolean }) {
             </svg>
             {t('mission:waypointTable.list.addWaypoint')}
           </button>
-          {locatedOf(missionItems).length >= 3 && (
+          {locatedWaypoints(missionItems).length >= 3 && (
             <button {...ui('button', { variant: 'secondary' })}
               onClick={handleMakePolygon}
-              disabled={multiSelected.size > 0 && locatedOf(missionItems.filter(w => multiSelected.has(w.seq))).length < 3}
+              disabled={multiSelected.size > 0 && locatedWaypoints(missionItems.filter(w => multiSelected.has(w.seq))).length < 3}
               className="flex-1 min-w-0 px-2 py-2 text-sm leading-tight text-content hover:text-content bg-surface-raised hover:bg-surface-raised rounded transition-colors flex items-center justify-center gap-2 disabled:opacity-40"
               data-tip={t('mission:waypointTable.list.makePolygonTip')}
             >

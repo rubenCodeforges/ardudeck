@@ -358,6 +358,7 @@
     "buttonTitle": "Survey 계획: 구역 (다각형 그리드) 또는 선형 경로 (중심선 스트립)",
     "corridorSurvey": "선형 경로 Survey",
     "corridorSurveyDesc": "중심선(도로, 철도, 송전선)을 그리면 스트립이 평행하게 배치됩니다",
+    "fromWaypointsDesc": "미션의 Waypoint를 순서대로 경계로 사용합니다 (3개 이상)",
     "newBadge": "신규",
     "panoramaCapture": "파노라마 촬영",
     "panoramaCaptureDesc": "피사체(해안선, 절벽, 건물 정면)를 그리면 비행 경로, 카메라 Yaw, 트리거가 자동으로 계산됩니다",

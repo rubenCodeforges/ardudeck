@@ -2679,5 +2679,112 @@
       "trim": "Trim",
       "hint": "Manuel servo modunu Mid yap, ardından swash düz olana ve kanatlar sıfır açıda durana dek her servoyu trimle. Değişiklikler yazdıkça gönderilir."
     }
+  },
+  "rangefinderCard": {
+    "add": "Mesafe ölçer ekle",
+    "empty": "Kurulu mesafe ölçer yok. Cihazı ve bağlı olduğu yeri seçmek için bir tane ekle.",
+    "sensorN": "Mesafe ölçer {{n}}",
+    "noReading": "Henüz ölçüm yok",
+    "beyond": "Menzilde bir şey yok",
+    "tooClose": "Ölçmek için çok yakın",
+    "range": "{{min}} ile {{max}} m arası ölçer",
+    "more": "Diğer ayarlar ({{count}})",
+    "removed": "Kaydettiğinde kapatılacak.",
+    "typeChanged": "Kaydet ve kartı yeniden başlat: bu türün kalan ayarları ondan sonra görünür.",
+    "noPort": "Hiçbir seri port mesafe ölçere ayarlı değil. Portu ayarlamak için Mesafe ölçer ekle seçeneğini kullan ya da seri portlardan değiştir.",
+    "sameDirection": "Başka bir mesafe ölçer aynı yöne bakıyor, bu ölçüm ikisinden birinden gelebilir.",
+    "direction": {
+      "25": "Aşağı",
+      "0": "İleri",
+      "4": "Geri",
+      "6": "Sola",
+      "2": "Sağa",
+      "24": "Yukarı",
+      "7": "Sol ön",
+      "1": "Sağ ön",
+      "5": "Sol arka",
+      "3": "Sağ arka"
+    },
+    "position": {
+      "title": "Sensörün yeri",
+      "hint": "Turuncu noktayı sürükle ya da mesafeleri yaz. Uçuş kontrolcüsünün (FC) ortasından sensöre kadar ölç.",
+      "fromAbove": "Üstten görünüm",
+      "fromTheSide": "Yandan görünüm",
+      "frontOfVehicle": "ÖN",
+      "ground": "Zemin",
+      "front": "Önde",
+      "behind": "Arkada",
+      "right": "Sağda",
+      "left": "Solda",
+      "below": "Altta",
+      "above": "Üstte",
+      "why": "Araç eğildiğinde sensör yükselip alçaldığı için gerekir. Sensör ne kadar dıştaysa o kadar önemlidir."
+    },
+    "landed": {
+      "label": "Yerdeyken sensör yüksekliği",
+      "use": "Şimdiki ölçümü kullan ({{m}} m)",
+      "useNone": "Şimdiki ölçümü kullan",
+      "help": "Aracı yere koy, sonra düğmeye bas. Böylece araç, inmiş durumdayken bu sensörün ne ölçtüğünü bilir. Sonrasında yerdeyken yükseklik 0 görünür.",
+      "max": "Bu yazılım burada en fazla {{max}} m saklar, kaydedilecek değer budur. Bu bir sorun değildir."
+    },
+    "field": {
+      "TYPE": {
+        "label": "Sensör modeli",
+        "help": "Hangi cihazın bağlı olduğu."
+      },
+      "ORIENT": {
+        "label": "Baktığı yön",
+        "help": "Yerden yükseklik için aşağı."
+      },
+      "MIN": {
+        "label": "Ölçebildiği en kısa mesafe",
+        "help": "Sensörün veri sayfasından."
+      },
+      "MAX": {
+        "label": "Ölçebildiği en uzun mesafe",
+        "help": "Sensörün veri sayfasından. Yerdeyken sensör yüksekliğinden büyük olmalı."
+      },
+      "ADDR": {
+        "label": "Veri yolu adresi",
+        "help": "Yalnızca I2C, DroneCAN ve MAVLink sensörleri için. 0 varsayılanı korur."
+      },
+      "PIN": {
+        "label": "Sinyal pini",
+        "help": "Yalnızca analog ve PWM sensörler için: sinyal kablosunun bağlı olduğu pin."
+      },
+      "STOP_PIN": {
+        "label": "Açma/kapama pini",
+        "help": "Yalnızca açma kapama kablosu olan PWM sensörler için. -1 yok demektir."
+      },
+      "SCALING": {
+        "label": "Volt başına mesafe",
+        "help": "Yalnızca analog sensörler için: gerilimi mesafeye çevirir."
+      },
+      "OFFSET": {
+        "label": "Sıfır düzeltmesi",
+        "help": "Yalnızca analog (volt) ve PWM (santimetre) sensörler için: hep aynı olan hatayı düzeltir."
+      },
+      "FUNCTION": {
+        "label": "Gerilim eğrisi",
+        "help": "Yalnızca analog sensörler için: gerilimin mesafeyle nasıl değiştiği."
+      },
+      "RMETRIC": {
+        "label": "Besleme gerilimini izler",
+        "help": "Yalnızca analog sensörler için: çıkış beslemeyle değişiyorsa evet, çoğunda böyledir."
+      },
+      "PWRRNG": {
+        "label": "Bu yüksekliğin üstünde uyku",
+        "help": "Güç tasarrufu için sensörü bu yüksekliğin üstünde kapatır. 0 açık tutar."
+      },
+      "RECV_ID": {
+        "label": "CAN alma kimliği",
+        "help": "Yalnızca CAN sensörleri için. 0 tüm kimlikleri kabul eder."
+      },
+      "SNR_MIN": {
+        "label": "Kabul edilen en zayıf sinyal",
+        "help": "Yalnızca CAN radarları için: daha zayıf ölçümler yok sayılır."
+      }
+    },
+    "aboveGround": "yerden yükseklik (sensör {{m}} m ölçüyor)"
   }
 }

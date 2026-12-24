@@ -2,10 +2,15 @@
 
 import { ipcMain, BrowserWindow } from 'electron';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
-import { getInstalledApps, launchApp, listApps } from './app-manager.js';
+import { cleanupStaleAppDirs, getInstalledApps, launchApp, listApps } from './app-manager.js';
 import { companionCargoOf, installAppWithCompanion, uninstallAppWithCompanion } from './companion.js';
 
 export function setupAppIpc(mainWindow: BrowserWindow): void {
+  // Recover any stuck `current.new` / `current.old` (with `.asar` files) on startup without manual cleanup.
+  void cleanupStaleAppDirs().catch((err) => {
+    console.warn('[AppManager] startup cleanup failed:', err);
+  });
+
   ipcMain.handle(IPC_CHANNELS.APP_CATALOG_LIST, async () => {
     try {
       return { success: true, apps: await listApps() };

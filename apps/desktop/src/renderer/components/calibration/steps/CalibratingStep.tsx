@@ -112,11 +112,14 @@ export function CalibratingStep() {
     countdown,
     compassProgress,
     isFinalizing,
+    error,
     confirmPosition,
     cancelCalibration,
   } = useCalibrationStore();
   const isPx4 = useConnectionStore((s) => s.connectionState.firmware === 'px4');
   const elapsed = useElapsedSeconds();
+  // MSP boards report no compass coverage, only a countdown
+  const isMsp = useConnectionStore((s) => s.connectionState.protocol === 'msp');
   // Before the early return: a hook after it breaks hook order the moment
   // calibrationType clears mid-run.
   const coverageByCompass = useCompassCoverageStore((s) => s.byCompass);
@@ -152,14 +155,16 @@ export function CalibratingStep() {
         </p>
       </div>
 
+      {error && <p className="text-center text-sm text-red-400">{error}</p>}
+
       {/* Main progress display */}
       <div className="flex justify-center">
         {/* Compass (ArduPilot): listening state until real data, then the
             per-compass card below carries the numbers. */}
-        {calibrationType === 'compass' && !isPx4 && !compassHasData && (
+        {calibrationType === 'compass' && !isMsp && !isPx4 && !compassHasData && (
           <CompassWaitingForData elapsed={elapsed} />
         )}
-        {calibrationType === 'compass' && !isPx4 && compassHasData && (
+        {calibrationType === 'compass' && !isMsp && !isPx4 && compassHasData && (
           <div className="flex flex-col items-center gap-3">
             {/* The sphere IS the progress: ArduPilot's completion mask says
                 which of the 80 directions still have no samples, so the dark
@@ -191,7 +196,7 @@ export function CalibratingStep() {
         )}
 
         {/* Timed calibrations that genuinely count down (MSP opflow only) */}
-        {calibrationType === 'opflow' && (
+        {(calibrationType === 'opflow' || (calibrationType === 'compass' && isMsp)) && (
           <CountdownTimer seconds={countdown} total={calTypeInfo.estimatedDuration} />
         )}
 

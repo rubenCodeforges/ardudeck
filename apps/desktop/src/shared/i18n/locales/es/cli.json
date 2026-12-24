@@ -15,6 +15,14 @@
     "previousSession": "--- Salida de la sesión anterior ---"
   },
   "cliView": {
+    "backup": "Guardar copia de ajustes",
+    "restore": "Restaurar ajustes",
+    "backupDone": "Ajustes guardados en el archivo.",
+    "backupFailed": "No se escribió la copia: la placa no envió todos sus ajustes.",
+    "restoreDone": "Ajustes restaurados y guardados. La placa se está reiniciando.",
+    "restoreEmpty": "Ese archivo no contiene ajustes.",
+    "restoreFailed": "La restauración se detuvo antes del final y no se guardó nada. Reinicia la placa antes de guardar otra cosa.",
+    "restoreErrors": "No se guardó nada y la placa se reinicia con sus ajustes anteriores. Líneas rechazadas:",
     "autocompleteActive": "Autocompletado activo",
     "clearTitle": "Borrar la salida del terminal",
     "cliModeInfo": "<b>Modo CLI</b> - La telemetría MSP está en pausa mientras estás en CLI.",

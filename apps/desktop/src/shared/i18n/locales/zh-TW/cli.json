@@ -15,6 +15,14 @@
     "previousSession": "--- 上一次工作階段的輸出 ---"
   },
   "cliView": {
+    "backup": "備份設定",
+    "restore": "還原設定",
+    "backupDone": "設定已儲存到檔案。",
+    "backupFailed": "未寫入備份：飛控沒有完整傳送其設定。",
+    "restoreDone": "設定已還原並儲存。飛控正在重新啟動。",
+    "restoreEmpty": "該檔案不含任何設定。",
+    "restoreFailed": "還原在完成前中斷，未儲存任何內容。請先重新啟動飛控，再儲存其他內容。",
+    "restoreErrors": "未儲存任何內容，飛控正在以原有設定重新啟動。被拒絕的行：",
     "autocompleteActive": "自動完成已啟用",
     "clearTitle": "清除終端機輸出",
     "cliModeInfo": "<b>CLI 模式</b>:處於 CLI 時,MSP 遙測會暫停。",

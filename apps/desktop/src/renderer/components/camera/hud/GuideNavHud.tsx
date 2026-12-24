@@ -1,4 +1,4 @@
-import { memo, useMemo, type ReactNode } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGuideStore } from '../../../stores/guide-store';
 import { useRoiTargetStore } from '../../../stores/roi-target-store';
@@ -21,6 +21,7 @@ import {
 } from '../hud3d/guide-nav';
 import { ACTIVE_NAV_COLOR } from '../hud3d/guide-paths';
 import { useApproachContext } from '../hud3d/use-approach-context';
+import { COMPACT_BELOW_PX, overlayScale, useBoxSize } from './use-box-size';
 
 // Avionics palette: magenta active source, white values, grey labels, green on course, amber caution, red warning.
 const WHITE = '#ffffff';
@@ -118,6 +119,11 @@ export const GuideNavHud = memo(function GuideNavHud() {
   const climb = useTelemetryStore((s) => s.vfrHud.climb);
   const approach = useApproachContext();
   const imperial = useHudStore((s) => s.config.units === 'imperial');
+  const enabled = useHudStore((s) => s.config.overlays.guidePanel);
+  const [boxRef, size] = useBoxSize();
+  const short = Math.min(size.w, size.h);
+  const compact = short > 0 && short < COMPACT_BELOW_PX;
+  const k = overlayScale(short || 420);
   const runway = guide ? isRunway(guide) : false;
   const thr = guide && runway ? runwayEnds(guide).threshold : null;
   const sampler = useTerrainSampler(thr?.lat ?? 0, thr?.lng ?? 0, runway);
@@ -142,36 +148,65 @@ export const GuideNavHud = memo(function GuideNavHud() {
     return null;
   }, [guide, hasFix, lat, lon, altMsl, relAlt, runway, thr, sampler, approach, headingDeg]);
 
-  if (!guide || !view) return null;
+  if (!enabled || !guide || !view) return <div ref={boxRef} className="pointer-events-none absolute inset-0" />;
 
-  const box = (border: string, children: ReactNode) => (
-    <div
-      style={{
-        position: 'absolute',
-        right: '22.5%',
-        top: '13.5%',
-        minWidth: 170,
-        padding: '6px 10px',
-        border: `1px solid ${border}`,
-        borderRadius: 6,
-        background: 'rgba(0,0,0,0.5)',
-        fontFamily: 'ui-monospace, Menlo, monospace',
-        fontSize: 13,
-        fontWeight: 700,
-        lineHeight: '19px',
-        textShadow: SHADOW,
-      }}
-    >
-      {children}
-    </div>
-  );
+  const box = (border: string, children: ReactNode, line: string) =>
+    compact ? (
+      <div
+        style={{
+          position: 'absolute',
+          left: 6,
+          bottom: 6,
+          maxWidth: 'calc(100% - 12px)',
+          padding: '1px 6px',
+          border: `1px solid ${border}`,
+          borderRadius: 4,
+          background: 'rgba(0,0,0,0.55)',
+          fontFamily: 'ui-monospace, Menlo, monospace',
+          fontSize: 10,
+          fontWeight: 700,
+          lineHeight: '14px',
+          color: WHITE,
+          whiteSpace: 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          textShadow: SHADOW,
+        }}
+        data-testid="guide-nav-compact"
+      >
+        {line}
+      </div>
+    ) : (
+      <div
+        data-guide-box
+        style={{
+          position: 'absolute',
+          right: '27%',
+          top: '13.5%',
+          minWidth: 170,
+          padding: '6px 10px',
+          border: `1px solid ${border}`,
+          borderRadius: 6,
+          background: 'rgba(0,0,0,0.5)',
+          fontFamily: 'ui-monospace, Menlo, monospace',
+          fontSize: 13,
+          fontWeight: 700,
+          lineHeight: '19px',
+          textShadow: SHADOW,
+          transform: `scale(${k})`,
+          transformOrigin: 'top right',
+        }}
+      >
+        {children}
+      </div>
+    );
 
   if (view.type === 'approach' && view.ctx.profile !== 'glide' && (view.ctx.profile === 'vertical' || view.nav.distM < VERTICAL_CUE_M)) {
     const { nav, ctx } = view;
     const drift = Math.hypot(nav.spotFwdM, nav.spotRightM);
     const over = drift < 2;
     return (
-      <div className="pointer-events-none absolute inset-0" data-testid="guide-nav-hud">
+      <div ref={boxRef} className="pointer-events-none absolute inset-0" data-testid="guide-nav-hud">
         {box(
           ACTIVE_NAV_COLOR,
           <>
@@ -182,10 +217,13 @@ export const GuideNavHud = memo(function GuideNavHud() {
             <Row label={t('camera:guideNav.brg')} value={fmtBrg(nav.bearingToSpotDeg)} />
             <Row label={t('camera:guideNav.vs')} value={`${climb >= 0 ? '+' : ''}${(imperial ? climb * 196.85 : climb).toFixed(imperial ? 0 : 1)} ${imperial ? 'fpm' : 'm/s'}`} />
           </>,
+          `${t('camera:guideNav.landingSpot', { n: nav.designator })} · ${t('camera:guideNav.hgt')} ${fmtDist(Math.max(0, nav.heightAboveM), imperial)} · ${t('camera:guideNav.drift')} ${fmtDist(drift, imperial)}`,
         )}
-        <div style={{ position: 'absolute', left: '50%', top: '78%', transform: 'translate(-50%, -50%)' }}>
-          <HoverTarget fwdM={nav.spotFwdM} rightM={nav.spotRightM} over={over} />
-        </div>
+        {!compact && (
+          <div style={{ position: 'absolute', left: '50%', top: '78%', transform: `translate(-50%, -50%) scale(${k})` }}>
+            <HoverTarget fwdM={nav.spotFwdM} rightM={nav.spotRightM} over={over} />
+          </div>
+        )}
       </div>
     );
   }
@@ -197,7 +235,7 @@ export const GuideNavHud = memo(function GuideNavHud() {
     const onCourse = Math.abs(locFrac) < 0.25 && Math.abs(gpFrac) < 0.25;
     const eta = gs > 1 ? nav.distM / gs : NaN;
     return (
-      <div className="pointer-events-none absolute inset-0" data-testid="guide-nav-hud">
+      <div ref={boxRef} className="pointer-events-none absolute inset-0" data-testid="guide-nav-hud">
         {box(
           ACTIVE_NAV_COLOR,
           <>
@@ -211,14 +249,15 @@ export const GuideNavHud = memo(function GuideNavHud() {
             )}
             {view.ctx.profile === 'vtol' && <Row label={t('camera:guideNav.hover')} value={fmtDist(view.ctx.hoverM, imperial)} />}
           </>,
+          `${t('camera:guideNav.approach', { n: nav.designator })} · ${fmtDist(nav.distM, imperial)} · ${fmtTime(eta)}${nav.onApproach ? '' : ` · ${t('camera:guideNav.offApproach')}`}`,
         )}
-        {nav.onApproach && (
+        {nav.onApproach && !compact && (
           <>
-            <div style={{ position: 'absolute', left: '50%', top: '81%', transform: 'translate(-50%, -50%)', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <div style={{ position: 'absolute', left: '50%', top: '81%', transform: `translate(-50%, -50%) scale(${k})`, display: 'flex', alignItems: 'center', gap: 6 }}>
               <span style={{ ...SCALE_LABEL, order: -1 }}>{t('camera:guideNav.loc')}</span>
               <DeviationScale frac={-locFrac} color={ACTIVE_NAV_COLOR} />
             </div>
-            <div style={{ position: 'absolute', left: '76%', top: '50%', transform: 'translate(-50%, -50%)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+            <div style={{ position: 'absolute', left: '76%', top: '50%', transform: `translate(-50%, -50%) scale(${k})`, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
               <span style={SCALE_LABEL}>{t('camera:guideNav.gp')}</span>
               <DeviationScale vertical frac={gpFrac} color={ACTIVE_NAV_COLOR} />
             </div>
@@ -234,7 +273,7 @@ export const GuideNavHud = memo(function GuideNavHud() {
     const eta = gs > 1 ? nav.toGoM / gs : NaN;
     const side = nav.xtkM >= 0 ? t('camera:guideNav.right') : t('camera:guideNav.left');
     return (
-      <div className="pointer-events-none absolute inset-0" data-testid="guide-nav-hud">
+      <div ref={boxRef} className="pointer-events-none absolute inset-0" data-testid="guide-nav-hud">
         {box(
           ACTIVE_NAV_COLOR,
           <>
@@ -244,10 +283,13 @@ export const GuideNavHud = memo(function GuideNavHud() {
             <Row label={t('camera:guideNav.brg')} value={fmtBrg(nav.bearingToEndDeg)} />
             <Row label={t('camera:guideNav.eta')} value={fmtTime(eta)} />
           </>,
+          `${guide.name.slice(0, 18)} · ${t('camera:guideNav.xtk')} ${fmtDist(Math.abs(nav.xtkM), imperial)} ${side} · ${t('camera:guideNav.dtg')} ${fmtDist(nav.toGoM, imperial)}`,
         )}
-        <div style={{ position: 'absolute', left: '50%', top: '81%', transform: 'translate(-50%, -50%)' }}>
-          <DeviationScale frac={-frac} color={ACTIVE_NAV_COLOR} />
-        </div>
+        {!compact && (
+          <div style={{ position: 'absolute', left: '50%', top: '81%', transform: `translate(-50%, -50%) scale(${k})` }}>
+            <DeviationScale frac={-frac} color={ACTIVE_NAV_COLOR} />
+          </div>
+        )}
       </div>
     );
   }
@@ -263,7 +305,7 @@ export const GuideNavHud = memo(function GuideNavHud() {
         ? t('camera:guideNav.inside')
         : t('camera:guideNav.outside');
   return (
-    <div className="pointer-events-none absolute inset-0" data-testid="guide-nav-hud">
+    <div ref={boxRef} className="pointer-events-none absolute inset-0" data-testid="guide-nav-hud">
       {box(
         color,
         <>
@@ -272,6 +314,7 @@ export const GuideNavHud = memo(function GuideNavHud() {
           <Row label={t('camera:guideNav.edge')} value={fmtDist(nav.edgeM, imperial)} color={nav.edgeM < AREA_CAUTION_M ? color : WHITE} />
           <Row label={t('camera:guideNav.brg')} value={fmtBrg(nav.edgeBearingDeg)} />
         </>,
+        `${guide.name.slice(0, 18)} · ${state} · ${t('camera:guideNav.edge')} ${fmtDist(nav.edgeM, imperial)}`,
       )}
     </div>
   );
@@ -282,20 +325,62 @@ export const RoiNavHud = memo(function RoiNavHud() {
   const { t } = useTranslation();
   const roi = useRoiTargetStore((s) => s.target);
   const guideActive = useGuideStore((s) => s.guides.some((g) => g.activeGuide && g.visible));
+  // Subscribed only so that switching the guide box off re-measures.
+  useHudStore((s) => s.config.overlays.guidePanel);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [underGuide, setUnderGuide] = useState<number | null>(null);
   const lat = useTelemetryStore((s) => s.position.lat);
   const lon = useTelemetryStore((s) => s.position.lon);
   const gs = useTelemetryStore((s) => s.vfrHud.groundspeed);
   const imperial = useHudStore((s) => s.config.units === 'imperial');
-  if (!roi || (lat === 0 && lon === 0)) return null;
+  const enabled = useHudStore((s) => s.config.overlays.roiPanel);
+  const [boxRef, size] = useBoxSize();
+  const short = Math.min(size.w, size.h);
+  const compact = short > 0 && short < COMPACT_BELOW_PX;
+  const k = overlayScale(short || 420);
+  // The guide box grows and shrinks with its kind, so sit under whatever it measures now.
+  useLayoutEffect(() => {
+    const guideBox = cardRef.current?.parentElement?.parentElement?.querySelector<HTMLElement>('[data-guide-box]');
+    const next = guideBox ? guideBox.offsetTop + guideBox.offsetHeight * k + 6 : null;
+    if (next !== underGuide) setUnderGuide(next);
+  });
+  if (!enabled || !roi || (lat === 0 && lon === 0)) return <div ref={boxRef} className="pointer-events-none absolute inset-0" />;
   const distM = haversineMeters(lat, lon, roi.lat, roi.lon);
   const eta = gs > 1 ? distM / gs : NaN;
   return (
-    <div className="pointer-events-none absolute inset-0" data-testid="roi-nav-hud">
+    <div ref={boxRef} className="pointer-events-none absolute inset-0" data-testid="roi-nav-hud">
+      {compact ? (
+        <div
+          style={{
+            position: 'absolute',
+            left: 6,
+            bottom: guideActive ? 26 : 6,
+            maxWidth: 'calc(100% - 12px)',
+            padding: '1px 6px',
+            border: `1px solid ${ACTIVE_NAV_COLOR}`,
+            borderRadius: 4,
+            background: 'rgba(0,0,0,0.55)',
+            fontFamily: 'ui-monospace, Menlo, monospace',
+            fontSize: 10,
+            fontWeight: 700,
+            lineHeight: '14px',
+            color: WHITE,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            textShadow: SHADOW,
+          }}
+          data-testid="roi-nav-compact"
+        >
+          {`${t('camera:guideNav.roi')} · ${fmtDist(distM, imperial)} · ${fmtTime(eta)}`}
+        </div>
+      ) : (
       <div
+        ref={cardRef}
         style={{
           position: 'absolute',
-          right: '22.5%',
-          top: guideActive ? '31%' : '13.5%',
+          right: '27%',
+          top: underGuide ?? '13.5%',
           minWidth: 170,
           padding: '6px 10px',
           border: `1px solid ${ACTIVE_NAV_COLOR}`,
@@ -306,6 +391,8 @@ export const RoiNavHud = memo(function RoiNavHud() {
           fontWeight: 700,
           lineHeight: '19px',
           textShadow: SHADOW,
+          transform: `scale(${k})`,
+          transformOrigin: 'top right',
         }}
       >
         <div style={{ color: ACTIVE_NAV_COLOR }}>{t('camera:guideNav.roi')}</div>
@@ -313,6 +400,7 @@ export const RoiNavHud = memo(function RoiNavHud() {
         <Row label={t('camera:guideNav.brg')} value={fmtBrg(bearingDeg(lat, lon, roi.lat, roi.lon))} />
         <Row label={t('camera:guideNav.eta')} value={fmtTime(eta)} />
       </div>
+      )}
     </div>
   );
 });

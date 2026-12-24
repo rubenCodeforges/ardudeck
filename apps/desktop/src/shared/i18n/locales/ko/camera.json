@@ -159,7 +159,14 @@
       "customNeedsUrl": "사용하려면 설정 > 지도에서 사용자 지정 tileset.json URL을 설정하세요.",
       "configure": "구성"
     },
-    "sticksTip": "화면 Stick: 이 화면에서 RC 오버라이드로 비행합니다"
+    "sticksTip": "화면 Stick: 이 화면에서 RC 오버라이드로 비행합니다",
+    "hudStyle": "HUD 스타일",
+    "hudPanels": "HUD 패널",
+    "hudPanel": {
+      "guidePanel": "가이드 정보",
+      "roiPanel": "ROI 정보",
+      "fps": "프레임 속도 배지"
+    }
   },
   "presets": {
     "ardudeckSim": {

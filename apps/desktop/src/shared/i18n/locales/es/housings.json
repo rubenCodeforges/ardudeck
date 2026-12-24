@@ -1,0 +1,208 @@
+{
+  "tab": "Carcasas",
+  "back": "Todas las carcasas",
+  "gallery": {
+    "title": "Carcasas y cabinas FPV",
+    "subtitle": "Imprime una carcasa para tu pantalla o una cabina completa para un modelo FPV. Mírala en 3D con tus instrumentos, guarda los archivos y cabléala.",
+    "forYou": "Para tu equipo",
+    "size": "{{y}} × {{z}} × {{x}} mm",
+    "missing": "Los archivos de las carcasas no están en esta copia de ArduDeck.",
+    "none": "Nada coincide con estos filtros."
+  },
+  "group": {
+    "cockpits": "Cabinas",
+    "housings": "Carcasas de instrumentos"
+  },
+  "filter": {
+    "display": "Pantalla",
+    "board": "Placa",
+    "use": "Uso",
+    "all": "Todas",
+    "mineHint": "Tuyas: de Tus pantallas y la página Cabina"
+  },
+  "use": {
+    "desk": "soporte de escritorio",
+    "panel": "montaje en panel",
+    "panel57": "orificio de instrumento de 57 mm",
+    "cockpit": "dentro del modelo"
+  },
+  "build": {
+    "compact": "Compacta, placa cableada en la parte trasera",
+    "normal": "Normal, DevKitC con pines"
+  },
+  "option": {
+    "cockpit": "Versión",
+    "housing": "Montaje",
+    "screens_one": "{{count}} pantalla, {{boards}}",
+    "screens_other": "{{count}} pantallas, {{boards}}",
+    "boards_one": "{{count}} placa",
+    "boards_other": "{{count}} placas",
+    "build": "Montaje",
+    "mount": "Fijación",
+    "board": "Placa",
+    "compact": "Compacta",
+    "normal": "Con pines"
+  },
+  "cockpit": {
+    "fighter": {
+      "name": "Cabina de caza",
+      "text": "Cabina de cristal de reactor: radar, pantalla de vuelo principal y sistemas en tres pantallas, una placa."
+    },
+    "cessna": {
+      "name": "Seis instrumentos de avioneta",
+      "text": "Seis relojes redondos como en el panel de una avioneta, en dos placas con tres pantallas cada una."
+    },
+    "heli": {
+      "name": "Cabina de helicóptero",
+      "text": "Pedestal estrecho: pantalla de vuelo de helicóptero arriba, mapa y sistemas abajo, una placa."
+    },
+    "micro": {
+      "name": "Microcabina",
+      "text": "Un reloj redondo para aviones pequeños y alas volantes."
+    }
+  },
+  "view": {
+    "loading": "Cargando el modelo...",
+    "failed": "No se pudo cargar el modelo.",
+    "pilot": "Vista del piloto",
+    "reset": "Restablecer vista",
+    "hint": "Arrastra para girar, desplaza para ampliar"
+  },
+  "data": {
+    "live": "En vivo: tu aeronave",
+    "sample": "Simulado: vuelo de ejemplo",
+    "useSample": "Mostrar el vuelo de ejemplo",
+    "useLive": "Mostrar tu aeronave"
+  },
+  "print": {
+    "title": "Ajustes de impresión",
+    "material": "Material",
+    "quality": "Calidad",
+    "level": {
+      "draft": "Borrador",
+      "prototype": "Normal",
+      "finish": "Fina"
+    },
+    "nozzle": "Boquilla",
+    "mm": "{{n}} mm",
+    "layer": "Altura de capa",
+    "walls": "Paredes",
+    "infill": "Relleno",
+    "infillValue": "{{n}} %, {{pattern}}",
+    "supports": "Soportes",
+    "none": "Ninguno",
+    "temps": "Temperaturas",
+    "tempsValue": "{{nozzle}} °C boquilla, {{bed}} °C cama",
+    "filament": "Filamento",
+    "grams": "unos {{n}} g",
+    "enclosure": "El ASA imprime mejor en una impresora cerrada.",
+    "estimate": "Estimación a partir de la forma de las piezas. Tu laminador da los valores exactos.",
+    "parts_one": "{{count}} pieza impresa",
+    "parts_other": "{{count}} piezas impresas",
+    "size": "{{x}} × {{y}} × {{z}} mm",
+    "buy": "Para comprar",
+    "saveStl_one": "Guardar {{count}} archivo STL",
+    "saveStl_other": "Guardar {{count}} archivos STL",
+    "saveTemplate": "Guardar la plantilla de corte",
+    "saveCutout": "Guardar el recorte del panel",
+    "hole": "Orificio del panel: {{size}} mm",
+    "hole57": "Orificio del panel: orificio de instrumento estándar de {{size}} mm",
+    "saveHint": "Cada pieza ya está apoyada en su cara de impresión. Imprime sin soportes.",
+    "saved_one": "{{count}} archivo guardado en {{folder}}",
+    "saved_other": "{{count}} archivos guardados en {{folder}}",
+    "failed": "No se pudieron guardar los archivos."
+  },
+  "hardware": {
+    "insert": "Inserto roscado de latón {{size}} mm",
+    "screw": "Tornillo {{size}} mm",
+    "panelScrew": "Tornillo de panel {{size}}",
+    "dockScrew": "Tornillo {{size}} para el soporte, o pegamento",
+    "siliconeWire": "Cable de silicona de 28 a 30 AWG, 35 a 50 mm por hilo",
+    "kapton": "Cinta Kapton",
+    "dupont": "Cables DuPont hembra a hembra, 100 mm",
+    "velcro": "Cinta de velcro, 15 mm"
+  },
+  "wiring": {
+    "title": "Cableado",
+    "board": "Placa",
+    "boards_one": "{{count}} placa, hasta {{per}} pantallas cada una",
+    "boards_other": "{{count}} placas, hasta {{per}} pantallas cada una",
+    "boardN_one": "Placa {{letter}}: {{count}} pantalla",
+    "boardN_other": "Placa {{letter}}: {{count}} pantallas",
+    "fcTitle": "Controladora de vuelo",
+    "fcOne": "Conecta el puerto de telemetría de la controladora a la placa: FC TX a GPIO {{rx}}, FC RX a GPIO {{tx}}, y masa.",
+    "fcTwo": "FC TX va a GPIO {{rx}} en las dos placas. FC RX sale solo de GPIO {{tx}} en la placa A: nunca conectes dos pines TX entre sí. Masa común.",
+    "compactTitle": "Montaje compacto",
+    "normalTitle": "Montaje normal",
+    "note": {
+      "noHeaders": "Sin pines: suelda los cables directamente a la placa y a la pantalla, y quita los pines de la pantalla si los tiene.",
+      "wire": "Usa cable de silicona de 28 a 30 AWG, de 35 a 50 mm, para que la tapa abra sin pellizcar.",
+      "flat": "La placa va plana en su bandeja de la parte trasera, con el USB-C en la abertura lateral.",
+      "kapton": "Pon cinta Kapton sobre las soldaduras antes de cerrar.",
+      "usb": "Programa y alimenta por el puerto USB-C sin abrir la carcasa.",
+      "dupont": "Conecta cables DuPont hembra a hembra a los pines de la pantalla y de la DevKitC.",
+      "bay": "Guarda los cables en el hueco de cableado antes de cerrar la tapa."
+    }
+  },
+  "row": {
+    "title": "Carcasa impresa en 3D",
+    "text": "Mírala en 3D con tu instrumento, elige soporte o montaje en panel y guarda los archivos de impresión",
+    "open": "Elegir una carcasa",
+    "cockpitTitle": "Cabina impresa en 3D",
+    "cockpitText": "Mírala en 3D con tus pantallas y guarda los archivos de impresión",
+    "all": "Todas las carcasas y cabinas"
+  },
+  "part": {
+    "aviation-57-mm-compact-bezel": "Bisel compacto para orificio de 57 mm",
+    "axial-devkitc-rear-barrel": "Tubo trasero axial para DevKitC",
+    "axial-desk-stand-leg-left": "Pata de soporte axial (izquierda)",
+    "axial-desk-stand-leg-right": "Pata de soporte axial (derecha)",
+    "axial-rear-end-cap": "Tapa trasera axial",
+    "cockpit-base-tray": "Bandeja base de la cabina",
+    "compact-rear-cover": "Tapa trasera compacta",
+    "compact-round-bezel": "Bisel redondo compacto",
+    "compact-round-clamp-ring": "Anillo de sujeción redondo compacto",
+    "compact-round-rear-cover": "Tapa trasera redonda compacta",
+    "desk-stand-leg-left": "Pata de soporte (izquierda)",
+    "desk-stand-leg-right": "Pata de soporte (derecha)",
+    "devkitc-sled": "Carro para DevKitC",
+    "display-and-mcu-backplate": "Placa trasera de pantalla y MCU",
+    "display-retainer-frame": "Marco de retención de la pantalla",
+    "front-bezel-desk": "Bisel frontal (escritorio)",
+    "front-bezel-panel": "Bisel frontal (panel)",
+    "fuselage-slide-in-dock": "Soporte deslizante en el fuselaje",
+    "glare-shield": "Visera antirreflejos",
+    "instrument-panel-bezel": "Bisel del panel de instrumentos",
+    "insulating-spacer-and-mcu-tray": "Separador aislante con bandeja para MCU",
+    "left-side-gusset": "Refuerzo lateral izquierdo",
+    "normal-rear-cover-devkitc": "Tapa trasera normal (DevKitC)",
+    "panel-clamp-bar-bottom": "Barra de sujeción del panel (inferior)",
+    "panel-clamp-bar-top": "Barra de sujeción del panel (superior)",
+    "panel-compact-round-bezel": "Bisel redondo compacto para panel",
+    "right-side-gusset": "Refuerzo lateral derecho",
+    "round-desk-stand-leg-left": "Pata de soporte redonda (izquierda)",
+    "round-desk-stand-leg-right": "Pata de soporte redonda (derecha)",
+    "round-insulating-spacer-and-mcu-tray": "Separador aislante redondo con bandeja para MCU"
+  },
+  "bed": {
+    "bottom-flat-face-down": "Cara plana inferior hacia abajo",
+    "bottom-glue-face-down": "Cara inferior de pegado hacia abajo",
+    "display-side-flat-face-down": "Cara plana del lado de la pantalla hacia abajo",
+    "flat-side-down": "Lado plano hacia abajo",
+    "front-face-down": "Cara frontal hacia abajo",
+    "front-flange-down": "Pestaña frontal hacia abajo",
+    "outer-left-face-down": "Cara exterior izquierda hacia abajo",
+    "outer-rear-face-down": "Cara exterior trasera hacia abajo",
+    "outer-right-face-down": "Cara exterior derecha hacia abajo",
+    "panel-facing-side-down": "Lado del panel hacia abajo",
+    "rear-flat-face-down": "Cara plana trasera hacia abajo",
+    "top-outer-brow-down": "Borde exterior superior hacia abajo"
+  },
+  "bezel": {
+    "lineUp": "Alinear con este bisel",
+    "offer": "Esta cabina tiene un bisel impreso con un hueco por instrumento. Alinear coloca cada instrumento de tu cabina en su hueco.",
+    "done": "Tu cabina ya usa este bisel. Mueve lo que quieras en la página Cabina.",
+    "openCockpit": "Abrir la página Cabina",
+    "note": "Las partes grises quedan tapadas por el bisel impreso."
+  }
+}

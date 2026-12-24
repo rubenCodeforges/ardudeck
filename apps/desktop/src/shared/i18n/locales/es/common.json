@@ -248,5 +248,12 @@
   "wind": "Viento",
   "windFrom": "Viento del",
   "writing": "Escribiendo...",
-  "yaw": "Guiñada"
+  "yaw": "Guiñada",
+  "flashGuard": {
+    "title": "Se está flasheando una placa",
+    "text": "Si sales ahora, puede interrumpirse y dejar la placa sin un firmware que funcione. Este mensaje se cierra al terminar el flasheo.",
+    "quiet": "No ha habido ninguna señal en dos minutos, puede que el flasheo se haya bloqueado.",
+    "leave": "Salir de todos modos",
+    "stay": "Seguir flasheando"
+  }
 }

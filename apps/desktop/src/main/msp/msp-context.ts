@@ -79,6 +79,8 @@ export class MspContext {
   cachedRxMap: number[] = [0, 1, 2, 3, 4, 5, 6, 7]; // Default AETR
   /** Why the last named-setting write failed, for the save dialog; cleared when read. */
   lastWriteError: string | null = null;
+  /** Changed in RAM and not restored: an EEPROM write would store them for good. Gone with a reboot. */
+  stuckSettings = new Set<string>();
 
   // Pending MSP responses
   pendingResponses = new Map<

@@ -2679,5 +2679,112 @@
       "trim": "Trim",
       "hint": "Set manual servo mode to Mid, then trim each servo until the swash is level and the blades sit at zero pitch. Changes are sent as you type."
     }
+  },
+  "rangefinderCard": {
+    "add": "Add rangefinder",
+    "empty": "No rangefinder is set up. Add one to pick the device and where it is plugged in.",
+    "sensorN": "Rangefinder {{n}}",
+    "noReading": "No reading yet",
+    "beyond": "Nothing in range",
+    "tooClose": "Too close to measure",
+    "range": "Measures {{min}} to {{max}} m",
+    "more": "More settings ({{count}})",
+    "removed": "Will be switched off when you save.",
+    "typeChanged": "Save and restart the board: the remaining settings for this type appear after that.",
+    "noPort": "No serial port is set to Rangefinder. Use Add rangefinder to set the port, or change it under Serial Ports.",
+    "sameDirection": "Another rangefinder faces the same way, so this reading can come from either one.",
+    "direction": {
+      "25": "Down",
+      "0": "Forward",
+      "4": "Back",
+      "6": "Left",
+      "2": "Right",
+      "24": "Up",
+      "7": "Forward left",
+      "1": "Forward right",
+      "5": "Back left",
+      "3": "Back right"
+    },
+    "position": {
+      "title": "Where the sensor sits",
+      "hint": "Drag the orange dot, or type the distances. Measure from the middle of the flight controller (FC) to the sensor.",
+      "fromAbove": "Seen from above",
+      "fromTheSide": "Seen from the side",
+      "frontOfVehicle": "FRONT",
+      "ground": "Ground",
+      "front": "In front",
+      "behind": "Behind",
+      "right": "Right",
+      "left": "Left",
+      "below": "Below",
+      "above": "Above",
+      "why": "Needed because the sensor moves up and down when the vehicle tilts. The further out it sits, the more it matters."
+    },
+    "landed": {
+      "label": "Sensor height when landed",
+      "use": "Use the current reading ({{m}} m)",
+      "useNone": "Use the current reading",
+      "help": "Stand the vehicle on the ground, then press the button. This tells it what \"landed\" looks like to this sensor. After that, height shows 0 when landed.",
+      "max": "This firmware stores at most {{max}} m here, so that is what will be saved. That is fine."
+    },
+    "field": {
+      "TYPE": {
+        "label": "Sensor model",
+        "help": "Which device is connected."
+      },
+      "ORIENT": {
+        "label": "Which way it points",
+        "help": "Down for height above ground."
+      },
+      "MIN": {
+        "label": "Shortest distance it can measure",
+        "help": "From the sensor's datasheet."
+      },
+      "MAX": {
+        "label": "Longest distance it can measure",
+        "help": "From the sensor's datasheet. Must be more than its height when landed."
+      },
+      "ADDR": {
+        "label": "Bus address",
+        "help": "Only for I2C, DroneCAN and MAVLink sensors. 0 keeps the default."
+      },
+      "PIN": {
+        "label": "Signal pin",
+        "help": "Only for analog and PWM sensors: the pin the signal wire is on."
+      },
+      "STOP_PIN": {
+        "label": "On/off pin",
+        "help": "Only for PWM sensors with a wire that switches them on and off. -1 means none."
+      },
+      "SCALING": {
+        "label": "Distance per volt",
+        "help": "Only for analog sensors: turns voltage into distance."
+      },
+      "OFFSET": {
+        "label": "Zero correction",
+        "help": "Only for analog (volts) and PWM (centimetres) sensors: corrects a reading that is always off by the same amount."
+      },
+      "FUNCTION": {
+        "label": "Voltage curve",
+        "help": "Only for analog sensors: how the voltage changes with distance."
+      },
+      "RMETRIC": {
+        "label": "Follows the supply voltage",
+        "help": "Only for analog sensors: yes if the output shifts with the supply voltage, as most do."
+      },
+      "PWRRNG": {
+        "label": "Sleep above this height",
+        "help": "Switches the sensor off above this terrain height to save power. 0 keeps it on."
+      },
+      "RECV_ID": {
+        "label": "CAN receive ID",
+        "help": "Only for CAN sensors. 0 accepts every ID."
+      },
+      "SNR_MIN": {
+        "label": "Weakest signal to accept",
+        "help": "Only for CAN radars: readings weaker than this are ignored."
+      }
+    },
+    "aboveGround": "above ground (sensor measures {{m}} m)"
   }
 }

@@ -358,6 +358,7 @@
     "buttonTitle": "Planifier un survey : zone (grille de polygone) ou corridor (bandes de ligne centrale)",
     "corridorSurvey": "Survey de corridor",
     "corridorSurveyDesc": "Tracez une ligne centrale (routes, voies ferrées, lignes électriques), les bandes lui sont parallèles",
+    "fromWaypointsDesc": "Utiliser les waypoints de la mission comme contour, dans l'ordre (3 ou plus)",
     "newBadge": "Nouveau",
     "panoramaCapture": "Capture panorama",
     "panoramaCaptureDesc": "Tracez le SUJET (rivage, falaise, façade) ; la trajectoire de vol, le lacet de la caméra et les déclenchements sont calculés pour vous",

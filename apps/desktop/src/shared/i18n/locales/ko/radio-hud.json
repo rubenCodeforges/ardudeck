@@ -161,7 +161,7 @@
     "sharedLayout": "공용 레이아웃",
     "sharesLayout": " - 레이아웃 공유 중",
     "stateNoLink": "상태: NO LINK",
-    "stateNoMavlink": "상태: NO MAVLINK",
+    "stateNoMavlink": "상태: NO DATA",
     "stateStreamsOff": "상태: STREAMS OFF",
     "subtitle": "EdgeTX 조종기용 ArduDeck 위젯",
     "theme": "테마",
@@ -430,12 +430,12 @@
     "placeTitle": "위젯 배치하기",
     "placeBody": "모델당 한 번 조종기에서: <b>화면(Screens)</b> 설정을 열고 큰 영역이 하나 있는 레이아웃을 선택한 뒤 <b>ArduDeck</b> 위젯을 추가하세요. 전체 화면 모드에서는 스와이프로 화면을 전환할 수 있습니다.",
     "telemetryTitle": "Telemetry 전송하기",
-    "telemetryBody": "위젯은 ArduPilot 패스스루 Telemetry를 읽습니다. FrSky의 경우 수신기의 시리얼 포트를 <b>SERIALn_PROTOCOL = 10</b>으로 설정하세요. CRSF 또는 ExpressLRS의 경우 <b>RC_OPTIONS</b> 비트 8(CRSF Telemetry 패스스루)을 켜세요. 그런 다음 조종기에서 <b>새 센서 검색(discover new sensors)</b>을 실행하세요.",
+    "telemetryBody": "위젯은 ArduPilot, INAV, Betaflight에서 작동합니다. 먼저 조종기에서 <b>새 센서 검색(discover new sensors)</b>을 실행하세요. INAV와 Betaflight는 이것으로 충분합니다. ArduPilot은 더 많은 데이터(메시지, 바람, 미션)를 보낼 수 있습니다. CRSF 또는 ExpressLRS에서는 <b>RC_OPTIONS</b> 비트 8을 켜고, FrSky에서는 수신기의 시리얼 포트를 <b>SERIALn_PROTOCOL = 10</b>으로 설정하세요.",
     "statesTitle": "표시되지 않는 항목이 있을 때",
     "statesHint": "화면 대신 조종기에 표시되는 메시지와 확인 사항입니다.",
     "state": {
       "no-link": "<b>NO LINK</b>: 조종기가 수신기로부터 아무 신호도 받지 못합니다. 수신기 전원과 바인딩 상태를 확인하세요.",
-      "no-mavlink": "<b>NO MAVLINK</b>: 링크는 연결되었지만 Telemetry 프레임이 도착하지 않습니다. 패스스루 설정 또는 ELRS MAVLink 모드를 확인하세요.",
+      "no-mavlink": "<b>NO DATA</b>: 링크는 연결되었지만 Telemetry가 도착하지 않습니다. 이 모델에서 새 센서를 검색하고, 비행 컨트롤러에서 Telemetry가 켜져 있는지 확인하세요.",
       "streams-off": "<b>STREAMS OFF</b>: 프레임은 도착하지만 FC가 너무 적은 데이터를 보냅니다. Telemetry 전송률을 설정하려면 ArduDeck을 한 번 연결하세요."
     }
   },

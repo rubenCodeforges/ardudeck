@@ -15,6 +15,10 @@
     "subtitle": "Elige tu nivel de experiencia para adaptar la interfaz",
     "title": "Te damos la bienvenida a ArduDeck"
   },
+  "experimentalBadge": {
+    "label": "Experimental",
+    "tip": "Nuevo y aún no probado en el campo. Espera asperezas y cuéntanos lo que veas."
+  },
   "infoCard": {
     "tip": "Consejo:"
   },

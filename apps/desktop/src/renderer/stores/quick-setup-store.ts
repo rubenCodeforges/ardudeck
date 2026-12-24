@@ -17,6 +17,7 @@ import {
 } from '../components/quick-setup/presets/quick-setup-presets';
 import { useConnectionStore } from './connection-store';
 import { preferredRcChannels } from './pseudo-tx-store';
+import { modeSlotCount } from '../components/modes/mode-slots';
 
 // ============================================================================
 // Types
@@ -920,7 +921,8 @@ async function applyPresetViaMsp(
     // 7. Clear old modes
     // Add small delay between operations to prevent MSP command pileup
     updateTask('in_progress');
-    for (let i = 0; i < 20; i++) {
+    const slots = modeSlotCount(useConnectionStore.getState().connectionState.fcVariant);
+    for (let i = 0; i < slots; i++) {
       const success = await window.electronAPI?.mspSetModeRange(i, {
         boxId: 0,
         auxChannel: 0,

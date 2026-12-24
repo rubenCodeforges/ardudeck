@@ -1,4 +1,28 @@
 {
+  "inavSticks": {
+    "title": "INAV kol sırası",
+    "intro": "INAV kanal eşlemesini MAVLink üzerinden ArduDeck'e bildirmez. Burada seçin; ArduDeck herhangi bir kol değeri göndermeden önce kartla doğrular.",
+    "propsOff": "Pervaneleri çıkarın. Kontrol sırasında kontrol yüzeyleri biraz hareket edebilir.",
+    "choose": "Bu karttaki kanal eşlemesi",
+    "other": "Diğer",
+    "roll": "Yatış",
+    "pitch": "Yunuslama",
+    "throttle": "Gaz",
+    "yaw": "Sapma",
+    "channel": "Kanal {{n}}",
+    "check": "Kartla kontrol et",
+    "checking": "Kontrol ediliyor...",
+    "cancel": "İptal",
+    "mismatch": "Kart kanalları farklı bir sırayla okuyor: {{order}}",
+    "useReported": "Bu sırayı kullan",
+    "silent": "Kart test değerlerini geri göndermedi. INAV'da alıcı MAVLink olarak ayarlı olmalı.",
+    "armed": "Önce disarm edin. Sıra yalnızca disarm durumunda kontrol edilebilir.",
+    "verified": "Sıra eşleşiyor. Hazır olduğunuzda kolları yeniden açın.",
+    "releaseWarning": "Kontrolü bırakırsanız hiçbir şey gönderilmez ve INAV failsafe'e geçer.",
+    "armedMismatch": "Kol sırası artık kartın okuduğuyla eşleşmiyor. İnin ve kanal eşlemesini kontrol edin.",
+    "done": "Tamam",
+    "offTitle": "Kol sırası onaylanmadı"
+  },
   "title": "Giriş",
   "vehicleOwnRadio": "Araç: kendi kumandası",
   "tabs": {
@@ -43,7 +67,7 @@
   "release": {
     "noDevice": "Bağlı denetleyici yok.",
     "deviceLostNamed": "{{name}} bağlantısı kesildi, araç kendi kumandasına döndü.",
-    "focusLost": "ArduDeck odağı kaybetti, denetleyici artık okunamıyor. Kontrol bırakıldı.",
+    "focusLost": "Başka bir program öne geldi, bu yüzden ArduDeck kontrolü bıraktı.",
     "byButton": "Denetleyici düğmesiyle bırakıldı.",
     "trainer": "Bir eğitmen oturumu kontrolü devraldı.",
     "deviceLost": "{{name}} bağlantısı kesildi."
@@ -334,5 +358,10 @@
     "twist": "Döndürme"
   },
   "experimental": "Deneysel",
-  "experimentalTip": "Yeni ve henüz birçok kumandayla test edilmedi. Seninkiyle nasıl çalıştığını bize bildir."
+  "experimentalTip": "Yeni ve henüz birçok kumandayla test edilmedi. Seninkiyle nasıl çalıştığını bize bildir.",
+  "behind": {
+    "title": "Başka bir program öndeyken kontrolü koru",
+    "hint": "Ayrı bir video penceresi için. ArduDeck'in kendi pencereleri kontrolü her zaman korur.",
+    "warning": "Başka bir program kullanırken çubukların aracı uçurmaya devam eder. Uçmadan önce disarm et, o programı öne getir ve çubukların hâlâ yanıt verdiğini kontrol et. Kumanda çıkarılırsa kontrol bırakılır."
+  }
 }

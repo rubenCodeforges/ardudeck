@@ -29,6 +29,7 @@ export interface ExternalStartRequest {
   physics: { kind: 'json'; host: string; port?: number };
   extraDefaultsFiles?: string[];
   extraParams?: Record<string, number>;
+  storage?: ArduPilotSitlConfig['storage'];
   home?: { lat: number; lng: number; alt: number; heading: number };
 }
 
@@ -536,6 +537,7 @@ export const useArduPilotSitlStore = create<ArduPilotSitlStore>()(
           externalPhysics: req.physics,
           extraDefaultsFiles: req.extraDefaultsFiles,
           extraParams: req.extraParams,
+          storage: req.storage,
         };
         try {
           const result = await window.electronAPI.ardupilotSitlStart(config);

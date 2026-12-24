@@ -2,7 +2,7 @@
  * Companion Board Store — full-page tab for browsing templates, flashing ESP32, and installing agent.
  * Reuses the same board/template selection flow as the old dialog, but as tab content.
  */
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback } from 'react';
 import {
   ArrowRight,
   ArrowLeft,
@@ -16,7 +16,6 @@ import {
   Usb,
   HardDrive,
   Terminal,
-  RefreshCw,
   type LucideIcon,
 } from 'lucide-react';
 import {
@@ -30,6 +29,11 @@ import {
 } from './companion-templates';
 import { Trans, useTranslation } from 'react-i18next';
 import { ui } from '../ui/ui-hooks';
+import { ExperimentalBadge } from '../ui/ExperimentalBadge';
+import { BoardArt } from '../instrument-displays/BoardArt';
+import { LinkGuide } from './LinkGuide';
+import { ESP32_BOARDS } from './esp32-boards';
+import { TemplateSetupDialog } from './TemplateSetupDialog';
 
 // ── Per-template icons ──────────────────────────────────────────
 
@@ -62,7 +66,7 @@ function BoardSelectionView({ onSelectBoard }: { onSelectBoard: (board: BoardFam
   );
 
   return (
-    <div className="max-w-3xl mx-auto p-8 space-y-6">
+    <div className="p-8 space-y-6">
       <div className="text-center space-y-2">
         <h2 className="text-lg font-semibold text-content">{t('companion:store.boardTemplates')}</h2>
         <p className="text-xs text-content-secondary">
@@ -70,7 +74,7 @@ function BoardSelectionView({ onSelectBoard }: { onSelectBoard: (board: BoardFam
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-4">
         {boardEntries.map(([key, board]) => (
           <button {...ui('option')}
             key={key}
@@ -86,7 +90,7 @@ function BoardSelectionView({ onSelectBoard }: { onSelectBoard: (board: BoardFam
                   </svg>
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-content group-hover:text-content transition-colors">{board.name}</div>
+                  <div className="flex items-center gap-2 text-sm font-medium text-content group-hover:text-content transition-colors">{board.name}</div>
                   <div className="text-[11px] text-content-secondary leading-relaxed mt-1">{t(board.descriptionKey)}</div>
                 </div>
               </div>
@@ -121,7 +125,7 @@ function TemplateListView({
   const categories = [...new Set(templates.map((t) => t.category))];
 
   return (
-    <div className="max-w-3xl mx-auto p-8 space-y-5">
+    <div className="p-8 space-y-5">
       <button {...ui('button', { variant: 'ghost' })}
         onClick={onBack}
         className="flex items-center gap-1.5 text-xs text-content-secondary hover:text-content transition-colors"
@@ -153,8 +157,8 @@ function TemplateListView({
               <div className="flex-1 h-px bg-surface-raised" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              {templates.filter((t) => t.category === cat).map((template) => {
+            <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,320px),1fr))] gap-3">
+              {templates.filter((t) => t.category === cat).sort((a, b) => Number(!!b.maker?.ours) - Number(!!a.maker?.ours)).map((template) => {
                 const Icon = TEMPLATE_ICON[template.id] ?? Cpu;
                 const flash = FLASH_METHOD_LABEL[template.flashMethod];
 
@@ -170,9 +174,11 @@ function TemplateListView({
                           <Icon className={`w-4.5 h-4.5 ${style.text}`} />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[13px] font-medium text-content group-hover:text-content transition-colors leading-tight">
+                          <div className="flex items-center gap-2 text-[13px] font-medium text-content group-hover:text-content transition-colors leading-tight">
                             {t(template.nameKey)}
+                            {template.maker?.ours && <ExperimentalBadge />}
                           </div>
+                          <Maker template={template} />
                           <div className="text-[11px] text-content-secondary leading-relaxed mt-1 line-clamp-2">
                             {t(template.descriptionKey)}
                           </div>
@@ -208,77 +214,10 @@ function TemplateListView({
 function TemplateDetailView({ template, onBack, onFlashComplete }: { template: CompanionTemplate; onBack: () => void; onFlashComplete?: (templateId: string, apIp?: string) => void }) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
-  const [selectedPort, setSelectedPort] = useState('');
-  const [selectedChip, setSelectedChip] = useState(template.boardVariants[0] ?? '');
-  const [ports, setPorts] = useState<string[]>([]);
-  const [refreshing, setRefreshing] = useState(false);
-  const [flashing, setFlashing] = useState(false);
-  const [flashProgress, setFlashProgress] = useState<{ state: string; progress: number; message: string } | null>(null);
-  const [flashResult, setFlashResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [setup, setSetup] = useState(false);
   const style = CATEGORY_STYLE[template.category] ?? FALLBACK_STYLE;
   const Icon = TEMPLATE_ICON[template.id] ?? Cpu;
   const flash = FLASH_METHOD_LABEL[template.flashMethod];
-
-  // Load ports on mount
-  useState(() => {
-    if (template.flashMethod === 'serial') {
-      window.electronAPI?.listSerialPorts().then((result) => {
-        if (result?.ports) setPorts(result.ports.map((port) => port.path));
-      });
-    }
-  });
-
-  // Listen for flash progress updates
-  useEffect(() => {
-    if (!flashing) return;
-    const unsub = window.electronAPI?.onFlashProgress((progress) => {
-      setFlashProgress({ state: progress.state, progress: progress.progress, message: progress.message });
-    });
-    return () => { unsub?.(); };
-  }, [flashing]);
-
-  const handleRefreshPorts = useCallback(async () => {
-    setRefreshing(true);
-    const result = await window.electronAPI?.listSerialPorts();
-    if (result?.ports) setPorts(result.ports.map((port) => port.path));
-    setRefreshing(false);
-  }, []);
-
-  const handleFlash = useCallback(async () => {
-    if (!selectedPort || !selectedChip) return;
-    setFlashing(true);
-    setFlashResult(null);
-    setFlashProgress({ state: 'preparing', progress: 0, message: t('companion:store.releasingPort') });
-
-    // Release the port if ArduDeck is holding it open (e.g. connection panel)
-    try { await window.electronAPI?.disconnect(); } catch { /* not connected, fine */ }
-    // Small delay for OS to release the port
-    await new Promise((r) => setTimeout(r, 500));
-
-    const result = await window.electronAPI?.esp32FlashTemplate({
-      templateId: template.id,
-      port: selectedPort,
-      detectedChip: selectedChip,
-      eraseAll: true,
-    });
-    setFlashing(false);
-    setFlashProgress(null);
-    if (result) {
-      const serialInfo = result.serialInfo;
-      const ssidMsg = serialInfo?.ssid ? ` ${t('companion:store.wifiInfo', { ssid: serialInfo.ssid })}` : '';
-      const ipMsg = serialInfo?.apIp ? ` IP: ${serialInfo.apIp}` : '';
-
-      setFlashResult({
-        success: result.success,
-        message: result.success
-          ? `${t('common:flashComplete')}${ssidMsg}${ipMsg}`
-          : (result.error ?? t('common:flashFailed')),
-      });
-      if (result.success) {
-        onFlashComplete?.(template.id, serialInfo?.apIp ?? undefined);
-      }
-    }
-  }, [selectedPort, selectedChip, template.id, onFlashComplete, t]);
 
   const handleCopy = useCallback((text: string) => {
     navigator.clipboard.writeText(text);
@@ -287,7 +226,7 @@ function TemplateDetailView({ template, onBack, onFlashComplete }: { template: C
   }, []);
 
   return (
-    <div className="max-w-2xl mx-auto p-8 space-y-5">
+    <div className="p-8 space-y-5">
       <button {...ui('button', { variant: 'ghost' })}
         onClick={onBack}
         className="flex items-center gap-1.5 text-xs text-content-secondary hover:text-content transition-colors"
@@ -302,7 +241,8 @@ function TemplateDetailView({ template, onBack, onFlashComplete }: { template: C
           <Icon className={`w-6 h-6 ${style.text}`} />
         </div>
         <div>
-          <h3 className="text-base font-semibold text-content">{t(template.nameKey)}</h3>
+          <h3 className="flex items-center gap-2 text-base font-semibold text-content">{t(template.nameKey)}{template.maker?.ours && <ExperimentalBadge />}</h3>
+          <Maker template={template} />
           <p className="text-xs text-content-secondary mt-1">{t(template.descriptionKey)}</p>
           {template.projectName && (
             <div className="flex items-center gap-1.5 mt-2">
@@ -326,6 +266,8 @@ function TemplateDetailView({ template, onBack, onFlashComplete }: { template: C
         </div>
       </div>
 
+      <div className="grid items-start gap-5 xl:grid-cols-[clamp(300px,26vw,440px)_minmax(0,1fr)]">
+      <div className="space-y-5">
       {/* Supported boards */}
       <div className="bg-surface rounded-xl border border-subtle p-4">
         <h4 className="text-xs font-medium text-content mb-2">{t('companion:store.supportedBoards')}</h4>
@@ -362,6 +304,9 @@ function TemplateDetailView({ template, onBack, onFlashComplete }: { template: C
         </ul>
       </div>
 
+      </div>
+
+      <div className="space-y-5">
       {/* Setup / Flash */}
       <div className="bg-surface rounded-xl border border-subtle p-4 space-y-3">
         <div className="flex items-center gap-2">
@@ -371,87 +316,20 @@ function TemplateDetailView({ template, onBack, onFlashComplete }: { template: C
 
         {template.flashMethod === 'serial' && (
           <div className="space-y-3">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <label className="block text-[11px] text-content-secondary">{t('companion:store.serialPort')}</label>
-                <div className="flex gap-1.5">
-                  <select
-                    value={selectedPort}
-                    onChange={(e) => setSelectedPort(e.target.value)}
-                    disabled={flashing}
-                    className="flex-1 bg-surface-input border border-subtle rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:ring-1 focus:ring-blue-500/50 disabled:opacity-50"
-                  >
-                    <option value="">{t('companion:store.selectPort')}</option>
-                    {ports.map((port) => (
-                      <option key={port} value={port}>{port}</option>
-                    ))}
-                  </select>
-                  <button {...ui('icon-button')}
-                    onClick={handleRefreshPorts}
-                    disabled={refreshing || flashing}
-                    className="px-2 py-2 bg-surface-raised hover:bg-surface-raised disabled:opacity-40 text-content rounded-lg transition-colors"
-                    title={t('companion:store.refreshPorts')}
-                  >
-                    <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-                  </button>
+            <div className="flex items-end justify-center gap-6 rounded-lg bg-surface-inset px-4 py-5">
+              {template.boardVariants.map((v) => (
+                <div key={v} className="flex flex-col items-center gap-2">
+                  <BoardArt id={ESP32_BOARDS.find((b) => b.chip === v)?.id ?? ''} scale={1.6} />
+                  <span className="text-[10px] text-content-secondary">{v}</span>
                 </div>
-              </div>
-              <div className="space-y-1.5">
-                <label className="block text-[11px] text-content-secondary">{t('companion:store.board')}</label>
-                <select
-                  value={selectedChip}
-                  onChange={(e) => setSelectedChip(e.target.value)}
-                  disabled={flashing}
-                  className="w-full bg-surface-input border border-subtle rounded-lg px-3 py-2 text-xs text-content focus:outline-none focus:ring-1 focus:ring-blue-500/50 disabled:opacity-50"
-                >
-                  {template.boardVariants.map((v) => (
-                    <option key={v} value={v}>{v}</option>
-                  ))}
-                </select>
-              </div>
+              ))}
             </div>
-
-            {/* Progress indicator during flash */}
-            {flashing && flashProgress && (
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-content-secondary">{flashProgress.message}</span>
-                  <span className="text-content-secondary">{flashProgress.progress}%</span>
-                </div>
-                <div className="w-full h-1.5 bg-surface-inset rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-blue-500 rounded-full transition-all duration-300"
-                    style={{ width: `${flashProgress.progress}%` }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Flash result */}
-            {!flashing && flashResult && (
-              <div className={`rounded-lg p-2.5 ${
-                flashResult.success
-                  ? 'bg-emerald-500/10 border border-emerald-500/20'
-                  : 'bg-red-500/10 border border-red-500/20'
-              }`}>
-                <span className={`text-xs ${flashResult.success ? 'text-emerald-400' : 'text-red-400'}`}>
-                  {flashResult.message}
-                </span>
-                {flashResult.success && template.id.startsWith('dronebridge') && (
-                  <p className="text-[10px] text-emerald-400/60 mt-1">
-                    {t('companion:store.dronebridgeNext')}
-                  </p>
-                )}
-              </div>
-            )}
-
             <button {...ui('button', { variant: 'primary' })}
-              onClick={handleFlash}
-              disabled={!selectedPort || flashing}
-              className="w-full py-2.5 bg-blue-600/80 hover:bg-blue-500/80 disabled:bg-surface-raised disabled:text-content-tertiary text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+              onClick={() => setSetup(true)}
+              className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
             >
               <Usb className="w-4 h-4" />
-              {flashing ? t('companion:store.flashing') : t('companion:store.flashFirmware')}
+              {t('companion:flashSetup.open')}
             </button>
             <p className="text-[10px] text-content-tertiary text-center">
               {t('companion:store.autoDownload')}
@@ -550,6 +428,12 @@ function TemplateDetailView({ template, onBack, onFlashComplete }: { template: C
         )}
       </div>
 
+      <LinkGuide template={template} />
+      </div>
+      </div>
+
+      {setup && <TemplateSetupDialog template={template} onClose={() => setSetup(false)} onDone={(apIp) => { setSetup(false); onFlashComplete?.(template.id, apIp); }} />}
+
       {/* Project link */}
       {template.projectUrl && (
         <a
@@ -582,6 +466,19 @@ export function CompanionStoreTab({ onFlashComplete }: { onFlashComplete?: (temp
       ) : (
         <BoardSelectionView onSelectBoard={setSelectedBoard} />
       )}
+    </div>
+  );
+}
+
+/** Whose firmware a template flashes, so ArduDeck's own is told apart from the open source projects. */
+function Maker({ template }: { template: CompanionTemplate }) {
+  const { t } = useTranslation();
+  if (!template.maker) return null;
+  if (!template.maker.ours) return <div className="mt-0.5 text-[10px] text-content-tertiary">{t('companion:store.makerOpen', { name: template.maker.name })}</div>;
+  return (
+    <div className="mt-0.5 text-[10px]">
+      <span className="font-medium text-blue-400">{t('companion:store.makerOurs')}</span>
+      <span className="text-content-tertiary"> · {t('companion:store.oursOnly')}</span>
     </div>
   );
 }

@@ -118,7 +118,8 @@ export const useCompanionStore = create<CompanionStore>((set, get) => ({
 
   setExtensions: (data) => set({ extensions: data }),
 
-  setDroneBridgeIp: (ip) => set({ droneBridgeIp: ip }),
+  // What another address reported says nothing about this one.
+  setDroneBridgeIp: (ip) => set((s) => (s.droneBridgeIp === ip ? {} : { droneBridgeIp: ip, droneBridgeInfo: null, droneBridgeStats: null })),
   setDroneBridgeInfo: (info) => set({ droneBridgeInfo: info }),
   setDroneBridgeStats: (stats) => set({ droneBridgeStats: stats }),
 

@@ -15,6 +15,7 @@ import { useParameterStore } from '../../stores/parameter-store';
 import { useTelemetryStore } from '../../stores/telemetry-store';
 import { readCompassSlots, summariseCompasses } from './compass-inventory';
 import { apCanGpsWrites, apProtocolName, apSerialGpsWrites, apSerialPorts, readApGpsSetup, AP_PROTOCOL_GPS } from './gps-setup';
+import { useRangefinderHeight } from '../../hooks/useRangefinderHeight';
 import { HardwareSetupWizard } from './hardware-setup/HardwareSetupWizard';
 import { Card, CheckLine, Chips, SmallButton, useParam, type Tone } from './quick-setup-ui';
 
@@ -124,7 +125,7 @@ export function RangefinderCard() {
   const { t } = useTranslation();
   const p = useParam();
   const k = 'mavlink-config:quickSetup.rangefinder';
-  const range = useTelemetryStore((s) => s.rangefinder);
+  const range = useRangefinderHeight();
   const [setup, openSetup] = useHardwareSetup();
   if (!p.has('RNGFND1_TYPE')) return null;
   const fitted = p.get('RNGFND1_TYPE') > 0;

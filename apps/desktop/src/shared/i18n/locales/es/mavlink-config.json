@@ -2679,5 +2679,112 @@
       "trim": "Trim",
       "hint": "Pon el modo de servo manual en Mid y ajusta el trim de cada servo hasta que el plato quede nivelado y las palas estén en paso cero. Los cambios se envían según escribes."
     }
+  },
+  "rangefinderCard": {
+    "add": "Añadir telémetro",
+    "empty": "No hay ningún telémetro configurado. Añade uno para elegir el dispositivo y dónde está conectado.",
+    "sensorN": "Telémetro {{n}}",
+    "noReading": "Sin lectura todavía",
+    "beyond": "Nada dentro del alcance",
+    "tooClose": "Demasiado cerca para medir",
+    "range": "Mide de {{min}} a {{max}} m",
+    "more": "Más ajustes ({{count}})",
+    "removed": "Se desactivará al guardar.",
+    "typeChanged": "Guarda y reinicia la placa: después aparecerán los demás ajustes de este tipo.",
+    "noPort": "Ningún puerto serie está configurado para telémetro. Usa Añadir telémetro para configurar el puerto, o cámbialo en los puertos serie.",
+    "sameDirection": "Otro telémetro apunta en la misma dirección, así que la lectura puede ser de cualquiera de los dos.",
+    "direction": {
+      "25": "Hacia abajo",
+      "0": "Hacia delante",
+      "4": "Hacia atrás",
+      "6": "Hacia la izquierda",
+      "2": "Hacia la derecha",
+      "24": "Hacia arriba",
+      "7": "Delante a la izquierda",
+      "1": "Delante a la derecha",
+      "5": "Atrás a la izquierda",
+      "3": "Atrás a la derecha"
+    },
+    "position": {
+      "title": "Dónde está el sensor",
+      "hint": "Arrastra el punto naranja o escribe las distancias. Mide desde el centro del controlador de vuelo (FC) hasta el sensor.",
+      "fromAbove": "Visto desde arriba",
+      "fromTheSide": "Visto de lado",
+      "frontOfVehicle": "FRENTE",
+      "ground": "Suelo",
+      "front": "Delante",
+      "behind": "Detrás",
+      "right": "Derecha",
+      "left": "Izquierda",
+      "below": "Debajo",
+      "above": "Encima",
+      "why": "Hace falta porque el sensor sube y baja cuando el vehículo se inclina. Cuanto más alejado esté, más importa."
+    },
+    "landed": {
+      "label": "Altura del sensor en tierra",
+      "use": "Usar la lectura actual ({{m}} m)",
+      "useNone": "Usar la lectura actual",
+      "help": "Deja el vehículo en el suelo y pulsa el botón. Así sabrá qué mide este sensor cuando ha aterrizado. Después, la altura marca 0 en tierra.",
+      "max": "Este firmware guarda como máximo {{max}} m aquí, así que se guardará ese valor. Es correcto."
+    },
+    "field": {
+      "TYPE": {
+        "label": "Modelo del sensor",
+        "help": "Qué dispositivo está conectado."
+      },
+      "ORIENT": {
+        "label": "Hacia dónde apunta",
+        "help": "Hacia abajo para la altura sobre el suelo."
+      },
+      "MIN": {
+        "label": "Distancia mínima que mide",
+        "help": "De la hoja de datos del sensor."
+      },
+      "MAX": {
+        "label": "Distancia máxima que mide",
+        "help": "De la hoja de datos del sensor. Debe ser mayor que su altura en tierra."
+      },
+      "ADDR": {
+        "label": "Dirección del bus",
+        "help": "Solo para sensores I2C, DroneCAN y MAVLink. 0 mantiene el valor por defecto."
+      },
+      "PIN": {
+        "label": "Pin de señal",
+        "help": "Solo para sensores analógicos y PWM: el pin del cable de señal."
+      },
+      "STOP_PIN": {
+        "label": "Pin de encendido",
+        "help": "Solo para sensores PWM con un cable para encenderlos y apagarlos. -1 significa ninguno."
+      },
+      "SCALING": {
+        "label": "Distancia por voltio",
+        "help": "Solo para sensores analógicos: convierte el voltaje en distancia."
+      },
+      "OFFSET": {
+        "label": "Corrección del cero",
+        "help": "Solo para sensores analógicos (voltios) y PWM (centímetros): corrige un error siempre igual."
+      },
+      "FUNCTION": {
+        "label": "Curva de voltaje",
+        "help": "Solo para sensores analógicos: cómo cambia el voltaje con la distancia."
+      },
+      "RMETRIC": {
+        "label": "Sigue el voltaje de alimentación",
+        "help": "Solo para sensores analógicos: sí, si la señal varía con la alimentación, como en la mayoría."
+      },
+      "PWRRNG": {
+        "label": "Reposo por encima de esta altura",
+        "help": "Apaga el sensor por encima de esta altura para ahorrar energía. 0 lo deja encendido."
+      },
+      "RECV_ID": {
+        "label": "ID de recepción CAN",
+        "help": "Solo para sensores CAN. 0 acepta cualquier ID."
+      },
+      "SNR_MIN": {
+        "label": "Señal mínima aceptada",
+        "help": "Solo para radares CAN: se ignoran las lecturas más débiles."
+      }
+    },
+    "aboveGround": "sobre el suelo (el sensor mide {{m}} m)"
   }
 }

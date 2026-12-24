@@ -1,4 +1,28 @@
 {
+  "inavSticks": {
+    "title": "Ordre des voies INAV",
+    "intro": "INAV n'indique pas son affectation des voies à ArduDeck via MAVLink. Choisissez-la ici ; ArduDeck la vérifie sur la carte avant d'envoyer un manche.",
+    "propsOff": "Retirez les hélices. Les gouvernes peuvent bouger un peu pendant la vérification.",
+    "choose": "Affectation des voies sur cette carte",
+    "other": "Autre",
+    "roll": "Roulis",
+    "pitch": "Tangage",
+    "throttle": "Gaz",
+    "yaw": "Lacet",
+    "channel": "Voie {{n}}",
+    "check": "Vérifier avec la carte",
+    "checking": "Vérification...",
+    "cancel": "Annuler",
+    "mismatch": "La carte lit les voies dans un autre ordre : {{order}}",
+    "useReported": "Utiliser cet ordre",
+    "silent": "La carte n'a pas renvoyé les valeurs de test. Dans INAV, le récepteur doit être réglé sur MAVLink.",
+    "armed": "Désarmez d'abord. L'ordre ne se vérifie que désarmé.",
+    "verified": "L'ordre correspond. Réactivez les manches quand vous êtes prêt.",
+    "releaseWarning": "Si vous lâchez le contrôle, plus rien n'est envoyé et INAV passe en failsafe.",
+    "armedMismatch": "L'ordre des voies ne correspond plus à ce que lit la carte. Atterrissez et vérifiez l'affectation.",
+    "done": "Terminé",
+    "offTitle": "Ordre des voies non confirmé"
+  },
   "title": "Entrée",
   "vehicleOwnRadio": "Véhicule : sa radiocommande",
   "tabs": {
@@ -43,7 +67,7 @@
   "release": {
     "noDevice": "Aucun contrôleur connecté.",
     "deviceLostNamed": "{{name}} s'est déconnecté, le véhicule revient à sa propre radiocommande.",
-    "focusLost": "ArduDeck a perdu le focus et ne peut plus lire le contrôleur. Contrôle rendu.",
+    "focusLost": "Un autre programme est passé au premier plan, ArduDeck a donc rendu le contrôle.",
     "byButton": "Rendu avec le bouton du contrôleur.",
     "trainer": "Une session moniteur a pris les commandes.",
     "deviceLost": "{{name}} s'est déconnecté."
@@ -334,5 +358,10 @@
     "twist": "Rotation"
   },
   "experimental": "Expérimental",
-  "experimentalTip": "Nouveau et pas encore testé avec beaucoup de manettes. Dites-nous comment il fonctionne avec la vôtre."
+  "experimentalTip": "Nouveau et pas encore testé avec beaucoup de manettes. Dites-nous comment il fonctionne avec la vôtre.",
+  "behind": {
+    "title": "Garder le contrôle quand un autre programme est au premier plan",
+    "hint": "Pour une fenêtre vidéo séparée. Les fenêtres d'ArduDeck gardent toujours le contrôle.",
+    "warning": "Tes manches pilotent toujours le véhicule pendant que tu utilises un autre programme. Avant de voler, désarme, mets ce programme au premier plan et vérifie que les manches répondent encore. Le contrôle est rendu si la manette est débranchée."
+  }
 }

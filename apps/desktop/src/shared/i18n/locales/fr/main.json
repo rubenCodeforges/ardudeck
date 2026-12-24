@@ -37,6 +37,12 @@
     "sixPointNotInProgress": "L'étalonnage 6 points n'est pas en cours"
   },
   "calibrationHandlers": {
+    "opflowNotConfirmed": "La carte a conservé l'ancienne échelle du flux optique. Recommencez en inclinant le véhicule pendant le compte à rebours.",
+    "sideNotCaptured": "La carte n'a pas enregistré cette face. Maintenez-la immobile dans la position indiquée et confirmez à nouveau.",
+    "startLevel": "Commencez avec le véhicule à plat et immobile, puis confirmez.",
+    "compassNotConfirmed": "La carte n'a pas fourni de nouvelles valeurs de compas. Recommencez en tournant le véhicule dans toutes les directions.",
+    "opflowRejected": "La carte a refusé de lancer l'étalonnage du flux optique.",
+    "saveFailed": "L'étalonnage n'a pas pu être enregistré sur la carte.",
     "accCommandFailed": "Échec de la commande d'étalonnage ACC : assurez-vous que le FC est connecté",
     "accelFailed": "Échec de l'étalonnage : assurez-vous que le véhicule est à plat et immobile",
     "calibratingAccel": "Étalonnage de l'accéléromètre...",
@@ -68,6 +74,11 @@
     "valueNotAccepted": "{{value}} n'est pas une valeur acceptée par cette caméra pour {{id}}."
   },
   "cliHandlers": {
+    "restoreOtherBuild": "Cette sauvegarde vient de {{from}}, la carte connectée est {{to}}. Des broches et des réglages peuvent se retrouver au mauvais endroit même si la carte accepte chaque ligne.",
+    "backupTitle": "Sauvegarder les réglages",
+    "restoreTitle": "Restaurer les réglages",
+    "restoreButton": "Restaurer",
+    "restoreConfirm": "Envoyer {{total}} lignes de ce fichier à la carte ? Elles remplacent les réglages actuels, puis la carte redémarre.",
     "enterCliFailed": "Échec de l'entrée en mode CLI",
     "notInCliMode": "Pas en mode CLI",
     "saveOutputTitle": "Enregistrer la sortie CLI",
@@ -166,6 +177,18 @@
     "usingCached": "Utilisation du firmware en cache"
   },
   "flasher": {
+    "otherDfuDevice": "Plusieurs appareils sont en mode DFU. Débranchez les autres (les radios utilisent le même mode) et réessayez.",
+    "eraseAsk": "L'effacement complet supprime tous les réglages de la carte.",
+    "eraseBackupFirst": "Sauvegarder d'abord",
+    "eraseWithoutBackup": "Effacer sans sauvegarde",
+    "backupNotSaved": "La sauvegarde des réglages n'a pas été enregistrée, rien n'a donc été flashé.",
+    "imageTooBig": "Ce firmware dépasse la mémoire flash de la carte. Vérifiez la cible.",
+    "dfuRadioWarning": "Il peut s'agir d'un contrôleur de vol ou d'une radio. Vérifiez que seul votre contrôleur de vol est branché.",
+    "dfuEraseNoBackup": "Tous les réglages de la carte seront effacés. Une carte déjà en DFU ne peut pas être sauvegardée.",
+    "dfuContinue": "Flasher",
+    "bfListUnavailable": "La liste des versions de Betaflight n'a pas pu être chargée. Vérifiez la connexion internet et réessayez, ou flashez un fichier .hex pour votre carte.",
+    "inavListUnavailable": "La liste des versions d'iNav n'a pas pu être chargée. Vérifiez la connexion internet et réessayez, ou flashez un fichier .hex pour votre carte.",
+    "damagedHex": "Le fichier .hex est endommagé (une somme de contrôle ne correspond pas). Téléchargez-le à nouveau.",
     "aborted": "Interrompu",
     "anotherInProgress": "Une autre opération de flashage est déjà en cours. Veuillez attendre qu'elle se termine.",
     "boardIdMismatch": "ID de carte incorrect : le firmware est prévu pour la carte {{expected}}, mais la carte connectée signale l'ID {{actual}}.\n\nVeuillez sélectionner le bon firmware pour votre carte.",
@@ -243,6 +266,12 @@
     "noCompatibleFirmware": "Aucun firmware compatible détecté",
     "noDjiWaypoints": "Aucun waypoint trouvé dans la mission DJI",
     "noExportableWaypoints": "Aucun waypoint exportable (le KMZ DJI nécessite des waypoints simples avec coordonnées)",
+    "auxNotSupported": "Ce contrôleur de vol ne conserve pas de liste distincte de géorepérage ou de points de ralliement via MAVLink. Rien n'a été modifié, votre mission est intacte.",
+    "inavStickOrderNeeded": "Confirmez l'ordre des voies de cette carte INAV avant d'utiliser les manches",
+    "inavThrottleHigh": "Baissez d'abord les gaz",
+    "inavNoCommand": "Cette version d'INAV ignore cette commande via MAVLink. Rien n'a été fait : utilisez votre radiocommande.",
+    "stickWaitVehicle": "En attente des paramètres du véhicule avant d'envoyer la moindre commande",
+    "inavButtonNeedsSticks": "Sur INAV, un bouton ne fonctionne que pendant que le joystick pilote",
     "noFenceItems": "Aucun élément de geofence à envoyer",
     "noMissionItems": "Aucun élément de mission à envoyer",
     "noMspResponse": "Aucune réponse MSP",
@@ -519,6 +548,9 @@
     "appFailed": "Cargo installé, mais son application {{slug}} n'a pas pu être installée : {{msg}}"
   },
   "msp": {
+    "eepromHeld": "Non enregistré sur la carte : impossible de restaurer {{names}}. Vos autres modifications sont actives mais pas encore enregistrées. Redémarrez la carte pour les annuler, ou réglez à nouveau ces valeurs et enregistrez.",
+    "stillActive": "{{names}} restent modifiés jusqu’au redémarrage de la carte.",
+    "inavFontOff": "Le téléversement de police est désactivé pour INAV : il écraserait la première moitié de la police.",
     "notConnected": "Non connecté"
   },
   "ntrip": {

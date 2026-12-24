@@ -15,6 +15,14 @@
     "previousSession": "--- Ausgabe der vorherigen Sitzung ---"
   },
   "cliView": {
+    "backup": "Einstellungen sichern",
+    "restore": "Einstellungen wiederherstellen",
+    "backupDone": "Einstellungen in der Datei gespeichert.",
+    "backupFailed": "Die Sicherung wurde nicht geschrieben: Das Board hat seine Einstellungen nicht vollständig gesendet.",
+    "restoreDone": "Einstellungen wiederhergestellt und gespeichert. Das Board startet neu.",
+    "restoreEmpty": "Diese Datei enthält keine Einstellungen.",
+    "restoreFailed": "Die Wiederherstellung wurde vorzeitig abgebrochen, nichts wurde gespeichert. Starte das Board neu, bevor du etwas anderes speicherst.",
+    "restoreErrors": "Nichts wurde gespeichert, das Board startet mit den alten Einstellungen neu. Abgelehnte Zeilen:",
     "autocompleteActive": "Autovervollständigung aktiv",
     "clearTitle": "Terminalausgabe leeren",
     "cliModeInfo": "<b>CLI-Modus</b> - MSP-Telemetrie ist im CLI pausiert.",

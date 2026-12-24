@@ -1,4 +1,66 @@
 {
+  "inavTuning": {
+    "autotuneHow": "将 AUTO TUNE 分配到一个开关，平飞时打开，然后每次只对一个轴做满行程横滚和俯仰输入，直到响应稳定。降落后保存结果。",
+    "autotuneAssigned": "AUTO TUNE 已分配到开关。",
+    "autotuneUnassigned": "AUTO TUNE 还没有分配到任何开关。请在模式中添加。",
+    "setting": {
+      "gyro_main_lpf_hz": "陀螺仪低通 (Hz)",
+      "gyro_filter_mode": "陀螺仪低通类型",
+      "dterm_lpf_hz": "D 项低通 (Hz)",
+      "dterm_lpf_type": "D 项低通类型",
+      "dynamic_gyro_notch_enabled": "动态陷波",
+      "dynamic_gyro_notch_mode": "动态陷波类型",
+      "dynamic_gyro_notch_q": "动态陷波 Q",
+      "dynamic_gyro_notch_min_hz": "动态陷波下限 (Hz)",
+      "setpoint_kalman_enabled": "设定值卡尔曼滤波",
+      "setpoint_kalman_q": "卡尔曼滤波 Q",
+      "rpm_gyro_filter_enabled": "RPM 滤波（需要电调遥测）",
+      "rpm_gyro_harmonics": "RPM 滤波谐波数",
+      "rpm_gyro_min_hz": "RPM 滤波下限 (Hz)",
+      "rpm_gyro_q": "RPM 滤波 Q",
+      "fw_autotune_min_stick": "开始记录的最小杆量 (%)",
+      "fw_autotune_rate_adjustment": "速率调整",
+      "fw_autotune_max_rate_deflection": "速率目标混控输出 (%)"
+    }
+  },
+  "inavSetup": {
+    "restartNeeded": "请重启 ArduDeck 后使用此功能。",
+    "motorStillRunning": "电机可能仍在转动，请拔掉电池",
+    "batteryUnplugged": "电池已拔掉",
+    "refused": {"reversible": "飞控启用了可反转电机时无法进行电机测试。", "armed": "飞控已解锁。请上锁后再测试电机。", "unreadable": "无法读取飞控状态，因此没有启动任何电机。", "stopPending": "上一次电机停止尚未确认。"},
+    "reading": "正在读取飞控...",
+    "readFailed": "飞控没有响应。请重新连接后再打开此页面。",
+    "alignmentTitle": "飞控安装方向",
+    "outputsTitle": "输出",
+    "batteryTitle": "电池",
+    "motorTitle": "电机测试",
+    "motorWarning": "请拆下所有螺旋桨。如果电机转动时连接中断，请拔掉电池。",
+    "outputsOff": "飞控上的输出已禁用。请先在上方启用并保存。",
+    "propsOff": "所有螺旋桨已拆下",
+    "testThrottle": "测试油门：{{percent}} %",
+    "motor": "电机 {{number}}",
+    "stopAll": "全部停止",
+    "field": {
+      "roll": "横滚（度）",
+      "pitch": "俯仰（度）",
+      "yaw": "偏航（度）",
+      "outputsEnabled": "启用电机和舵机输出",
+      "escProtocol": "电调协议",
+      "pwmRate": "电机刷新率 (Hz)",
+      "voltageMonitor": "测量电池电压",
+      "currentMonitor": "测量电流",
+      "cells": "电芯数（0 = 自动检测）",
+      "voltageScale": "电压比例",
+      "currentScale": "电流比例",
+      "currentOffset": "电流偏移",
+      "cellMin": "单芯最低电压 (V)",
+      "cellWarning": "单芯警告电压 (V)",
+      "cellMax": "单芯最高电压 (V)",
+      "capacity": "容量",
+      "capacityWarning": "容量警告",
+      "capacityCritical": "容量严重不足"
+    }
+  },
   "autoLaunchTab": {
     "accel": "阈值加速度",
     "accelHint": "1G = 981。越高越需要用力抛。默认：1863",
@@ -388,6 +450,8 @@
       }
     },
     "pidTab": {
+      "ffHint": "越高 = 越紧跟摇杆",
+      "ffLabel": "FF - 摇杆响应",
       "dHelp": "抑制过冲。太高 = 电机发热与噪声。太低 = 停止时会弹跳。",
       "dHint": "越高 = 越平滑",
       "dLabel": "D - 平滑度",
@@ -506,6 +570,8 @@
       "sats": "{{count}} 颗卫星"
     },
     "tabs": {
+      "autotune": "自动调参",
+      "setup": "初始设置",
       "autoLaunch": "自动发射",
       "filters": "滤波器",
       "launchControl": "发射控制",
@@ -781,6 +847,7 @@
     "title": "UART 端口设置"
   },
   "receiverTab": {
+    "otherProtocol": "其他协议",
     "altHoldDeadband": "保持高度死区",
     "boardMapping": "主板对应：",
     "changeToPreset": "变更为预设",
@@ -844,6 +911,8 @@
     "title": "接收机设置"
   },
   "safetyTab": {
+    "motorOffDelay": "电机停转延迟",
+    "motorOffDelayHint": "失控保护降落开始 {{seconds}} 秒后电机停转",
     "activationDelay": "启动延迟",
     "activationDelayHint": "{{seconds}} 秒后触发 Failsafe",
     "advancedParen": "（进阶）",

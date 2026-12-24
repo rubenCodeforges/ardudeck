@@ -48,6 +48,7 @@ import {
 import { useModeRequest } from '../../../hooks/useModeRequest';
 import { getModeCategory } from '../tactical-icon-pool';
 import { GAUGE_COLORS } from './RoundGauge';
+import { MspNoCommands, useIsMspLink } from './MspNoCommands';
 import { useInDock } from './dock-context';
 import { useVehicleClass } from '../../../hooks/useVehicleClass';
 
@@ -77,6 +78,7 @@ export function FlightControlInstrument({ variant = 'full' }: { variant?: Flight
   const { t } = useTranslation();
   const inDock = useInDock();
   const connected = useInstrumentLinkUp();
+  const mspLink = useIsMspLink();
   const flight = useTelemetryStore((s) => s.flight);
   const connectionState = useConnectionStore((s) => s.connectionState);
   const plannerCount = useMissionStore((s) => s.missionItems.length);
@@ -280,6 +282,8 @@ export function FlightControlInstrument({ variant = 'full' }: { variant?: Flight
       {children}
     </div>
   );
+
+  if (mspLink) return <MspNoCommands bare={inDock} />;
 
   return (
     <div
