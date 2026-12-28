@@ -1,0 +1,39 @@
+{
+  "detachable": {
+    "dockBackHere": "Вернуть на панель",
+    "openInNewWindow": "Открыть «{{title}}» в новом окне",
+    "openInSeparateWindow": "Открыть в отдельном окне"
+  },
+  "errorBoundary": {
+    "labelHitError": "Ошибка в разделе «{{label}}»",
+    "somethingWentWrong": "Произошла ошибка"
+  },
+  "experienceLevelDialog": {
+    "advancedDescription": "Скрыть обучающие карточки и встроенные подсказки.",
+    "beginnerDescription": "Показывать подсказки, пояснения и инструкции по работе с программой.",
+    "changeAnytime": "Выбор можно изменить в настройках",
+    "subtitle": "Выберите уровень опыта, чтобы настроить интерфейс",
+    "title": "Добро пожаловать в ArduDeck"
+  },
+  "experimentalBadge": {
+    "label": "Экспериментально",
+    "tip": "Функция ещё не проверена в полевых условиях. Возможны ошибки. Расскажите нам, если заметите их."
+  },
+  "infoCard": {
+    "tip": "Совет"
+  },
+  "presetSelector": {
+    "hint": "Нажмите, чтобы применить набор настроек"
+  },
+  "profileManager": {
+    "namePlaceholder": "Название…",
+    "resetToFactoryDefaults": "Вернуть заводские настройки",
+    "saveAsProfile": "Сохранить текущие настройки как профиль"
+  },
+  "rateCurve": {
+    "maxRate": "Макс. <v>{{maxRate}}°/s</v>"
+  },
+  "tagInput": {
+    "addTags": "Добавить метки…"
+  }
+}

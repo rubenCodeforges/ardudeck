@@ -1,0 +1,23 @@
+{
+  "rallyListPanel": {
+    "alt": "Выс. {{value}}",
+    "breakAlt": "Высота выхода",
+    "breakAltHint": "Высота выхода из барражирования для захода на посадку",
+    "detailsTitle": "Запасная точка R{{n}}",
+    "downloading": "Скачивание…",
+    "empty": "Нет запасных точек",
+    "emptyHint": "Нажмите «Добавить запасную точку» на карте",
+    "flags": "Флаги",
+    "landHeading": "Посадочный курс (°)",
+    "landHeadingHint": "0 – любое направление",
+    "landImmediately": "Садиться сразу без барражирования",
+    "landIntoWind": "Садиться против ветра",
+    "pointCount_one": "Точки ({{count}})",
+    "pointCount_other": "Точки ({{count}})",
+    "subtitle": "Места аварийной посадки",
+    "title": "Запасные точки (Rally)",
+    "uploading": "Отправка…",
+    "pointCount_few": "Точки ({{count}})",
+    "pointCount_many": "Точки ({{count}})"
+  }
+}

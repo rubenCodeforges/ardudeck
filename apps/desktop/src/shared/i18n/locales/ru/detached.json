@@ -1,0 +1,16 @@
+{
+  "detachedRoot": {
+    "closeTitle": "Закрыть окно и вернуться в ArduDeck",
+    "dockBack": "Вернуть на панель",
+    "keepOnTop": "Держать окно поверх ArduDeck",
+    "missing": "(отсутствует)",
+    "notRegistered": "Компонент с идентификатором componentId <code>{{id}}</code> не зарегистрирован.",
+    "pinned": "Окно закреплено сверху. Нажмите, чтобы открепить.",
+    "toggleOnTop": "Переключить отображение поверх окон",
+    "unknownComponent": "Неизвестный компонент"
+  },
+  "surface": {
+    "linkServiceOff": "Служба связи ArduDeck OS не запущена",
+    "searching": "Поиск аппарата…"
+  }
+}

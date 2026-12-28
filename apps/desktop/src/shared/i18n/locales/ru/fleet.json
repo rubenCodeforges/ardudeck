@@ -1,0 +1,122 @@
+{
+  "draggableFleetActions": {
+    "title": "Управление парком"
+  },
+  "fleetContextMenu": {
+    "addToFleet": "Добавить в группу",
+    "alt": "выс.",
+    "chipTip": "{{label}} (m)",
+    "commandVehicle": "Управлять этим аппаратом",
+    "createLeader": "Назначить ведущим",
+    "currentShape": "{{label}} (текущий)",
+    "disband": "Распустить группу",
+    "disbandTip": "Распустить группу и вернуть ведомые аппараты под ручное управление",
+    "formUp_one": "Построить свободные аппараты ({{count}})",
+    "formUp_other": "Построить свободные аппараты ({{count}})",
+    "formationShape": "Форма строя",
+    "gap": "интервал",
+    "join": "Присоединиться к {{label}}",
+    "leadsFleet": "Ведущий группы",
+    "leave": "Выйти из группы",
+    "leaveTip": "Исключить {{label}} из группы. Остальные сохранят строй",
+    "reformShape": "Перестроить группу {{label}}",
+    "startMission": "Запустить миссию",
+    "takeOffFleet": "Взлёт группы",
+    "formUp_few": "Построить свободные аппараты ({{count}})",
+    "formUp_many": "Построить свободные аппараты ({{count}})"
+  },
+  "fleetCoordination": {
+    "alt": "выс.",
+    "altitudeTip": "Высота взлёта (m)",
+    "collapseFleet": "Свернуть группу",
+    "engineError": "ошибка координации",
+    "engineReportTip": "Последний отчёт модуля координации о групповом взлёте или запуске миссий",
+    "expandFleet": "Развернуть группу",
+    "fleet": "Группа",
+    "leaderModeTip": "Режим {{label}}",
+    "reformTip": "Новый строй группы {{label}} – {{shape}}",
+    "startMission": "Запустить миссию",
+    "startMissionTip": "Ведущий {{label}} выполняет загруженную миссию в режиме AUTO. Ведомые следуют за ним, сохраняя строй",
+    "startMissions": "Запустить миссии ({{count}})",
+    "startMissionsTip": "Загрузить каждому аппарату назначенную группу точек и запустить все миссии ({{count}}) в AUTO",
+    "takeOff": "Взлёт",
+    "takeOffAll": "Взлёт всех аппаратов",
+    "takeOffAllTip": "Все подключённые аппараты одновременно выполнят ARM и наберут высоту {{alt}} m",
+    "takeOffFleetTip": "Выполнить ARM и набор высоты {{alt}} m только для группы {{label}}"
+  },
+  "fleetDisclosure": {
+    "collapseAll": "Свернуть всё",
+    "collapseEveryTip": "Свернуть все группы",
+    "expandAll": "Развернуть всё",
+    "expandEveryTip": "Развернуть все группы",
+    "fleets": "Группы"
+  },
+  "fleetGroupActions": {
+    "arm": "ARM",
+    "confirmArm_one": "Разрешить запуск двигателей (ARM) на выбранных аппаратах ({{count}})?",
+    "confirmArm_other": "Разрешить запуск двигателей (ARM) на выбранных аппаратах ({{count}})?",
+    "confirmDisarm_one": "Заблокировать двигатели (DISARM) на выбранных аппаратах ({{count}})?",
+    "confirmDisarm_other": "Заблокировать двигатели (DISARM) на выбранных аппаратах ({{count}})?",
+    "confirmRtl_one": "Отправить выбранные аппараты ({{count}}) к точке старта (RTL)?",
+    "confirmRtl_other": "Отправить выбранные аппараты ({{count}}) к точке старта (RTL)?",
+    "confirmStart_one": "Запустить миссию на выбранных аппаратах ({{count}})?",
+    "confirmStart_other": "Запустить миссию на выбранных аппаратах ({{count}})?",
+    "selected": "Выбрано {{count}}",
+    "start": "Запустить",
+    "confirmArm_few": "Разрешить запуск двигателей (ARM) на выбранных аппаратах ({{count}})?",
+    "confirmArm_many": "Разрешить запуск двигателей (ARM) на выбранных аппаратах ({{count}})?",
+    "confirmDisarm_few": "Заблокировать двигатели (DISARM) на выбранных аппаратах ({{count}})?",
+    "confirmDisarm_many": "Заблокировать двигатели (DISARM) на выбранных аппаратах ({{count}})?",
+    "confirmRtl_few": "Отправить выбранные аппараты ({{count}}) к точке старта (RTL)?",
+    "confirmRtl_many": "Отправить выбранные аппараты ({{count}}) к точке старта (RTL)?",
+    "confirmStart_few": "Запустить миссию на выбранных аппаратах ({{count}})?",
+    "confirmStart_many": "Запустить миссию на выбранных аппаратах ({{count}})?"
+  },
+  "fleetStrip": {
+    "collapseFleet": "Свернуть парк",
+    "deselectTip": "{{label}} – нажмите, чтобы снять выделение",
+    "dragHere": "Перетащите аппарат сюда",
+    "dropToRemove": "Отпустите для исключения из группы",
+    "expandFleet": "Развернуть парк",
+    "fleet": "Парк",
+    "identityTip": "{{airframe}} – {{state}} (нажмите для выбора цвета аппарата)",
+    "lead": "Ведущий",
+    "orders": "Команды",
+    "selectTip": "Выбрать для групповых команд",
+    "setColour": "Задать цвет {{color}}",
+    "unassigned": "Без группы",
+    "vehicleTip": "{{label}} – {{mode}}",
+    "vehicleTipArmed": "{{label}} – {{mode}} – ARMED"
+  },
+  "formationGlyphs": {
+    "box": "Прямоугольник (сетка)",
+    "column": "Колонна",
+    "diamond": "Ромб",
+    "echelonLeft": "Левый пеленг",
+    "echelonRight": "Правый пеленг",
+    "line": "Фронт (шеренга)",
+    "survey": "Широкий фронт для съёмки",
+    "vee": "Клин (дельта)"
+  },
+  "heartbeatDot": {
+    "none": "HEARTBEAT пока не получен",
+    "receiving": "Поступают сообщения HEARTBEAT",
+    "stale": "Нет HEARTBEAT уже {{seconds}} s"
+  },
+  "missionPathsToggle": {
+    "all": "Траектории всех аппаратов",
+    "allTip": "Показать траектории всех аппаратов. Выбранная будет сплошной, остальные приглушёнными",
+    "selected": "Только выбранный",
+    "selectedTip": "Показать только траекторию выбранного аппарата",
+    "title": "Траектории миссий"
+  },
+  "mesh": {
+    "hops_one": "Переходов {{count}}",
+    "hops_other": "Переходов {{count}}",
+    "noRoute": "нет mesh-связи",
+    "unreachableTip": "Нет маршрута в mesh-сети от наземного узла до этого аппарата",
+    "pathTip": "Переходов по mesh-сети до наземного узла – {{hops}}, стоимость самого слабого канала – {{cost}}",
+    "hops_few": "Переходов {{count}}",
+    "hops_many": "Переходов {{count}}"
+  }
+}
