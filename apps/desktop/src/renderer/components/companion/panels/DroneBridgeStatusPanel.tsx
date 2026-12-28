@@ -243,7 +243,7 @@ export function DroneBridgeStatusPanel() {
             <StatRow label="TCP" value={droneBridgeStats.tcp_connected} />
             <StatRow label="UDP" value={droneBridgeStats.udp_connected} />
 
-            {droneBridgeStats.udp_clients.length > 0 && (
+            {(droneBridgeStats.udp_clients ?? []).length > 0 && (
               <div className="mt-1.5 p-2 bg-surface-raised rounded-lg">
                 <div className="text-[10px] text-content-tertiary uppercase tracking-wider mb-1">{t('companion:dbStatus.udpClients')}</div>
                 {droneBridgeStats.udp_clients.map((client) => (
@@ -252,7 +252,7 @@ export function DroneBridgeStatusPanel() {
               </div>
             )}
 
-            {droneBridgeStats.connected_sta.length > 0 && (
+            {(droneBridgeStats.connected_sta ?? []).length > 0 && (
               <div className="mt-1.5 p-2 bg-surface-raised rounded-lg">
                 <div className="text-[10px] text-content-tertiary uppercase tracking-wider mb-1">{t('companion:dbStatus.stations')}</div>
                 {droneBridgeStats.connected_sta.map((sta) => (
