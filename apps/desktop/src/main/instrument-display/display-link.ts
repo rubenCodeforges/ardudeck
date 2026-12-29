@@ -4,12 +4,13 @@ import { SerialPort } from 'serialport';
 import { createSocket } from 'dgram';
 import * as fs from 'fs';
 import * as path from 'path';
-import type { DisplayHello, DisplayConfig, DisplayTarget, DisplayWifiNetwork } from '../../shared/instrument-display-types.js';
+import { DISPLAY_NEEDS_USB, type DisplayHello, type DisplayConfig, type DisplayTarget, type DisplayWifiNetwork } from '../../shared/instrument-display-types.js';
 import { COCKPIT_WAYPOINTS, type CockpitHello, type CockpitWaypoint } from '../../shared/cockpit-types.js';
 import { displayAssetRoots } from './housings.js';
 import { closePort, releasePort, startBoard, trackPort } from '../firmware/board-port.js';
 import { firmwareOf, type BoardFirmware } from '../../shared/board-firmware.js';
 import { FeedFilter } from './feed-filter.js';
+import { displayKey, hasKeyAt, keyIdOf, newKey, rememberAddress, saveDisplayKey, seal } from './display-keys.js';
 
 const SERIAL_BAUD = 115200;
 const CONFIG_UDP_PORT = 14560;
@@ -36,7 +37,9 @@ function parseReply(line: string): Reply | null {
   if (body.startsWith('{')) {
     try {
       // Control bytes are invalid in JSON; a crash record from uninitialised memory can carry them.
-      const parsed = JSON.parse(body.replace(/[\x00-\x1f]/g, '')) as DisplayHello & { networks?: DisplayWifiNetwork[]; wifiTest?: { ip: string; rssi: number } };
+      const parsed = JSON.parse(body.replace(/[\x00-\x1f]/g, '')) as DisplayHello & { networks?: DisplayWifiNetwork[]; wifiTest?: { ip: string; rssi: number }; key?: string; nonce?: string };
+      if (parsed.key) return { ok: true, hello: null, key: parsed.key };
+      if (parsed.nonce) return { ok: true, hello: null, nonce: parsed.nonce, mac: parsed.mac?.toLowerCase() };
       if (Array.isArray(parsed.networks)) return { ok: true, hello: null, networks: parsed.networks };
       if (parsed.wifiTest) return { ok: true, hello: null, wifiTest: parsed.wifiTest };
       if ((parsed.fw as string) === 'ardudeck-cockpit') return { ok: false, hello: null, error: 'cockpit', cockpit: parsed as unknown as CockpitHello };
@@ -52,7 +55,7 @@ function otherFirmware(line: string): Reply | null {
   return other && other.fw !== 'display' && other.fw !== 'cockpit' ? { ok: false, hello: null, error: other.fw, other } : null;
 }
 
-type Reply = { ok: boolean; hello: DisplayHello | null; /** The board runs the cockpit firmware instead. */ cockpit?: CockpitHello; other?: BoardFirmware; error?: string; networks?: DisplayWifiNetwork[]; wifiTest?: { ip: string; rssi: number } };
+type Reply = { ok: boolean; hello: DisplayHello | null; /** The board runs the cockpit firmware instead. */ cockpit?: CockpitHello; other?: BoardFirmware; error?: string; networks?: DisplayWifiNetwork[]; wifiTest?: { ip: string; rssi: number }; key?: string; nonce?: string; mac?: string };
 
 /** Ports the desktop streams vehicle MAVLink into, for displays on the USB input. */
 const feeds = new Map<string, SerialPort>();
@@ -383,7 +386,7 @@ function readReply(port: SerialPort, line: string | null, opts: { waitMs?: numbe
   });
 }
 
-function udpCommand(host: string, line: string, expectHello: boolean): Promise<Reply> {
+function udpSend(host: string, packet: string | Buffer, expectHello: boolean, waitMs = REPLY_TIMEOUT_MS): Promise<Reply> {
   return new Promise((resolve) => {
     const socket = createSocket('udp4');
     let done = false;
@@ -394,11 +397,11 @@ function udpCommand(host: string, line: string, expectHello: boolean): Promise<R
       try { socket.close(); } catch { /* already closed */ }
       resolve(result);
     };
-    const timeout = setTimeout(() => finish({ ok: false, hello: null, error: 'timeout' }), REPLY_TIMEOUT_MS);
+    const timeout = setTimeout(() => finish({ ok: false, hello: null, error: 'timeout' }), waitMs);
     socket.on('message', (msg) => {
       for (const l of msg.toString('utf8').split('\n')) {
         const reply = parseReply(l);
-        if (reply && (!expectHello || reply.hello || !reply.ok)) {
+        if (reply && (!expectHello || reply.hello || reply.networks || reply.wifiTest || !reply.ok)) {
           if (reply.hello && !reply.hello.ip) reply.hello.ip = host;
           finish(reply);
           return;
@@ -407,16 +410,50 @@ function udpCommand(host: string, line: string, expectHello: boolean): Promise<R
     });
     socket.on('error', (err) => finish({ ok: false, hello: null, error: err.message }));
     socket.bind(0, () => {
-      socket.send(line + '\n', CONFIG_UDP_PORT, host, (err) => {
+      socket.send(packet, CONFIG_UDP_PORT, host, (err) => {
         if (err) finish({ ok: false, hello: null, error: err.message });
       });
     });
   });
 }
 
+const NEEDS_USB: Reply = { ok: false, hello: null, error: DISPLAY_NEEDS_USB };
+
+async function udpCommand(host: string, line: string, expectHello: boolean, waitMs?: number): Promise<Reply> {
+  if (line === PREFIX + 'HELLO') return udpSend(host, line + '\n', expectHello);
+  const asked = await udpSend(host, PREFIX + 'NONCE\n', false);
+  if (asked.nonce && asked.mac) {
+    const key = displayKey(asked.mac);
+    if (!key) return NEEDS_USB;
+    rememberAddress(asked.mac, host);
+    const reply = await udpSend(host, Buffer.concat([Buffer.from(PREFIX + 'BOX '), seal(key, asked.nonce, line)]), expectHello, waitMs);
+    return reply.error === 'sealed' ? NEEDS_USB : reply;
+  }
+  if (asked.error !== 'unknown command') return asked;
+  // Firmware from before the sealed commands. A saved password is never sent to it in plain text.
+  if (hasKeyAt(host)) return NEEDS_USB;
+  if (!line.startsWith(PREFIX + 'SET ')) return udpSend(host, line + '\n', expectHello, waitMs);
+  const config = JSON.parse(line.slice(PREFIX.length + 4)) as Partial<DisplayConfig>;
+  if (config.wifi) {
+    const board = (await udpSend(host, PREFIX + 'HELLO\n', true)).hello;
+    if (board?.cfg?.wifi?.ssid !== config.wifi.ssid) return NEEDS_USB;
+    delete config.wifi;
+  }
+  return udpSend(host, PREFIX + 'SET ' + JSON.stringify(config) + '\n', expectHello, waitMs);
+}
+
+/** Over USB the board and this computer agree on the key for later commands over Wi-Fi. */
+async function shareKey(port: string, hello: DisplayHello): Promise<void> {
+  if (!hello.sealed || !hello.mac) return;
+  const known = displayKey(hello.mac);
+  if (known && hello.keyId === keyIdOf(known)) return;
+  const { key } = await serialCommand(port, PREFIX + 'KEY ' + (known ?? newKey()), false, undefined, true);
+  if (key && /^[0-9a-f]{64}$/.test(key)) saveDisplayKey(hello.mac, key);
+}
+
 function command(target: DisplayTarget, line: string, expectHello: boolean, waitMs?: number, keepOpen = false): Promise<Reply> {
   if (target.port) return serialCommand(target.port, line, expectHello, waitMs, keepOpen);
-  if (target.ip) return udpCommand(target.ip, line, expectHello);
+  if (target.ip) return udpCommand(target.ip, line, expectHello, waitMs);
   return Promise.resolve({ ok: false, hello: null, error: 'no target' });
 }
 
@@ -459,6 +496,7 @@ export async function displayHello(target: DisplayTarget): Promise<DisplayHello 
   else if (target.port) otherAnswers.delete(target.port);
   if (target.port && reply.cockpit) cockpitAnswers.set(target.port, reply.cockpit);
   else if (target.port) cockpitAnswers.delete(target.port);
+  if (target.port && reply.hello) await shareKey(target.port, reply.hello);
   return reply.hello;
 }
 

@@ -383,6 +383,14 @@
     "whatTerrain": "Sends the terrain only, without HUD or OSD."
   },
   "svt": {
+    "slowTitle": "Telemetry is too slow for this view",
+    "slowRates": "Attitude {{attitude}} Hz, position {{position}} Hz.",
+    "slowAsk": "Ask for faster data",
+    "slowAsking": "Asking...",
+    "slowAskTip": "For this session only. Asks the vehicle for faster attitude and position, and for less ESC data. No parameters are changed.",
+    "slowLinkFull": "Still slow after asking. The radio link is probably full.",
+    "slowFailed": "The vehicle could not be asked. Check the link.",
+    "slowHide": "Hide",
     "loadingTerrain": "Loading terrain…",
     "needsFix": "Synthetic vision needs a GPS fix from {{vehicle}}.",
     "noFix": "No position fix",

@@ -15,6 +15,8 @@ export interface InstrumentDisplay {
   live?: DisplayInputId | 'none';
   /** It stopped answering while its port or address is still there. */
   silent?: boolean;
+  /** It refused a change over Wi-Fi: this computer has to meet it over USB once. */
+  needsUsb?: boolean;
   wifi?: DisplayWifiState;
   /** Pages its firmware can draw, from HELLO. */
   fwPages?: string[];

@@ -65,6 +65,9 @@ import { FleetMatrixInstrument, FleetSeparationInstrument, FleetOpsInstrument, F
 import { makeVisionComponents, forgetVisionWindow, useVisionChipTag } from './VisionInstrument';
 import { VISION_FREE_SIZE, type FreeSizeSpec } from './instrument-size-context';
 import { useCoordinateFormat } from '../../../utils/coordinate-format';
+import { powerParts } from './PowerInstrument';
+import { fmtAmps } from './usePower';
+import { measuresCurrent } from '../../../stores/power-stats-store';
 import { SurveyInstrument, SurveyDetailedInstrument } from './SurveyInstrument';
 import { NavDisplayMedium, NavDisplaySmall, NavDisplayLarge, NavDisplaySettings } from './NavDisplayInstrument';
 
@@ -306,6 +309,9 @@ function trimmed(value: number, decimals: number): string {
   return String(Number(value.toFixed(decimals)));
 }
 
+// Outside the widest voltage at every angle, with the pack switch shown too.
+const BATTERY_NEEDLE_INNER = 32;
+
 const BATTERY_DEFAULT_LOW_PCT = 30;
 const BATTERY_DEFAULT_CRIT_PCT = 15;
 
@@ -339,13 +345,22 @@ export interface BatteryLevels {
 const CELL_FULL_V = 4.2;
 const CELL_CRIT_V = 3.3;
 const CELL_LOW_V = 3.5;
-const CELL_NOMINAL_V = 3.7;
+// Pack sizes in common use. 5S and 7S are left out: a full 5S reads like a low 6S, and the low 6S must win.
+const COMMON_CELLS = [1, 2, 3, 4, 6, 8, 10, 12, 14];
+const CELL_GUESS_MIN_V = 3.2;
+const CELL_GUESS_MAX_V = 4.25;
+
+/** The cell count a bare voltage points to, or null when it fits none or several. */
+function guessCells(voltage: number): number | null {
+  const fits = COMMON_CELLS.filter((n) => voltage / n >= CELL_GUESS_MIN_V && voltage / n <= CELL_GUESS_MAX_V);
+  return fits.length === 1 ? fits[0]! : null;
+}
 
 // ArduPilot counts mAh from boot and assumes a full pack at power-on.
 function voltageCharge(voltage: number, lowVolt: number, critVolt: number): number | null {
   if (voltage <= 0) return null;
-  const cells = Math.round(critVolt > 0 ? critVolt / CELL_CRIT_V : lowVolt > 0 ? lowVolt / CELL_LOW_V : voltage / CELL_NOMINAL_V);
-  if (cells < 1) return null;
+  const cells = critVolt > 0 ? Math.round(critVolt / CELL_CRIT_V) : lowVolt > 0 ? Math.round(lowVolt / CELL_LOW_V) : guessCells(voltage);
+  if (cells === null || cells < 1) return null;
   const empty = critVolt > 0 ? critVolt : cells * CELL_CRIT_V;
   const full = cells * CELL_FULL_V;
   if (full <= empty) return null;
@@ -398,7 +413,7 @@ const BATTERY_LEVEL_TEXT = { ok: 'text-[var(--gauge-green)]', low: 'text-[var(--
  * follows); the tooltip lists all packs live. Detailed rows live in the
  * Battery panel. Needs pointer-events-auto: the gauge center slot disables
  * pointer events so clicks fall through to the map drag. */
-function BatteryMonitorBadge({ className }: { className?: string }): JSX.Element | null {
+export function BatteryMonitorBadge({ className }: { className?: string }): JSX.Element | null {
   const { t } = useTranslation();
   const batteries = useTelemetryStore((s) => s.batteries);
   const primaryBatteryId = useTelemetryStore((s) => s.primaryBatteryId);
@@ -426,39 +441,63 @@ function BatteryMonitorBadge({ className }: { className?: string }): JSX.Element
   );
 }
 
+/** Amps under the volts on a battery dial, only while the monitor measures them. */
+function DialAmps({ amps, size }: { amps: number | null; size: string }): JSX.Element | null {
+  if (amps === null) return null;
+  return (
+    <span className={`mt-1 ${size} font-semibold leading-none text-[var(--gauge-text)]`}>
+      {fmtAmps(amps)}
+      <span className="text-[8px] font-normal text-[var(--gauge-text-dim)] ml-0.5">A</span>
+    </span>
+  );
+}
+
+/** More than one monitor streams, so the pack switch is on the dial. */
+export function useSeveralBatteries(): boolean {
+  return useTelemetryStore((s) => Object.keys(s.batteries).length > 1);
+}
+
+/** The primary battery's current, or null when it is stale or not measured. */
+function usePrimaryAmps(connected: boolean): number | null {
+  return useTelemetryStore((s) => (connected && measuresCurrent(s.battery) ? s.battery.current : null));
+}
+
 /** Live data for one FIXED battery monitor (0-based MAVLink id), with its
  * own freshness (the shared slot stamps only track the primary). */
-function useBatteryInstance(monitorId: number): { voltage: number; remaining: number; fresh: boolean } {
+function useBatteryInstance(monitorId: number): { voltage: number; remaining: number; amps: number | null; fresh: boolean } {
   const inst = useTelemetryStore((s) => s.batteries[monitorId]);
   const [, force] = useState(0);
   useEffect(() => {
     const t = setInterval(() => force((n) => n + 1), 1000);
     return () => clearInterval(t);
   }, []);
+  const fresh = !!inst && Date.now() - inst.updatedAt < 5000;
   return {
     voltage: inst?.voltage ?? 0,
     remaining: inst?.remaining ?? -1,
-    fresh: !!inst && Date.now() - inst.updatedAt < 5000,
+    amps: fresh && measuresCurrent(inst) ? inst.current : null,
+    fresh,
   };
 }
 
 function makeBatteryInstanceGauge(monitorId: number): () => JSX.Element {
   return function BatteryInstanceGauge(): JSX.Element {
     const { t } = useTranslation();
-    const { voltage, remaining, fresh } = useBatteryInstance(monitorId);
+    const { voltage, remaining, amps, fresh } = useBatteryInstance(monitorId);
     const levels = useBatteryLevels(monitorId);
     const charge = levels.charge(remaining, voltage);
     const known = fresh && charge.pct >= 0;
     const valueColor = !known ? 'text-[var(--gauge-text)]' : BATTERY_LEVEL_TEXT[levels.level(charge.pct, voltage)];
     return (
-      <RoundGauge label={t('map:instrument.batN', { n: monitorId + 1 })} scale={levels.scale} needleValue={known ? charge.pct : null}>
+      <RoundGauge label={t('map:instrument.batN', { n: monitorId + 1 })} scale={levels.scale} needleValue={known ? charge.pct : null} needleInner={BATTERY_NEEDLE_INNER}>
+        <span className="mb-1 text-[9px] leading-none text-[var(--gauge-text-dim)]">
+          {known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
+        </span>
         <span className={`text-[15px] font-semibold leading-none ${valueColor}`}>
           {fresh ? voltage.toFixed(1) : '--'}
           {fresh && <span className="text-[8px] font-normal text-[var(--gauge-text-dim)] ml-0.5">V</span>}
         </span>
-        <span className="mt-1 text-[9px] leading-none text-[var(--gauge-text-dim)]">
-          {known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
-        </span>
+        <DialAmps amps={amps} size="text-[13px]" />
       </RoundGauge>
     );
   };
@@ -467,7 +506,7 @@ function makeBatteryInstanceGauge(monitorId: number): () => JSX.Element {
 function makeBatteryInstanceNumeric(monitorId: number): () => JSX.Element {
   return function BatteryInstanceNumeric(): JSX.Element {
     const { t } = useTranslation();
-    const { voltage, remaining, fresh } = useBatteryInstance(monitorId);
+    const { voltage, remaining, amps, fresh } = useBatteryInstance(monitorId);
     const levels = useBatteryLevels(monitorId);
     const charge = levels.charge(remaining, voltage);
     const known = fresh && charge.pct >= 0;
@@ -476,8 +515,9 @@ function makeBatteryInstanceNumeric(monitorId: number): () => JSX.Element {
       <NumericReadout
         label={t('map:instrument.batN', { n: monitorId + 1 })}
         value={fresh ? voltage.toFixed(1) : '--'}
-      valueCh={4}
+        valueCh={4}
         unit={fresh ? 'V' : undefined}
+        second={amps !== null ? { value: fmtAmps(amps), unit: 'A', ch: 4 } : undefined}
         sub={known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
         valueClassName={valueClassName}
       />
@@ -491,20 +531,23 @@ function BatteryInstrument(): JSX.Element {
   const voltage = useTelemetryStore((s) => s.battery.voltage);
   const remaining = useTelemetryStore((s) => s.battery.remaining);
   const levels = useBatteryLevels(useTelemetryStore((s) => s.primaryBatteryId) ?? 0);
+  const amps = usePrimaryAmps(connected);
+  const packs = useSeveralBatteries();
 
   const charge = levels.charge(remaining, voltage);
   const known = connected && charge.pct >= 0;
   const valueColor = !known ? 'text-[var(--gauge-text)]' : BATTERY_LEVEL_TEXT[levels.level(charge.pct, voltage)];
 
   return (
-    <RoundGauge label={t('map:instrument.bat')} scale={levels.scale} needleValue={known ? charge.pct : null}>
+    <RoundGauge label={t('map:instrument.bat')} scale={levels.scale} needleValue={known ? charge.pct : null} needleInner={BATTERY_NEEDLE_INNER}>
+      {!packs && <span className="mb-1 text-[9px] leading-none text-[var(--gauge-text-dim)]">
+        {known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
+      </span>}
       <span className={`text-[15px] font-semibold leading-none ${valueColor}`}>
         {connected ? voltage.toFixed(1) : '--'}
         {connected && <span className="text-[8px] font-normal text-[var(--gauge-text-dim)] ml-0.5">V</span>}
       </span>
-      <span className="mt-1 text-[9px] leading-none text-[var(--gauge-text-dim)]">
-        {known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
-      </span>
+      <DialAmps amps={amps} size="text-[13px]" />
       <BatteryMonitorBadge className="mt-1" />
     </RoundGauge>
   );
@@ -529,13 +572,15 @@ interface BatteryUsedDialProps {
   voltage: number;
   remaining: number;
   drawn: number | undefined;
+  amps: number | null;
   monitorId: number;
   badge: boolean;
 }
 
-function BatteryUsedDial({ label, connected, voltage, remaining, drawn, monitorId, badge }: BatteryUsedDialProps): JSX.Element {
+function BatteryUsedDial({ label, connected, voltage, remaining, drawn, amps, monitorId, badge }: BatteryUsedDialProps): JSX.Element {
   const capacityMah = useParameterStore((s) => s.parameters.get(`${batteryParamPrefix(monitorId)}_CAPACITY`)?.value as number | undefined);
   const levels = useBatteryLevels(monitorId);
+  const packs = useSeveralBatteries() && badge;
 
   const charge = levels.charge(remaining, voltage);
   const known = connected && charge.pct >= 0;
@@ -571,12 +616,13 @@ function BatteryUsedDial({ label, connected, voltage, remaining, drawn, monitorI
   );
 
   return (
-    <RoundGauge label={label} scale={levels.scale} needleValue={known ? charge.pct : null} svgContent={usedTrack}>
-      <span className={`text-[19px] font-semibold leading-none ${valueColor}`}>
+    <RoundGauge label={label} scale={levels.scale} needleValue={known ? charge.pct : null} needleInner={BATTERY_NEEDLE_INNER} svgContent={usedTrack}>
+      <span className={`${amps === null ? 'text-[19px]' : packs ? 'text-[14px]' : 'mt-3 text-[15px]'} font-semibold leading-none ${valueColor}`}>
         {connected ? voltage.toFixed(1) : '--'}
         {connected && <span className="text-[9px] font-normal text-[var(--gauge-text-dim)] ml-0.5">V</span>}
       </span>
-      {badge && <BatteryMonitorBadge className="mt-1.5" />}
+      <DialAmps amps={amps} size="text-[13px]" />
+      {badge && <BatteryMonitorBadge className="mt-1" />}
     </RoundGauge>
   );
 }
@@ -586,17 +632,19 @@ function BatteryUsedInstrument(): JSX.Element {
   const connected = useTelemetryFresh('battery');
   const voltage = useTelemetryStore((s) => s.battery.voltage);
   const remaining = useTelemetryStore((s) => s.battery.remaining);
-  const drawn = useTelemetryStore((s) => s.battery.mahDrawn);
   const monitorId = useTelemetryStore((s) => s.primaryBatteryId) ?? 0;
-  return <BatteryUsedDial label={t('map:instrument.bat')} connected={connected} voltage={voltage} remaining={remaining} drawn={drawn} monitorId={monitorId} badge />;
+  // SYS_STATUS feeds the primary slot without mAh; BATTERY_STATUS has them.
+  const drawn = useTelemetryStore((s) => s.battery.mahDrawn ?? s.batteries[monitorId]?.mahDrawn);
+  const amps = usePrimaryAmps(connected);
+  return <BatteryUsedDial label={t('map:instrument.bat')} connected={connected} voltage={voltage} remaining={remaining} drawn={drawn} amps={amps} monitorId={monitorId} badge />;
 }
 
 function makeBatteryInstanceUsed(monitorId: number): () => JSX.Element {
   return function BatteryInstanceUsed(): JSX.Element {
     const { t } = useTranslation();
-    const { voltage, remaining, fresh } = useBatteryInstance(monitorId);
+    const { voltage, remaining, amps, fresh } = useBatteryInstance(monitorId);
     const drawn = useTelemetryStore((s) => s.batteries[monitorId]?.mahDrawn);
-    return <BatteryUsedDial label={t('map:instrument.batN', { n: monitorId + 1 })} connected={fresh} voltage={voltage} remaining={remaining} drawn={drawn} monitorId={monitorId} badge={false} />;
+    return <BatteryUsedDial label={t('map:instrument.batN', { n: monitorId + 1 })} connected={fresh} voltage={voltage} remaining={remaining} drawn={drawn} amps={amps} monitorId={monitorId} badge={false} />;
   };
 }
 
@@ -1178,6 +1226,7 @@ function BatteryNumeric(): JSX.Element {
   const voltage = useTelemetryStore((s) => s.battery.voltage);
   const remaining = useTelemetryStore((s) => s.battery.remaining);
   const levels = useBatteryLevels(useTelemetryStore((s) => s.primaryBatteryId) ?? 0);
+  const amps = usePrimaryAmps(connected);
   const charge = levels.charge(remaining, voltage);
   const known = connected && charge.pct >= 0;
   const valueClassName = !known ? undefined : BATTERY_LEVEL_TEXT[levels.level(charge.pct, voltage)];
@@ -1187,6 +1236,7 @@ function BatteryNumeric(): JSX.Element {
       value={connected ? voltage.toFixed(1) : '--'}
       valueCh={4}
       unit={connected ? 'V' : undefined}
+      second={amps !== null ? { value: fmtAmps(amps), unit: 'A', ch: 4 } : undefined}
       sub={known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--%'}
       valueClassName={valueClassName}
       footer={<BatteryMonitorBadge className="mt-1" />}
@@ -1694,6 +1744,17 @@ export const MAP_INSTRUMENTS: MapInstrumentDef[] = [
     Component: makeBatteryInstanceGauge(k),
     NumericComponent: makeBatteryInstanceNumeric(k),
     variants: batteryInstanceVariants(k),
+  })),
+  { id: 'power', labelKey: 'map:instrumentRegistry.power', defaultClassName: 'absolute left-[124px] top-16 z-[1000]', defaultVisible: false, ...powerParts(null) },
+  ...BATTERY_INSTANCE_DEFAULT_POS.map((cls, k): MapInstrumentDef => ({
+    id: `power${k + 1}`,
+    monitorId: k,
+    family: { id: 'power-packs', index: k, labelKey: 'map:instrumentRegistry.powerPacks', chip: `B${k + 1}`, addKey: 'map:instrumentsCatalog.addPack' },
+    labelKey: 'map:instrumentRegistry.powerN',
+    labelValues: { n: k + 1 },
+    defaultClassName: cls,
+    defaultVisible: false,
+    ...powerParts(k),
   })),
   { id: 'gps', round: true, labelKey: 'map:instrumentRegistry.gps', defaultClassName: 'absolute left-3 top-[176px] z-[1000]', defaultVisible: false, Component: GpsInstrument, NumericComponent: GpsNumeric, variants: compactVariants('gps') },
   { id: 'altitude', round: true, profiles: ['air'], labelKey: 'map:instrumentRegistry.altitude', defaultClassName: 'absolute left-3 top-[288px] z-[1000]', defaultVisible: false, Component: AltitudeInstrument, NumericComponent: AltitudeNumeric, variants: compactVariants('altitude') },

@@ -236,7 +236,10 @@
     "batteryPacks": "Batteries",
     "actionsN": "Boutons d'action {{n}}",
     "mavlinkFieldsN": "Champs MAVLink {{n}}",
-    "navDisplay": "Écran de navigation"
+    "navDisplay": "Écran de navigation",
+    "power": "Puissance",
+    "powerN": "Puissance {{n}}",
+    "powerPacks": "Puissance par batterie"
   },
   "instrumentsCatalog": {
     "arrange": "Organiser",
@@ -657,7 +660,8 @@
     "endurance": "AUTONOMIE",
     "needCapacity": "Réglez la capacité de la batterie (BATT_CAPACITY) pour voir l'autonomie",
     "notDrawing": "Affiché une fois que les moteurs consomment du courant",
-    "atDraw": "À {{a}} A de consommation moyenne"
+    "toEmpty": "Jusqu’à vide, à {{a}} A (moyenne des 10 dernières s)",
+    "toReserve": "Jusqu’à la réserve de {{mah}} mAh, à {{a}} A (moyenne des 10 dernières s)"
   },
   "mapAreaPicker": {
     "subtitle": "Déplacez et zoomez jusqu'à ce que la zone voulue remplisse le cadre.",
@@ -1241,5 +1245,29 @@
     "layers": "Afficher",
     "fence": "Géoclôture",
     "traffic": "Trafic"
+  },
+  "power": {
+    "tag": "PWR",
+    "tagN": "PWR{{n}}",
+    "noSensor": "Pas de capteur de courant",
+    "noSensorShort": "sans capteur",
+    "noSensorHint": "Ce moniteur de batterie ne mesure pas le courant (vérifiez BATT_MONITOR).",
+    "used": "Utilisé",
+    "voltage": "Tension",
+    "left": "Restant",
+    "peak": "Pic",
+    "average": "Moy. du vol",
+    "charge": "Charge",
+    "limit": "Limite {{a}} A",
+    "vehicleLimit": "Orange dès 80 %, rouge dès 100 %. Vide, la limite du véhicule est utilisée : {{a}} A.",
+    "noVehicleLimit": "Orange dès 80 %, rouge dès 100 %. Sans limite, la valeur reste neutre.",
+    "dialTag": "PUISS.",
+    "dialTagN": "PUISS. B{{n}}",
+    "scale": "Échelle du cadran",
+    "custom": "Autre valeur",
+    "limitLabel": "Limite de courant continu",
+    "limitShort": "LIM {{a}}A",
+    "autoScale": "Auto",
+    "leftToEmpty": "Avant vide"
   }
 }

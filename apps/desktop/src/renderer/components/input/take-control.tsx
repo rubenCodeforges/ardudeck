@@ -7,6 +7,8 @@ import { countWord } from '../../input/function-names';
 import { questionsFor } from '../../input/controller-config';
 import { useHandoverCheck } from '../../hooks/useHandoverCheck';
 import { useConnectionStore } from '../../stores/connection-store';
+import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
+import { isSimVehicle } from '../../lib/sim-vehicles';
 import { useTelemetryStore } from '../../stores/telemetry-store';
 import { useNavigationStore } from '../../stores/navigation-store';
 
@@ -26,7 +28,7 @@ export function useTakeControl(): { take: () => boolean; release: () => void; pr
     };
     if (!check.ok) return refuse(check.problems);
     // A simulator keeps its simulated radio going, so it never runs out of sticks.
-    usePseudoTxStore.setState({ ownRadio: check.basis === 'radio' || useConnectionStore.getState().connectionState.isSitl === true });
+    usePseudoTxStore.setState({ ownRadio: check.basis === 'radio' || useConnectionStore.getState().connectionState.isSitl === true || isSimVehicle(useActiveVehicleStore.getState().activeVehicleKey) });
     if (!wasOn) s.enable();
     const r = s.enableVehicleControl();
     if (!r.ok) return refuse([r.reason ?? '']);

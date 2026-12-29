@@ -236,7 +236,10 @@
     "batteryPacks": "Akkupacks",
     "actionsN": "Aktionstasten {{n}}",
     "mavlinkFieldsN": "MAVLink-Felder {{n}}",
-    "navDisplay": "Navigationsanzeige"
+    "navDisplay": "Navigationsanzeige",
+    "power": "Leistung",
+    "powerN": "Leistung {{n}}",
+    "powerPacks": "Leistung pro Akku"
   },
   "instrumentsCatalog": {
     "arrange": "Anordnen",
@@ -657,7 +660,8 @@
     "endurance": "RESTFLUGZEIT",
     "needCapacity": "Akkukapazität (BATT_CAPACITY) setzen, um die Restflugzeit zu sehen",
     "notDrawing": "Erscheint, sobald die Motoren Strom ziehen",
-    "atDraw": "Bei durchschnittlich {{a}} A"
+    "toEmpty": "Bis leer, bei {{a}} A (Mittel der letzten 10 s)",
+    "toReserve": "Bis zur Reserve von {{mah}} mAh, bei {{a}} A (Mittel der letzten 10 s)"
   },
   "mapAreaPicker": {
     "subtitle": "Karte verschieben und zoomen, bis das gewünschte Gebiet den Rahmen füllt.",
@@ -1231,5 +1235,29 @@
     "layers": "Anzeigen",
     "fence": "Geofence",
     "traffic": "Verkehr"
+  },
+  "power": {
+    "tag": "PWR",
+    "tagN": "PWR{{n}}",
+    "noSensor": "Kein Stromsensor",
+    "noSensorShort": "kein Sensor",
+    "noSensorHint": "Dieser Akkumonitor misst keinen Strom (BATT_MONITOR prüfen).",
+    "used": "Verbraucht",
+    "voltage": "Spannung",
+    "left": "Restzeit",
+    "peak": "Spitze",
+    "average": "Mittel (Flug)",
+    "charge": "Ladung",
+    "limit": "Limit {{a}} A",
+    "vehicleLimit": "Gelb ab 80 %, rot ab 100 %. Leer gilt das im Fahrzeug gesetzte Limit: {{a}} A.",
+    "noVehicleLimit": "Gelb ab 80 %, rot ab 100 %. Ohne Limit bleibt die Anzeige neutral.",
+    "dialTag": "LEISTUNG",
+    "dialTagN": "LEISTUNG B{{n}}",
+    "scale": "Skala",
+    "custom": "Eigener Wert",
+    "limitLabel": "Dauerstromgrenze",
+    "limitShort": "LIM {{a}}A",
+    "autoScale": "Auto",
+    "leftToEmpty": "Bis leer"
   }
 }

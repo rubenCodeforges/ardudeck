@@ -8,6 +8,7 @@ import { SurfaceRoot } from './surface/SurfaceRoot';
 import { registerArduDeckDialect } from '@ardudeck/mavlink-ts/dialect';
 import { initPseudoTx } from './stores/pseudo-tx-store';
 import { initTrainerLink } from './stores/trainer-link-store';
+import { initSimPilot } from './stores/sim-pilot-store';
 import { initVehicleProfiles } from './stores/vehicle-profile-store';
 import { initVehicleCalibration } from './stores/vehicle-calibration-store';
 import { initRendererI18n, I18nRoot } from './i18n';
@@ -34,7 +35,10 @@ const isSurface = params.get('surface') === '1';
 // Every window, main and pop-out alike: the handset has to follow you into the popped-out
 // 3D view, and only whichever window has focus gets to drive (see the store).
 initPseudoTx({ main: !isDetached && !isSurface });
-if (!isDetached && !isSurface) initTrainerLink();
+if (!isDetached && !isSurface) {
+  initTrainerLink();
+  initSimPilot();
+}
 installNumberWheelGuard();
 installLeafletPopupGuard();
 initHazards();

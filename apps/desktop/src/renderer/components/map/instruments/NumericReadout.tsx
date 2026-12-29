@@ -16,6 +16,7 @@ export function NumericReadout({
   valueClassName,
   footer,
   valueCh,
+  second,
 }: {
   label: string;
   value: string;
@@ -25,6 +26,8 @@ export function NumericReadout({
   footer?: ReactNode;
   /** Width of the widest real value in characters, so the card never resizes as the number grows. */
   valueCh?: number;
+  /** A second reading on the same line, for a pair the pilot reads together. */
+  second?: { value: string; unit: string; ch: number; className?: string };
 }): JSX.Element {
   const inDock = useInDock();
   // Widths only grow: a value going 9.8 -> 10.2 would otherwise resize the card and shift a whole docked group.
@@ -46,6 +49,14 @@ export function NumericReadout({
           {value}
         </span>
         {unit && <span className="text-[10px] font-medium text-[var(--gauge-text-dim)]">{unit}</span>}
+        {second && (
+          <>
+            <span style={{ minWidth: `${second.ch}ch` }} className={`ml-2 text-right text-[16px] font-bold leading-none tabular-nums ${second.className ?? 'text-[var(--gauge-text)]'}`}>
+              {second.value}
+            </span>
+            <span className="text-[10px] font-medium text-[var(--gauge-text-dim)]">{second.unit}</span>
+          </>
+        )}
       </div>
       <div className="mt-1 text-[9px] leading-none text-[var(--gauge-text-dim)] whitespace-nowrap min-h-[9px]" style={{ minWidth: `${subCh.current}ch` }}>{sub ?? ''}</div>
       {footer}

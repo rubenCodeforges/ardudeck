@@ -198,7 +198,8 @@
   "studio": {
     "tab": {
       "editor": "Editor",
-      "guide": "Guía"
+      "guide": "Guía",
+      "mounts": "Soportes de móvil"
     },
     "screens": "Pantallas",
     "screensHint": "Lo que muestra la radio. Haz clic en un panel para cambiarlo.",

@@ -236,7 +236,10 @@
     "batteryPacks": "Batarya paketleri",
     "actionsN": "Eylem düğmeleri {{n}}",
     "mavlinkFieldsN": "MAVLink alanları {{n}}",
-    "navDisplay": "Seyrüsefer ekranı"
+    "navDisplay": "Seyrüsefer ekranı",
+    "power": "Güç",
+    "powerN": "Güç {{n}}",
+    "powerPacks": "Batarya başına güç"
   },
   "instrumentsCatalog": {
     "arrange": "Düzenle",
@@ -657,7 +660,8 @@
     "endurance": "DAYANIM",
     "needCapacity": "Dayanımı görmek için batarya kapasitesini (BATT_CAPACITY) ayarla",
     "notDrawing": "Motorlar akım çekince gösterilir",
-    "atDraw": "Ortalama {{a}} A çekişte"
+    "toEmpty": "Bitene dek, {{a}} A çekişte (son 10 sn ortalaması)",
+    "toReserve": "{{mah}} mAh yedeğe dek, {{a}} A çekişte (son 10 sn ortalaması)"
   },
   "mapAreaPicker": {
     "subtitle": "İstediğin alan çerçeveyi doldurana kadar kaydır ve yakınlaştır.",
@@ -1231,5 +1235,29 @@
     "layers": "Göster",
     "fence": "Coğrafi çit",
     "traffic": "Trafik"
+  },
+  "power": {
+    "tag": "PWR",
+    "tagN": "PWR{{n}}",
+    "noSensor": "Akım sensörü yok",
+    "noSensorShort": "sensör yok",
+    "noSensorHint": "Bu batarya monitörü akımı ölçmüyor (BATT_MONITOR ayarını kontrol et).",
+    "used": "Kullanılan",
+    "voltage": "Gerilim",
+    "left": "Kalan süre",
+    "peak": "Tepe",
+    "average": "Uçuş ort.",
+    "charge": "Şarj",
+    "limit": "Sınır {{a}} A",
+    "vehicleLimit": "%80 üzerinde sarı, %100 üzerinde kırmızı. Boş bırakılırsa araçtaki sınır kullanılır: {{a}} A.",
+    "noVehicleLimit": "%80 üzerinde sarı, %100 üzerinde kırmızı. Sınır yoksa değer nötr kalır.",
+    "dialTag": "GÜÇ",
+    "dialTagN": "GÜÇ B{{n}}",
+    "scale": "Kadran ölçeği",
+    "custom": "Özel değer",
+    "limitLabel": "Sürekli akım sınırı",
+    "limitShort": "LİM {{a}}A",
+    "autoScale": "Otomatik",
+    "leftToEmpty": "Bitene dek"
   }
 }

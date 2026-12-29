@@ -239,6 +239,7 @@
     "wifiAddress": "Adresse de la carte",
     "wifiSend": "Envoyer",
     "wifiFailed": "Aucun écran ArduDeck n'a répondu à {{address}}.",
+    "needsUsb": "Cet écran n'accepte des modifications que d'un ordinateur qu'il connaît. Branchez-le une fois en USB à cet ordinateur, puis le Wi-Fi fonctionnera.",
     "savedHint": "Enregistré ici, envoyé quand la carte se connecte",
     "howTo": "Branchez un ESP32 en USB pour en configurer un, ou envoyez n'importe quel instrument vers un écran avec son bouton bleu.",
     "noAnswer": "{{link}}, ne répond pas",

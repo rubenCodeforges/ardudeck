@@ -243,6 +243,7 @@
     "allVersions": "Усі версії",
     "connectBeforePreflight": "Перед передпольотними перевірками підключіться до FC.",
     "deviceFlowFailed": "Не вдалося авторизувати пристрій",
+    "downloadPartial": "Польотний контролер припинив передавання після {{got}} з {{total}} кБ. Неповний файл збережено: {{path}}",
     "downloadFailed": "Помилка завантаження",
     "exportAreasTitle": "Експорт областей",
     "exportEvidenceTitle": "Експорт пакета доказів захищеного каналу",

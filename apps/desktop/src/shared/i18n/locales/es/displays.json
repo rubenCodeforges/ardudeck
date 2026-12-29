@@ -238,6 +238,7 @@
     "wifiAddress": "Dirección de la placa",
     "wifiSend": "Enviar",
     "wifiFailed": "Ninguna pantalla ArduDeck respondió en {{address}}.",
+    "needsUsb": "Esta pantalla solo acepta cambios de un ordenador que conoce. Conéctala una vez por USB a este ordenador y después funcionará por Wi-Fi.",
     "savedHint": "Guardada aquí, se envía cuando la placa se conecte",
     "howTo": "Conecta un ESP32 por USB para configurar una, o envía cualquier instrumento a una pantalla con su botón azul.",
     "noAnswer": "{{link}}, no responde",

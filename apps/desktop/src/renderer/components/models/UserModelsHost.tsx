@@ -38,10 +38,10 @@ function ImportToast(): JSX.Element | null {
   const open = (focusId: string | null) => { setShownSeq(0); useUserModelsStore.getState().openDialog(focusId); };
 
   const tone = s.tone === 'success'
-    ? 'bg-emerald-900/90 border-emerald-500/50 text-emerald-200'
+    ? 'bg-emerald-900/90 border-emerald-500/50 on-dark text-emerald-200'
     : s.tone === 'warning'
-      ? 'bg-amber-900/90 border-amber-500/50 text-amber-100'
-      : 'bg-red-900/90 border-red-500/50 text-red-200';
+      ? 'bg-amber-900/90 border-amber-500/50 on-dark text-amber-100'
+      : 'bg-red-900/90 border-red-500/50 on-dark text-red-200';
 
   return createPortal(
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[2100]">

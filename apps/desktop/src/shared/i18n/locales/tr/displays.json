@@ -238,6 +238,7 @@
     "wifiAddress": "Kart adresi",
     "wifiSend": "Gönder",
     "wifiFailed": "{{address}} adresinde hiçbir ArduDeck ekranı yanıt vermedi.",
+    "needsUsb": "Bu ekran yalnızca tanıdığı bir bilgisayardan değişiklik kabul eder. Bir kez USB ile bu bilgisayara bağlayın, sonra Wi-Fi çalışır.",
     "savedHint": "Burada kaydedildi, kart bağlanınca gönderilir",
     "howTo": "Kurmak için USB'ye bir ESP32 takın veya herhangi bir göstergeyi mavi düğmesiyle bir ekrana gönderin.",
     "noAnswer": "{{link}}, yanıt vermiyor",

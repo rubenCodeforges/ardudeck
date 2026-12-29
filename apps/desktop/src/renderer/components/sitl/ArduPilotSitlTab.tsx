@@ -12,7 +12,7 @@ import { useArduPilotSitlStore, ARDUPILOT_MODELS, GLIDER_RELEASE_MIN_M, GLIDER_R
 import { supportsTopSpeed, TOP_SPEED_MIN_KMH, TOP_SPEED_MAX_KMH } from '../../../shared/sitl-top-speed';
 import { useConnectionStore } from '../../stores/connection-store';
 import { useSettingsStore } from '../../stores/settings-store';
-import type { VirtualRCState, ArduPilotVehicleType, ArduPilotReleaseTrack, ArduPilotFrameInfo, SwarmFormation, SwarmInstanceState } from '../../../shared/ipc-channels';
+import type { VirtualRCState, ArduPilotVehicleType, ArduPilotReleaseTrack, ArduPilotFrameInfo } from '../../../shared/ipc-channels';
 import { getIpLocation } from '../../utils/ip-geolocation';
 import { getElevation } from '../../utils/elevation-api';
 import { MapPointPickerDialog } from '../map/MapPointPickerDialog';
@@ -22,15 +22,16 @@ import { CustomFramePanel } from './CustomFramePanel';
 import { InputStatusCard } from '../input/take-control';
 import { usePseudoTxStore } from '../../stores/pseudo-tx-store';
 import { useSwarmSitlStore } from '../../stores/swarm-sitl-store';
+import { SimulatorDeck } from './SimulatorDeck';
+import { TrainerLinkAction } from '../trainer/TrainerLinkAction';
 import {
   altitudeValueFromMeters,
   toMetersFromAltitudeUnit,
   UNIT_LABELS,
 } from '../../../shared/user-units.js';
-import { TrainerLinkAction } from '../trainer/TrainerLinkAction';
-import { TrainerQuickAction } from '../trainer/TrainerQuickAction';
 import { SitlHomePosition } from './SitlHomePosition';
 import { ui } from '../ui/ui-hooks';
+import { useOrchestratorEngineStore } from '../../stores/orchestrator-engine-store';
 
 const VEHICLE_TYPE_OPTIONS: Array<{ value: ArduPilotVehicleType; labelKey: string; icon: string }> = [
   { value: 'copter', labelKey: 'common:copter', icon: 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5' },
@@ -54,19 +55,6 @@ const RELEASE_TRACK_OPTIONS: Array<{ value: ArduPilotReleaseTrack; labelKey: str
   { value: 'dev', labelKey: 'sitl:tab.trackDev', descriptionKey: 'sitl:tab.trackDevDesc' },
 ];
 
-const SWARM_FORMATIONS: Array<{ value: SwarmFormation; labelKey: string }> = [
-  { value: 'grid', labelKey: 'sitl:ardupilot.formationGrid' },
-  { value: 'line', labelKey: 'sitl:ardupilot.formationLine' },
-  { value: 'circle', labelKey: 'sitl:ardupilot.formationCircle' },
-];
-
-const SWARM_STATE_STYLE: Record<SwarmInstanceState, { dot: string; labelKey: string }> = {
-  spawning: { dot: 'bg-amber-400 animate-pulse', labelKey: 'sitl:ardupilot.stateSpawning' },
-  ready: { dot: 'bg-emerald-400', labelKey: 'sitl:ardupilot.stateReady' },
-  exited: { dot: 'bg-content-tertiary', labelKey: 'sitl:ardupilot.stateExited' },
-  error: { dot: 'bg-rose-400', labelKey: 'sitl:ardupilot.stateError' },
-};
-
 export default function ArduPilotSitlTab() {
   const { t } = useTranslation();
   const {
@@ -74,8 +62,6 @@ export default function ArduPilotSitlTab() {
     platformError,
     isRunning,
     isStarting,
-    isStopping,
-    isStatusChecked,
     isDownloading,
     downloadProgress,
     binaryInfo,
@@ -95,7 +81,6 @@ export default function ArduPilotSitlTab() {
     framesCatalog,
     crashRecovery,
     start,
-    stop,
     download,
     checkBinary,
     clearOutput,
@@ -131,26 +116,19 @@ export default function ArduPilotSitlTab() {
   } = useArduPilotSitlStore();
 
   const {
-    count: swarmCount,
     spacingM: swarmSpacing,
-    formation: swarmFormation,
     isRunning: swarmRunning,
     isStarting: swarmStarting,
-    isStopping: swarmStopping,
-    instances: swarmInstances,
-    lastError: swarmError,
-    setCount: setSwarmCount,
     setSpacingM: setSwarmSpacing,
-    setFormation: setSwarmFormation,
-    start: startSwarm,
-    stop: stopSwarm,
+    quickReady,
+    setQuickReady,
+    obstacleSensor,
+    setObstacleSensor,
     initListeners: initSwarmListeners,
     refreshStatus: refreshSwarmStatus,
   } = useSwarmSitlStore();
 
-  // Run mode: a single vehicle, or a swarm fleet. Both share the airframe/home
-  // config above; they're mutually exclusive at runtime (same base port).
-  const [runMode, setRunMode] = useState<'single' | 'swarm'>('single');
+  const [runMode, setRunMode] = useState<'single' | 'swarm'>(swarmRunning ? 'swarm' : 'single');
 
   // A USB handset overwrites the RC state at 50Hz, so while it is live the sliders below are
   // inert - saying so beats letting someone drag a control that cannot win.
@@ -163,9 +141,7 @@ export default function ArduPilotSitlTab() {
   const [homeAltitudeDraft, setHomeAltitudeDraft] = useState(() => String(Number(homeAltitudeDisplay.toFixed(altitudeUnit === 'km' ? 3 : 1))));
   // Editable drafts for the swarm number inputs so the field can be cleared and
   // retyped freely; the store's hard clamp only applies on blur, not per keystroke.
-  const [swarmCountDraft, setSwarmCountDraft] = useState(String(swarmCount));
   const [swarmSpacingDraft, setSwarmSpacingDraft] = useState(String(swarmSpacing));
-  useEffect(() => { setSwarmCountDraft(String(swarmCount)); }, [swarmCount]);
   useEffect(() => { setSwarmSpacingDraft(String(swarmSpacing)); }, [swarmSpacing]);
   const outputRef = useRef<HTMLDivElement>(null);
 
@@ -294,11 +270,8 @@ export default function ArduPilotSitlTab() {
     return cleanup;
   }, [initSwarmListeners, refreshSwarmStatus]);
 
-  // If a swarm is already running (e.g. on tab re-mount), reflect that in the
-  // mode toggle so the Run card shows swarm controls instead of the single one.
-  useEffect(() => {
-    if (swarmRunning) setRunMode('swarm');
-  }, [swarmRunning]);
+  // Which engine source each drone arrives on, to tell simulated drones from real ones.
+  useEffect(() => useOrchestratorEngineStore.getState().initListeners(), []);
 
   // Fetch the upstream frame catalog once on mount. Stays cached after first
   // load — refreshFrames is the explicit user action behind the refresh icon.
@@ -473,6 +446,129 @@ export default function ArduPilotSitlTab() {
           </div>
         </div>
       )}
+
+      {/* Error display */}
+      {lastError && (
+        <div className="flex items-center gap-2 px-4 py-3 bg-red-500/10 border border-red-500/30 rounded-lg">
+          <svg className="w-5 h-5 text-red-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <div className="text-sm text-red-300">{lastError}</div>
+        </div>
+      )}
+
+      <SimulatorDeck
+        mode={runMode}
+        onMode={setRunMode}
+        fields={<>
+          <div className="w-28">
+            <label
+              className="flex items-center gap-1 text-xs text-content-secondary mb-1 cursor-help"
+              data-tip={t('sitl:ardupilot.simSpeedTip')}
+            >
+              {t('sitl:tab.simSpeed')}
+              <svg className="w-3 h-3 text-content-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </label>
+            <div className="relative">
+              <DraftNumberInput
+                value={speedup}
+                integer
+                onCommit={setSpeedup}
+                disabled={isRunning || isStarting || swarmRunning || swarmStarting}
+                min={1}
+                max={10}
+                className="w-full px-2 py-1.5 pr-6 text-sm bg-surface-raised text-content border border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500/50 disabled:opacity-50"
+              />
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-content-tertiary pointer-events-none">x</span>
+            </div>
+          </div>
+          <label className="flex items-center gap-2 pb-2 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={wipeOnStart}
+              onChange={(e) => setWipeOnStart(e.target.checked && window.confirm(t('sitl:deck.wipeConfirm')))}
+              disabled={isRunning || isStarting || swarmRunning || swarmStarting}
+              className="w-4 h-4 rounded border bg-surface-raised text-blue-500 focus:ring-blue-500/50"
+            />
+            <span className="text-xs text-content-secondary">{t('sitl:ardupilot.wipeEeprom')}</span>
+          </label>
+
+          {runMode === 'swarm' && vehicleType === 'copter' && (
+            <label className="flex items-center gap-2" data-tip={t('sitl:deck.quickReadyTip')}>
+              <input type="checkbox" checked={quickReady} onChange={(e) => setQuickReady(e.target.checked)} disabled={swarmRunning || swarmStarting} className="h-4 w-4 accent-blue-500" />
+              <span className="text-xs text-content-secondary">{t('sitl:deck.quickReady')}</span>
+            </label>
+          )}
+          {runMode === 'swarm' && vehicleType === 'copter' && !swarmRunning && (
+            <label className="flex items-center gap-2" data-tip={t('sitl:deck.obstacleTip')}>
+              <input type="checkbox" checked={obstacleSensor} onChange={(e) => setObstacleSensor(e.target.checked)} disabled={swarmStarting} className="h-4 w-4 accent-blue-500" />
+              <span className="text-xs text-content-secondary">{t('sitl:deck.obstacle')}</span>
+            </label>
+          )}
+          {runMode === 'swarm' && (
+              <div className="w-24">
+                <label className="block text-xs text-content-secondary mb-1">{t('sitl:ardupilot.spacing')}</label>
+                <input {...ui('input')}
+                  type="number"
+                  min={1}
+                  value={swarmSpacingDraft}
+                  onChange={(e) => setSwarmSpacingDraft(e.target.value)}
+                  onBlur={() => {
+                    const n = parseInt(swarmSpacingDraft, 10);
+                    const committed = Number.isFinite(n) ? Math.max(1, n) : swarmSpacing;
+                    setSwarmSpacing(committed);
+                    setSwarmSpacingDraft(String(committed));
+                  }}
+                  onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
+                  disabled={swarmRunning || swarmStarting}
+                  className="w-full px-2 py-1.5 text-sm bg-surface-raised text-content border border rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500/50 disabled:opacity-50"
+                />
+              </div>
+          )}
+        </>}
+        binary={
+        <div className="flex items-center justify-between rounded-lg border border-subtle bg-surface px-3 py-3">
+          <div className="flex items-center gap-3">
+            <div className={`w-2 h-2 rounded-full ${binaryInfo?.exists ? 'bg-green-400' : 'bg-amber-400'}`} />
+            <div>
+              <span className="text-sm text-content">
+                {t('sitl:px4.bundleLabel', { vehicle: t(VEHICLE_TYPE_OPTIONS.find((o) => o.value === vehicleType)?.labelKey ?? 'common:unknown'), track: t(RELEASE_TRACK_OPTIONS.find((o) => o.value === releaseTrack)?.labelKey ?? 'common:unknown') })}
+              </span>
+              <p className="text-xs text-content-secondary">
+                {!binaryInfo?.exists
+                  ? t('sitl:ardupilot.binaryNotDownloaded')
+                    : t('sitl:px4.readyAt', { file: binaryInfo.path?.split('/').pop() })}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {!binaryInfo?.exists && !isDownloading && (
+              <button {...ui('button', { variant: 'primary' })}
+                onClick={download}
+                className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors"
+              >
+                {t('common:download')}
+              </button>
+            )}
+
+            {isDownloading && downloadProgress && (
+              <div className="flex items-center gap-2">
+                <div className="w-32 h-2 bg-surface-inset rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-blue-500 transition-all"
+                    style={{ width: `${downloadProgress.progress}%` }}
+                  />
+                </div>
+                <span className="text-xs text-content-secondary">{downloadProgress.progress}%</span>
+              </div>
+            )}
+          </div>
+        </div>
+        }
+      />
 
       {/* Vehicle Type Selection */}
       <div className="bg-surface-input border border-subtle rounded-xl p-5">
@@ -701,16 +797,12 @@ export default function ArduPilotSitlTab() {
                 {isRunning || swarmRunning ? t('sitl:ardupilot.open3dWorld') : isStarting ? t('sitl:ardupilot.startingEllipsis') : t('sitl:ardupilot.startOpen3dWorld')}
               </button>
 
-              {/* The third "watch it" surface, and the only one that keeps THIS flight
-                  controller: the Trainer is spawned by us, so it serves the physics and never
-                  starts a stack of its own. Absent until its cargo is installed. */}
               <TrainerLinkAction />
-              <TrainerQuickAction />
 
               {/* FlightGear viewer — the other "watch it" surface, so both live in
                   one place instead of one being buried under Run 400 lines down.
                   Single-vehicle only; SITL streams FGNetFDM on 127.0.0.1:5503. */}
-              {runMode === 'single' && (
+              {!swarmRunning && (
                 <>
                   <div className="mt-3 flex items-center gap-2 text-[10px] text-content-tertiary">
                     <div className="h-px flex-1 bg-subtle" />
@@ -942,317 +1034,6 @@ export default function ArduPilotSitlTab() {
         </div>
       </div>
 
-      {/* Run — mode (single / swarm) + launch settings + binary status + start/stop */}
-      <div className="bg-surface-input border border-subtle rounded-xl p-5">
-        <div className="flex items-center justify-between gap-3 mb-5">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-green-500/10 border border-green-500/20 flex items-center justify-center shrink-0">
-              <svg className="w-4 h-4 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-content">{t('sitl:tab.run')}</h3>
-              <p className="text-xs text-content-secondary">
-                {runMode === 'swarm' ? t('sitl:ardupilot.runSwarmDesc') : t('sitl:ardupilot.runSingleDesc')}
-              </p>
-            </div>
-          </div>
-
-          {/* Single / Swarm mode toggle */}
-          <div {...ui('segmented')} className="inline-flex rounded-lg border border-subtle bg-surface p-0.5">
-            {(['single', 'swarm'] as const).map((m) => (
-              <button {...ui('segment', { active: runMode === m })}
-                key={m}
-                onClick={() => setRunMode(m)}
-                disabled={isRunning || isStarting || swarmRunning || swarmStarting}
-                className={`px-3 py-1 text-xs font-medium rounded-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
-                  runMode === m ? 'bg-green-500/20 text-green-300' : 'text-content-secondary hover:text-content'
-                }`}
-              >
-                {m === 'single' ? t('sitl:ardupilot.modeSingle') : t('sitl:ardupilot.modeSwarm')}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Launch settings strip — shared by both modes */}
-        <div className="flex items-end gap-4 mb-4 flex-wrap">
-          <div className="w-28">
-            <label
-              className="flex items-center gap-1 text-xs text-content-secondary mb-1 cursor-help"
-              data-tip={t('sitl:ardupilot.simSpeedTip')}
-            >
-              {t('sitl:tab.simSpeed')}
-              <svg className="w-3 h-3 text-content-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </label>
-            <div className="relative">
-              <DraftNumberInput
-                value={speedup}
-                integer
-                onCommit={setSpeedup}
-                disabled={isRunning || isStarting || swarmRunning || swarmStarting}
-                min={1}
-                max={10}
-                className="w-full px-2 py-1.5 pr-6 text-sm bg-surface-raised text-content border border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500/50 disabled:opacity-50"
-              />
-              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-content-tertiary pointer-events-none">x</span>
-            </div>
-          </div>
-          <label className="flex items-center gap-2 pb-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={wipeOnStart}
-              onChange={(e) => setWipeOnStart(e.target.checked)}
-              disabled={isRunning || isStarting || swarmRunning || swarmStarting}
-              className="w-4 h-4 rounded border bg-surface-raised text-blue-500 focus:ring-blue-500/50"
-            />
-            <span className="text-xs text-content-secondary">{t('sitl:ardupilot.wipeEeprom')}</span>
-          </label>
-
-          {/* Swarm-only settings */}
-          {runMode === 'swarm' && (
-            <>
-              <div className="w-24">
-                <label className="block text-xs text-content-secondary mb-1">{t('sitl:ardupilot.vehicles')}</label>
-                <input {...ui('input')}
-                  type="number"
-                  min={2}
-                  max={20}
-                  value={swarmCountDraft}
-                  onChange={(e) => setSwarmCountDraft(e.target.value)}
-                  onBlur={() => {
-                    const n = parseInt(swarmCountDraft, 10);
-                    const committed = Number.isFinite(n) ? Math.max(2, Math.min(20, n)) : swarmCount;
-                    setSwarmCount(committed);
-                    setSwarmCountDraft(String(committed));
-                  }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                  disabled={swarmRunning || swarmStarting}
-                  className="w-full px-2 py-1.5 text-sm bg-surface-raised text-content border border rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500/50 disabled:opacity-50"
-                />
-              </div>
-              <div className="w-24">
-                <label className="block text-xs text-content-secondary mb-1">{t('sitl:ardupilot.spacing')}</label>
-                <input {...ui('input')}
-                  type="number"
-                  min={1}
-                  value={swarmSpacingDraft}
-                  onChange={(e) => setSwarmSpacingDraft(e.target.value)}
-                  onBlur={() => {
-                    const n = parseInt(swarmSpacingDraft, 10);
-                    const committed = Number.isFinite(n) ? Math.max(1, n) : swarmSpacing;
-                    setSwarmSpacing(committed);
-                    setSwarmSpacingDraft(String(committed));
-                  }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
-                  disabled={swarmRunning || swarmStarting}
-                  className="w-full px-2 py-1.5 text-sm bg-surface-raised text-content border border rounded-lg focus:outline-none focus:ring-1 focus:ring-purple-500/50 disabled:opacity-50"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-content-secondary mb-1">{t('sitl:ardupilot.formation')}</label>
-                <div className="grid grid-cols-3 gap-1">
-                  {SWARM_FORMATIONS.map((f) => (
-                    <button {...ui('chip', { active: swarmFormation === f.value })}
-                      key={f.value}
-                      onClick={() => setSwarmFormation(f.value)}
-                      disabled={swarmRunning || swarmStarting}
-                      className={`px-2.5 py-1.5 text-xs rounded-lg border transition-colors ${
-                        swarmFormation === f.value
-                          ? 'bg-purple-500/20 border-purple-500/50 text-purple-300'
-                          : 'bg-surface border text-content-secondary hover:bg-surface'
-                      } disabled:opacity-50 disabled:cursor-not-allowed`}
-                    >
-                      {t(f.labelKey)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Binary status + start/stop */}
-        <div className="flex items-center justify-between rounded-lg border border-subtle bg-surface px-3 py-3">
-          <div className="flex items-center gap-3">
-            <div className={`w-2 h-2 rounded-full ${binaryInfo?.exists ? 'bg-green-400' : 'bg-amber-400'}`} />
-            <div>
-              <span className="text-sm text-content">
-                {t('sitl:px4.bundleLabel', { vehicle: t(VEHICLE_TYPE_OPTIONS.find((o) => o.value === vehicleType)?.labelKey ?? 'common:unknown'), track: t(RELEASE_TRACK_OPTIONS.find((o) => o.value === releaseTrack)?.labelKey ?? 'common:unknown') })}
-              </span>
-              <p className="text-xs text-content-secondary">
-                {!binaryInfo?.exists
-                  ? t('sitl:ardupilot.binaryNotDownloaded')
-                  : runMode === 'swarm'
-                    ? t('sitl:ardupilot.swarmSpawns', { count: swarmCount })
-                    : t('sitl:px4.readyAt', { file: binaryInfo.path?.split('/').pop() })}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {!binaryInfo?.exists && !isDownloading && (
-              <button {...ui('button', { variant: 'primary' })}
-                onClick={download}
-                className="px-3 py-1.5 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors"
-              >
-                {t('common:download')}
-              </button>
-            )}
-
-            {isDownloading && downloadProgress && (
-              <div className="flex items-center gap-2">
-                <div className="w-32 h-2 bg-surface-inset rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-blue-500 transition-all"
-                    style={{ width: `${downloadProgress.progress}%` }}
-                  />
-                </div>
-                <span className="text-xs text-content-secondary">{downloadProgress.progress}%</span>
-              </div>
-            )}
-
-            {/* Action button — single Start/Stop or swarm Launch/Stop */}
-            {runMode === 'single' ? (
-              !isRunning ? (
-                <button {...ui('button', { variant: 'primary' })}
-                  onClick={start}
-                  disabled={!isStatusChecked || isStarting || !binaryInfo?.exists || connectionState.isConnected}
-                  className="px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-500 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                >
-                  {isStarting ? (
-                    <>
-                      <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      {t('sitl:tab.starting')}
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                      </svg>
-                      {t('common:start')}
-                    </>
-                  )}
-                </button>
-              ) : (
-                <button {...ui('button', { variant: 'danger' })}
-                  onClick={stop}
-                  disabled={isStopping}
-                  className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-500 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
-                >
-                  {isStopping ? (
-                    <>
-                      <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      {t('sitl:tab.stopping')}
-                    </>
-                  ) : (
-                    <>
-                      <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
-                      </svg>
-                      {t('common:stop')}
-                    </>
-                  )}
-                </button>
-              )
-            ) : !swarmRunning ? (
-              <button {...ui('button', { variant: 'primary' })}
-                onClick={() => { void startSwarm(); }}
-                disabled={swarmStarting || !binaryInfo?.exists || connectionState.isConnected}
-                className="px-4 py-2 text-sm font-medium text-white bg-purple-600 hover:bg-purple-500 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-              >
-                {swarmStarting ? (
-                  <>
-                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
-                    {t('sitl:ardupilot.launching')}
-                  </>
-                ) : (
-                  t('sitl:ardupilot.launchVehicles', { count: swarmCount })
-                )}
-              </button>
-            ) : (
-              <button {...ui('button', { variant: 'danger' })}
-                onClick={() => { void stopSwarm(); }}
-                disabled={swarmStopping}
-                className="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-500 rounded-lg transition-colors disabled:opacity-50 flex items-center gap-2"
-              >
-                {swarmStopping ? t('sitl:ardupilot.stoppingEllipsis') : t('sitl:ardupilot.stopSwarm')}
-              </button>
-            )}
-
-          </div>
-        </div>
-
-        {/* Swarm instance status grid */}
-        {runMode === 'swarm' && swarmInstances.length > 0 && (
-          <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-            {swarmInstances.map((inst) => {
-              const style = SWARM_STATE_STYLE[inst.state];
-              return (
-                <div
-                  key={inst.index}
-                  className="flex items-center gap-2 rounded-lg border border-subtle bg-surface px-2.5 py-2"
-                  data-tip={inst.error ?? undefined}
-                >
-                  <span className={`w-2 h-2 rounded-full shrink-0 ${style.dot}`} />
-                  <div className="min-w-0">
-                    <div className="text-xs text-content font-medium">SYS {inst.sysid}</div>
-                    <div className="text-[10px] text-content-tertiary font-mono truncate">
-                      {t('sitl:ardupilot.instanceStatus', { port: inst.tcpPort, state: t(style.labelKey) })}
-                    </div>
-                    {inst.state === 'error' && inst.error && (
-                      <div className="text-[10px] text-rose-400 truncate">{inst.error}</div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {runMode === 'swarm' && swarmError && (
-          <div className="mt-3 text-xs text-rose-400">{swarmError}</div>
-        )}
-      </div>
-
-      {/* Connection hint */}
-      {isRunning && !connectionState.isConnected && (
-        <div className="flex items-center gap-3 px-4 py-3 bg-blue-500/10 border border-blue-500/30 rounded-lg">
-          <svg className="w-5 h-5 text-blue-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div className="text-sm text-blue-300">
-            <Trans i18nKey="sitl:ardupilot.runningHint" components={{ b: <span className="font-medium" />, code: <code className="px-1.5 py-0.5 bg-blue-500/20 rounded text-blue-200 font-mono" /> }} />
-          </div>
-        </div>
-      )}
-
-      {/* Swarm connection hint */}
-      {swarmRunning && !connectionState.isConnected && (
-        <div className="flex items-center gap-3 px-4 py-3 bg-purple-500/10 border border-purple-500/30 rounded-lg">
-          <svg className="w-5 h-5 text-purple-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div className="text-sm text-purple-300">
-            <Trans i18nKey="sitl:ardupilot.swarmRunningHint" components={{ b: <span className="font-medium" /> }} />
-          </div>
-        </div>
-      )}
-
       {/* Virtual RC Control */}
       {isRunning && (
         <div className="bg-surface-input border border-subtle rounded-lg p-4">
@@ -1383,16 +1164,6 @@ export default function ArduPilotSitlTab() {
           <SitlEnvironmentPanel />
           <SitlFailurePanel />
         </>
-      )}
-
-      {/* Error display */}
-      {lastError && (
-        <div className="flex items-center gap-2 px-4 py-3 bg-red-500/10 border border-red-500/30 rounded-lg">
-          <svg className="w-5 h-5 text-red-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <div className="text-sm text-red-300">{lastError}</div>
-        </div>
       )}
 
       {/* Output log */}

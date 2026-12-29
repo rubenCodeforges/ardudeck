@@ -528,11 +528,11 @@ export default function SafetyTab({ isInav }: Props) {
                     className={`p-4 rounded-xl border-2 transition-all text-center ${
                       isSelected
                         ? proc.color === 'red'
-                          ? 'bg-red-500/20 border-red-500 text-white'
+                          ? 'bg-red-500/20 border-red-500 text-content'
                           : proc.color === 'green'
-                          ? 'bg-green-500/20 border-green-500 text-white'
+                          ? 'bg-green-500/20 border-green-500 text-content'
                           : proc.color === 'amber'
-                          ? 'bg-amber-500/20 border-amber-500 text-white'
+                          ? 'bg-amber-500/20 border-amber-500 text-content'
                           : 'bg-surface-raised border text-content'
                         : 'bg-surface border-subtle text-content-secondary hover:bg-surface hover:border'
                     }`}
@@ -875,7 +875,7 @@ export default function SafetyTab({ isInav }: Props) {
                   onClick={() => setArming(prev => ({ ...prev, navExtraArmingSafety: 'ON' }))}
                   className={`p-4 rounded-xl border-2 transition-all ${
                     arming.navExtraArmingSafety === 'ON'
-                      ? 'bg-green-500/20 border-green-500 text-white'
+                      ? 'bg-green-500/20 border-green-500 text-content'
                       : 'bg-surface border-subtle text-content-secondary hover:bg-surface'
                   }`}
                 >
@@ -889,7 +889,7 @@ export default function SafetyTab({ isInav }: Props) {
                   onClick={() => setArming(prev => ({ ...prev, navExtraArmingSafety: 'ALLOW_BYPASS' }))}
                   className={`p-4 rounded-xl border-2 transition-all ${
                     arming.navExtraArmingSafety === 'ALLOW_BYPASS'
-                      ? 'bg-amber-500/20 border-amber-500 text-white'
+                      ? 'bg-amber-500/20 border-amber-500 text-content'
                       : 'bg-surface border-subtle text-content-secondary hover:bg-surface'
                   }`}
                 >

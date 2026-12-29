@@ -198,7 +198,8 @@
   "studio": {
     "tab": {
       "editor": "Düzenleyici",
-      "guide": "Rehber"
+      "guide": "Rehber",
+      "mounts": "Telefon tutucular"
     },
     "screens": "Ekranlar",
     "screensHint": "Radyonun gösterdikleri. Değiştirmek için bir kutucuğa tıkla.",

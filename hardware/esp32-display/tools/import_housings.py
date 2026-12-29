@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Copy the approved Workbench housings and FPV cockpits into hardware/esp32-display/housings.
 
-Usage: import_housings.py <compact-housings folder> <fpv-cockpits folder>
+Usage: import_housings.py <compact-housings folder> <fpv-cockpits folder> [<phone-mount folder>]
+       import_housings.py --mounts <phone-mount folder>   (only the phone mounts, the rest stays)
 
 Writes catalog.json (what the app reads), the printed STLs per item, the bought parts
 (displays, boards) once in models/, a small thumbnail per item and the cutout templates.
@@ -294,19 +295,162 @@ def import_cockpits(src: Path, models: dict):
     return items
 
 
+# Radio phone mounts: (folder in the job, gauge folder, name, how it holds on).
+MOUNT_RADIOS = {
+    'tx15': ('.', 'fit_gauge', 'RadioMaster TX15', 'handle'),
+    'boxer': ('radios/boxer', 'gauges/boxer', 'RadioMaster Boxer', 'handle'),
+    'gx12': ('radios/gx12', 'gauges/gx12', 'RadioMaster GX12', 'handle'),
+    'pocket': ('radios/pocket', 'gauges/pocket', 'RadioMaster Pocket', 'nano'),
+    'gx10': ('radios/gx10', 'gauges/gx10', 'RadioMaster GX10', 'nano'),
+    'gx15': ('radios/gx15', 'gauges/gx15', 'RadioMaster GX15', 'jr'),
+    'tx16s-mk3': ('radios/tx16s_mk3', 'gauges/tx16s_mk3', 'RadioMaster TX16S MK3', 'jr'),
+}
+# Cut from metal, never printed to carry a phone.
+MOUNT_METAL = {'nano_shoe.stl'}
+# Bought hardware: a piece of the BOM line's name -> the app's hardware kind.
+MOUNT_HARDWARE = (
+    ('(tilt)', 'boltTilt'), ('(cradle)', 'boltCradle'), ('M4 x 16 hex', 'boltThumb'), ('handle screws', 'handleScrew'),
+    ('countersunk', 'countersunk'), ('hex nuts', 'nut'), ('washers', 'washer'), ('heat-set', 'insert'),
+)
+
+
+def flat_down(path: Path):
+    """The outward direction of the largest flat face the part can rest on: the face to lay on the bed.
+
+    Parts come in their assembled pose, so that face need not line up with an axis.
+    """
+    tris = stl_triangles(path)
+    faces = {}
+    for a, b, c in tris:
+        u, v = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
+        n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+        length = sum(x * x for x in n) ** 0.5
+        if length > 1e-9:
+            key = tuple(round(x / length, 3) + 0.0 for x in n)
+            faces[key] = faces.get(key, 0.0) + length / 2
+    points = {v for t in tris for v in t}
+    for normal, _ in sorted(faces.items(), key=lambda f: -f[1]):
+        reach = [sum(normal[i] * v[i] for i in range(3)) for v in points]
+        far = max(reach)
+        # The face at the far end, not one sunk inside the part.
+        area = 0.0
+        for a, b, c in tris:
+            if all(far - sum(normal[i] * v[i] for i in range(3)) < 0.05 for v in (a, b, c)):
+                u, v = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
+                area += sum(x * x for x in [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]) ** 0.5 / 2
+        if area >= 0.5 * faces[normal]:
+            return list(normal)
+    return [0, 0, -1]
+
+
+def measured(path: Path):
+    """Size, volume and surface of an STL."""
+    tris = stl_triangles(path)
+    volume = area = 0.0
+    for a, b, c in tris:
+        u, v = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
+        n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]
+        area += sum(x * x for x in n) ** 0.5 / 2
+        volume += sum(a[i] * n[i] for i in range(3)) / 6
+    return union([stl_box(path)]), round(abs(volume)), round(area)
+
+
+def mount_part(src: Path, meta: dict, printed: dict):
+    # Most parts are the same file for every radio, so each is stored once.
+    shared = hashlib.sha1(src.read_bytes()).hexdigest()[:10]
+    (OUT / 'mounts' / 'common' / shared).mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(src, OUT / 'mounts' / 'common' / shared / src.name)
+    size, volume, area = measured(src)
+    out = {'name': meta['name'], 'file': f'{shared}/{src.name}', 'group': meta.get('group', ''), 'count': meta.get('count', 1), 'color': meta.get('color', '#3b424c'),
+           'size': size, 'volume_mm3': volume, 'area_mm2': area}
+    if src.name in printed:
+        p = printed[src.name]
+        out.update({'filament': p['filament'], 'on': p['on'], 'down': p['down'], 'supports': p['supports'], **p.get('tuned', {})})
+    elif src.name in MOUNT_METAL:
+        out.update({'filament': 'metal', 'on': '', 'supports': False})
+    else:
+        out.update({'filament': 'TPU', 'on': 'Largest flat face down', 'down': flat_down(src), 'supports': False})
+    return out
+
+
+def import_mounts(src: Path, models: dict):
+    items = []
+    for key, (folder, gauge, radio, fixing) in MOUNT_RADIOS.items():
+        variant = src / folder
+        printed = {p['file']: p for p in json.loads((variant / 'print.json').read_text())['parts']}
+        parts, spares, metal, bought, boxes = [], [], [], [], []
+        for meta in json.loads((variant / 'stl' / 'parts.json').read_text())['parts']:
+            f = variant / 'stl' / meta['file']
+            # The radio and phone stand-ins are for the 3D view only.
+            if meta.get('glass'):
+                if 'keep_out' not in f.name:
+                    bought.append({'file': model_copy(f, models), 'color': '#8b93a3', 'name': meta['name'], 'opacity': 0.22})
+                continue
+            boxes.append(stl_box(f))
+            (metal if f.name in MOUNT_METAL else parts).append(mount_part(f, meta, printed))
+        for folder2 in (gauge, 'jaw_pads'):
+            where = src / folder2
+            gp = where / 'print.json'
+            extra = {p['file']: p for p in json.loads(gp.read_text())['parts']} if gp.exists() and folder2 != 'jaw_pads' else {}
+            for meta in json.loads((where / 'stl' / 'parts.json').read_text())['parts']:
+                spares.append(mount_part(where / 'stl' / meta['file'], meta, extra))
+        summary = json.loads((variant / 'engineering_summary.json').read_text())
+        hw = []
+        for line in json.loads((variant / 'bom.json').read_text())['items']:
+            if line['kind'] == 'made':
+                continue
+            kind = next(k for piece, k in MOUNT_HARDWARE if piece in line['item'])
+            size = re.search(r'M\d(?: x [\d.]+)?', line['item']).group(0)
+            hw.append({'kind': kind, 'qty': line['qty'], 'size': size})
+        if fixing != 'handle':
+            hw.append({'kind': 'cord', 'qty': 1})
+        items.append({
+            'id': f'mounts/{key}', 'kind': 'mount', 'dir': 'mounts/common', 'use': 'radio', 'build': 'compact', 'family': f'mount-{key}', 'radio': radio,
+            'fixing': fixing, 'phoneLimitG': summary['phone_limit_g'], 'boards': [], 'boardCount': 0, 'screens': [], 'size': union(boxes),
+            'parts': parts, 'spares': spares, 'metal': metal, 'models': bought, 'hardware': hw, 'thumb': None,
+        })
+    return items
+
+
+def previews(folders=None) -> None:
+    for folder in folders or [OUT]:
+        subprocess.run(['node', str(Path(__file__).parent / 'housing_previews.mjs'), str(folder)], check=True)
+
+
+def only_mounts(src: Path) -> None:
+    catalog = json.loads((OUT / 'catalog.json').read_text())
+    shutil.rmtree(OUT / 'mounts', ignore_errors=True)
+    others = [i for i in catalog['items'] if i['kind'] != 'mount']
+    models = {Path(m['file']).stem: Path(m['file']).name for i in others for m in i['models']}
+    # Models that only the previous mounts used.
+    for f in (OUT / 'models').iterdir():
+        if f.stem not in models:
+            f.unlink()
+    catalog['items'] = others + import_mounts(src, models)
+    (OUT / 'catalog.json').write_text(json.dumps(catalog, indent=1) + '\n')
+    print(f"{len(catalog['items']) - len(others)} phone mounts in {OUT}")
+
+
 def main() -> None:
+    if sys.argv[1] == '--mounts':
+        only_mounts(Path(sys.argv[2]))
+        # The other previews stay byte for byte as they were.
+        previews([OUT / 'mounts', OUT / 'models'])
+        return
     housings, cockpits = Path(sys.argv[1]), Path(sys.argv[2])
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / 'models').mkdir(parents=True)
     models: dict = {}
     items = import_housings(housings, models) + import_cockpits(cockpits, models)
+    if len(sys.argv) > 3:
+        items += import_mounts(Path(sys.argv[3]), models)
     base = json.loads((housings / 'print.json').read_text())
     catalog = {'version': 1, 'nozzle': base['nozzle_mm'], 'line': base['line_mm'], 'bed': base['bed_mm'], 'levels': base['levels'], 'filaments': base['filaments'], 'items': items}
     (OUT / 'catalog.json').write_text(json.dumps(catalog, indent=1) + '\n')
     size = sum(f.stat().st_size for f in OUT.rglob('*') if f.is_file())
     print(f'{len(items)} items, {len(models)} shared models, {size / 1e6:.1f} MB in {OUT}')
-    subprocess.run(['node', str(Path(__file__).parent / 'housing_previews.mjs'), str(OUT)], check=True)
+    previews()
 
 
 if __name__ == '__main__':

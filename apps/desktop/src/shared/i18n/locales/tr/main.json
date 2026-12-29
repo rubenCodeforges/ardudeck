@@ -243,6 +243,7 @@
     "allVersions": "Tüm Sürümler",
     "connectBeforePreflight": "Uçuş öncesi kontrolleri çalıştırmadan önce bir FC'ye bağlan.",
     "deviceFlowFailed": "Cihaz akışı başarısız",
+    "downloadPartial": "Uçuş kontrolcüsü {{total}} kB'nin {{got}} kB'sinden sonra göndermeyi bıraktı. Eksik dosya şuraya kaydedildi: {{path}}",
     "downloadFailed": "İndirme başarısız",
     "exportAreasTitle": "Alanları Dışa Aktar",
     "exportEvidenceTitle": "Secure Link Kanıt Paketini Dışa Aktar",

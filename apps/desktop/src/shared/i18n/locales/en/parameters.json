@@ -27,7 +27,12 @@
     "restartNeeded": "Restart ArduDeck to use this.",
     "motorStillRunning": "Motor may still be running, unplug the battery",
     "batteryUnplugged": "Battery is unplugged",
-    "refused": {"reversible": "Motor test is not available while reversible motors are enabled on the board.", "armed": "The board is armed. Disarm it to test motors.", "unreadable": "Could not read the board state, so no motor was started.", "stopPending": "The last motor stop is not confirmed yet."},
+    "refused": {
+      "reversible": "Motor test is not available while reversible motors are enabled on the board.",
+      "armed": "The board is armed. Disarm it to test motors.",
+      "unreadable": "Could not read the board state, so no motor was started.",
+      "stopPending": "The last motor stop is not confirmed yet."
+    },
     "reading": "Reading the board...",
     "readFailed": "The board did not answer. Reconnect and open this page again.",
     "alignmentTitle": "Board alignment",
@@ -1146,7 +1151,9 @@
       "failed": "Send failed",
       "written": "Written"
     },
-    "needsRestart": "Restart ArduDeck once to use fleet parameters."
+    "needsRestart": "Restart ArduDeck once to use fleet parameters.",
+    "applyToAll": "Apply to all {{count}}",
+    "oneVehicleHint": "Calibration and IDs belong to one vehicle, so on the others they are not ticked."
   },
   "paramLink": {
     "waitingFrom": "Parameters from {{source}} are waiting ({{count}}). Connect a vehicle to review them.",

@@ -243,6 +243,7 @@
     "allVersions": "All Versions",
     "connectBeforePreflight": "Connect to an FC before running preflight checks.",
     "deviceFlowFailed": "Device flow failed",
+    "downloadPartial": "The flight controller stopped sending after {{got}} of {{total}} kB. The incomplete file was saved to {{path}}",
     "downloadFailed": "Download failed",
     "exportAreasTitle": "Export Areas",
     "exportEvidenceTitle": "Export Secure Link Evidence Pack",

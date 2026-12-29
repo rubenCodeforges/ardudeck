@@ -237,6 +237,7 @@
     "wifiAddress": "板子位址",
     "wifiSend": "傳送",
     "wifiFailed": "{{address}} 上沒有 ArduDeck 顯示器回應。",
+    "needsUsb": "此顯示器只接受已知電腦的變更。請先用 USB 將它連接到這台電腦一次，之後即可透過 Wi-Fi 使用。",
     "savedHint": "已儲存在此，板子連接後傳送",
     "howTo": "透過 USB 插入 ESP32 來設定顯示器，或用儀表上的藍色按鈕將任何儀表傳送到顯示器。",
     "noAnswer": "{{link}}，沒有回應",

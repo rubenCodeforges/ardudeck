@@ -120,7 +120,15 @@
     "siliconeWire": "Cable de silicona de 28 a 30 AWG, 35 a 50 mm por hilo",
     "kapton": "Cinta Kapton",
     "dupont": "Cables DuPont hembra a hembra, 100 mm",
-    "velcro": "Cinta de velcro, 15 mm"
+    "velcro": "Cinta de velcro, 15 mm",
+    "boltTilt": "Tornillo hexagonal {{size}} mm, acero 8.8 (inclinación)",
+    "boltCradle": "Tornillo hexagonal {{size}} mm, acero 8.8 (cuna)",
+    "boltThumb": "Tornillo hexagonal {{size}} mm (pomos pequeños)",
+    "handleScrew": "Tornillos del asa de tu emisora, {{size}} mm",
+    "countersunk": "Tornillo avellanado {{size}} mm",
+    "nut": "Tuerca hexagonal {{size}}",
+    "washer": "Arandela plana {{size}}",
+    "cord": "Cordón de seguridad"
   },
   "wiring": {
     "title": "Cableado",
@@ -204,5 +212,124 @@
     "done": "Tu cabina ya usa este bisel. Mueve lo que quieras en la página Cabina.",
     "openCockpit": "Abrir la página Cabina",
     "note": "Las partes grises quedan tapadas por el bisel impreso."
+  },
+  "mount": {
+    "fixing": {
+      "handle": "Se sujeta con los cuatro tornillos del asa. Un módulo externo puede seguir puesto.",
+      "nano": "Se desliza en la bahía de módulo nano.",
+      "jr": "Encaja en la bahía de módulo JR."
+    },
+    "fits": "Para móviles de 58 a 96 mm de ancho y 7 a 15,5 mm de grosor, con funda. Móvil más pesado: {{limit}} g.",
+    "warning": {
+      "metalShoe": "La zapata de la bahía tiene que ser de metal (aluminio AlSi10Mg o 6061-T6). Una impresa solo sirve para probar el ajuste y nunca debe llevar un móvil.",
+      "bayTaken": "El soporte ocupa la bahía, así que no podrás usar un módulo externo con él. Ata un cordón de seguridad del mástil a la anilla de la correa.",
+      "handleDown": "Deja el asa plegable bajada mientras el soporte esté puesto. Levantada choca con el mástil.",
+      "boxerAntenna": "Si la antena de tu Boxer sobresale unos 77 mm de la carcasa, comprueba que el móvil no la toca antes de inclinarlo hacia abajo."
+    },
+    "check": {
+      "title": "Antes de volar",
+      "range": "Haz una prueba de alcance con el móvil puesto.",
+      "carry": "No lleves la emisora cogida por el soporte.",
+      "rotate": "Para cambiar entre horizontal y vertical, saca el móvil, gira la cuna vacía y vuelve a poner el móvil con el borde inferior en la marca."
+    },
+    "print": {
+      "pla": "El PLA se ablanda al sol. Usa PETG o ASA.",
+      "light": "Usa un color claro: las piezas oscuras se calientan mucho al sol.",
+      "tpu": "Imprime las piezas blandas en TPU 95A, capas de 0,2 mm, con las temperaturas de tu bobina.",
+      "saveHint": "Se guardan en una carpeta por material. Cada pieza impresa ya está apoyada en su cara de cama."
+    },
+    "guide": {
+      "title": "Montaje",
+      "colours": "Naranja: las piezas que se añaden en este paso.",
+      "whole": "Soporte completo",
+      "need": "Necesitas:"
+    },
+    "step": {
+      "gaugeHandle": {
+        "title": "Comprueba el ajuste",
+        "text": "Quita el asa de tela. Apoya la galga impresa en la parte trasera de la emisora: los cuatro agujeros deben coincidir. Comprueba si tus tornillos son M3 o M2,5 antes de imprimir el resto."
+      },
+      "gaugeNano": {
+        "title": "Comprueba el ajuste",
+        "text": "Imprime la galga, deslízala en los raíles del módulo y presiónala hasta el fondo. Solo sirve para probar el ajuste, nunca para llevar un móvil."
+      },
+      "gaugeJr": {
+        "title": "Comprueba el ajuste",
+        "text": "Imprime las tres galgas. Encaja cada una en la bahía y quédate con la medida de cierre que sujete más firme sin forzar."
+      },
+      "knobs": {
+        "title": "Prepara los pomos",
+        "text": "Mete una tuerca M5 en cada pomo grande. Los pomos pequeños, si tu soporte los tiene, llevan la cabeza de un tornillo M4."
+      },
+      "metal": {
+        "title": "Encarga la zapata de metal",
+        "text": "Manda mecanizar o imprimir en metal la zapata. Anodízala o pon cinta en la cara que mira a los pines del módulo, a 3 mm como mínimo."
+      },
+      "pads": {
+        "title": "Monta las dos placas",
+        "text": "Pon una tuerca M4 en cada placa y la junta blanda detrás. Atornilla las placas a la emisora con los cuatro tornillos del asa y arandelas M3. Aprieta con suavidad."
+      },
+      "portal": {
+        "title": "Coloca el arco",
+        "text": "Mete las dos patas en las placas hasta el tope y bloquéalas con los dos pomos pequeños. Saca el arco para plegar la antena."
+      },
+      "mastNano": {
+        "title": "Monta el mástil",
+        "text": "Funde los cuatro insertos de latón en el mástil con un soldador y fija la zapata de metal con los cuatro tornillos avellanados."
+      },
+      "slideOn": {
+        "title": "Deslízalo",
+        "text": "Apoya la zapata en los raíles 3 a 5 mm más arriba y bájala hasta el tope. Ata el cordón de seguridad. Para quitarlo, tira hacia arriba."
+      },
+      "mastJr": {
+        "title": "Monta el mástil",
+        "text": "Funde los cuatro insertos de latón en el mástil con un soldador. Coloca la junta y fija la zapata con los cuatro tornillos avellanados."
+      },
+      "clickIn": {
+        "title": "Encájalo",
+        "text": "Baja el asa y empuja la zapata en la bahía hasta que los dos cierres hagan clic. Ata el cordón de seguridad."
+      },
+      "head": {
+        "title": "Añade el cabezal",
+        "text": "Coloca el cabezal entre las orejas de la horquilla con una arandela blanda a cada lado. Pasa el tornillo M5 x 50 con la cabeza en una oreja y enrosca un pomo grande en el otro extremo."
+      },
+      "cradle": {
+        "title": "Añade la cuna",
+        "text": "Pon la cabeza del tornillo M5 x 30 en la ranura de la mordaza deslizante y métela en la cuna. Asienta la cuna en la llave cuadrada del cabezal y bloquéala por detrás con el segundo pomo grande."
+      },
+      "jaws": {
+        "title": "Coloca las almohadillas",
+        "text": "Elige las almohadillas según tu móvil con funda: 9,5 para 7 a 9 mm, 12 para 9 a 11,5, 14 para 11,5 a 13,5, 16 para 13,5 a 15,5 mm. Encájalas junto con la almohadilla trasera."
+      },
+      "phone": {
+        "title": "Pon el móvil",
+        "text": "Afloja el pomo trasero, apoya el borde inferior del móvil en la marca, cierra la mordaza superior y aprieta."
+      }
+    },
+    "radios": "Tu emisora",
+    "noFit": {
+      "title": "Si no encaja",
+      "tight": {
+        "when": "Demasiado apretado",
+        "do": "Pon la expansión horizontal en -0,1 mm y vuelve a imprimir solo la galga. Usa el valor que encaje para todas las piezas."
+      },
+      "loose": {
+        "when": "Demasiado flojo",
+        "do": "Pon la expansión horizontal en +0,1 mm y vuelve a imprimir la galga. Usa el valor que encaje para todas las piezas."
+      },
+      "holes": {
+        "when": "Agujeros pequeños",
+        "do": "Repásalos con una broca del tamaño del tornillo (M3, M4 o M5)."
+      },
+      "way": {
+        "when": "Muy lejos",
+        "do": "Primero calibra el flujo y comprueba el tamaño de la boquilla."
+      },
+      "still": {
+        "when": "Sigue sin encajar",
+        "do": "Cuéntanoslo en el foro, con una foto y el modelo de impresora."
+      },
+      "forum": "Abrir el foro"
+    }
   }
 }

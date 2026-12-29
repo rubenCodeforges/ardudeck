@@ -198,7 +198,8 @@
   "studio": {
     "tab": {
       "editor": "编辑器",
-      "guide": "指南"
+      "guide": "指南",
+      "mounts": "手机支架"
     },
     "screens": "屏幕",
     "screensHint": "遥控器显示的内容。点击一个磁贴即可更改。",

@@ -54,9 +54,7 @@ export const ADVISOR_CARGO_SLUG = 'ardudeck.advisor';
  * Slug of the ArduDeck Trainer, which is an APP rather than a cargo: a separate native program,
  * one binary per platform, that this app launches instead of loading.
  *
- * Being replaced by the browser Trainer, which every ArduDeck offers. This one can be present
- * without the Hangar having installed it, so the locator decides (`TrainerStatus.available`),
- * not CAPABILITIES below.
+ * Replaced by the browser Trainer. ArduDeck no longer offers this one.
  *
  * Must match `TRAINER_APP_SLUG` in `main/trainer/trainer-locator.ts`.
  */

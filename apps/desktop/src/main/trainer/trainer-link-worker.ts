@@ -6,11 +6,9 @@
  * Message layouts: PAGE_* and the text messages mirror `trainer-link` in the trainer.
  */
 import { createSocket, type Socket } from 'node:dgram';
-import { timingSafeEqual } from 'node:crypto';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
 import { parentPort, workerData } from 'node:worker_threads';
-import { WebSocketServer, type WebSocket } from 'ws';
+import type { WebSocket } from 'ws';
+import { openPageSocket } from './page-socket.js';
 
 export interface TrainerLinkWorkerData {
   token: string;
@@ -62,19 +60,6 @@ const toPage = (msg: unknown): void => {
 
 function sendMode(): void {
   if (mode && greeted && sitlState?.state === 'flying') toPage({ t: 'mode', name: mode });
-}
-
-function tokenOk(given: string | null): boolean {
-  if (!given) return false;
-  const a = Buffer.from(given);
-  const b = Buffer.from(data.token);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
-
-function originOk(origin: string | undefined): boolean {
-  if (!origin) return false;
-  if (data.origins.includes(origin)) return true;
-  return data.allowLocalPages && /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(origin);
 }
 
 /** One answer from the page as the JSON line ArduPilot reads. Null when it is not a usable answer. */
@@ -151,50 +136,39 @@ function fromPage(raw: Buffer, binary: boolean): void {
   else if (msg.t === 'paused') tell({ t: 'paused', on: msg.on === true });
 }
 
-const http = createServer((_req, res) => {
-  res.writeHead(404);
-  res.end();
-});
-const wss = new WebSocketServer({ noServer: true, perMessageDeflate: false, maxPayload: MAX_MESSAGE });
-http.on('upgrade', (req, socket, head) => {
-  const url = new URL(req.url ?? '/', 'http://link');
-  const refuse = (status: string): void => {
-    socket.write(`HTTP/1.1 ${status}\r\n\r\n`);
-    socket.destroy();
-  };
-  if (url.pathname !== '/trainer-link') return refuse('404 Not Found');
-  if (!originOk(req.headers.origin)) return refuse('403 Forbidden');
-  if (!tokenOk(url.searchParams.get('k'))) return refuse('401 Unauthorized');
-  if (page) return refuse('409 Conflict');
-  wss.handleUpgrade(req, socket, head, (ws) => {
+const socket = openPageSocket({
+  path: '/trainer-link',
+  token: data.token,
+  origins: data.origins,
+  allowLocalPages: data.allowLocalPages,
+  maxPayload: MAX_MESSAGE,
+  onListening: (listening) => tell({ t: 'listening', port: listening }),
+  onFailed: (detail) => tell({ t: 'failed', reason: 'network', detail }),
+  onPage: (ws) => {
     page = ws;
     greeted = false;
     tell({ t: 'page', connected: true });
-    ws.on('message', (raw, binary) => fromPage(raw as Buffer, binary));
-    ws.on('error', () => ws.terminate());
-    ws.on('close', () => {
-      if (page !== ws) return;
-      page = null;
-      greeted = false;
-      tell({ t: 'page', connected: false });
-    });
-  });
+  },
+  onMessage: (_page, raw, binary) => fromPage(raw, binary),
+  onGone: () => {
+    page = null;
+    greeted = false;
+    tell({ t: 'page', connected: false });
+  },
 });
-http.on('error', (err) => tell({ t: 'failed', reason: 'network', detail: err.message }));
-http.listen(0, '127.0.0.1', () => tell({ t: 'listening', port: (http.address() as AddressInfo).port }));
 
 port.on('message', (msg: TrainerLinkWorkerIn) => {
   if (msg.t === 'bind') {
     if (udp) return tell({ t: 'bound' });
-    const socket = createSocket('udp4');
-    socket.on('error', (err: NodeJS.ErrnoException) => {
-      socket.close();
-      if (udp === socket) udp = null;
+    const physics = createSocket('udp4');
+    physics.on('error', (err: NodeJS.ErrnoException) => {
+      physics.close();
+      if (udp === physics) udp = null;
       tell({ t: 'failed', reason: err.code === 'EADDRINUSE' ? 'port-in-use' : 'network', detail: err.message });
     });
-    socket.on('message', fromSitl);
-    socket.bind(data.physicsPort, '127.0.0.1', () => {
-      udp = socket;
+    physics.on('message', fromSitl);
+    physics.bind(data.physicsPort, '127.0.0.1', () => {
+      udp = physics;
       tell({ t: 'bound' });
     });
   } else if (msg.t === 'sitl') {
@@ -206,10 +180,8 @@ port.on('message', (msg: TrainerLinkWorkerIn) => {
     mode = msg.name;
     sendMode();
   } else {
-    page?.close(1000);
     udp?.close();
-    http.close();
-    http.closeAllConnections();
+    socket.close();
     setTimeout(() => process.exit(0), 200);
   }
 });

@@ -13,7 +13,7 @@ import { GliderBalloonControls } from '../../sitl/GliderBalloonControls';
 
 export type SticksVariant = 'full' | 'compact';
 
-interface Pos { x: number; y: number }
+export interface Pos { x: number; y: number }
 
 const mono = 'font-mono tabular-nums leading-none whitespace-nowrap';
 const clamp = (v: number) => Math.max(-1, Math.min(1, v));
@@ -21,7 +21,7 @@ const clamp = (v: number) => Math.max(-1, Math.min(1, v));
 /** role=slider: the instrument drag ignores sliders, so dragging a pad flies instead of moving it. */
 let penDown = false;
 
-function Pad({ value, size, enabled, live, label, onChange, onRelease, pen }: {
+export function Pad({ value, size, enabled, live, label, onChange, onRelease, pen }: {
   value: Pos; size: number; enabled: boolean; live: boolean; label: string;
   onChange: (p: Pos) => void; onRelease: (byPen: boolean) => void;
   pen: { pressure: boolean; tilt: boolean; palm: boolean };

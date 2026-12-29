@@ -383,6 +383,14 @@
     "whatTerrain": "Envoie uniquement le terrain, sans HUD ni OSD."
   },
   "svt": {
+    "slowTitle": "La télémétrie est trop lente pour cette vue",
+    "slowRates": "Attitude {{attitude}} Hz, position {{position}} Hz.",
+    "slowAsk": "Demander des données plus rapides",
+    "slowAsking": "Demande en cours...",
+    "slowAskTip": "Pour cette session seulement. Demande au véhicule l'attitude et la position plus souvent, et moins de données ESC. Aucun paramètre n'est modifié.",
+    "slowLinkFull": "Toujours lente après la demande. La liaison radio est probablement saturée.",
+    "slowFailed": "La demande n'a pas pu être envoyée au véhicule. Vérifiez la liaison.",
+    "slowHide": "Masquer",
     "loadingTerrain": "Chargement du terrain…",
     "needsFix": "La vision synthétique nécessite un fix GPS de {{vehicle}}.",
     "noFix": "Pas de fix de position",

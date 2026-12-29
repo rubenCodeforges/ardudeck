@@ -27,7 +27,7 @@ const MAX_LOG_LINES = 500;
 /** Instance i's MAVLink TCP server port (ArduPilot `-I` offset). */
 const swarmTcpPort = (index: number): number => 5760 + 10 * index;
 /** Label prefix that marks an orchestrator source as belonging to the swarm. */
-const SWARM_SOURCE_PREFIX = 'swarm:';
+export const SWARM_SOURCE_PREFIX = 'swarm:';
 
 /** Build the orchestrator tcpout sources for a swarm of `count` instances. */
 function swarmSources(count: number): OrchestratorSource[] {
@@ -42,6 +42,8 @@ export interface SwarmSitlStore {
   count: number;
   spacingM: number;
   formation: SwarmFormation;
+  quickReady: boolean;
+  obstacleSensor: boolean;
 
   // Runtime
   isRunning: boolean;
@@ -55,6 +57,8 @@ export interface SwarmSitlStore {
   setCount: (n: number) => void;
   setSpacingM: (m: number) => void;
   setFormation: (f: SwarmFormation) => void;
+  setQuickReady: (on: boolean) => void;
+  setObstacleSensor: (on: boolean) => void;
 
   // Lifecycle
   start: () => Promise<boolean>;
@@ -69,6 +73,8 @@ export const useSwarmSitlStore = create<SwarmSitlStore>()(
       count: 4,
       spacingM: 30,
       formation: 'grid',
+      quickReady: true,
+      obstacleSensor: false,
 
       isRunning: false,
       isStarting: false,
@@ -80,15 +86,19 @@ export const useSwarmSitlStore = create<SwarmSitlStore>()(
       setCount: (n) => set({ count: Math.max(2, Math.min(20, Math.floor(n) || 2)) }),
       setSpacingM: (m) => set({ spacingM: Math.max(1, Math.floor(m) || 1) }),
       setFormation: (f) => set({ formation: f }),
+      setQuickReady: (quickReady) => set({ quickReady }),
+      setObstacleSensor: (obstacleSensor) => set({ obstacleSensor }),
 
       start: async () => {
         if (get().isRunning || get().isStarting) return false;
         // Base airframe + home come from the single-SITL config so the two
         // launchers stay in sync and the user configures the vehicle once.
         const ap = useArduPilotSitlStore.getState();
-        const { count, spacingM, formation } = get();
+        const { count, spacingM, formation, quickReady, obstacleSensor } = get();
 
         set({ isStarting: true, lastError: null, log: [], instances: [] });
+        // Drone 1 listens on the single simulator's radio port, so a sender left on would move its mode switch.
+        void window.electronAPI.ardupilotSitlRcStop?.().catch(() => {});
         try {
           const result = await window.electronAPI.swarmSitlStart({
             vehicleType: ap.vehicleType,
@@ -97,6 +107,8 @@ export const useSwarmSitlStore = create<SwarmSitlStore>()(
             homeLocation: ap.homeLocation,
             speedup: ap.speedup,
             wipeOnStart: ap.wipeOnStart,
+            quickReady,
+            obstacleSensor,
             count,
             spacingM,
             formation,
@@ -193,7 +205,7 @@ export const useSwarmSitlStore = create<SwarmSitlStore>()(
     }),
     {
       name: 'swarm-sitl-storage',
-      partialize: (s) => ({ count: s.count, spacingM: s.spacingM, formation: s.formation }),
+      partialize: (s) => ({ count: s.count, spacingM: s.spacingM, formation: s.formation, quickReady: s.quickReady, obstacleSensor: s.obstacleSensor }),
     },
   ),
 );

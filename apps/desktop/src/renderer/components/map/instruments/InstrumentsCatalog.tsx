@@ -87,6 +87,7 @@ const INSTRUMENT_ROLE: Record<string, InstrumentRole> = {
   steer: 'primaryFlight',
   xtrack: 'navigation',
   battery: 'power',
+  power: 'power',
   gps: 'navigation',
   rtk: 'navigation',
   home: 'navigation',

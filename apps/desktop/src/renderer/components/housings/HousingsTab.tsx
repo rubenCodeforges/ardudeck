@@ -96,7 +96,7 @@ function Filter<T extends string>({ label, value, items, onPick }: { label: stri
 function Card({ item, mine, options, title, recommended, onOpen }: { item: HousingItem; mine: Mine; options: HousingItem[]; title: string; recommended: boolean; onOpen: () => void }): JSX.Element {
   const { t } = useTranslation(); const optionLabel = useOptionLabel();
   const pictures = useMemo(() => picturesFor(item, mine), [item, mine]); const { frame, picture } = useHousingPicture(item, pictures);
-  const sub = item.kind === 'cockpit' ? t(`housings:cockpit.${item.family}.text`) : [...new Set(options.flatMap((o) => o.boards))].map(boardName).join(', ');
+  const sub = item.kind === 'mount' ? t(`housings:mount.fixing.${item.fixing}`) : item.kind === 'cockpit' ? t(`housings:cockpit.${item.family}.text`) : [...new Set(options.flatMap((o) => o.boards))].map(boardName).join(', ');
   return (
     <button type="button" onClick={onOpen} className="group flex flex-col overflow-hidden rounded-2xl border border-subtle bg-surface text-left transition-shadow hover:shadow-lg hover:shadow-black/10">
       <div ref={frame} className="relative flex aspect-[3/2] items-center justify-center overflow-hidden bg-surface-raised">
@@ -104,7 +104,7 @@ function Card({ item, mine, options, title, recommended, onOpen }: { item: Housi
         {recommended && <span className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-green-600 px-2 py-0.5 text-[10px] font-semibold text-white"><Sparkles className="h-3 w-3" />{t('housings:gallery.forYou')}</span>}
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3">
-        <div className="flex items-center gap-2 text-sm font-semibold text-content">{title}{item.kind === 'cockpit' && <ExperimentalBadge />}</div>
+        <div className="flex items-center gap-2 text-sm font-semibold text-content">{title}{item.kind !== 'housing' && <ExperimentalBadge />}</div>
         <div className="line-clamp-2 text-[11px] text-content-secondary">{sub}</div>
         {options.length > 1 && <div className="flex flex-wrap gap-1 pt-1">{(item.kind === 'cockpit' ? options.map(optionLabel) : housingTags(options, t)).map((l) => <span key={l} className="rounded border border-subtle bg-surface-input px-1.5 py-px text-[10px] text-content-secondary">{l}</span>)}</div>}
         <div className="mt-auto flex items-center justify-between pt-2 text-[11px] text-content-tertiary">
@@ -210,7 +210,8 @@ export function HousingsTab(): JSX.Element {
 
   if (catalog === undefined) return <div className="p-6 text-xs text-content-secondary">{t('housings:view.loading')}</div>;
   if (catalog === null) return <div className="p-6 text-xs text-content-secondary">{t('housings:gallery.missing')}</div>;
-  const families = new Map<string, HousingItem[]>(); for (const i of catalog.items) families.set(i.family, [...(families.get(i.family) ?? []), i]);
+  /** Phone mounts belong to the radio, so they are listed on the Radio page. */
+  const families = new Map<string, HousingItem[]>(); for (const i of catalog.items.filter((x) => x.kind !== 'mount')) families.set(i.family, [...(families.get(i.family) ?? []), i]);
   const openList = open ? families.get(open) : undefined;
   if (openList) { const options = ranked(openList, mine); return <div className="p-6"><Detail key={open} options={openList} first={options[0]!} catalog={catalog} mine={mine} title={title(options[0]!)} onBack={() => setOpen(null)} /></div>; }
 

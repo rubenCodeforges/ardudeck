@@ -1,5 +1,5 @@
 import { useLivePush } from './live-push';
-import type { DisplayConfig, DisplayHello, HousingCatalog, DisplayInputId, DisplayTarget } from '../../../shared/instrument-display-types';
+import { DISPLAY_NEEDS_USB, type DisplayConfig, type DisplayHello, type HousingCatalog, type DisplayInputId, type DisplayTarget } from '../../../shared/instrument-display-types';
 import { useInstrumentDisplayStore, type InstrumentDisplay } from '../../stores/instrument-display-store';
 
 const NET_MAVLINK_PORT = 14550;
@@ -98,10 +98,15 @@ export async function watchWifi(target: DisplayTarget, id: string): Promise<void
   }
 }
 
-export async function sendConfig(target: DisplayTarget, config: Partial<DisplayConfig>): Promise<boolean> {
-  if (!displayLinkReady()) return false;
+/** 'usb' when the board wants to meet this computer over USB first. */
+export async function trySendConfig(target: DisplayTarget, config: Partial<DisplayConfig>): Promise<'ok' | 'usb' | 'failed'> {
+  if (!displayLinkReady()) return 'failed';
   const r = await window.electronAPI.instrumentDisplaySet(target, config as DisplayConfig).catch(() => null);
-  return r?.ok ?? false;
+  return r?.ok ? 'ok' : r?.error === DISPLAY_NEEDS_USB ? 'usb' : 'failed';
+}
+
+export async function sendConfig(target: DisplayTarget, config: Partial<DisplayConfig>): Promise<boolean> {
+  return (await trySendConfig(target, config)) === 'ok';
 }
 
 export async function identify(display: InstrumentDisplay): Promise<boolean> {
@@ -193,6 +198,9 @@ export function pushLater(displayId: string): void {
     if (!display || !target) return;
     // Wi-Fi and screen settings are set on the board by the wizard; this copy can be older than the board's.
     const { wifi: _wifi, screen: _screen, ...config } = display.config;
-    void syncUsbFeed(display).then(() => sendConfig(target, config)).then((ok) => { if (ok) useLivePush.getState().note(displayId); });
+    void syncUsbFeed(display).then(() => trySendConfig(target, config)).then((sent) => {
+      if (sent !== 'failed') useInstrumentDisplayStore.getState().patchDisplay(displayId, { needsUsb: sent === 'usb' });
+      if (sent === 'ok') useLivePush.getState().note(displayId);
+    });
   }, PUSH_DEBOUNCE_MS));
 }

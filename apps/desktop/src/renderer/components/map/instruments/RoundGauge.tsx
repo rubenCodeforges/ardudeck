@@ -25,6 +25,7 @@ export const GAUGE_COLORS = {
   north: '#ef4444',
   lubber: 'var(--gauge-amber)',
   green: 'var(--gauge-green)',
+  teal: 'var(--gauge-teal)',
   amber: 'var(--gauge-amber)',
   red: 'var(--gauge-red)',
 } as const;
@@ -71,6 +72,8 @@ interface RoundGaugeProps {
   scale?: GaugeScale;
   /** Needle value; null parks the needle at scale min (no-data). Omit for no needle. */
   needleValue?: number | null;
+  /** Radius the needle ends at. Raise it where the numbers in the centre reach further out. */
+  needleInner?: number;
   /** 'fill' paints an arc from scale start to the value instead of a needle. */
   mode?: 'needle' | 'fill';
   fillColor?: string;
@@ -80,7 +83,7 @@ interface RoundGaugeProps {
   children?: ReactNode;
 }
 
-export function RoundGauge({ label, scale, needleValue, mode = 'needle', fillColor, svgContent, children }: RoundGaugeProps): JSX.Element {
+export function RoundGauge({ label, scale, needleValue, needleInner = 22, mode = 'needle', fillColor, svgContent, children }: RoundGaugeProps): JSX.Element {
   const angle = scale && needleValue !== undefined
     ? valueToAngle(needleValue ?? scale.min, scale)
     : null;
@@ -176,7 +179,7 @@ export function RoundGauge({ label, scale, needleValue, mode = 'needle', fillCol
           <g transform={`rotate(${angle} ${C} ${C})`}>
             {/* Rim pointer, not a hub needle: keeps the center clear for the value */}
             <polygon
-              points={`${C},${C - 40} ${C - 2},${C - 22} ${C + 2},${C - 22}`}
+              points={`${C},${C - 40} ${C - 2},${C - needleInner} ${C + 2},${C - needleInner}`}
               fill={GAUGE_COLORS.needle}
               stroke="rgba(0,0,0,0.5)"
               strokeWidth="0.5"

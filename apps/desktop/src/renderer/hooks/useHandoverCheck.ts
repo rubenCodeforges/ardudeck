@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { usePseudoTxStore, rcFunctionsFromParams } from '../stores/pseudo-tx-store';
 import { useParameterStore } from '../stores/parameter-store';
 import { useConnectionStore } from '../stores/connection-store';
+import { useActiveVehicleStore } from '../stores/active-vehicle-store';
+import { isSimVehicle } from '../lib/sim-vehicles';
 import { useTelemetryStore } from '../stores/telemetry-store';
 import { useVehicleClass } from './useVehicleClass';
 import { checkHandover, type ControlCheck } from '../utils/joystick-safety';
@@ -15,7 +17,7 @@ const AIRBORNE_M = 2;
  */
 export function liveRadio(now = Date.now()): readonly number[] | null {
   const { rcChannels, lastRcChannels } = useTelemetryStore.getState();
-  if (useConnectionStore.getState().connectionState.isSitl) return null;
+  if (useConnectionStore.getState().connectionState.isSitl || isSimVehicle(useActiveVehicleStore.getState().activeVehicleKey)) return null;
   return lastRcChannels > 0 && now - lastRcChannels < RADIO_FRESH_MS && rcChannels.channels.length >= 4 ? rcChannels.channels : null;
 }
 

@@ -26,6 +26,9 @@ import {
 } from '../utils/rc-source-arbiter';
 import { useConnectionStore } from './connection-store';
 import { useParameterStore } from './parameter-store';
+import { useActiveVehicleStore } from './active-vehicle-store';
+import { useSwarmSitlStore } from './swarm-sitl-store';
+import { isSimVehicle } from '../lib/sim-vehicles';
 import { identityFromGamepadId, matchController, isRoverController } from '../input/input-catalog';
 import {
   BLANK_CONTROL, configOf, drawingOf, isChanged, newProfile, questionsFor, withBind, withConfig, withFunction,
@@ -109,7 +112,7 @@ function readStoredMapping(): ChannelMap[] | null {
 function vehicleIsSimulated(): boolean {
   const { connectionState } = useConnectionStore.getState();
   if (!connectionState.isConnected) return false;
-  return connectionState.isSitl === true || useParameterStore.getState().parameters.has('SIM_SPEEDUP');
+  return connectionState.isSitl === true || isSimVehicle(useActiveVehicleStore.getState().activeVehicleKey) || useParameterStore.getState().parameters.has('SIM_SPEEDUP');
 }
 
 function api(): Window['electronAPI'] | undefined {
@@ -311,7 +314,8 @@ export const usePseudoTxStore = create<PseudoTxState>((set, get) => ({
     set({ enabled: true });
     retime();
     // Fed from the store's timer, not a panel effect, so SITL keeps getting sticks whatever screen is open.
-    void api()?.ardupilotSitlRcStart?.().catch(() => {});
+    // Not with a swarm: that radio port belongs to its first drone, whoever is being flown.
+    if (!useSwarmSitlStore.getState().isRunning) void api()?.ardupilotSitlRcStart?.().catch(() => {});
   },
 
   disable: () => {
@@ -345,7 +349,7 @@ export const usePseudoTxStore = create<PseudoTxState>((set, get) => ({
     const keys = virtual ? [VIRTUAL_DEVICE_KEY] : Array.from(new Set(get().drives.flatMap((d) => (d ? [d.device] : []))));
     set({ vehicleControl: true, controlKeys: keys, vehicleSendError: null, vehicleFps: 0, notice: null });
     announceStickOwner();
-    if (!virtual) keepAwake(true);
+    if (!virtual || vehicleIsSimulated()) keepAwake(true);
     return { ok: true };
   },
 
@@ -427,7 +431,7 @@ export const usePseudoTxStore = create<PseudoTxState>((set, get) => ({
       return;
     }
     set({ sentFrames: get().sentFrames + 1, sendError: null });
-    void bridge.ardupilotSitlRcSend({
+    if (!useSwarmSitlStore.getState().isRunning) void bridge.ardupilotSitlRcSend({
       roll: n(ch[0] ?? 1500),
       pitch: n(ch[1] ?? 1500),
       throttle: n(ch[2] ?? 1000),

@@ -198,7 +198,8 @@
   "studio": {
     "tab": {
       "editor": "Editor",
-      "guide": "Guide"
+      "guide": "Guide",
+      "mounts": "Phone mounts"
     },
     "screens": "Screens",
     "screensHint": "What the radio shows. Click a tile to change it.",

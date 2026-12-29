@@ -4,7 +4,7 @@ import { Box, Cable, Circle, Cpu, Hourglass, Loader2, Plus, Settings2, Trash2, U
 import type { DisplayAlertId, DisplayConfig } from '../../../shared/instrument-display-types';
 import { useInstrumentDisplayStore, type InstrumentDisplay } from '../../stores/instrument-display-store';
 import { DISPLAY_ALERTS, DISPLAY_BOARDS, boardFits, chipId, findBoard, firmwareDraws } from './catalog';
-import { dropForward, ensureForward, hello, identify, pushLater, sendConfig, testAlert, linkOf, refreshDisplay, showPageOnBoard } from './display-api';
+import { dropForward, ensureForward, hello, identify, pushLater, trySendConfig, testAlert, linkOf, refreshDisplay, showPageOnBoard } from './display-api';
 import { AlertsEditor, InputsEditor, PagesEditor, usePageCycle } from './editors';
 import { RoundPreview } from './RoundPreview';
 import { CaseRow } from './CaseRow';
@@ -24,16 +24,17 @@ function WifiClaim({ display }: { display: InstrumentDisplay }): JSX.Element {
   const { t } = useTranslation();
   const [address, setAddress] = useState('');
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<'wifiFailed' | 'needsUsb' | null>(null);
   const send = async () => {
     const ip = address.trim();
     if (!ip) return;
     setBusy(true);
-    setFailed(false);
+    setFailed(null);
     const reply = await hello({ ip });
-    if (!reply || !(await sendConfig({ ip }, display.config))) {
+    const sent = reply ? await trySendConfig({ ip }, display.config) : 'failed';
+    if (!reply || sent !== 'ok') {
       setBusy(false);
-      setFailed(true);
+      setFailed(sent === 'usb' ? 'needsUsb' : 'wifiFailed');
       return;
     }
     useInstrumentDisplayStore.getState().claimDisplay(display.id, { id: reply.mac, chip: reply.chip, ip: reply.ip ?? ip, fw: reply.ver, live: reply.live, wifi: reply.wifi, fwPages: reply.pages, fwPageModes: reply.pageModes });
@@ -52,7 +53,7 @@ function WifiClaim({ display }: { display: InstrumentDisplay }): JSX.Element {
           {t('displays:settings.wifiSend')}
         </button>
       </div>
-      {failed && <div className="text-[10px] text-red-500">{t('displays:settings.wifiFailed', { address: address.trim() })}</div>}
+      {failed && <div className="text-[10px] text-red-500">{t(`displays:settings.${failed}`, { address: address.trim() })}</div>}
     </div>
   );
 }
@@ -155,6 +156,7 @@ function DisplayCard({ display, selected, board: at, onSelect, onSection }: { di
           {Icon && <Icon className="h-3 w-3 text-content-secondary" />}
           <span className="text-content-secondary">{silent ? t('displays:settings.noAnswer', { link: t(`displays:inputs.${live}.name`), defaultValue: '{{link}}, not answering' }) : live !== 'none' ? t(`displays:inputs.${live}.name`) : t('displays:settings.notSeen')}</span>
         </div>
+        {display.needsUsb && live !== 'usb' && <div role="status" className="mt-1 text-[11px] text-amber-600 dark:text-amber-400">{t('displays:settings.needsUsb')}</div>}
         {display.wifi && display.wifi !== 'off' && display.wifi !== 'connected' && (
           <div className={`mt-1 text-[11px] ${display.wifi === 'joining' ? 'text-content-tertiary' : 'text-red-500'}`}>
             {t(`displays:wifi.${display.wifi}`, { ssid: wifiSsid })}

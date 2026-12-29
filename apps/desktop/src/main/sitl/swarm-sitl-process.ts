@@ -14,6 +14,23 @@ import { ardupilotSitlDownloader } from './ardupilot-sitl-downloader.js';
 import { resolveDefaultsFile } from './frame-config.js';
 import { bindToAppLifetime, reapOwnSitl } from './child-guard.js';
 
+/** The simulator's own position and attitude and one gyro, as in the single-drone Trainer link. */
+const QUICK_READY = [
+  'GPS1_TYPE 100',
+  'AHRS_EKF_TYPE 10',
+  'EK3_IMU_MASK 1',
+  'INS_USE2 0',
+  'INS_USE3 0',
+  // The inertial sensor check fails on that position. Newer firmware reads the first name, 4.6 the second.
+  'ARMING_SKIPCHK 16',
+  'ARMING_CHECK 1048558',
+];
+/**
+ * MAVLink proximity sensor, and avoidance from the fence and that sensor. It does not arm until distances arrive.
+ * Without AVOID_ACCEL_MAX 0 a copter in GUIDED takes one tiny step of each speed order while avoidance is active,
+ * and sinks on into whatever it was told to climb over.
+ */
+const OBSTACLE_SENSOR = ['PRX1_TYPE 2', 'AVOID_ENABLE 3', 'AVOID_ACCEL_MAX 0'];
 const DEFAULT_MODELS: Record<ArduPilotVehicleType, string> = {
   copter: 'quad',
   plane: 'plane',
@@ -23,10 +40,18 @@ const DEFAULT_MODELS: Record<ArduPilotVehicleType, string> = {
 
 class SwarmSitlProcessManager {
   private mainWindow: BrowserWindow | null = null;
+  private changed: (() => void) | null = null;
+  private launched: { home: SwarmSitlConfig['homeLocation']; speedup: number } | null = null;
   private readonly swarm = new SwarmSitl({
-    onInstance: (status) => this.send(IPC_CHANNELS.SWARM_SITL_INSTANCE, status),
+    onInstance: (status) => {
+      this.send(IPC_CHANNELS.SWARM_SITL_INSTANCE, status);
+      this.changed?.();
+    },
     onLog: (index, sysid, line, isError) => this.send(IPC_CHANNELS.SWARM_SITL_LOG, { index, sysid, isError, line }),
-    onState: () => this.send(IPC_CHANNELS.SWARM_SITL_STATE, this.getStatus()),
+    onState: () => {
+      this.send(IPC_CHANNELS.SWARM_SITL_STATE, this.getStatus());
+      this.changed?.();
+    },
   });
 
   get isRunning(): boolean {
@@ -35,6 +60,16 @@ class SwarmSitlProcessManager {
 
   setMainWindow(window: BrowserWindow): void {
     this.mainWindow = window;
+  }
+
+  onChange(listener: () => void): void {
+    this.changed = listener;
+  }
+
+  /** The drones that are flying or about to, and the centre they started around. Null without a swarm. */
+  formation(): { home: SwarmSitlConfig['homeLocation']; speedup: number; instances: SwarmInstanceStatus[] } | null {
+    if (!this.swarm.isRunning || !this.launched) return null;
+    return { ...this.launched, instances: this.swarm.snapshot().filter((i) => i.pid !== undefined && i.state !== 'exited') };
   }
 
   async start(config: SwarmSitlConfig): Promise<{ success: boolean; error?: string; instances?: SwarmInstanceStatus[] }> {
@@ -48,6 +83,7 @@ class SwarmSitlProcessManager {
 
     const sitlData = path.join(app.getPath('userData'), 'ardupilot-sitl');
     await reapOwnSitl(sitlData);
+    this.launched = { home: config.homeLocation, speedup: Math.max(1, config.speedup ?? 1) };
     try {
       const instances = await this.swarm.start({
         binaryPath,
@@ -58,7 +94,7 @@ class SwarmSitlProcessManager {
         spacingM: config.spacingM,
         formation: config.formation,
         home: config.homeLocation,
-        baseParams: generateDefaultParams(config.vehicleType, model),
+        baseParams: [generateDefaultParams(config.vehicleType, model), ...(config.quickReady && config.vehicleType === 'copter' ? QUICK_READY : []), ...(config.obstacleSensor && config.vehicleType === 'copter' ? OBSTACLE_SENSOR : [])].join('\n'),
         upstreamDefaultsPath: await resolveDefaultsFile(config.vehicleType, model).catch(() => null),
         env: process.platform === 'win32' ? withPathPrepended(process.env, path.join(sitlData, 'cygwin')) : process.env,
       });

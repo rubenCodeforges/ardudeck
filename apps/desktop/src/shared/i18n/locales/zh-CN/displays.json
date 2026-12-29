@@ -237,6 +237,7 @@
     "wifiAddress": "板卡地址",
     "wifiSend": "发送",
     "wifiFailed": "{{address}} 上没有 ArduDeck 显示屏响应。",
+    "needsUsb": "此显示屏只接受已知电脑的更改。请先用 USB 将它连接到这台电脑一次，之后即可通过 Wi-Fi 使用。",
     "savedHint": "已保存在此，板卡连接后发送",
     "howTo": "通过 USB 插入 ESP32 来设置显示屏，或用仪表上的蓝色按钮将任意仪表发送到显示屏。",
     "noAnswer": "{{link}}，无响应",

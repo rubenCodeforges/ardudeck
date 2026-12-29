@@ -97,6 +97,7 @@
   --gauge-text-dim: #b6bcc6;
   --gauge-needle: #ffffff;
   --gauge-green: #34d399;
+  --gauge-teal: #2dd4bf;
   --gauge-amber: #f59e0b;
   --gauge-red: #f87171;
   --gauge-lamp-off: linear-gradient(180deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2));
@@ -130,7 +131,7 @@
   /* Text */
   --text-primary: #111827;
   --text-secondary: #4b5563;
-  --text-tertiary: #9ca3af;
+  --text-tertiary: #5f6775;
   --text-disabled: #d1d5db;
 
   /* Misc */
@@ -191,6 +192,7 @@
   /* Status colors stay VIVID on white (traffic-light saturation), not the
      dark "readable" variants: the user reads these at a glance in the field. */
   --gauge-green: #059669;
+  --gauge-teal: #0d9488;
   --gauge-amber: #f59e0b;
   --gauge-red: #ef4444;
   /* Off annunciator lamps: recessed LIGHT cells on the white face (a dark
@@ -752,7 +754,7 @@ select,
 /* ============================================================
    Light-mode accent color corrections
    Tailwind -300/-400 accent text has poor contrast on white.
-   These overrides bump to -500/-600 equivalents so that
+   These overrides bump to -700 equivalents so that
    readability and aesthetics are preserved automatically
    across all 1,600+ usages without touching component files.
    ============================================================ */
@@ -763,13 +765,13 @@ select,
 .light .text-blue-100,
 .light .hover\:text-blue-100:hover { color: #1e40af; }
 .light .text-blue-200,
-.light .hover\:text-blue-200:hover { color: #2563eb; }
+.light .hover\:text-blue-200:hover { color: #1d4ed8; }
 .light .text-blue-300,
 .light .group:hover .group-hover\:text-blue-300,
-.light .hover\:text-blue-300:hover { color: #3b82f6; }
+.light .hover\:text-blue-300:hover { color: #1d4ed8; }
 .light .text-blue-400,
 .light .group:hover .group-hover\:text-blue-400,
-.light .hover\:text-blue-400:hover { color: #2563eb; }
+.light .hover\:text-blue-400:hover { color: #1d4ed8; }
 
 /* Green */
 .light .text-green-50,
@@ -777,11 +779,11 @@ select,
 .light .text-green-100,
 .light .hover\:text-green-100:hover { color: #166534; }
 .light .text-green-200,
-.light .hover\:text-green-200:hover { color: #16a34a; }
+.light .hover\:text-green-200:hover { color: #15803d; }
 .light .text-green-300,
-.light .hover\:text-green-300:hover { color: #22c55e; }
+.light .hover\:text-green-300:hover { color: #15803d; }
 .light .text-green-400,
-.light .hover\:text-green-400:hover { color: #16a34a; }
+.light .hover\:text-green-400:hover { color: #15803d; }
 
 /* Emerald */
 .light .text-emerald-50,
@@ -789,11 +791,11 @@ select,
 .light .text-emerald-100,
 .light .hover\:text-emerald-100:hover { color: #047857; }
 .light .text-emerald-200,
-.light .hover\:text-emerald-200:hover { color: #059669; }
+.light .hover\:text-emerald-200:hover { color: #047857; }
 .light .text-emerald-300,
-.light .hover\:text-emerald-300:hover { color: #10b981; }
+.light .hover\:text-emerald-300:hover { color: #047857; }
 .light .text-emerald-400,
-.light .hover\:text-emerald-400:hover { color: #059669; }
+.light .hover\:text-emerald-400:hover { color: #047857; }
 
 /* Red */
 .light .text-red-50,
@@ -801,13 +803,13 @@ select,
 .light .text-red-100,
 .light .hover\:text-red-100:hover { color: #991b1b; }
 .light .text-red-200,
-.light .hover\:text-red-200:hover { color: #dc2626; }
+.light .hover\:text-red-200:hover { color: #b91c1c; }
 .light .text-red-300,
 .light .group:hover .group-hover\:text-red-300,
-.light .hover\:text-red-300:hover { color: #ef4444; }
+.light .hover\:text-red-300:hover { color: #b91c1c; }
 .light .text-red-400,
 .light .group:hover .group-hover\:text-red-400,
-.light .hover\:text-red-400:hover { color: #dc2626; }
+.light .hover\:text-red-400:hover { color: #b91c1c; }
 
 /* Amber */
 .light .text-amber-50,
@@ -815,33 +817,95 @@ select,
 .light .text-amber-100,
 .light .hover\:text-amber-100:hover { color: #92400e; }
 .light .text-amber-200,
-.light .hover\:text-amber-200:hover { color: #d97706; }
+.light .hover\:text-amber-200:hover { color: #a34a07; }
 .light .text-amber-300,
-.light .hover\:text-amber-300:hover { color: #f59e0b; }
+.light .hover\:text-amber-300:hover { color: #a34a07; }
 .light .text-amber-400,
-.light .hover\:text-amber-400:hover { color: #d97706; }
+.light .hover\:text-amber-400:hover { color: #a34a07; }
 /* Amber text carrying an opacity suffix (text-amber-300/80 etc.) is a DIFFERENT
    class than the exact selectors above, so it slips past them and stays a pale
    yellow that is unreadable on the light amber callout fills. Substring-match
    every opacity variant and pin it to the same light-mode amber. The solid
    color also overrides Tailwind's rgb(... / --tw-text-opacity), so the alpha is
    dropped along with the wash-out. */
-.light [class*="text-amber-200/"] { color: #d97706; }
-.light [class*="text-amber-300/"] { color: #f59e0b; }
-.light [class*="text-amber-400/"] { color: #d97706; }
-.light [class*="text-yellow-200/"] { color: #d97706; }
-.light [class*="text-yellow-300/"] { color: #ca8a04; }
-.light [class*="text-yellow-400/"] { color: #ca8a04; }
+.light [class*="text-amber-200/"] { color: #a34a07; }
+.light [class*="text-amber-300/"] { color: #a34a07; }
+.light [class*="text-amber-400/"] { color: #a34a07; }
+.light [class*="text-yellow-200/"] { color: #854d0e; }
+.light [class*="text-yellow-300/"] { color: #854d0e; }
+.light [class*="text-yellow-400/"] { color: #854d0e; }
+/* Warm and green -500/-600 text reaches only 2 to 3.8:1 on white. These shades reach 4.5:1 on white and on the warm callout fills. */
+.light .text-amber-500,
+.light .text-amber-600,
+.light .hover\:text-amber-500:hover { color: #a34a07; }
+.light .text-yellow-500,
+.light .text-yellow-600 { color: #854d0e; }
+.light .text-orange-500,
+.light .text-orange-600 { color: #b03a0c; }
+.light .text-green-500,
+.light .text-green-600 { color: #15803d; }
+.light .text-emerald-500,
+.light .text-emerald-600 { color: #047857; }
+.light .text-cyan-500,
+.light .text-cyan-600 { color: #0e7490; }
+.light .text-teal-500,
+.light .text-teal-600 { color: #0f766e; }
+/* Text on video, synthetic vision or a dark toast: that ground stays dark in both themes, so the text stays bright. */
+.light .on-dark.text-amber-100 { color: #fef3c7; }
+.light .on-dark.text-amber-300 { color: #fcd34d; }
+.light .on-dark.text-emerald-200 { color: #a7f3d0; }
+.light .on-dark.text-emerald-300 { color: #6ee7b7; }
+.light .on-dark.text-red-200 { color: #fecaca; }
+.light .on-dark.text-red-300 { color: #fca5a5; }
+.light .on-dark.text-red-400 { color: #f87171; }
+.light .on-dark.text-blue-300 { color: #93c5fd; }
+/* The same for the cool and red tones with an opacity suffix, which the exact selectors miss too. */
+.light [class*="text-blue-100/"],
+.light [class*="text-blue-200/"],
+.light [class*="text-blue-300/"],
+.light [class*="text-blue-400/"] { color: #1d4ed8; }
+.light [class*="text-cyan-100/"],
+.light [class*="text-cyan-200/"],
+.light [class*="text-cyan-300/"],
+.light [class*="text-cyan-400/"] { color: #0e7490; }
+.light [class*="text-red-100/"],
+.light [class*="text-red-200/"],
+.light [class*="text-red-300/"],
+.light [class*="text-red-400/"] { color: #b91c1c; }
+.light [class*="text-rose-100/"],
+.light [class*="text-rose-200/"],
+.light [class*="text-rose-300/"],
+.light [class*="text-rose-400/"] { color: #be123c; }
+.light [class*="text-pink-100/"],
+.light [class*="text-pink-200/"],
+.light [class*="text-pink-300/"],
+.light [class*="text-pink-400/"] { color: #be185d; }
+.light [class*="text-green-100/"],
+.light [class*="text-green-200/"],
+.light [class*="text-green-300/"],
+.light [class*="text-green-400/"] { color: #15803d; }
+.light [class*="text-emerald-100/"],
+.light [class*="text-emerald-200/"],
+.light [class*="text-emerald-300/"],
+.light [class*="text-emerald-400/"] { color: #047857; }
+.light [class*="text-teal-100/"],
+.light [class*="text-teal-200/"],
+.light [class*="text-teal-300/"],
+.light [class*="text-teal-400/"]:not([class*="placeholder:"]) { color: #0f766e; }
+.light [class*="text-purple-100/"],
+.light [class*="text-purple-200/"],
+.light [class*="text-purple-300/"],
+.light [class*="text-purple-400/"] { color: #7e22ce; }
 
 /* Cyan */
 .light .text-cyan-50,
 .light .hover\:text-cyan-50:hover { color: #164e63; }
 .light .text-cyan-200,
-.light .hover\:text-cyan-200:hover { color: #0891b2; }
+.light .hover\:text-cyan-200:hover { color: #0e7490; }
 
 /* Indigo */
 .light .text-indigo-200,
-.light .hover\:text-indigo-200:hover { color: #4f46e5; }
+.light .hover\:text-indigo-200:hover { color: #4338ca; }
 
 /* Orange */
 .light .text-orange-50,
@@ -849,97 +913,97 @@ select,
 .light .text-orange-100,
 .light .hover\:text-orange-100:hover { color: #9a3412; }
 .light .text-orange-200,
-.light .hover\:text-orange-200:hover { color: #ea580c; }
+.light .hover\:text-orange-200:hover { color: #b03a0c; }
 
 /* Pink */
 .light .text-pink-200,
-.light .hover\:text-pink-200:hover { color: #db2777; }
+.light .hover\:text-pink-200:hover { color: #be185d; }
 
 /* Purple */
 .light .text-purple-50,
 .light .hover\:text-purple-50:hover { color: #581c87; }
 .light .text-purple-200,
-.light .hover\:text-purple-200:hover { color: #9333ea; }
+.light .hover\:text-purple-200:hover { color: #7e22ce; }
 
 /* Rose */
 .light .text-rose-200,
-.light .hover\:text-rose-200:hover { color: #e11d48; }
+.light .hover\:text-rose-200:hover { color: #be123c; }
 
 /* Teal */
 .light .text-teal-200,
-.light .hover\:text-teal-200:hover { color: #0d9488; }
+.light .hover\:text-teal-200:hover { color: #0f766e; }
 
 /* Violet */
 .light .text-violet-50,
 .light .hover\:text-violet-50:hover { color: #4c1d95; }
 .light .text-violet-200,
-.light .hover\:text-violet-200:hover { color: #7c3aed; }
+.light .hover\:text-violet-200:hover { color: #6d28d9; }
 
 /* Yellow */
 .light .text-yellow-50,
 .light .hover\:text-yellow-50:hover { color: #713f12; }
 .light .text-yellow-200,
-.light .hover\:text-yellow-200:hover { color: #ca8a04; }
+.light .hover\:text-yellow-200:hover { color: #854d0e; }
 
 /* Yellow */
 .light .text-yellow-300,
-.light .hover\:text-yellow-300:hover { color: #eab308; }
+.light .hover\:text-yellow-300:hover { color: #854d0e; }
 .light .text-yellow-400,
-.light .hover\:text-yellow-400:hover { color: #ca8a04; }
+.light .hover\:text-yellow-400:hover { color: #854d0e; }
 
 /* Purple */
 .light .text-purple-300,
-.light .hover\:text-purple-300:hover { color: #a855f7; }
+.light .hover\:text-purple-300:hover { color: #7e22ce; }
 .light .text-purple-400,
-.light .hover\:text-purple-400:hover { color: #9333ea; }
+.light .hover\:text-purple-400:hover { color: #7e22ce; }
 
 /* Cyan */
 .light .text-cyan-300,
-.light .hover\:text-cyan-300:hover { color: #06b6d4; }
+.light .hover\:text-cyan-300:hover { color: #0e7490; }
 .light .text-cyan-400,
-.light .hover\:text-cyan-400:hover { color: #0891b2; }
+.light .hover\:text-cyan-400:hover { color: #0e7490; }
 
 /* Orange */
 .light .text-orange-300,
-.light .hover\:text-orange-300:hover { color: #f97316; }
+.light .hover\:text-orange-300:hover { color: #b03a0c; }
 .light .text-orange-400,
-.light .hover\:text-orange-400:hover { color: #ea580c; }
+.light .hover\:text-orange-400:hover { color: #b03a0c; }
 
 /* Indigo */
 .light .text-indigo-300,
-.light .hover\:text-indigo-300:hover { color: #6366f1; }
+.light .hover\:text-indigo-300:hover { color: #4338ca; }
 .light .text-indigo-400,
-.light .hover\:text-indigo-400:hover { color: #4f46e5; }
+.light .hover\:text-indigo-400:hover { color: #4338ca; }
 
 /* Teal */
 .light .text-teal-300,
-.light .hover\:text-teal-300:hover { color: #14b8a6; }
+.light .hover\:text-teal-300:hover { color: #0f766e; }
 .light .text-teal-400,
-.light .hover\:text-teal-400:hover { color: #0d9488; }
+.light .hover\:text-teal-400:hover { color: #0f766e; }
 
 /* Violet */
 .light .text-violet-300,
-.light .hover\:text-violet-300:hover { color: #8b5cf6; }
+.light .hover\:text-violet-300:hover { color: #6d28d9; }
 .light .text-violet-400,
-.light .hover\:text-violet-400:hover { color: #7c3aed; }
+.light .hover\:text-violet-400:hover { color: #6d28d9; }
 
 /* Pink */
 .light .text-pink-300,
-.light .hover\:text-pink-300:hover { color: #ec4899; }
+.light .hover\:text-pink-300:hover { color: #be185d; }
 .light .text-pink-400,
-.light .hover\:text-pink-400:hover { color: #db2777; }
+.light .hover\:text-pink-400:hover { color: #be185d; }
 
 /* Rose */
 .light .text-rose-300,
-.light .hover\:text-rose-300:hover { color: #fb7185; }
+.light .hover\:text-rose-300:hover { color: #be123c; }
 .light .text-rose-400,
-.light .hover\:text-rose-400:hover { color: #f43f5e; }
+.light .hover\:text-rose-400:hover { color: #be123c; }
 
 /* Lime */
 .light .text-lime-300,
-.light .hover\:text-lime-300:hover { color: #84cc16; }
+.light .hover\:text-lime-300:hover { color: #4d7c0f; }
 .light .text-lime-400,
-.light .hover\:text-lime-400:hover { color: #65a30d; }
+.light .hover\:text-lime-400:hover { color: #4d7c0f; }
 
 /* ============================================================
    Light-mode border accent corrections

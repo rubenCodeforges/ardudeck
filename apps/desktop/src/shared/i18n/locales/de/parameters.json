@@ -27,7 +27,12 @@
     "restartNeeded": "Starte ArduDeck neu, um dies zu nutzen.",
     "motorStillRunning": "Motor läuft möglicherweise noch, Akku abziehen",
     "batteryUnplugged": "Akku ist abgezogen",
-    "refused": {"reversible": "Der Motortest ist nicht verfügbar, solange reversible Motoren auf dem Board aktiviert sind.", "armed": "Das Board ist scharf. Zum Motortest unscharf schalten.", "unreadable": "Der Zustand des Boards konnte nicht gelesen werden, daher wurde kein Motor gestartet.", "stopPending": "Der letzte Motorstopp ist noch nicht bestätigt."},
+    "refused": {
+      "reversible": "Der Motortest ist nicht verfügbar, solange reversible Motoren auf dem Board aktiviert sind.",
+      "armed": "Das Board ist scharf. Zum Motortest unscharf schalten.",
+      "unreadable": "Der Zustand des Boards konnte nicht gelesen werden, daher wurde kein Motor gestartet.",
+      "stopPending": "Der letzte Motorstopp ist noch nicht bestätigt."
+    },
     "reading": "Board wird ausgelesen...",
     "readFailed": "Das Board hat nicht geantwortet. Verbinde neu und öffne diese Seite erneut.",
     "alignmentTitle": "Board-Ausrichtung",
@@ -1146,7 +1151,9 @@
       "failed": "Senden fehlgeschlagen",
       "written": "Geschrieben"
     },
-    "needsRestart": "ArduDeck einmal neu starten, um Flottenparameter zu nutzen."
+    "needsRestart": "ArduDeck einmal neu starten, um Flottenparameter zu nutzen.",
+    "applyToAll": "Auf alle {{count}} anwenden",
+    "oneVehicleHint": "Kalibrierung und IDs gehören zu einem Fahrzeug, bei den anderen sind sie deshalb nicht angehakt."
   },
   "paramLink": {
     "waitingFrom": "Parameter von {{source}} warten ({{count}}). Verbinde ein Fahrzeug, um sie zu prüfen.",

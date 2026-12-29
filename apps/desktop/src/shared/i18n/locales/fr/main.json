@@ -243,6 +243,7 @@
     "allVersions": "Toutes les versions",
     "connectBeforePreflight": "Connectez-vous à un FC avant de lancer les vérifications préalables au vol.",
     "deviceFlowFailed": "Échec du flux d'appareil",
+    "downloadPartial": "Le contrôleur de vol a cessé d'envoyer après {{got}} sur {{total}} ko. Le fichier incomplet a été enregistré dans {{path}}",
     "downloadFailed": "Échec du téléchargement",
     "exportAreasTitle": "Exporter les zones",
     "exportEvidenceTitle": "Exporter le pack de preuves Secure Link",

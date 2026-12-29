@@ -243,41 +243,29 @@ export class LogDownloadManager {
     this.cancelled = false;
     const fileData = new Uint8Array(logSize);
     const received = new Uint8Array(Math.ceil(logSize / LOG_CHUNK_SIZE)); // track which chunks arrived
-    let highestOffset = 0;
+    let receivedChunks = 0;
+    let receivedBytes = 0;
+    // Shrinks if the FC says the log ends earlier than its list entry claimed.
+    let endOffset = logSize;
 
     this.log('info', `Starting download of log ${logId} (${(logSize / 1024).toFixed(0)} KB)`);
 
     // Burst mode: request a large range, FC streams LOG_DATA packets back
     // We collect them and re-request any gaps.
     //
-    // LOG_MAX_RETRIES caps consecutive *failed* bursts (no new bytes received),
-    // not the total number of bursts. A 1+ MB log needs many bursts to cover
-    // its full extent - counting each burst as a retry would truncate at
-    // LOG_MAX_RETRIES * burstCount bytes (~180 KB at the defaults).
+    // LOG_MAX_RETRIES caps consecutive *failed* bursts (no new chunks), not the
+    // total number of bursts. Filling a gap counts as progress.
     let consecutiveFailedBursts = 0;
-    let lastAttemptHighest = 0;
+    let firstMissing = 0;
     for (let attempt = 0; consecutiveFailedBursts < LOG_MAX_RETRIES && !this.cancelled; attempt++) {
-      // Find first missing chunk
-      let requestOffset = 0;
-      for (let i = 0; i < received.length; i++) {
-        if (!received[i]) {
-          requestOffset = i * LOG_CHUNK_SIZE;
-          break;
-        }
-        if (i === received.length - 1) {
-          // All chunks received
-          await this.sendEndRequest();
-          return fileData.subarray(0, highestOffset);
-        }
-      }
+      while (firstMissing < received.length && received[firstMissing]) firstMissing++;
+      const requestOffset = firstMissing * LOG_CHUNK_SIZE;
+      if (requestOffset >= endOffset) break;
 
-      // Request from the gap to end - FC will stream data back
-      const remaining = logSize - requestOffset;
-      const burstCount = Math.min(remaining, LOG_CHUNK_SIZE * 1000); // request up to ~90KB at a time
+      const burstCount = Math.min(endOffset - requestOffset, LOG_CHUNK_SIZE * 1000); // request up to ~90KB at a time
 
       this.log('debug', `Requesting log data: offset=${requestOffset} count=${burstCount} (attempt ${attempt + 1})`);
 
-      // Send the request
       const payload = serializeLogRequestData({
         targetSystem: this.targetSystem,
         targetComponent: this.targetComponent,
@@ -292,13 +280,13 @@ export class LogDownloadManager {
       // (FC may need a moment to start), then switch to the short inactivity
       // timeout - back-to-back chunks arrive in microseconds, so any gap >
       // LOG_BURST_INACTIVITY_MS reliably means the burst is finished.
-      // We also exit immediately once we've received all the bytes we asked
-      // for, sidestepping the inactivity wait entirely on a clean burst.
+      // We also exit immediately once the last chunk we asked for arrives,
+      // sidestepping the inactivity wait entirely on a clean burst.
       const burstEndOffset = requestOffset + burstCount;
-      let endOfLog = false;
+      const chunksBefore = receivedChunks;
       let firstChunk = true;
 
-      while (!this.cancelled && !endOfLog) {
+      while (!this.cancelled) {
         const waitMs = firstChunk ? LOG_TIMEOUT_MS : LOG_BURST_INACTIVITY_MS;
         const chunk = await this.waitForData(waitMs);
         if (!chunk) break; // inactivity → burst done (or FC unresponsive)
@@ -309,71 +297,50 @@ export class LogDownloadManager {
         const respCount = chunkView.getUint32(4, true);
 
         if (respCount === 0) {
-          endOfLog = true;
+          endOffset = Math.min(endOffset, respOfs);
           break;
         }
 
-        const data = chunk.subarray(8);
-        fileData.set(data.subarray(0, respCount), respOfs);
+        fileData.set(chunk.subarray(8, 8 + respCount), respOfs);
 
-        // Mark chunk as received
         const chunkIdx = Math.floor(respOfs / LOG_CHUNK_SIZE);
-        if (chunkIdx < received.length) received[chunkIdx] = 1;
-
-        if (respOfs + respCount > highestOffset) {
-          highestOffset = respOfs + respCount;
+        if (chunkIdx < received.length && !received[chunkIdx]) {
+          received[chunkIdx] = 1;
+          receivedChunks++;
+          receivedBytes += respCount;
         }
 
-        onProgress(highestOffset, logSize);
+        onProgress(receivedBytes, logSize);
 
-        // We got everything we asked for in this burst - request the next
-        // range immediately rather than waiting LOG_BURST_INACTIVITY_MS for
-        // a packet that won't arrive.
-        if (highestOffset >= burstEndOffset || highestOffset >= logSize) {
-          break;
-        }
+        if (respOfs + respCount >= burstEndOffset) break;
       }
 
-      if (endOfLog) {
-        this.log('info', `Log ${logId} download complete (end marker)`);
-        await this.sendEndRequest();
-        return fileData.subarray(0, highestOffset);
-      }
-
-      // Check if we got everything
-      if (highestOffset >= logSize) {
-        await this.sendEndRequest();
-        return fileData.subarray(0, highestOffset);
-      }
-
-      // Track progress between bursts. Failed = no new bytes received this
-      // attempt. Successful bursts reset the consecutive-failure counter so
-      // we keep going until either the log ends or we genuinely stall out.
-      if (highestOffset > lastAttemptHighest) {
+      if (receivedChunks > chunksBefore) {
         consecutiveFailedBursts = 0;
-        lastAttemptHighest = highestOffset;
       } else {
         consecutiveFailedBursts++;
-        this.log('debug', `Log ${logId} burst ${attempt + 1} made no progress (${consecutiveFailedBursts}/${LOG_MAX_RETRIES} consecutive failures)`);
+        this.log('debug', `Log ${logId} burst ${attempt + 1} brought nothing new (${consecutiveFailedBursts}/${LOG_MAX_RETRIES} consecutive failures)`);
+        // ArduPilot ignores a new data request while it believes it is still sending, so a stalled transfer must be ended first.
+        await this.sendEndRequest();
       }
     }
 
+    await this.sendEndRequest();
+
     if (this.cancelled) {
-      await this.sendEndRequest();
       this.log('info', `Log ${logId} download cancelled`);
       return null;
     }
 
-    // Partial download - return what we got if we have something
-    if (highestOffset > 0) {
-      this.log('warn', `Log ${logId} partially downloaded: ${highestOffset}/${logSize} bytes`);
-      await this.sendEndRequest();
-      return fileData.subarray(0, highestOffset);
+    while (firstMissing < received.length && received[firstMissing]) firstMissing++;
+    // Only the unbroken start of the file: bytes after a gap would leave zeros inside the log.
+    const complete = Math.min(firstMissing * LOG_CHUNK_SIZE, endOffset);
+    if (complete === 0) {
+      this.log('error', `Failed to download log ${logId} after ${LOG_MAX_RETRIES} attempts`);
+      return null;
     }
-
-    this.log('error', `Failed to download log ${logId} after ${LOG_MAX_RETRIES} attempts`);
-    await this.sendEndRequest();
-    return null;
+    if (complete < endOffset) this.log('warn', `Log ${logId} partially downloaded: ${complete}/${logSize} bytes`);
+    return fileData.subarray(0, complete);
   }
 
   /** Wait for a single LOG_DATA response */

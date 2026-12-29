@@ -383,6 +383,14 @@
     "whatTerrain": "只发送地形，不含 HUD 或 OSD。"
   },
   "svt": {
+    "slowTitle": "遥测速度太慢，不适合此视图",
+    "slowRates": "姿态 {{attitude}} Hz，位置 {{position}} Hz。",
+    "slowAsk": "请求更快的数据",
+    "slowAsking": "正在请求...",
+    "slowAskTip": "仅限本次会话。向飞行器请求更快的姿态和位置数据，并减少电调数据。不会更改任何参数。",
+    "slowLinkFull": "请求后仍然很慢，无线链路可能已满。",
+    "slowFailed": "无法向飞行器发送请求，请检查链路。",
+    "slowHide": "隐藏",
     "loadingTerrain": "正在加载地形…",
     "needsFix": "合成视觉需要 {{vehicle}} 的 GPS 定位。",
     "noFix": "无定位",

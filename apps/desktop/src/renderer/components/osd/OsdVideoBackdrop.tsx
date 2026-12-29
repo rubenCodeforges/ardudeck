@@ -83,9 +83,9 @@ function OsdFeedVideo({ source }: { source: CameraSourceConfig }) {
           {status === 'starting' ? (
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-white/30 border-t-white/90" />
           ) : status === 'stalled' ? (
-            <div className="max-w-[80%] text-[11px] text-amber-300">{t('osd:osdVideoBackdrop.stalled')}</div>
+            <div className="max-w-[80%] text-[11px] on-dark text-amber-300">{t('osd:osdVideoBackdrop.stalled')}</div>
           ) : (
-            <div className="max-w-[80%] text-[11px] text-red-300">{t('osd:osdVideoBackdrop.noVideo', { error })}</div>
+            <div className="max-w-[80%] text-[11px] on-dark text-red-300">{t('osd:osdVideoBackdrop.noVideo', { error })}</div>
           )}
         </div>
       )}

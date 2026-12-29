@@ -12,6 +12,29 @@ export const TRAINER_BRAND = ['ArduDeck', 'Trainer'] as const;
  */
 export interface TrainerLinkState {
   phase: 'off' | 'waiting' | 'starting' | 'flying' | 'paused' | 'lost';
+  /** The page's address while no page has reached ArduDeck, for opening it in another browser. */
+  link?: string;
+  error?: string;
+}
+
+/** The SITL swarm in the browser Trainer. `lost`: the page went away and may come back. */
+export interface TrainerSwarmState {
+  phase: 'off' | 'waiting' | 'shown' | 'lost';
+  /** The page's address while no page has reached ArduDeck, for opening it in another browser. */
+  link?: string;
+  /** The swarm follows the pilot in the Trainer. */
+  following?: boolean;
+  /** Somebody is flying there right now. */
+  pilot?: boolean;
+  follow?: { shape: string; spacing: number; joined: number; total: number; flying: number };
+  /** Drones told to take off that cannot arm yet, with the firmware's reason. */
+  waiting?: { ready: number; total: number; text: string };
+  /** All armed, and some still climbing. */
+  lifting?: boolean;
+  /** Drones with a distance sensor the Trainer feeds; `idle`: those that see but were not told to avoid. */
+  sensors?: { on: number; idle: number };
+  /** Why the last order was not carried out; `text` is the firmware's own reason. */
+  refused?: { why: string; text?: string };
   error?: string;
 }
 

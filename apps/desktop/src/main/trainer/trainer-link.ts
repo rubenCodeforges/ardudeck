@@ -32,6 +32,7 @@ class TrainerLink {
   private watch: ReturnType<typeof setInterval> | null = null;
   private restarting = false;
   private mode: string | null = null;
+  private address = '';
 
   setup(deps: TrainerLinkDeps): void {
     this.deps = deps;
@@ -46,8 +47,6 @@ class TrainerLink {
     if (!this.deps || reason) return { ok: false, error: reason ?? t('common:unknownError') };
     this.close();
     const token = randomBytes(24).toString('base64url');
-    const override = app.isPackaged ? undefined : import.meta.env.MAIN_VITE_TRAINER_URL;
-    const address = override ?? WEB_TRAINER_URL;
     const workerData: TrainerLinkWorkerData = {
       token,
       origins: [new URL(WEB_TRAINER_URL).origin],
@@ -71,11 +70,12 @@ class TrainerLink {
     worker.on('exit', () => {
       if (this.worker === worker) this.close(t('trainer:link.networkFailed'));
     });
-    this.set({ phase: 'waiting' });
+    // The part after # stays in the browser; it is never sent to the website.
+    this.address = `${WEB_TRAINER_URL}#link=${port}.${token}`;
+    this.set({ phase: 'waiting', link: this.address });
     this.wait(NEVER_CAME_MS, () => this.close(t('trainer:link.neverCame')));
     try {
-      // The part after # stays in the browser; it is never sent to the website.
-      await shell.openExternal(`${address}#link=${port}.${token}`);
+      await shell.openExternal(this.address);
     } catch {
       this.close();
       return { ok: false, error: t('trainer:link.browserFailed') };
@@ -133,7 +133,10 @@ class TrainerLink {
       this.set({ phase: msg.on ? 'paused' : 'flying' });
     } else if (msg.t === 'restart' && (phase === 'flying' || phase === 'paused')) {
       void this.restart();
-    } else if (msg.t === 'page' && phase !== 'waiting') {
+    } else if (msg.t === 'page' && phase === 'waiting') {
+      // Connected, and the pilot is still picking a map.
+      this.set({ phase, link: msg.connected ? undefined : this.address });
+    } else if (msg.t === 'page') {
       if (msg.connected) {
         this.clearWait();
         if (phase === 'lost') this.set({ phase: 'flying' });

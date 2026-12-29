@@ -243,6 +243,7 @@
     "allVersions": "Alle Versionen",
     "connectBeforePreflight": "Verbinden Sie einen FC, bevor Sie die Vorflugprüfungen ausführen.",
     "deviceFlowFailed": "Device Flow fehlgeschlagen",
+    "downloadPartial": "Der Flugcontroller hat nach {{got}} von {{total}} kB nichts mehr gesendet. Die unvollständige Datei wurde unter {{path}} gespeichert",
     "downloadFailed": "Download fehlgeschlagen",
     "exportAreasTitle": "Flächen exportieren",
     "exportEvidenceTitle": "Secure-Link-Nachweispaket exportieren",

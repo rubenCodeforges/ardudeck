@@ -26,6 +26,7 @@ static_assert(SPI_CMD_REG(SPI_PORT) == DR_REG_SPI2_BASE, "TFT_eSPI uses the wron
 #include <math.h>
 #include <string.h>
 #include "display-logo.h"
+#include "sealed.h"
 
 #ifndef ARDUDECK_CAN_TX_PIN
 #define ARDUDECK_CAN_TX_PIN 21
@@ -1068,6 +1069,7 @@ static void recordAbnormalReset() {
 static void initializeSettings() {
   JsonDocument config;
   preferences.begin("ardudeck", false);
+  sealed::begin(preferences);
   recordAbnormalReset();
   String saved = preferences.getString("cfg", "");
   if (saved.length()) {
@@ -1156,8 +1158,10 @@ static void sendHello(bool overUdp, const IPAddress &remoteIp, uint16_t remotePo
   for (uint8_t i = 0; i < DISPLAY_PAGE_COUNT; ++i) supportedPages.add(displayPageIds[i]);
   JsonArray pageModes = response["pageModes"].to<JsonArray>();
   for (const char *mode : {"auto", "button", "rc", "stay"}) pageModes.add(mode);
-  JsonObject cfg = response["cfg"].to<JsonObject>();
-  cfg.set(config.as<JsonObjectConst>());
+  response["sealed"] = 1;
+  response["keyId"] = sealed::keyId;
+  // Anyone on the network can ask, so the settings only go out over USB.
+  if (!overUdp) response["cfg"].to<JsonObject>().set(config.as<JsonObjectConst>());
   static char output[4800];
   size_t len = serializeJson(response, output + 4, sizeof(output) - 4);
   if (len + 4 >= sizeof(output)) return;
@@ -1300,6 +1304,16 @@ static void pollWifiTest() {
 }
 
 static void handleAdCommand(char *line, bool overUdp, const IPAddress &remoteIp, uint16_t remotePort) {
+  if (!strncmp(line, "#AD KEY ", 8)) {
+    char key[sealed::KEY_LEN * 2 + 1], reply[96];
+    if (overUdp || !sealed::takeKey(preferences, line + 8, key)) {
+      sendAdLine(overUdp ? "#AD ERR key needs USB" : "#AD ERR invalid key", overUdp, remoteIp, remotePort);
+      return;
+    }
+    snprintf(reply, sizeof(reply), "#AD {\"key\":\"%s\"}", key);
+    sendAdLine(reply, false, remoteIp, remotePort);
+    return;
+  }
   if (!strncmp(line, "#AD WIFI_TEST ", 14)) {
     JsonDocument test;
     if (overUdp) {
@@ -1430,14 +1444,26 @@ static void pollConfigUdp() {
   if (packetSize <= 0) return;
   const IPAddress remoteIp = configUdp.remoteIP();
   const uint16_t remotePort = configUdp.remotePort();
-  static char line[1461];
+  static char line[1600];
   const int amount = configUdp.read((uint8_t *)line, sizeof(line) - 1);
   while (configUdp.available()) configUdp.read();
   if (amount <= 0) return;
   line[amount] = '\0';
+  if (amount > 8 && !memcmp(line, "#AD BOX ", 8)) {
+    char *opened = sealed::open((uint8_t *)line + 8, amount - 8);
+    if (opened && !strncmp(opened, "#AD ", 4)) handleAdCommand(opened, true, remoteIp, remotePort);
+    else sendAdLine("#AD ERR sealed", true, remoteIp, remotePort);
+    return;
+  }
   size_t length = strlen(line);
   while (length && (line[length - 1] == '\n' || line[length - 1] == '\r')) line[--length] = '\0';
-  handleAdCommand(line, true, remoteIp, remotePort);
+  if (!strcmp(line, "#AD HELLO")) sendHello(true, remoteIp, remotePort);
+  else if (!strcmp(line, "#AD NONCE")) {
+    char nonce[sealed::NONCE_LEN * 2 + 1], reply[128];
+    sealed::currentNonce(nonce);
+    snprintf(reply, sizeof(reply), "#AD {\"nonce\":\"%s\",\"mac\":\"%s\"}", nonce, WiFi.macAddress().c_str());
+    sendAdLine(reply, true, remoteIp, remotePort);
+  } else if (!strncmp(line, "#AD ", 4)) sendAdLine("#AD ERR sealed", true, remoteIp, remotePort);
 }
 
 static void pollSerialInput() {

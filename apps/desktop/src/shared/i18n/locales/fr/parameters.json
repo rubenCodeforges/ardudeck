@@ -27,7 +27,12 @@
     "restartNeeded": "Redémarrez ArduDeck pour utiliser cette fonction.",
     "motorStillRunning": "Un moteur tourne peut-être encore, débranchez la batterie",
     "batteryUnplugged": "La batterie est débranchée",
-    "refused": {"reversible": "Le test des moteurs est indisponible tant que les moteurs réversibles sont activés sur la carte.", "armed": "La carte est armée. Désarmez-la pour tester les moteurs.", "unreadable": "Impossible de lire l’état de la carte, aucun moteur n’a été démarré.", "stopPending": "Le dernier arrêt des moteurs n’est pas encore confirmé."},
+    "refused": {
+      "reversible": "Le test des moteurs est indisponible tant que les moteurs réversibles sont activés sur la carte.",
+      "armed": "La carte est armée. Désarmez-la pour tester les moteurs.",
+      "unreadable": "Impossible de lire l’état de la carte, aucun moteur n’a été démarré.",
+      "stopPending": "Le dernier arrêt des moteurs n’est pas encore confirmé."
+    },
     "reading": "Lecture de la carte...",
     "readFailed": "La carte n’a pas répondu. Reconnectez et rouvrez cette page.",
     "alignmentTitle": "Alignement de la carte",
@@ -1146,7 +1151,9 @@
       "failed": "Échec de l'envoi",
       "written": "Écrit"
     },
-    "needsRestart": "Redémarrez ArduDeck une fois pour utiliser les paramètres de flotte."
+    "needsRestart": "Redémarrez ArduDeck une fois pour utiliser les paramètres de flotte.",
+    "applyToAll": "Appliquer aux {{count}}",
+    "oneVehicleHint": "La calibration et les ID appartiennent à un seul véhicule, ils ne sont donc pas cochés sur les autres."
   },
   "paramLink": {
     "waitingFrom": "Des paramètres de {{source}} attendent ({{count}}). Connectez un véhicule pour les examiner.",

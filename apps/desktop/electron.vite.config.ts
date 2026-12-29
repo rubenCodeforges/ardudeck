@@ -19,6 +19,7 @@ export default defineConfig({
           'log-worker': resolve(__dirname, 'src/main/log-worker.ts'),
           // SITL waits on every one of 500 answers a second, so nothing else may hold this up.
           'trainer-link-worker': resolve(__dirname, 'src/main/trainer/trainer-link-worker.ts'),
+          'trainer-swarm-worker': resolve(__dirname, 'src/main/trainer/trainer-swarm-worker.ts'),
           // LAS/LAZ point clouds: decoding millions of points must never stall the main process.
           'point-cloud-worker': resolve(__dirname, 'src/main/user-models/point-cloud-worker.ts'),
         },

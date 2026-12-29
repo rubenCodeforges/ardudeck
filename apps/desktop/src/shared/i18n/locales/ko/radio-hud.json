@@ -198,7 +198,8 @@
   "studio": {
     "tab": {
       "editor": "편집기",
-      "guide": "가이드"
+      "guide": "가이드",
+      "mounts": "휴대폰 거치대"
     },
     "screens": "화면",
     "screensHint": "조종기에 표시되는 화면입니다. 타일을 클릭해 변경하세요.",

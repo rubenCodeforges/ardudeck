@@ -27,7 +27,12 @@
     "restartNeeded": "請重新啟動 ArduDeck 後使用此功能。",
     "motorStillRunning": "馬達可能仍在轉動，請拔掉電池",
     "batteryUnplugged": "電池已拔掉",
-    "refused": {"reversible": "飛控啟用了可反轉馬達時無法進行馬達測試。", "armed": "飛控已解鎖。請上鎖後再測試馬達。", "unreadable": "無法讀取飛控狀態，因此沒有啟動任何馬達。", "stopPending": "上一次馬達停止尚未確認。"},
+    "refused": {
+      "reversible": "飛控啟用了可反轉馬達時無法進行馬達測試。",
+      "armed": "飛控已解鎖。請上鎖後再測試馬達。",
+      "unreadable": "無法讀取飛控狀態，因此沒有啟動任何馬達。",
+      "stopPending": "上一次馬達停止尚未確認。"
+    },
     "reading": "正在讀取飛控...",
     "readFailed": "飛控沒有回應。請重新連接後再開啟此頁面。",
     "alignmentTitle": "飛控安裝方向",
@@ -1143,7 +1148,9 @@
       "failed": "傳送失敗",
       "written": "已寫入"
     },
-    "needsRestart": "請重新啟動一次 ArduDeck 以使用機隊參數。"
+    "needsRestart": "請重新啟動一次 ArduDeck 以使用機隊參數。",
+    "applyToAll": "套用到全部 {{count}} 架",
+    "oneVehicleHint": "校準值和 ID 只屬於單一載具，因此在其他載具上未勾選。"
   },
   "paramLink": {
     "waitingFrom": "來自 {{source}} 的參數正在等待 ({{count}})。連接飛行器以檢視。",

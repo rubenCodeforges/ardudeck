@@ -161,7 +161,7 @@ export function CameraView({ source, vehicle, isPrimary, osd, onActivate, onErro
           ) : status === 'stalled' ? (
             <>
               <div className="h-6 w-6 animate-spin rounded-full border-2 border-amber-500/30 border-t-amber-400" />
-              <div className="text-sm font-semibold text-amber-300">{t('camera:view.stalled')}</div>
+              <div className="text-sm font-semibold on-dark text-amber-300">{t('camera:view.stalled')}</div>
               <div className="max-w-[80%] text-[11px] text-white/60">
                 {t('camera:view.stalledHint')}
               </div>
@@ -169,7 +169,7 @@ export function CameraView({ source, vehicle, isPrimary, osd, onActivate, onErro
             </>
           ) : (
             <>
-              <div className="text-sm text-red-300">{t('camera:view.noVideo')}</div>
+              <div className="text-sm on-dark text-red-300">{t('camera:view.noVideo')}</div>
               <ReconnectButton sourceId={source.id} />
               {/* The reason is the only diagnostic a field user can report, and
                   they report it by screenshot. Small grey text did not survive

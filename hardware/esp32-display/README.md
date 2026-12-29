@@ -49,7 +49,8 @@ example `\n#AD HELLO\n`. The parser consumes a command only at that line
 boundary while the MAVLink parser is outside a frame; other bytes continue to
 the MAVLink parser. Replies use the same transport.
 
-The same commands are accepted as UDP text packets on port 14560. `HELLO`
+The same commands are accepted on UDP port 14560, sealed with a key that only
+USB hands out (see PROTOCOL.md). `HELLO`
 returns device identity, current IP and active input, plus saved configuration
 (the Wi-Fi password is redacted). `SET` merges supplied keys into the stored
 configuration and saves it in NVS, so omitted keys remain unchanged. `IDENTIFY`

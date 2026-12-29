@@ -20,6 +20,8 @@ export interface AttitudeData {
   rollSpeed: number; // deg/s
   pitchSpeed: number;
   yawSpeed: number;
+  /** Vehicle clock at the measurement, ms since boot; absent when the protocol has none. */
+  bootMs?: number;
 }
 
 export interface PositionData {
@@ -30,6 +32,8 @@ export interface PositionData {
   vx: number;        // m/s north
   vy: number;        // m/s east
   vz: number;        // m/s down
+  /** Vehicle clock at the measurement, ms since boot; absent when the protocol has none. */
+  bootMs?: number;
 }
 
 export interface GpsData {
@@ -45,6 +49,8 @@ export interface GpsData {
 export interface BatteryData {
   voltage: number;   // volts
   current: number;   // amps
+  /** False when the monitor says it does not measure current (MAVLink -1); absent when the source cannot tell. */
+  currentSensed?: boolean;
   remaining: number; // percent 0-100
   cellCount?: number;    // number of cells detected
   cellVoltage?: number;  // average voltage per cell

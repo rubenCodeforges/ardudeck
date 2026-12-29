@@ -198,7 +198,8 @@
   "studio": {
     "tab": {
       "editor": "Éditeur",
-      "guide": "Guide"
+      "guide": "Guide",
+      "mounts": "Supports de téléphone"
     },
     "screens": "Écrans",
     "screensHint": "Ce que l'émetteur affiche. Cliquez sur une tuile pour la changer.",

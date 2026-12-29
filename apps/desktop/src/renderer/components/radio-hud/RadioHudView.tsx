@@ -47,6 +47,8 @@ import { TileInspector } from './TileInspector';
 import { HudGuide } from './HudGuide';
 import { SonarSetupCard } from './SonarSetupCard';
 import { AndroidRadioPanel } from './AndroidRadioPanel';
+import { PhoneMounts } from '../housings/PhoneMounts';
+import { ExperimentalBadge as NewFeatureBadge } from '../ui/ExperimentalBadge';
 
 /**
  * Radio HUD studio: configure the ArduDeck EdgeTX widget, arrange its tiles
@@ -1988,7 +1990,7 @@ export function RadioHudView() {
   // B&W slot editing is a mode; colour tiles are always editable by clicking them
   const [editing, setEditing] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const [tab, setTab] = useState<'editor' | 'guide'>('editor');
+  const [tab, setTab] = useState<'editor' | 'guide' | 'mounts'>('editor');
   const [selectedTile, setSelectedTile] = useState<number | null>(null);
   useEffect(() => { setSelectedTile(null); }, [activePage]);
   const [gallery, setGallery] = useState<'replace' | 'add' | null>(null);
@@ -2848,7 +2850,7 @@ export function RadioHudView() {
         </div>
         {radioOs === 'android' ? <div className="h-3" /> : (
         <div {...ui('tabs')} role="tablist" className="mt-3 flex gap-1">
-          {(['editor', 'guide'] as const).map((id) => (
+          {(['editor', 'guide', 'mounts'] as const).map((id) => (
             <button
               key={id}
               {...ui('tab', { active: tab === id })}
@@ -2861,6 +2863,7 @@ export function RadioHudView() {
               }`}
             >
               {t(`radio-hud:studio.tab.${id}`)}
+              {id === 'mounts' && <span className="ml-2"><NewFeatureBadge /></span>}
             </button>
           ))}
         </div>
@@ -2870,6 +2873,8 @@ export function RadioHudView() {
       <div className="flex-1 overflow-auto">
         {radioOs === 'android' ? (
           <AndroidRadioPanel />
+        ) : tab === 'mounts' ? (
+          <PhoneMounts />
         ) : tab === 'guide' && !isBw ? (
           <HudGuide renderState={(state) => (
             <div style={{ height: SCREEN_H * guideScale }}>
@@ -3036,7 +3041,7 @@ export function RadioHudView() {
       </div>
 
       {/* fixed action footer: status left, the one action right, clear of the cargo dock */}
-      {radioOs === 'edgetx' && (
+      {radioOs === 'edgetx' && tab === 'editor' && (
       <div className="flex shrink-0 flex-wrap items-center gap-3 border-t border-subtle bg-surface-input py-3 pl-6 pr-48">
         <div className="min-w-[180px] flex-1 text-xs">
           {applyError ? (

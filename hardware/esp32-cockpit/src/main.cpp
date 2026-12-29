@@ -329,7 +329,8 @@ static void sendHello(Print &out) {
   for (int i = 0; i < LAYOUT_COUNT; ++i) layouts.add(LAYOUTS[i].id);
   // A Wi-Fi password never leaves the board.
   for (const char *key : {"wifi", "bridge"}) if (cfg[key].is<JsonObject>()) cfg[key].as<JsonObject>().remove("pass");
-  doc["cfg"] = cfg;
+  // Anyone on the network can ask, so the settings only go out over USB.
+  if (&out == &Serial) doc["cfg"] = cfg;
   // The text goes out in one go: byte by byte it holds up the picture. serializeJson empties the string first, so the mark is not part of it.
   String text;
   serializeJson(doc, text);

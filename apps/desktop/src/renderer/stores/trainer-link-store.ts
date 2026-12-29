@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import type { TrainerLinkState } from '../../shared/trainer-types';
 import { t } from '../../shared/i18n/index.js';
 import { isPrimaryLinkUp } from '../lib/primary-link';
+import { connectToSitl } from '../lib/connect-sitl';
 import { useArduPilotSitlStore } from './ardupilot-sitl-store';
 import { useConnectionStore } from './connection-store';
 import { usePseudoTxStore } from './pseudo-tx-store';
@@ -113,18 +114,7 @@ async function startSitl(): Promise<void> {
     extraParams: TRAINER_PARAMS,
   });
   await window.electronAPI.trainerLinkSitlStarted({ success: result.success, error: result.error });
-  if (result.success) await connectToSitl();
-}
-
-/** The connection panel does this too, but it is not there while the sidebar is folded. */
-async function connectToSitl(): Promise<void> {
-  for (let attempt = 0; attempt < 30; attempt++) {
-    await new Promise((r) => setTimeout(r, 1000));
-    const link = useConnectionStore.getState();
-    if (useTrainerLinkStore.getState().phase === 'off' || isPrimaryLinkUp(link.connectionState)) return;
-    if (link.isConnecting) continue;
-    if (await link.connect({ type: 'tcp', host: '127.0.0.1', tcpPort: 5760, protocol: 'mavlink' }).catch(() => false)) return;
-  }
+  if (result.success) await connectToSitl(() => useTrainerLinkStore.getState().phase !== 'off');
 }
 
 let started = false;
@@ -136,10 +126,10 @@ export function initTrainerLink(): void {
   // A SITL restart inside a flight also reports "starting", so only the step out of "waiting" starts one.
   const apply = (next: TrainerLinkState): void => {
     const before = useTrainerLinkStore.getState().phase;
-    useTrainerLinkStore.setState({ phase: next.phase, error: next.error });
+    useTrainerLinkStore.setState({ phase: next.phase, link: next.link, error: next.error });
     if (before === 'waiting' && next.phase === 'starting') void startSitl();
     if (before !== 'off' && before !== 'waiting' && next.phase === 'off') void useArduPilotSitlStore.getState().stop();
   };
-  void window.electronAPI.trainerLinkGet().then((now) => useTrainerLinkStore.setState({ phase: now.phase, error: now.error }));
+  void window.electronAPI.trainerLinkGet().then((now) => useTrainerLinkStore.setState({ phase: now.phase, link: now.link, error: now.error }));
   window.electronAPI.onTrainerLinkState(apply);
 }

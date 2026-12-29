@@ -383,6 +383,14 @@
     "whatTerrain": "Yalnızca araziyi gönderir, HUD veya OSD olmadan."
   },
   "svt": {
+    "slowTitle": "Telemetri bu görünüm için çok yavaş",
+    "slowRates": "Durum açısı {{attitude}} Hz, konum {{position}} Hz.",
+    "slowAsk": "Daha hızlı veri iste",
+    "slowAsking": "İsteniyor...",
+    "slowAskTip": "Yalnızca bu oturum için. Araçtan durum açısını ve konumu daha sık, ESC verisini daha seyrek ister. Hiçbir parametre değişmez.",
+    "slowLinkFull": "İstekten sonra da yavaş. Telsiz bağlantısı büyük olasılıkla dolu.",
+    "slowFailed": "Araca istek gönderilemedi. Bağlantıyı kontrol edin.",
+    "slowHide": "Gizle",
     "loadingTerrain": "Arazi yükleniyor…",
     "needsFix": "Sentetik görüş için {{vehicle}} aracından GPS fix gerekir.",
     "noFix": "Konum fix'i yok",

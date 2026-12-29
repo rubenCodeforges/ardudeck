@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTelemetryStore } from '../../../stores/telemetry-store';
 import { useSettingsStore } from '../../../stores/settings-store';
 import { useRangefinderHeight } from '../../../hooks/useRangefinderHeight';
@@ -12,6 +12,7 @@ import { SegmentBar, FillBehind, gaugeTint } from './ReadoutPrimitives';
 import { useTelemetryFresh } from './useTelemetryFresh';
 import { useLinkUp } from './useLinkUp';
 import { useInDock } from './dock-context';
+import { fmtDuration, usePower } from './usePower';
 import {
   SENSOR_STALE_MS,
   resolveProximitySectors,
@@ -279,41 +280,12 @@ export function EkfCompact(): JSX.Element {
 
 // ─── Flight timer and endurance ─────────────────────────────────────────────
 
-/** Seconds of current-draw averaging: long enough to ride out a punch-out, short enough to follow a cruise change. */
-const CURRENT_TAU_S = 10;
-
-function clock(totalS: number): string {
-  const s = Math.max(0, Math.floor(totalS));
-  const h = Math.floor(s / 3600);
-  const m = Math.floor((s % 3600) / 60);
-  const sec = s % 60;
-  const mm = String(m).padStart(2, '0');
-  const ss = String(sec).padStart(2, '0');
-  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-}
-
 export function FlightTimerInstrument(): JSX.Element {
   const { t } = useTranslation();
   const now = useNow(1000);
   const armedAt = useTelemetryStore((s) => s.armedAt);
-  const battery = useTelemetryStore((s) => s.battery);
-  const batteryFresh = useTelemetryFresh('battery');
-  const primary = useTelemetryStore((s) => s.primaryBatteryId);
-  const capacity = useParameterStore((s) => s.parameters.get(primary && primary > 0 ? `BATT${primary + 1}_CAPACITY` : 'BATT_CAPACITY')?.value);
-
-  const avg = useRef<{ a: number; t: number } | null>(null);
-  if (batteryFresh && battery.current > 0) {
-    const prev = avg.current;
-    const tNow = Date.now();
-    if (!prev) avg.current = { a: battery.current, t: tNow };
-    else if (tNow > prev.t) {
-      const k = 1 - Math.exp(-(tNow - prev.t) / 1000 / CURRENT_TAU_S);
-      avg.current = { a: prev.a + (battery.current - prev.a) * k, t: tNow };
-    }
-  }
-  const draw = avg.current?.a ?? 0;
-  const remainingMah = typeof capacity === 'number' && capacity > 0 && battery.remaining >= 0 ? (capacity * battery.remaining) / 100 : null;
-  const enduranceS = remainingMah !== null && draw > 1 && batteryFresh ? (remainingMah / 1000 / draw) * 3600 : null;
+  const power = usePower(null);
+  const enduranceS = power.timeLeftS;
   const flying = armedAt !== null;
   const lowColour = enduranceS === null ? GAUGE_COLORS.textDim : enduranceS < 120 ? GAUGE_COLORS.red : enduranceS < 300 ? GAUGE_COLORS.amber : GAUGE_COLORS.green;
 
@@ -321,7 +293,7 @@ export function FlightTimerInstrument(): JSX.Element {
     <Card label={t('map:sensorInstruments.flight')} width={150}>
       <div className="flex items-baseline gap-1.5">
         <span className={`${mono} text-[22px] font-bold`} style={{ color: flying ? GAUGE_COLORS.text : GAUGE_COLORS.textDim }}>
-          {clock(flying ? (now - armedAt) / 1000 : 0)}
+          {fmtDuration(flying ? (now - armedAt) / 1000 : 0)}
         </span>
         <span className={`${mono} ml-auto text-[8.5px] font-bold tracking-wider`} style={{ color: flying ? GAUGE_COLORS.green : GAUGE_COLORS.textDim }}>
           {flying ? t('map:sensorInstruments.armed') : t('map:sensorInstruments.disarmed')}
@@ -329,10 +301,10 @@ export function FlightTimerInstrument(): JSX.Element {
       </div>
       <div className="mt-2 flex items-baseline gap-1.5">
         <span className={`${mono} text-[8px] font-semibold`} style={{ color: GAUGE_COLORS.tickMinor }}>{t('map:sensorInstruments.endurance')}</span>
-        <span className={`${mono} ml-auto text-[13px] font-bold`} style={{ color: lowColour }}>{enduranceS !== null ? clock(enduranceS) : '--:--'}</span>
+        <span className={`${mono} ml-auto text-[13px] font-bold`} style={{ color: lowColour }}>{enduranceS !== null ? `~${fmtDuration(enduranceS)}` : '--:--'}</span>
       </div>
       <div className="mt-1 text-[8.5px] leading-snug" style={{ color: GAUGE_COLORS.tickMinor }}>
-        {remainingMah === null ? t('map:sensorInstruments.needCapacity') : enduranceS === null ? t('map:sensorInstruments.notDrawing') : t('map:sensorInstruments.atDraw', { a: draw.toFixed(1) })}
+        {!power.sensed ? t('map:power.noSensor') : power.capacityMah <= 0 ? t('map:sensorInstruments.needCapacity') : enduranceS === null ? t('map:sensorInstruments.notDrawing') : t(power.reserveMah > 0 ? 'map:sensorInstruments.toReserve' : 'map:sensorInstruments.toEmpty', { a: power.drawA.toFixed(1), mah: Math.round(power.reserveMah) })}
       </div>
     </Card>
   );

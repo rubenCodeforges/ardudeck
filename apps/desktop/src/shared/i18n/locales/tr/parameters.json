@@ -27,7 +27,12 @@
     "restartNeeded": "Bunu kullanmak için ArduDeck’i yeniden başlatın.",
     "motorStillRunning": "Motor hâlâ dönüyor olabilir, pili çıkarın",
     "batteryUnplugged": "Pil çıkarıldı",
-    "refused": {"reversible": "Kartta ters dönebilen motorlar açıkken motor testi kullanılamaz.", "armed": "Kart arm durumunda. Motorları test etmek için disarm edin.", "unreadable": "Kartın durumu okunamadı, bu yüzden hiçbir motor çalıştırılmadı.", "stopPending": "Son motor durdurma henüz doğrulanmadı."},
+    "refused": {
+      "reversible": "Kartta ters dönebilen motorlar açıkken motor testi kullanılamaz.",
+      "armed": "Kart arm durumunda. Motorları test etmek için disarm edin.",
+      "unreadable": "Kartın durumu okunamadı, bu yüzden hiçbir motor çalıştırılmadı.",
+      "stopPending": "Son motor durdurma henüz doğrulanmadı."
+    },
     "reading": "Kart okunuyor...",
     "readFailed": "Kart yanıt vermedi. Yeniden bağlanıp bu sayfayı tekrar açın.",
     "alignmentTitle": "Kart hizalaması",
@@ -1146,7 +1151,9 @@
       "failed": "Gönderilemedi",
       "written": "Yazıldı"
     },
-    "needsRestart": "Filo parametrelerini kullanmak için ArduDeck'i bir kez yeniden başlat."
+    "needsRestart": "Filo parametrelerini kullanmak için ArduDeck'i bir kez yeniden başlat.",
+    "applyToAll": "{{count}} aracın hepsine uygula",
+    "oneVehicleHint": "Kalibrasyon ve kimlikler tek bir araca aittir, bu yüzden diğerlerinde işaretli değildir."
   },
   "paramLink": {
     "waitingFrom": "{{source}} kaynaklı parametreler bekliyor ({{count}}). İncelemek için bir araç bağlayın.",

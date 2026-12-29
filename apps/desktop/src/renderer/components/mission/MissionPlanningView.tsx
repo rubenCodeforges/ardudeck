@@ -663,9 +663,9 @@ export function MissionPlanningView() {
       {toast && (
         <div className="absolute top-12 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none">
           <div className={`px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 pointer-events-auto ${
-            toast.type === 'success' ? 'bg-emerald-900/90 border border-emerald-500/50 text-emerald-300' :
-            toast.type === 'error' ? 'bg-red-900/90 border border-red-500/50 text-red-300' :
-            'bg-blue-900/90 border border-blue-500/50 text-blue-300'
+            toast.type === 'success' ? 'bg-emerald-900/90 border border-emerald-500/50 on-dark text-emerald-300' :
+            toast.type === 'error' ? 'bg-red-900/90 border border-red-500/50 on-dark text-red-300' :
+            'bg-blue-900/90 border border-blue-500/50 on-dark text-blue-300'
           }`}>
             {toast.type === 'success' && (
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

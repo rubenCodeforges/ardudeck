@@ -120,7 +120,15 @@
     "siliconeWire": "28 to 30 AWG silicone wire, 35 to 50 mm per lead",
     "kapton": "Kapton tape",
     "dupont": "Female-to-female DuPont jumpers, 100 mm",
-    "velcro": "Velcro strap, 15 mm"
+    "velcro": "Velcro strap, 15 mm",
+    "boltTilt": "Bolt {{size}} mm, hex head, steel 8.8 (tilt)",
+    "boltCradle": "Bolt {{size}} mm, hex head, steel 8.8 (cradle)",
+    "boltThumb": "Bolt {{size}} mm, hex head (small knobs)",
+    "handleScrew": "Your radio's handle screws, {{size}} mm",
+    "countersunk": "Countersunk screw {{size}} mm",
+    "nut": "{{size}} hex nut",
+    "washer": "{{size}} flat washer",
+    "cord": "Safety cord"
   },
   "wiring": {
     "title": "Wiring",
@@ -204,5 +212,124 @@
     "done": "Your cockpit now uses this bezel. Move anything you like on the Cockpit page.",
     "openCockpit": "Open the Cockpit page",
     "note": "The grey parts are covered by the printed bezel."
+  },
+  "mount": {
+    "fixing": {
+      "handle": "Holds on the four handle screws. An external module can stay in.",
+      "nano": "Slides into the nano module bay.",
+      "jr": "Clicks into the JR module bay."
+    },
+    "fits": "For phones 58 to 96 mm wide and 7 to 15.5 mm thick, case included. Heaviest phone: {{limit}} g.",
+    "warning": {
+      "metalShoe": "The shoe in the module bay must be cut from metal (AlSi10Mg or 6061-T6 aluminium). A printed one is only a fit check and must never carry a phone.",
+      "bayTaken": "The mount takes the module bay, so you cannot use an external module with it. Tie a safety cord from the mast to the lanyard loop.",
+      "handleDown": "Keep the folding carry handle down while the mount is on. A raised handle hits the mast.",
+      "boxerAntenna": "If your Boxer antenna stands about 77 mm above the case, check that the phone clears it before you tilt it down."
+    },
+    "check": {
+      "title": "Before you fly",
+      "range": "Do a radio range check with the phone fitted.",
+      "carry": "Do not carry the radio by the mount.",
+      "rotate": "To switch between landscape and portrait, take the phone out, turn the empty cradle, then put the phone back with its bottom edge on the mark."
+    },
+    "print": {
+      "pla": "PLA goes soft in the sun. Use PETG or ASA.",
+      "light": "Use a light colour: dark parts get very hot in the sun.",
+      "tpu": "Print the soft parts in TPU 95A, 0.2 mm layers, at the temperatures on your spool.",
+      "saveHint": "Saved into one folder per material. Each printed part already lies on its bed face."
+    },
+    "guide": {
+      "title": "Fitting it",
+      "colours": "Orange: the parts added in this step.",
+      "whole": "Whole mount",
+      "need": "You need:"
+    },
+    "step": {
+      "gaugeHandle": {
+        "title": "Check the fit",
+        "text": "Take the fabric handle off. Hold the printed gauge to the back of the radio: all four holes must line up. Check whether your screws are M3 or M2.5 before you print the rest."
+      },
+      "gaugeNano": {
+        "title": "Check the fit",
+        "text": "Print the gauge, slide it onto the module rails and press it home. It is only for checking the fit, never for carrying a phone."
+      },
+      "gaugeJr": {
+        "title": "Check the fit",
+        "text": "Print all three gauges. Click each into the module bay and keep the latch size that holds tightest without forcing it."
+      },
+      "knobs": {
+        "title": "Make the knobs",
+        "text": "Press an M5 nut into each large knob. Small knobs, where your mount has them, take the head of an M4 bolt."
+      },
+      "metal": {
+        "title": "Order the metal shoe",
+        "text": "Have the shoe cut or metal printed. Anodise it or tape the side facing the module pins, at least 3 mm away from them."
+      },
+      "pads": {
+        "title": "Fit the two pads",
+        "text": "Put an M4 nut in each pad and a soft gasket on its back. Screw the pads to the radio with the four handle screws and M3 washers. Tighten gently."
+      },
+      "portal": {
+        "title": "Drop in the portal",
+        "text": "Push both legs into the pads until they stop, then lock them with the two small knobs. Pull the portal off to fold the antenna."
+      },
+      "mastNano": {
+        "title": "Build the mast",
+        "text": "Melt the four brass inserts into the mast with a soldering iron, then fix the metal shoe with the four countersunk screws."
+      },
+      "slideOn": {
+        "title": "Slide it on",
+        "text": "Press the shoe onto the module rails 3 to 5 mm high and slide it down until it stops. Tie the safety cord. Pull up to remove."
+      },
+      "mastJr": {
+        "title": "Build the mast",
+        "text": "Melt the four brass inserts into the mast with a soldering iron. Lay the gasket on and fix the shoe with the four countersunk screws."
+      },
+      "clickIn": {
+        "title": "Click it in",
+        "text": "Fold the carry handle down and push the shoe into the module bay until both latches click. Tie the safety cord."
+      },
+      "head": {
+        "title": "Add the tilt head",
+        "text": "Set the head between the fork ears with a soft washer on each side. Push the M5 x 50 bolt through so its head sits in one ear, and turn a large knob onto the other end."
+      },
+      "cradle": {
+        "title": "Add the cradle",
+        "text": "Put the head of the M5 x 30 bolt in the groove of the sliding jaw and slide the jaw into the cradle. Seat the cradle on the square key of the head and lock it from behind with the second large knob."
+      },
+      "jaws": {
+        "title": "Press in the pads",
+        "text": "Pick the jaw pads for your phone with its case on: 9.5 for 7 to 9 mm, 12 for 9 to 11.5, 14 for 11.5 to 13.5, 16 for 13.5 to 15.5 mm. Press them and the face pad in."
+      },
+      "phone": {
+        "title": "Put the phone in",
+        "text": "Loosen the rear knob, set the phone with its bottom edge on the mark, close the upper jaw and tighten."
+      }
+    },
+    "radios": "Your radio",
+    "noFit": {
+      "title": "If it doesn't fit",
+      "tight": {
+        "when": "Too tight",
+        "do": "Set horizontal expansion to -0.1 mm and reprint only the gauge. Use the value that fits for all the parts."
+      },
+      "loose": {
+        "when": "Too loose",
+        "do": "Set horizontal expansion to +0.1 mm and reprint the gauge. Use the value that fits for all the parts."
+      },
+      "holes": {
+        "when": "Holes too small",
+        "do": "Run a drill the size of the screw (M3, M4 or M5) through them."
+      },
+      "way": {
+        "when": "Way off",
+        "do": "Calibrate your flow and check the nozzle size first."
+      },
+      "still": {
+        "when": "Still no fit",
+        "do": "Tell us on the forum, with a photo and your printer model."
+      },
+      "forum": "Open the forum"
+    }
   }
 }

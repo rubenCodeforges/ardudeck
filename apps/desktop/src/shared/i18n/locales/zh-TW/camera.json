@@ -383,6 +383,14 @@
     "whatTerrain": "只傳送地形,不含 HUD 或 OSD。"
   },
   "svt": {
+    "slowTitle": "遙測速度太慢，不適合此檢視",
+    "slowRates": "姿態 {{attitude}} Hz，位置 {{position}} Hz。",
+    "slowAsk": "請求更快的資料",
+    "slowAsking": "正在請求...",
+    "slowAskTip": "僅限本次工作階段。向載具請求更快的姿態和位置資料，並減少電變資料。不會變更任何參數。",
+    "slowLinkFull": "請求後仍然很慢，無線鏈路可能已滿。",
+    "slowFailed": "無法向載具傳送請求，請檢查鏈路。",
+    "slowHide": "隱藏",
     "loadingTerrain": "正在載入地形…",
     "needsFix": "合成視覺需要 {{vehicle}} 的 GPS 定位。",
     "noFix": "無定位",

@@ -16,7 +16,7 @@ export function VideoLinkBanner({ lostAt, compact = false }: { lostAt: number | 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-2 flex justify-center">
       <div
-        className={`rounded border border-amber-500/60 bg-black/70 font-semibold tracking-wide text-amber-300 ${
+        className={`rounded border border-amber-500/60 bg-black/70 font-semibold tracking-wide on-dark text-amber-300 ${
           compact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2.5 py-1 text-xs'
         }`}
       >

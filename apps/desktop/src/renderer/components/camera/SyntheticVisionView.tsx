@@ -38,8 +38,6 @@ import {
   buildTerrainGeometry,
   loadElevationGrid,
   lonLatToLocal,
-  metersPerDegLon,
-  M_PER_DEG_LAT,
   sampleElevation,
   SVT_QUALITY,
   SVT_REBUILD_DISTANCE_M,
@@ -50,14 +48,8 @@ import { loadDrapeRings, recenterDistanceM, validImagery } from './svt/svt-satel
 import { loadBuildings, buildBuildingsGeometry, cancelBuildingLoads, BUILDINGS_RECENTER_M, type Building } from './svt/svt-buildings';
 import { exclusionZonesFor } from '../../three/scene-model-exclusion';
 import { validBuildings } from './svt/svt-building-sources';
-import {
-  eulerRatesFromBody,
-  lerpAngle,
-  predictAngle,
-  predictPosition,
-  pushSample,
-  type Sample,
-} from './svt/svt-pose-buffer';
+import { AttitudeTrack, PositionTrack, RateMeter, VehicleClock, type AttitudeInput, type PositionInput } from './svt/svt-motion';
+import { SvtRateNotice } from './svt/SvtRateNotice';
 import { useTranslation } from 'react-i18next';
 import { observeSettledResize } from '../../utils/observe-settled-resize';
 import { subscribeTerrainChanged, useTileSourceStore } from '../../stores/tile-source-store';
@@ -135,34 +127,6 @@ const TERRAIN_CAUTION_M = 30;
 const ROVER_EYE_M = 1;
 const AIR_EYE_M = 2;
 
-interface PosSample {
-  lat: number;
-  lon: number;
-  altMsl: number;
-  agl: number;
-  /** NED velocity, m/s, used to carry the position forward between fixes. */
-  vN: number;
-  vE: number;
-  vD: number;
-}
-
-/** How fast the shown position closes on the predicted one. Long enough to
- * absorb a fix correction without a visible jump. */
-const POS_BLEND_TAU_S = 0.15;
-interface AttSample {
-  rollDeg: number;
-  pitchDeg: number;
-  headingDeg: number;
-  /** Body rates, deg/s, used to carry the attitude forward between samples. */
-  rollRate: number;
-  pitchRate: number;
-  yawRate: number;
-}
-
-/** How fast the shown attitude closes on the predicted one. Short enough to be
- * imperceptible, long enough to absorb the step when a new sample lands. */
-const ATT_BLEND_TAU_S = 0.04;
-
 /** ATTITUDE yaw (deg, may be signed) wrapped to a compass heading; falls back
  * to the VFR_HUD heading when yaw is not being streamed. */
 function headingFrom(yawDeg: number, fallbackDeg: number): number {
@@ -170,56 +134,12 @@ function headingFrom(yawDeg: number, fallbackDeg: number): number {
   return ((yawDeg % 360) + 360) % 360;
 }
 
-function blendPos(a: PosSample, b: PosSample, u: number): PosSample {
-  return {
-    ...b,
-    lat: a.lat + (b.lat - a.lat) * u,
-    lon: a.lon + (b.lon - a.lon) * u,
-    altMsl: a.altMsl + (b.altMsl - a.altMsl) * u,
-    agl: a.agl + (b.agl - a.agl) * u,
-    vN: a.vN + (b.vN - a.vN) * u,
-    vE: a.vE + (b.vE - a.vE) * u,
-    vD: a.vD + (b.vD - a.vD) * u,
-  };
-}
-
-/** Position is dead-reckoned from the newest fix, never rendered in the past:
- * fixes arrive at a few hertz, so interpolating between them holds the world
- * still and then jumps it. */
-function predictPos(sample: Sample<PosSample>, now: number): PosSample {
-  const dt = (now - sample.t) / 1000;
-  return {
-    ...sample.v,
-    ...predictPosition(sample.v, dt, M_PER_DEG_LAT, metersPerDegLon(sample.v.lat)),
-  };
-}
-
-function lerpAtt(a: AttSample, b: AttSample, u: number): AttSample {
-  return {
-    ...b,
-    rollDeg: lerpAngle(a.rollDeg, b.rollDeg, u),
-    pitchDeg: lerpAngle(a.pitchDeg, b.pitchDeg, u),
-    headingDeg: lerpAngle(a.headingDeg, b.headingDeg, u),
-  };
-}
-
-/**
- * Attitude is predicted forward from the newest sample with the body rates,
- * never rendered in the past: angular lag is what a pilot notices first, and a
- * yaw drags the whole world with it.
- */
-function predictAtt(sample: Sample<AttSample>, now: number): AttSample {
-  const dt = (now - sample.t) / 1000;
-  const v = sample.v;
-  // Body rates are what the airframe measures; the camera's angles change at
-  // the Euler rates, which differ as soon as it banks.
-  const e = eulerRatesFromBody(v.rollDeg, v.pitchDeg, { p: v.rollRate, q: v.pitchRate, r: v.yawRate });
-  return {
-    ...v,
-    rollDeg: predictAngle(v.rollDeg, e.rollRate, dt),
-    pitchDeg: predictAngle(v.pitchDeg, e.pitchRate, dt),
-    headingDeg: predictAngle(v.headingDeg, e.yawRate, dt),
-  };
+/** Latitude and longitude from the same message as the velocity. The raw GPS fix
+ * arrives on its own schedule: pairing it with a newer velocity restarts the
+ * dead reckoning from an old place, which throws the camera backwards. */
+function fixFrom(gps: { lat: number; lon: number }, position: { lat: number; lon: number }): { lat: number; lon: number } {
+  const source = position.lat !== 0 || position.lon !== 0 ? position : gps;
+  return { lat: source.lat, lon: source.lon };
 }
 
 /**
@@ -283,11 +203,10 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   // behind live and walks between samples at constant speed, instead of easing
   // toward the newest one (which surges then coasts once per tick). Position
   // and attitude arrive at different rates, so they buffer separately.
-  const posBufRef = useRef<Array<Sample<PosSample>>>([]);
-  const attBufRef = useRef<Array<Sample<AttSample>>>([]);
-  const shownPosRef = useRef<PosSample | null>(null);
-  const shownAttRef = useRef<AttSample | null>(null);
-  const lastFrameRef = useRef(0);
+  const posTrackRef = useRef(new PositionTrack(SNAP_DIST_M));
+  const attTrackRef = useRef(new AttitudeTrack());
+  const posRateRef = useRef(new RateMeter());
+  const attRateRef = useRef(new RateMeter());
   // Offset between the vehicle's altitude reference and the DEM's, measured
   // while it sits on the ground: SITL origins, baro drift and geoid models all
   // shift one against the other.
@@ -471,8 +390,8 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     : null;
   if ((nextPose === null) !== (poseRef.current === null)) {
     if (nextPose === null) {
-      posBufRef.current = [];
-      attBufRef.current = [];
+      posTrackRef.current.clear();
+      attTrackRef.current.clear();
       shownRef.current = null;
     }
     dirtyRef.current = true;
@@ -487,26 +406,26 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   // attitude lost samples and got uneven timestamps (it stepped while position
   // glided). A store subscription sees every update at its arrival instant.
   useEffect(() => {
-    const pushPos = (t: number, v: PosSample) => {
-      const buf = posBufRef.current;
-      const last = buf[buf.length - 1]?.v;
-      if (
-        last && last.lat === v.lat && last.lon === v.lon && last.altMsl === v.altMsl &&
-        last.agl === v.agl && last.vN === v.vN && last.vE === v.vE && last.vD === v.vD
-      ) return;
-      if (last && approxDistanceM(last.lat, last.lon, v.lat, v.lon) > SNAP_DIST_M) posBufRef.current = [];
-      pushSample(posBufRef.current, t, v);
+    // One clock for both, so attitude and position describe the same instant.
+    const clock = new VehicleClock();
+    posRateRef.current = new RateMeter();
+    attRateRef.current = new RateMeter();
+    let lastPos: PositionInput | null = null;
+    let lastAtt: AttitudeInput | null = null;
+    const same = <T extends object>(a: T | null, b: T): boolean =>
+      a !== null && (Object.keys(b) as Array<keyof T>).every((k) => a[k] === b[k]);
+    const pushPos = (t: number, bootMs: number | undefined, v: PositionInput) => {
+      if (same(lastPos, v)) return;
+      lastPos = v;
+      posRateRef.current.add(t);
+      posTrackRef.current.push(clock.toLocal(bootMs, t), v);
       dirtyRef.current = true;
     };
-    const pushAtt = (t: number, v: AttSample) => {
-      const buf = attBufRef.current;
-      const last = buf[buf.length - 1]?.v;
-      if (
-        last && last.rollDeg === v.rollDeg && last.pitchDeg === v.pitchDeg &&
-        last.headingDeg === v.headingDeg && last.rollRate === v.rollRate &&
-        last.pitchRate === v.pitchRate && last.yawRate === v.yawRate
-      ) return;
-      pushSample(attBufRef.current, t, v);
+    const pushAtt = (t: number, bootMs: number | undefined, v: AttitudeInput) => {
+      if (same(lastAtt, v)) return;
+      lastAtt = v;
+      attRateRef.current.add(t);
+      attTrackRef.current.push(clock.toLocal(bootMs, t), v);
       dirtyRef.current = true;
     };
 
@@ -514,10 +433,10 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       return useTelemetryStore.subscribe((st, prevSt) => {
         const t = performance.now();
         if (st.gps !== prevSt.gps || st.position !== prevSt.position) {
-          if (st.gps.fixType >= 2 && (st.gps.lat !== 0 || st.gps.lon !== 0)) {
-            pushPos(t, {
-              lat: st.gps.lat,
-              lon: st.gps.lon,
+          const fix = fixFrom(st.gps, st.position);
+          if (st.gps.fixType >= 2 && (fix.lat !== 0 || fix.lon !== 0)) {
+            pushPos(t, st.position.bootMs, {
+              ...fix,
               altMsl: st.position.alt,
               agl: st.position.relativeAlt,
               vN: st.position.vx,
@@ -527,7 +446,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
           }
         }
         if (st.attitude !== prevSt.attitude || st.vfrHud !== prevSt.vfrHud) {
-          pushAtt(t, {
+          pushAtt(t, st.attitude.bootMs, {
             rollDeg: st.attitude.roll,
             pitchDeg: st.attitude.pitch,
             // ATTITUDE's own yaw, not VFR_HUD's whole-degree heading: it shares
@@ -547,9 +466,8 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       if (!tel || tel === prevSt.byVehicle[vehicleKey]) return;
       const t = performance.now();
       if (tel.gps && tel.gps.fixType >= 2 && tel.position) {
-        pushPos(t, {
-          lat: tel.gps.lat,
-          lon: tel.gps.lon,
+        pushPos(t, tel.position.bootMs, {
+          ...fixFrom(tel.gps, tel.position),
           altMsl: tel.position.alt,
           agl: tel.position.relativeAlt,
           vN: tel.position.vx,
@@ -558,7 +476,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         });
       }
       if (tel.attitude) {
-        pushAtt(t, {
+        pushAtt(t, tel.attitude.bootMs, {
           rollDeg: tel.attitude.roll,
           pitchDeg: tel.attitude.pitch,
           headingDeg: headingFrom(tel.attitude.yaw, tel.vfrHud?.heading ?? 0),
@@ -617,32 +535,8 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     let fpsLastAt = performance.now();
     const loop = () => {
       const now = performance.now();
-      const posBuf = posBufRef.current;
-      const attBuf = attBufRef.current;
-      const frameDt = lastFrameRef.current ? Math.min(0.1, (now - lastFrameRef.current) / 1000) : 0;
-      lastFrameRef.current = now;
-      const newestPos = posBuf[posBuf.length - 1];
-      let pos: PosSample | null = null;
-      if (newestPos) {
-        const predicted = predictPos(newestPos, now);
-        const held = shownPosRef.current;
-        pos = held && approxDistanceM(held.lat, held.lon, predicted.lat, predicted.lon) <= SNAP_DIST_M
-          ? blendPos(held, predicted, 1 - Math.exp(-frameDt / POS_BLEND_TAU_S))
-          : predicted;
-        shownPosRef.current = pos;
-      } else {
-        shownPosRef.current = null;
-      }
-      const newestAtt = attBuf[attBuf.length - 1];
-      let att: AttSample | null = null;
-      if (newestAtt) {
-        const predicted = predictAtt(newestAtt, now);
-        const held = shownAttRef.current;
-        att = held ? lerpAtt(held, predicted, 1 - Math.exp(-frameDt / ATT_BLEND_TAU_S)) : predicted;
-        shownAttRef.current = att;
-      } else {
-        shownAttRef.current = null;
-      }
+      const pos = posTrackRef.current.at(now);
+      const att = attTrackRef.current.at(now);
       const shown: SvtPose | null = pos && att
         ? { ...pos, ...att, eyeMsl: eyeMslFor(pos.altMsl, pos.agl, datumKnownRef.current ? datumOffsetRef.current : NaN, refGroundRef.current), eyeFloorM: eyeFloorRef.current }
         : null;
@@ -992,7 +886,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       {renderFps > 0 && showFps && (
         <div
           className={`pointer-events-none absolute right-2 top-7 z-20 select-none rounded border border-white/10 bg-black/65 px-1.5 py-0.5 font-mono text-[10px] font-medium tabular-nums ${
-            renderFps >= 50 ? 'text-emerald-300' : renderFps >= 30 ? 'text-amber-300' : 'text-red-400'
+            renderFps >= 50 ? 'on-dark text-emerald-300' : renderFps >= 30 ? 'on-dark text-amber-300' : 'on-dark text-red-400'
           }`}
           data-testid="svt-fps-counter"
         >
@@ -1005,7 +899,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
 
       {!position && (
         <Center>
-          <div className="text-sm text-amber-300">{t('camera:svt.noFix')}</div>
+          <div className="text-sm on-dark text-amber-300">{t('camera:svt.noFix')}</div>
           <div className="max-w-[80%] text-[11px] text-white/60">
             {t('camera:svt.needsFix', { vehicle: vehicle?.label ?? t('camera:svt.theVehicle') })}
           </div>
@@ -1032,6 +926,10 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         </div>
       )}
 
+      {position && !smallView && (
+        <SvtRateNotice attRate={attRateRef} posRate={posRateRef} canRequest={isPrimary} armed={armed} />
+      )}
+
       {position && !heightRefKnown && (
         <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded bg-amber-500/90 px-3 py-1.5 text-[12px] font-semibold text-black shadow-lg">
           {t('camera:svt.heightUnverified')}
@@ -1044,7 +942,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         </div>
       )}
       {position && buildingsSource !== 'off' && !any3dTilesActive && (
-        <div className={`absolute bottom-1 right-2 text-[9px] ${buildingsStatus === 'error' ? 'text-amber-300' : 'text-white/50'}`}>
+        <div className={`absolute bottom-1 right-2 text-[9px] ${buildingsStatus === 'error' ? 'on-dark text-amber-300' : 'text-white/50'}`}>
           {buildingsStatus === 'error' ? t('camera:svt.buildingsUnavailable') : t('camera:svt.osmCredit')}
         </div>
       )}
@@ -1077,7 +975,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       )}
       {position && any3dTilesActive && tiles3dState.status === 'error' && (
         <div
-          className="absolute bottom-2 left-2 rounded bg-black/65 px-2 py-1 text-[11px] text-amber-300"
+          className="absolute bottom-2 left-2 rounded bg-black/65 px-2 py-1 text-[11px] on-dark text-amber-300"
           title={tiles3dState.errorMessage}
         >
           {t('camera:svt.tiles3dUnavailable')}
@@ -1090,7 +988,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         </div>
       )}
       {position && terrainStatus === 'error' && (
-        <div className="absolute bottom-2 left-2 rounded bg-black/55 px-2 py-1 text-[11px] text-amber-300">
+        <div className="absolute bottom-2 left-2 rounded bg-black/55 px-2 py-1 text-[11px] on-dark text-amber-300">
           {t('camera:svt.terrainUnavailable')}
         </div>
       )}

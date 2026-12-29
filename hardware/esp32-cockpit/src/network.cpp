@@ -139,14 +139,16 @@ void pollNetwork(void (*command)(const char *line, Print &answer)) {
   pollTcp();
   const int size = settingsPort.parsePacket();
   if (size <= 0) return;
-  static char line[4000];
-  if (size >= (int)sizeof(line)) return;
+  static char line[64];
   const int got = settingsPort.read(line, sizeof(line) - 1);
   line[got > 0 ? got : 0] = '\0';
   line[strcspn(line, "\r\n")] = '\0';
-  if (strncmp(line, "#AD ", 4)) return;
+  // Anyone on the network can write here, so it only says who it is. Settings go over USB.
+  const bool hello = !strcmp(line, "#AD HELLO");
+  if (!hello && strncmp(line, "#AD ", 4)) return;
   settingsPort.beginPacket(settingsPort.remoteIP(), settingsPort.remotePort());
-  command(line + 4, settingsPort);
+  if (hello) command("HELLO", settingsPort);
+  else settingsPort.println("#AD ERR this needs USB");
   settingsPort.endPacket();
 }
 

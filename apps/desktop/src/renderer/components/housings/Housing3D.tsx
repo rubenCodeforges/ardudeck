@@ -9,15 +9,35 @@ import { Face } from '../cockpit/parts';
 import { mounted } from '../cockpit/display-modules';
 import type { LookId } from '../cockpit/looks';
 import type { Shown } from './housing-model';
+import type { Stage } from './mount-steps';
 import { disposeScene, faceMesh, loadHousing, v3 } from './housing-scene';
 
 /** Pixels across each face picture; the screen shows it as a texture. */
 const FACE_PX = 240;
 
-interface Scene { renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; controls: OrbitControls; scene: THREE.Scene; box: THREE.Box3 }
+/** One light grey for a whole mount (charcoal is lost on the dark theme), so only a step's new parts stand out. */
+const MARK = 0xf97316; const BEFORE = 0x8b93a3; const WHOLE = 0xaab3c2;
+
+interface Scene { models: THREE.Object3D[]; renderer: THREE.WebGLRenderer; camera: THREE.PerspectiveCamera; controls: OrbitControls; scene: THREE.Scene; box: THREE.Box3 }
+
+/** Shows one fit guide step, or with none the whole item, and returns what to frame. */
+function applyStage(models: THREE.Object3D[], stage: Stage | undefined): THREE.Box3 {
+  const box = new THREE.Box3();
+  for (const m of models) {
+    const { name, ghost } = m.userData as { name: string; ghost: boolean };
+    const marked = !!stage?.mark.some((x) => name.startsWith(x));
+    m.visible = ghost
+      ? !stage || (name.startsWith('Phone') ? stage.phone : stage.radio)
+      : stage ? marked || stage.show.some((x) => name.startsWith(x)) : !name.startsWith('Fit gauge'); // i18n-exempt: part names in the model file
+    if (!ghost) m.traverse((o) => { if (o instanceof THREE.Mesh) (o.material as THREE.MeshStandardMaterial).color.set(!stage ? WHOLE : marked ? MARK : BEFORE); });
+    // A step is framed on its printed parts, not on the whole radio.
+    if (m.visible && (!stage || !ghost)) box.expandByObject(m);
+  }
+  return box;
+}
 
 /** The printed model with its displays, orbit and zoom; each screen shows its instrument, animated. */
-export function Housing3D({ item, pictures, look }: { item: HousingItem; pictures: Shown[]; look?: LookId }): JSX.Element {
+export function Housing3D({ item, pictures, look, stage }: { item: HousingItem; pictures: Shown[]; look?: LookId; /** Phone mounts: the fit guide step to show. */ stage?: Stage }): JSX.Element {
   const { t } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
   const ref = useRef<Scene | null>(null);
@@ -37,7 +57,8 @@ export function Housing3D({ item, pictures, look }: { item: HousingItem; picture
     const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(-300, -250, 150); scene.add(fill);
     const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true; controls.dampingFactor = 0.12;
     const box = new THREE.Box3();
-    ref.current = { renderer, camera, controls, scene, box };
+    const loaded: THREE.Object3D[] = [];
+    ref.current = { models: loaded, renderer, camera, controls, scene, box };
 
     const faces = item.screens.map((s) => { const m = faceMesh(s); scene.add(m); return { mesh: m, tex: null as THREE.CanvasTexture | null }; });
     /** Each face is drawn on its own canvas by the cockpit pictures; the texture follows it every frame. */
@@ -49,9 +70,12 @@ export function Housing3D({ item, pictures, look }: { item: HousingItem; picture
     });
 
     let alive = true;
-    void loadHousing(item).then((models) => {
+    const gauges = (item.spares ?? []).filter((p) => p.name.startsWith('Fit gauge')); // i18n-exempt: part names in the model file
+    void loadHousing(item, gauges).then((models) => {
       if (!alive) return;
-      for (const m of models) { scene.add(m); box.expandByObject(m); }
+      for (const m of models) { scene.add(m); loaded.push(m); }
+      if (item.kind === 'mount') box.copy(applyStage(models, stage));
+      else for (const m of models) box.expandByObject(m);
       if (box.isEmpty()) { setState('failed'); return; }
       frame(item.kind === 'cockpit' ? 'pilot' : 'front'); setState('ready');
     });
@@ -70,12 +94,18 @@ export function Housing3D({ item, pictures, look }: { item: HousingItem; picture
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item]);
 
+  useEffect(() => {
+    const s = ref.current; if (!s || state !== 'ready' || item.kind !== 'mount') return;
+    s.box.copy(applyStage(s.models, stage)); frame('front');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, state]);
+
   /** Back to the first view: the front three-quarter for a housing, the pilot's seat for a cockpit. */
   function frame(view: 'front' | 'pilot'): void {
     const s = ref.current; if (!s || s.box.isEmpty()) return;
     const center = s.box.getCenter(new THREE.Vector3()); const radius = s.box.getSize(new THREE.Vector3()).length() / 2;
     const fit = Math.min(s.camera.fov, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(s.camera.fov / 2)) * s.camera.aspect)));
-    const dist = (radius / Math.sin(THREE.MathUtils.degToRad(fit / 2))) * 1.15;
+    const dist = (radius / Math.sin(THREE.MathUtils.degToRad(fit / 2))) * (stage ? 1.6 : 1.15);
     const eye = item.eye;
     const dir = view === 'pilot' && eye ? v3(eye.pos).sub(center).normalize()
       : item.kind === 'cockpit' ? new THREE.Vector3(-1, 0.55, 0.45).normalize() : new THREE.Vector3(1, 0.6, 0.35).normalize();

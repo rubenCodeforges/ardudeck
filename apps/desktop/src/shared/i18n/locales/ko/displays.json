@@ -238,6 +238,7 @@
     "wifiAddress": "보드 주소",
     "wifiSend": "전송",
     "wifiFailed": "{{address}}에서 ArduDeck 디스플레이의 응답이 없습니다.",
+    "needsUsb": "이 디스플레이는 알고 있는 컴퓨터의 변경만 받습니다. USB로 이 컴퓨터에 한 번 연결하면 이후 Wi-Fi로 작동합니다.",
     "savedHint": "여기에 저장되며 보드가 연결될 때 전송됩니다",
     "howTo": "USB로 ESP32를 연결하여 설정하거나, 파란색 버튼을 사용해 계기를 디스플레이로 전송하세요.",
     "noAnswer": "{{link}}, 응답 없음",

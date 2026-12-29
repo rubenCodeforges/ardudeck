@@ -30,7 +30,10 @@ export const SHAPE_OPTIONS: ShapeDef[] = [
   { value: 'survey', labelKey: 'fleet:formationGlyphs.survey', spacing: 40, dots: [[3, 9], [10, 9], [17, 9], [22, 9]] },
 ];
 
-export const SHAPE_BY_VALUE = new Map(SHAPE_OPTIONS.map((o) => [o.value, o]));
+/** In front of a pilot in the Trainer, who is the big dot. The fleet engine does not know it. */
+export const AHEAD_SHAPE: ShapeDef = { value: 'ahead', labelKey: 'sitl:deck.meAhead', leader: 0, dots: [[12, 20], [12, 9], [6, 6], [18, 6], [2.5, 3], [21.5, 3]] };
+
+export const SHAPE_BY_VALUE = new Map([...SHAPE_OPTIONS, AHEAD_SHAPE].map((o) => [o.value, o]));
 
 /** A single formation pictogram. Colour follows currentColor so the caller themes it. */
 export function FormationGlyph({ shape, size = 20 }: { shape: string; size?: number }): JSX.Element | null {

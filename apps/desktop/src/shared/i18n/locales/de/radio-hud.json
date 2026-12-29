@@ -198,7 +198,8 @@
   "studio": {
     "tab": {
       "editor": "Editor",
-      "guide": "Anleitung"
+      "guide": "Anleitung",
+      "mounts": "Handyhalter"
     },
     "screens": "Bildschirme",
     "screensHint": "Was der Sender zeigt. Kachel anklicken, um sie zu ändern.",

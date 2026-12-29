@@ -278,6 +278,7 @@ import { px4SitlProcess, px4SitlDownloader } from './sitl/index.js';
 import { startSimHandoverServer, stopSimHandoverServer } from './sim/sim-handover-server.js';
 import { setupTrainerHandlers, isTrainerSessionActive, setTrainerSession } from './trainer/trainer-ipc-handlers.js';
 import { trainerLink } from './trainer/trainer-link.js';
+import { trainerSwarm } from './trainer/trainer-swarm.js';
 import { EXTERNAL_PHYSICS_PORT } from './sitl/ardupilot-sitl-process.js';
 import { resolveReconnectTarget } from './connection/reconnect-target.js';
 import { orchestratorProcess } from './orchestrator/orchestrator-process.js';
@@ -2552,6 +2553,7 @@ function decodeFleetTelemetry(packet: MAVLinkPacket): Record<string, unknown> | 
         vx: readInt16(payload, 20) / 100,
         vy: readInt16(payload, 22) / 100,
         vz: readInt16(payload, 24) / 100,
+        bootMs: readUint32(payload, 0),
       };
       return { position };
     }
@@ -2599,6 +2601,7 @@ function decodeFleetTelemetry(packet: MAVLinkPacket): Record<string, unknown> | 
         rollSpeed: readFloat(payload, 16) * r2d,
         pitchSpeed: readFloat(payload, 20) * r2d,
         yawSpeed: readFloat(payload, 24) * r2d,
+        bootMs: readUint32(payload, 0),
       };
       return { attitude };
     }
@@ -2841,6 +2844,13 @@ let reconnectTimer: NodeJS.Timeout | null = null;
 /** The last options we successfully connected with, so an unexpected drop can re-dial the
  * exact same link without any user action. Cleared on a user-initiated disconnect. */
 let lastConnectOptions: ConnectOptions | null = null;
+
+/** Our own simulator, not just any vehicle while one happens to run: ArduPilot's is only ever reached over TCP on this computer. */
+function linkIsOwnSitl(): boolean {
+  if (px4SitlProcess.isRunning) return true;
+  const o = lastConnectOptions;
+  return ardupilotSitlProcess.isRunning && o?.type === 'tcp' && ['127.0.0.1', 'localhost', '::1'].includes(o.host ?? '');
+}
 /** USB identity of the connected serial port, so reconnect can find the device even if it
  * re-enumerates to a different path (e.g. /dev/ttyUSB0 -> ttyUSB1, COM4 -> COM5). */
 let lastSerialUsbId: { vendorId?: string; productId?: string; serialNumber?: string } | null = null;
@@ -4580,10 +4590,11 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
     case MSG_SYS_STATUS: {
       // Payload offset for battery: voltage_battery at offset 14 (uint16 mV), current_battery at 16 (int16 cA), battery_remaining at 30 (int8 %)
       const voltage = readUint16(payload, 14) / 1000; // mV to V
-      const current = readInt16(payload, 16) / 100;   // cA to A
+      const currentRaw = readInt16(payload, 16);      // cA, -1 = not measured
+      const current = currentRaw === -1 ? 0 : currentRaw / 100;
       const remaining = payload[30] === 255 ? -1 : payload[30]!; // -1 if unknown
 
-      const battery: BatteryData = { voltage, current, remaining };
+      const battery: BatteryData = { voltage, current, currentSensed: currentRaw !== -1, remaining };
       const sensorHealth = readSensorHealth(payload);
       queueMavlinkTelemetry(mainWindow, { battery, sensorHealth });
       break;
@@ -4620,6 +4631,7 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
         id: p[32]!,
         voltage: mv / 1000,
         current: currentCa === -1 ? 0 : currentCa / 100,
+        currentSensed: currentCa !== -1,
         remaining: remainingPct < 0 ? -1 : remainingPct,
         ...(mah >= 0 ? { mahDrawn: mah } : {}),
         ...(cells > 1 ? { cellCount: cells, cellVoltage: mv / cells / 1000 } : {}),
@@ -4682,7 +4694,7 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       const pitchSpeed = readFloat(payload, 20) * rateScale;
       const yawSpeed = readFloat(payload, 24) * rateScale;
 
-      const attitude: AttitudeData = { roll, pitch, yaw, rollSpeed, pitchSpeed, yawSpeed };
+      const attitude: AttitudeData = { roll, pitch, yaw, rollSpeed, pitchSpeed, yawSpeed, bootMs: readUint32(payload, 0) };
       lastAttitudeAtMs = Date.now();
       queueMavlinkTelemetry(mainWindow, { attitude });
       break;
@@ -4699,7 +4711,7 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       const rawVz = readInt16(payload, 24) / 100;
       const vz = connectionState.paramsUnsupported ? fixVz(parseVehicleKey, rawVz) : rawVz;
 
-      const position: PositionData = { lat, lon, alt, relativeAlt, vx, vy, vz };
+      const position: PositionData = { lat, lon, alt, relativeAlt, vx, vy, vz, bootMs: readUint32(payload, 0) };
       queueMavlinkTelemetry(mainWindow, { position });
       break;
     }
@@ -7141,9 +7153,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                 connectionState.mavType = vehicleType;
                 connectionState.mavlinkVersion = detectedMavlinkVersion;
                 connectionState.signingEnabled = signingEnabled;
-                // Mark isSitl iff one of our MAVLink SITL launchers is
-                // currently running. (iNav SITL uses MSP - tracked separately.)
-                connectionState.isSitl = ardupilotSitlProcess.isRunning || px4SitlProcess.isRunning;
+                // (iNav SITL uses MSP - tracked separately.)
+                connectionState.isSitl = linkIsOwnSitl();
 
                 // PX4 needs a manual-control source before it arms cleanly or
                 // enters stick modes; feed the SITL a neutral virtual joystick.
@@ -7227,8 +7238,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                 // Uses stored speed preference from settings
                 setTimeout(async () => {
                   const savedSpeed = (settingsStore.get('telemetrySpeed') as TelemetrySpeed | undefined) ?? 'normal';
-                  currentTelemetrySpeed = savedSpeed;
-                  await sendStreamRateRequests(mainWindow, savedSpeed);
+                  // A simulator has no rates of its own: hands off would leave it with heartbeats only.
+                  currentTelemetrySpeed = savedSpeed === 'fc' && linkIsOwnSitl() ? 'normal' : savedSpeed;
+                  await sendStreamRateRequests(mainWindow, currentTelemetrySpeed);
                 }, 1500);
 
                 // Retry stream requests after 5s in case the FC wasn't ready the first time
@@ -7636,7 +7648,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
           );
           if (connected) {
             // MAVLink reconnect path → ArduPilot SITL is the relevant flavour.
-            connectionState.isSitl = ardupilotSitlProcess.isRunning;
+            connectionState.isSitl = linkIsOwnSitl();
             pendingReconnect = null;
             return;
           }
@@ -15617,6 +15629,22 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.TRAINER_LINK_GET, () => trainerLink.current());
   ipcMain.handle(IPC_CHANNELS.TRAINER_LINK_SITL_STARTED, (_e, result: { success: boolean; error?: string }) => trainerLink.sitlStarted(result));
 
+  // The SITL swarm shown in the browser Trainer.
+  trainerSwarm.setup(() => {
+    const swarm = swarmSitlProcess.formation();
+    return swarm && {
+      home: swarm.home,
+      speedup: swarm.speedup,
+      drones: swarm.instances.map((i) => ({ id: i.sysid, name: t('trainer:swarm.drone', { n: i.sysid }).slice(0, 16), tcpPort: i.tcpPort })),
+    };
+  });
+  swarmSitlProcess.onChange(() => trainerSwarm.changed());
+  ipcMain.handle(IPC_CHANNELS.TRAINER_SWARM_OPEN, () => trainerSwarm.open());
+  ipcMain.handle(IPC_CHANNELS.TRAINER_SWARM_CLOSE, () => trainerSwarm.close());
+  ipcMain.handle(IPC_CHANNELS.TRAINER_SWARM_GET, () => trainerSwarm.current());
+  ipcMain.handle(IPC_CHANNELS.TRAINER_SWARM_FOLLOW, (_e, cmd: 'follow' | 'form', shape: string, spacing: number) => trainerSwarm.follow(cmd, shape, spacing));
+  ipcMain.handle(IPC_CHANNELS.TRAINER_SWARM_STOP_FOLLOW, () => trainerSwarm.stopFollow());
+
   // NTRIP client for RTK corrections (issue #60)
   setupNtripHandlers(mainWindow, {
     sendGpsRtcm: async (fragment) => {
@@ -15747,6 +15775,13 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
 
     await writeFile(result.filePath, data);
+    if (data.length < logSize) {
+      safeSend(mainWindow, IPC_CHANNELS.LOG_DOWNLOAD_ERROR, {
+        logId,
+        error: t('main:ipc.downloadPartial', { got: Math.round(data.length / 1000), total: Math.round(logSize / 1000), path: result.filePath }),
+      });
+      return null;
+    }
     // Record the download in recents immediately (not only when the file is
     // later opened) and stamp the FC identity so the list badge matches this
     // exact log, not whatever log happens to carry the same id next flight.
@@ -16744,6 +16779,7 @@ export async function cleanupOnShutdown(): Promise<void> {
     // Trainer game never dials a port that died with this app.
     console.log('[Shutdown] stopping sim handover endpoint');
     trainerLink.close();
+    trainerSwarm.close();
     await withDeadline('stopping sim handover endpoint', 1500, stopSimHandoverServer());
   } catch (err) {
     console.warn('[Shutdown] Error stopping sim handover endpoint:', err);

@@ -238,6 +238,7 @@
     "wifiAddress": "Board-Adresse",
     "wifiSend": "Senden",
     "wifiFailed": "Kein ArduDeck-Display hat unter {{address}} geantwortet.",
+    "needsUsb": "Dieses Display nimmt Änderungen nur von einem Computer an, den es kennt. Schließe es einmal per USB an diesen Computer an, danach geht es über WLAN.",
     "savedHint": "Hier gespeichert, wird gesendet, sobald das Board verbunden ist",
     "howTo": "Stecke einen ESP32 per USB ein, um ein Display einzurichten, oder sende ein beliebiges Instrument mit seiner blauen Taste an ein Display.",
     "noAnswer": "{{link}}, antwortet nicht",

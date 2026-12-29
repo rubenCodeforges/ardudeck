@@ -120,7 +120,15 @@
     "siliconeWire": "Fil silicone 28 à 30 AWG, 35 à 50 mm par fil",
     "kapton": "Ruban Kapton",
     "dupont": "Câbles DuPont femelle-femelle, 100 mm",
-    "velcro": "Sangle velcro, 15 mm"
+    "velcro": "Sangle velcro, 15 mm",
+    "boltTilt": "Vis hexagonale {{size}} mm, acier 8.8 (inclinaison)",
+    "boltCradle": "Vis hexagonale {{size}} mm, acier 8.8 (berceau)",
+    "boltThumb": "Vis hexagonale {{size}} mm (petites molettes)",
+    "handleScrew": "Vis de poignée de votre radio, {{size}} mm",
+    "countersunk": "Vis à tête fraisée {{size}} mm",
+    "nut": "Écrou hexagonal {{size}}",
+    "washer": "Rondelle plate {{size}}",
+    "cord": "Cordon de sécurité"
   },
   "wiring": {
     "title": "Câblage",
@@ -204,5 +212,124 @@
     "done": "Ton cockpit utilise maintenant ce cadre. Déplace ce que tu veux sur la page Cockpit.",
     "openCockpit": "Ouvrir la page Cockpit",
     "note": "Les parties grises sont couvertes par le cadre imprimé."
+  },
+  "mount": {
+    "fixing": {
+      "handle": "Se fixe sur les quatre vis de la poignée. Un module externe peut rester en place.",
+      "nano": "Se glisse dans le logement de module nano.",
+      "jr": "S'enclenche dans le logement de module JR."
+    },
+    "fits": "Pour les téléphones de 58 à 96 mm de large et 7 à 15,5 mm d'épaisseur, coque comprise. Téléphone le plus lourd : {{limit}} g.",
+    "warning": {
+      "metalShoe": "Le sabot du logement doit être en métal (aluminium AlSi10Mg ou 6061-T6). Un sabot imprimé sert seulement à vérifier l'ajustement et ne doit jamais porter un téléphone.",
+      "bayTaken": "Le support occupe le logement de module : impossible d'utiliser un module externe avec lui. Attachez un cordon de sécurité entre le mât et l'anneau de sangle.",
+      "handleDown": "Gardez la poignée pliante rabattue quand le support est monté. Relevée, elle touche le mât.",
+      "boxerAntenna": "Si l'antenne de votre Boxer dépasse d'environ 77 mm du boîtier, vérifiez que le téléphone ne la touche pas avant de l'incliner vers le bas."
+    },
+    "check": {
+      "title": "Avant de voler",
+      "range": "Faites un essai de portée avec le téléphone en place.",
+      "carry": "Ne portez pas la radio par le support.",
+      "rotate": "Pour passer du paysage au portrait, retirez le téléphone, tournez le berceau vide, puis reposez le téléphone avec son bord inférieur sur le repère."
+    },
+    "print": {
+      "pla": "Le PLA ramollit au soleil. Utilisez du PETG ou de l'ASA.",
+      "light": "Choisissez une couleur claire : les pièces sombres chauffent beaucoup au soleil.",
+      "tpu": "Imprimez les pièces souples en TPU 95A, couches de 0,2 mm, aux températures indiquées sur votre bobine.",
+      "saveHint": "Enregistrés dans un dossier par matière. Chaque pièce imprimée repose déjà sur sa face de plateau."
+    },
+    "guide": {
+      "title": "Montage",
+      "colours": "Orange : les pièces ajoutées à cette étape.",
+      "whole": "Support complet",
+      "need": "Il vous faut :"
+    },
+    "step": {
+      "gaugeHandle": {
+        "title": "Vérifier l'ajustement",
+        "text": "Retirez la poignée en tissu. Présentez le gabarit imprimé à l'arrière de la radio : les quatre trous doivent correspondre. Vérifiez si vos vis sont en M3 ou M2,5 avant d'imprimer le reste."
+      },
+      "gaugeNano": {
+        "title": "Vérifier l'ajustement",
+        "text": "Imprimez le gabarit, glissez-le sur les rails du module et poussez-le à fond. Il sert seulement à vérifier l'ajustement, jamais à porter un téléphone."
+      },
+      "gaugeJr": {
+        "title": "Vérifier l'ajustement",
+        "text": "Imprimez les trois gabarits. Enclenchez chacun dans le logement et gardez la taille de clip qui tient le mieux sans forcer."
+      },
+      "knobs": {
+        "title": "Préparer les molettes",
+        "text": "Enfoncez un écrou M5 dans chaque grande molette. Les petites, si votre support en a, reçoivent la tête d'une vis M4."
+      },
+      "metal": {
+        "title": "Commander le sabot métal",
+        "text": "Faites usiner ou imprimer le sabot en métal. Anodisez-le ou mettez du ruban sur la face tournée vers les broches du module, à 3 mm au moins."
+      },
+      "pads": {
+        "title": "Monter les deux platines",
+        "text": "Placez un écrou M4 dans chaque platine et le joint souple derrière. Vissez les platines sur la radio avec les quatre vis de poignée et des rondelles M3. Serrez doucement."
+      },
+      "portal": {
+        "title": "Poser l'arceau",
+        "text": "Enfoncez les deux jambes dans les platines jusqu'en butée et bloquez-les avec les deux petites molettes. Retirez l'arceau pour replier l'antenne."
+      },
+      "mastNano": {
+        "title": "Assembler le mât",
+        "text": "Fondez les quatre inserts en laiton dans le mât au fer à souder, puis fixez le sabot métal avec les quatre vis fraisées."
+      },
+      "slideOn": {
+        "title": "Le glisser en place",
+        "text": "Posez le sabot sur les rails 3 à 5 mm trop haut et faites-le descendre jusqu'en butée. Attachez le cordon de sécurité. Tirez vers le haut pour le retirer."
+      },
+      "mastJr": {
+        "title": "Assembler le mât",
+        "text": "Fondez les quatre inserts en laiton dans le mât au fer à souder. Posez le joint et fixez le sabot avec les quatre vis fraisées."
+      },
+      "clickIn": {
+        "title": "L'enclencher",
+        "text": "Rabattez la poignée et poussez le sabot dans le logement jusqu'au clic des deux verrous. Attachez le cordon de sécurité."
+      },
+      "head": {
+        "title": "Ajouter la tête",
+        "text": "Placez la tête entre les oreilles de la fourche avec une rondelle souple de chaque côté. Passez la vis M5 x 50, tête dans une oreille, et vissez une grande molette à l'autre bout."
+      },
+      "cradle": {
+        "title": "Ajouter le berceau",
+        "text": "Mettez la tête de la vis M5 x 30 dans la rainure du mors coulissant et glissez le mors dans le berceau. Posez le berceau sur le carré de la tête et bloquez-le par derrière avec la seconde grande molette."
+      },
+      "jaws": {
+        "title": "Placer les patins",
+        "text": "Choisissez les patins selon votre téléphone avec sa coque : 9,5 pour 7 à 9 mm, 12 pour 9 à 11,5, 14 pour 11,5 à 13,5, 16 pour 13,5 à 15,5 mm. Enfoncez-les avec le patin arrière."
+      },
+      "phone": {
+        "title": "Mettre le téléphone",
+        "text": "Desserrez la molette arrière, posez le bord inférieur du téléphone sur le repère, fermez le mors supérieur et serrez."
+      }
+    },
+    "radios": "Votre radio",
+    "noFit": {
+      "title": "Si ça ne rentre pas",
+      "tight": {
+        "when": "Trop serré",
+        "do": "Réglez l'expansion horizontale à -0,1 mm et réimprimez seulement le gabarit. Gardez la bonne valeur pour toutes les pièces."
+      },
+      "loose": {
+        "when": "Trop lâche",
+        "do": "Réglez l'expansion horizontale à +0,1 mm et réimprimez le gabarit. Gardez la bonne valeur pour toutes les pièces."
+      },
+      "holes": {
+        "when": "Trous trop petits",
+        "do": "Repercez-les avec un foret de la taille de la vis (M3, M4 ou M5)."
+      },
+      "way": {
+        "when": "Très loin du compte",
+        "do": "Calibrez d'abord le débit et vérifiez la taille de la buse."
+      },
+      "still": {
+        "when": "Toujours pas",
+        "do": "Signalez-le sur le forum, avec une photo et le modèle d'imprimante."
+      },
+      "forum": "Ouvrir le forum"
+    }
   }
 }

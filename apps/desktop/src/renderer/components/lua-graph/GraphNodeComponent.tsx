@@ -33,7 +33,7 @@ function GraphNodeComponent({ id, data, selected }: NodeProps<Node<GraphNodeData
 
   if (!def) {
     return (
-      <div className="bg-red-900/80 border border-red-500/50 rounded-lg px-3 py-2 text-xs text-red-300">
+      <div className="bg-red-900/80 border border-red-500/50 rounded-lg px-3 py-2 text-xs on-dark text-red-300">
         {t('lua-graph:graphNodeComponent.unknownNode', { type: data.definitionType })}
       </div>
     );

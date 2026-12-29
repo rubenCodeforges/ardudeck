@@ -11,9 +11,9 @@ import { verdictFor, healthReason } from './stream-health';
 import { useTranslation } from 'react-i18next';
 
 const TONE: Record<ReturnType<typeof verdictFor>, string> = {
-  good: 'text-emerald-300',
-  warn: 'text-amber-300',
-  bad: 'text-red-300',
+  good: 'on-dark text-emerald-300',
+  warn: 'on-dark text-amber-300',
+  bad: 'on-dark text-red-300',
 };
 
 export function StreamHealthReadout({ health }: { health: StreamHealth }) {

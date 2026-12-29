@@ -236,7 +236,10 @@
     "batteryPacks": "Battery packs",
     "actionsN": "Action buttons {{n}}",
     "mavlinkFieldsN": "MAVLink fields {{n}}",
-    "navDisplay": "Nav display"
+    "navDisplay": "Nav display",
+    "power": "Power",
+    "powerN": "Power {{n}}",
+    "powerPacks": "Power per battery"
   },
   "instrumentsCatalog": {
     "arrange": "Arrange",
@@ -657,7 +660,8 @@
     "endurance": "ENDURANCE",
     "needCapacity": "Set the battery capacity (BATT_CAPACITY) to see endurance",
     "notDrawing": "Shown once the motors draw current",
-    "atDraw": "At {{a}} A average draw"
+    "toEmpty": "To empty at {{a}} A (10 s average)",
+    "toReserve": "To the {{mah}} mAh reserve at {{a}} A (10 s average)"
   },
   "mapAreaPicker": {
     "subtitle": "Pan and zoom until the area you want fills the frame.",
@@ -1231,5 +1235,29 @@
     "layers": "Show",
     "fence": "Fence",
     "traffic": "Traffic"
+  },
+  "power": {
+    "tag": "PWR",
+    "tagN": "PWR{{n}}",
+    "noSensor": "No current sensor",
+    "noSensorShort": "no sensor",
+    "noSensorHint": "This battery monitor does not measure current (check BATT_MONITOR).",
+    "used": "Used",
+    "voltage": "Voltage",
+    "left": "Time left",
+    "peak": "Peak",
+    "average": "Flight avg",
+    "charge": "Charge",
+    "limit": "Limit {{a}} A",
+    "vehicleLimit": "Amber from 80 %, red from 100 %. Empty uses the limit set in the vehicle: {{a}} A.",
+    "noVehicleLimit": "Amber from 80 %, red from 100 %. Without a limit, the reading stays neutral.",
+    "dialTag": "POWER",
+    "dialTagN": "POWER B{{n}}",
+    "scale": "Dial scale",
+    "custom": "Custom",
+    "limitLabel": "Continuous current limit",
+    "limitShort": "LIM {{a}}A",
+    "autoScale": "Auto",
+    "leftToEmpty": "To empty"
   }
 }

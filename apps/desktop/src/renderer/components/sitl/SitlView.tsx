@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { useSitlStore, sitlProfileDescription } from '../../stores/sitl-store';
 import { useArduPilotSitlStore } from '../../stores/ardupilot-sitl-store';
+import { useSwarmSitlStore } from '../../stores/swarm-sitl-store';
 import { usePx4SitlStore } from '../../stores/px4-sitl-store';
 import { useConnectionStore } from '../../stores/connection-store';
 import { useSettingsStore } from '../../stores/settings-store';
@@ -92,6 +93,8 @@ export default function SitlView() {
   const { setPendingSitlSwitch } = useSettingsStore();
   const ardupilotSitlStore = useArduPilotSitlStore();
   const px4SitlStore = usePx4SitlStore();
+  const swarmRunning = useSwarmSitlStore((s) => s.isRunning);
+  const swarmCount = useSwarmSitlStore((s) => s.instances.filter((i) => i.state === 'ready').length);
   const outputRef = useRef<HTMLDivElement>(null);
   // Remember the last-used firmware tab across sessions; a PX4 user should
   // not land on ArduPilot every time they open the view.
@@ -195,8 +198,8 @@ export default function SitlView() {
   const canDelete = currentProfile && !currentProfile.isStandard;
 
   // Determine if any SITL is running
-  const anyRunning = isRunning || ardupilotSitlStore.isRunning || px4SitlStore.isRunning;
-  const activeRunningTab = isRunning ? 'inav' : ardupilotSitlStore.isRunning ? 'ardupilot' : px4SitlStore.isRunning ? 'px4' : null;
+  const anyRunning = isRunning || ardupilotSitlStore.isRunning || swarmRunning || px4SitlStore.isRunning;
+  const activeRunningTab = isRunning ? 'inav' : ardupilotSitlStore.isRunning || swarmRunning ? 'ardupilot' : px4SitlStore.isRunning ? 'px4' : null;
 
   return (
     <div className="h-full flex flex-col bg-surface-base">
@@ -269,7 +272,9 @@ export default function SitlView() {
             <div className={`w-2 h-2 rounded-full ${
               anyRunning ? 'bg-green-400' : 'bg-zinc-500'
             }`} />
-            {anyRunning
+            {swarmRunning
+              ? t('sitl:deck.swarmRunning', { count: swarmCount })
+              : anyRunning
               ? t('sitl:view.running', { firmware: activeRunningTab === 'inav' ? 'iNav' : activeRunningTab === 'px4' ? 'PX4' : 'ArduPilot' })
               : t('sitl:view.stopped')}
           </div>

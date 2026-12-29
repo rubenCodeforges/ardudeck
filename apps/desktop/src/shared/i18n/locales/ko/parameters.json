@@ -27,7 +27,12 @@
     "restartNeeded": "사용하려면 ArduDeck을 다시 시작하세요.",
     "motorStillRunning": "모터가 아직 돌고 있을 수 있습니다. 배터리를 분리하세요",
     "batteryUnplugged": "배터리를 분리했습니다",
-    "refused": {"reversible": "보드에서 가역 모터가 켜져 있으면 모터 테스트를 사용할 수 없습니다.", "armed": "보드가 시동 상태입니다. 모터를 테스트하려면 시동을 해제하세요.", "unreadable": "보드 상태를 읽을 수 없어 모터를 시작하지 않았습니다.", "stopPending": "이전 모터 정지가 아직 확인되지 않았습니다."},
+    "refused": {
+      "reversible": "보드에서 가역 모터가 켜져 있으면 모터 테스트를 사용할 수 없습니다.",
+      "armed": "보드가 시동 상태입니다. 모터를 테스트하려면 시동을 해제하세요.",
+      "unreadable": "보드 상태를 읽을 수 없어 모터를 시작하지 않았습니다.",
+      "stopPending": "이전 모터 정지가 아직 확인되지 않았습니다."
+    },
     "reading": "보드를 읽는 중...",
     "readFailed": "보드가 응답하지 않았습니다. 다시 연결한 뒤 이 화면을 다시 여세요.",
     "alignmentTitle": "보드 정렬",
@@ -1146,7 +1151,9 @@
       "failed": "전송 실패",
       "written": "기록됨"
     },
-    "needsRestart": "다중 기체 Parameter를 사용하려면 ArduDeck을 한 번 다시 시작하세요."
+    "needsRestart": "다중 기체 Parameter를 사용하려면 ArduDeck을 한 번 다시 시작하세요.",
+    "applyToAll": "{{count}}대 모두에 적용",
+    "oneVehicleHint": "보정값과 ID는 한 기체에만 해당하므로 다른 기체에서는 선택되지 않습니다."
   },
   "paramLink": {
     "waitingFrom": "{{source}}에서 받은 Parameter({{count}}개)가 대기 중입니다. 검토하려면 기체를 연결하세요.",

@@ -208,6 +208,21 @@ export const INSTRUMENT_SEMANTICS: Record<string, InstrumentSemantics> = {
     strip: true,
     idealAlign: { x: -0.97, y: -0.93 },
   },
+  power: {
+    role: 'power',
+    priority: 76,
+    idealSectors: ['F3', 'F4'],
+    variantSectors: {
+      numeric: CHIP_SECTORS,
+      inline: CHIP_SECTORS,
+      cell: CHIP_SECTORS,
+      strip: CHIP_SECTORS,
+    },
+    group: 'nav',
+    stripVariants: ['numeric', 'inline', 'strip'],
+    idealAlign: { x: 0.95, y: 0.6 },
+    variantAlign: { numeric: CHIP_ALIGN, inline: CHIP_ALIGN, cell: CHIP_ALIGN, strip: CHIP_ALIGN },
+  },
   battery: {
     role: 'power',
     priority: 85,
@@ -361,6 +376,13 @@ for (let i = 1; i <= 9; i++) {
     idealSectors: ['F3', 'F4'],
     group: 'nav',
     idealAlign: { x: 0.95, y: Math.max(-0.6, 0.85 - (i - 1) * 0.23) },
+  };
+  INSTRUMENT_SEMANTICS[`power${i}`] = {
+    role: 'power',
+    priority: 75 - i,
+    idealSectors: ['F3', 'F4'],
+    group: 'nav',
+    idealAlign: { x: 0.8, y: Math.max(-0.6, 0.85 - (i - 1) * 0.23) },
   };
 }
 

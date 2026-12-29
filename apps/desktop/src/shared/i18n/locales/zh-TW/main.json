@@ -243,6 +243,7 @@
     "allVersions": "所有版本",
     "connectBeforePreflight": "執行飛行前檢查前,請先連線到飛控。",
     "deviceFlowFailed": "裝置流程失敗",
+    "downloadPartial": "飛控在傳送 {{got}} / {{total}} kB 後停止傳輸。不完整的檔案已儲存到 {{path}}",
     "downloadFailed": "下載失敗",
     "exportAreasTitle": "匯出區域",
     "exportEvidenceTitle": "匯出安全連結證據包",

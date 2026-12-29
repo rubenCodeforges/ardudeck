@@ -236,7 +236,10 @@
     "batteryPacks": "電池組",
     "actionsN": "動作按鈕 {{n}}",
     "mavlinkFieldsN": "MAVLink 欄位 {{n}}",
-    "navDisplay": "導航顯示"
+    "navDisplay": "導航顯示",
+    "power": "功率",
+    "powerN": "功率 {{n}}",
+    "powerPacks": "各電池功率"
   },
   "instrumentsCatalog": {
     "arrange": "排列",
@@ -651,7 +654,8 @@
     "endurance": "續航",
     "needCapacity": "設定電池容量 (BATT_CAPACITY) 即可查看續航",
     "notDrawing": "馬達開始耗電後才會顯示",
-    "atDraw": "平均耗電 {{a}} A 時"
+    "toEmpty": "至電量耗盡，依 {{a}} A 計算（最近 10 秒平均）",
+    "toReserve": "至 {{mah}} mAh 備用電量，依 {{a}} A 計算（最近 10 秒平均）"
   },
   "mapAreaPicker": {
     "subtitle": "平移並縮放,直到你想要的區域填滿畫面。",
@@ -1221,5 +1225,29 @@
     "layers": "顯示",
     "fence": "地理圍欄",
     "traffic": "交通"
+  },
+  "power": {
+    "tag": "PWR",
+    "tagN": "PWR{{n}}",
+    "noSensor": "無電流感測器",
+    "noSensorShort": "無感測器",
+    "noSensorHint": "此電池監測器不測量電流（請檢查 BATT_MONITOR）。",
+    "used": "已用",
+    "voltage": "電壓",
+    "left": "剩餘時間",
+    "peak": "峰值",
+    "average": "飛行平均",
+    "charge": "電量",
+    "limit": "限值 {{a}} A",
+    "vehicleLimit": "達到 80% 變黃，達到 100% 變紅。留空則使用載具中設定的限值：{{a}} A。",
+    "noVehicleLimit": "達到 80% 變黃，達到 100% 變紅。沒有限值時，讀數顏色不變。",
+    "dialTag": "功率",
+    "dialTagN": "功率 B{{n}}",
+    "scale": "錶盤量程",
+    "custom": "自訂",
+    "limitLabel": "持續電流限值",
+    "limitShort": "限 {{a}}A",
+    "autoScale": "自動",
+    "leftToEmpty": "至耗盡"
   }
 }

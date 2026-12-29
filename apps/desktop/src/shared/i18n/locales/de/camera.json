@@ -383,6 +383,14 @@
     "whatTerrain": "Sendet nur das Gelände, ohne HUD oder OSD."
   },
   "svt": {
+    "slowTitle": "Die Telemetrie ist zu langsam für diese Ansicht",
+    "slowRates": "Lage {{attitude}} Hz, Position {{position}} Hz.",
+    "slowAsk": "Schnellere Daten anfordern",
+    "slowAsking": "Wird angefordert...",
+    "slowAskTip": "Nur für diese Sitzung. Fordert vom Fahrzeug Lage und Position schneller an und dafür weniger ESC-Daten. Es werden keine Parameter geändert.",
+    "slowLinkFull": "Auch nach der Anfrage zu langsam. Die Funkverbindung ist vermutlich ausgelastet.",
+    "slowFailed": "Die Anfrage ging nicht raus. Prüfe die Verbindung.",
+    "slowHide": "Ausblenden",
     "loadingTerrain": "Gelände wird geladen…",
     "needsFix": "Die synthetische Sicht benötigt einen GPS-Fix von {{vehicle}}.",
     "noFix": "Kein Positions-Fix",

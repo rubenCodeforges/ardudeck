@@ -8419,6 +8419,5337 @@
      "pattern": "gyroid"
     }
    }
+  },
+  {
+   "id": "mounts/tx15",
+   "kind": "mount",
+   "dir": "mounts/common",
+   "use": "radio",
+   "build": "compact",
+   "family": "mount-tx15",
+   "radio": "RadioMaster TX15",
+   "fixing": "handle",
+   "phoneLimitG": 400,
+   "boards": [],
+   "boardCount": 0,
+   "screens": [],
+   "size": [
+    101.2,
+    105.6,
+    188.6
+   ],
+   "parts": [
+    {
+     "name": "Pad left",
+     "file": "8853ee3588/pad_left.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      23.0,
+      19.5,
+      22.0
+     ],
+     "volume_mm3": 4536,
+     "area_mm2": 3823,
+     "filament": "PETG",
+     "on": "Top face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Pad right",
+     "file": "776f1ea14d/pad_right.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      23.0,
+      19.5,
+      22.0
+     ],
+     "volume_mm3": 4536,
+     "area_mm2": 3823,
+     "filament": "PETG",
+     "on": "Top face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Pad gasket left",
+     "file": "5871456940/pad_gasket_left.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      1.5,
+      12.0,
+      22.0
+     ],
+     "volume_mm3": 341,
+     "area_mm2": 600,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Pad gasket right",
+     "file": "ca11a80dce/pad_gasket_right.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      1.5,
+      12.0,
+      22.0
+     ],
+     "volume_mm3": 341,
+     "area_mm2": 600,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M4 left",
+     "file": "c4b541a680/knob_m4_left.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      11.0,
+      14.0,
+      13.8
+     ],
+     "volume_mm3": 1287,
+     "area_mm2": 950,
+     "filament": "PETG",
+     "on": "Inner face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Knob M4 right",
+     "file": "b1c6feabae/knob_m4_right.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      11.0,
+      14.0,
+      13.8
+     ],
+     "volume_mm3": 1287,
+     "area_mm2": 950,
+     "filament": "PETG",
+     "on": "Inner face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Portal",
+     "file": "c1b24f9bd1/portal.stl",
+     "group": "Portal",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      23.0,
+      96.0,
+      132.5
+     ],
+     "volume_mm3": 43481,
+     "area_mm2": 17396,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 35
+    },
+    {
+     "name": "Tilt friction washer left",
+     "file": "6614ce47b5/tilt_friction_washer_left.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt friction washer right",
+     "file": "e2241baba3/tilt_friction_washer_right.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt head",
+     "file": "dcdccafbba/tilt_head.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      38.0,
+      24.0,
+      47.3
+     ],
+     "volume_mm3": 13230,
+     "area_mm2": 4985,
+     "filament": "PETG",
+     "on": "Side face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 40
+    },
+    {
+     "name": "Knob M5 tilt",
+     "file": "d183d27908/knob_m5_tilt.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      21.4,
+      13.5,
+      22.0
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle",
+     "file": "fabb129c40/cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      33.6,
+      81.0,
+      71.1
+     ],
+     "volume_mm3": 19824,
+     "area_mm2": 14888,
+     "filament": "PETG",
+     "on": "Lower jaw bottom down",
+     "down": [
+      0.342,
+      0.0,
+      -0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle face pad",
+     "file": "92de4b82b3/cradle_face_pad.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      17.9,
+      26.4,
+      46.0
+     ],
+     "volume_mm3": 1853,
+     "area_mm2": 2772,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad left",
+     "file": "3c04020158/lower_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad right",
+     "file": "f9c7e83d6c/lower_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Sliding jaw",
+     "file": "809dfa661c/sliding_jaw.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      53.3,
+      50.0,
+      72.1
+     ],
+     "volume_mm3": 16239,
+     "area_mm2": 8184,
+     "filament": "PETG",
+     "on": "Upper jaw top down",
+     "down": [
+      -0.342,
+      0.0,
+      0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Upper jaw pad left",
+     "file": "5a731ccd17/upper_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Upper jaw pad right",
+     "file": "d509bb7ea5/upper_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M5 cradle",
+     "file": "7a0917f42b/knob_m5_cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      19.6,
+      22.0,
+      24.4
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    }
+   ],
+   "spares": [
+    {
+     "name": "Fit gauge",
+     "file": "49bbe7a901/fit_gauge.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      2.4,
+      102.1,
+      28.5
+     ],
+     "volume_mm3": 2809,
+     "area_mm2": 3224,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 3,
+     "infill": 100
+    },
+    {
+     "name": "Jaw pad 12 mm lower left",
+     "file": "f35f7e1200/jaw_pad_12_mm_lower_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm lower right",
+     "file": "830b3b9f1f/jaw_pad_12_mm_lower_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper left",
+     "file": "33a64cc540/jaw_pad_12_mm_upper_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper right",
+     "file": "10f941d418/jaw_pad_12_mm_upper_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower left",
+     "file": "7c79ce420b/jaw_pad_14_mm_lower_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower right",
+     "file": "b0b83fadec/jaw_pad_14_mm_lower_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper left",
+     "file": "94811e9d37/jaw_pad_14_mm_upper_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper right",
+     "file": "c951df1041/jaw_pad_14_mm_upper_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower left",
+     "file": "9875e34716/jaw_pad_16_mm_lower_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower right",
+     "file": "82d366edf8/jaw_pad_16_mm_lower_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper left",
+     "file": "089291ee34/jaw_pad_16_mm_upper_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper right",
+     "file": "469b46b559/jaw_pad_16_mm_upper_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    }
+   ],
+   "metal": [],
+   "models": [
+    {
+     "file": "models/2c6d895769.stl",
+     "color": "#8b93a3",
+     "name": "TX15 clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/da8d5a1871.stl",
+     "color": "#8b93a3",
+     "name": "Antenna clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/57f6965858.stl",
+     "color": "#8b93a3",
+     "name": "Phone envelope",
+     "opacity": 0.22
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "boltTilt",
+     "qty": 1,
+     "size": "M5 x 50"
+    },
+    {
+     "kind": "boltCradle",
+     "qty": 1,
+     "size": "M5 x 30"
+    },
+    {
+     "kind": "boltThumb",
+     "qty": 2,
+     "size": "M4 x 16"
+    },
+    {
+     "kind": "handleScrew",
+     "qty": 4,
+     "size": "M3 x 10"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M5"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M5"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M4"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M3"
+    }
+   ],
+   "thumb": null
+  },
+  {
+   "id": "mounts/boxer",
+   "kind": "mount",
+   "dir": "mounts/common",
+   "use": "radio",
+   "build": "compact",
+   "family": "mount-boxer",
+   "radio": "RadioMaster Boxer",
+   "fixing": "handle",
+   "phoneLimitG": 400,
+   "boards": [],
+   "boardCount": 0,
+   "screens": [],
+   "size": [
+    101.2,
+    125.6,
+    196.3
+   ],
+   "parts": [
+    {
+     "name": "Pad left",
+     "file": "470f1d0a7a/pad_left.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      23.0,
+      19.5,
+      22.0
+     ],
+     "volume_mm3": 4536,
+     "area_mm2": 3823,
+     "filament": "PETG",
+     "on": "Top face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Pad right",
+     "file": "0417f38321/pad_right.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      23.0,
+      19.5,
+      22.0
+     ],
+     "volume_mm3": 4536,
+     "area_mm2": 3823,
+     "filament": "PETG",
+     "on": "Top face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Pad gasket left",
+     "file": "7c7e142172/pad_gasket_left.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      1.5,
+      12.0,
+      22.0
+     ],
+     "volume_mm3": 341,
+     "area_mm2": 600,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Pad gasket right",
+     "file": "d5fa558200/pad_gasket_right.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      1.5,
+      12.0,
+      22.0
+     ],
+     "volume_mm3": 341,
+     "area_mm2": 600,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M4 left",
+     "file": "11d026537f/knob_m4_left.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      11.0,
+      14.0,
+      13.8
+     ],
+     "volume_mm3": 1287,
+     "area_mm2": 950,
+     "filament": "PETG",
+     "on": "Inner face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Knob M4 right",
+     "file": "c7830c1271/knob_m4_right.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      11.0,
+      14.0,
+      13.8
+     ],
+     "volume_mm3": 1287,
+     "area_mm2": 950,
+     "filament": "PETG",
+     "on": "Inner face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Portal",
+     "file": "d107e8457e/portal.stl",
+     "group": "Portal",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      23.0,
+      116.0,
+      140.2
+     ],
+     "volume_mm3": 45640,
+     "area_mm2": 18331,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 35
+    },
+    {
+     "name": "Tilt friction washer left",
+     "file": "36adaf9a0b/tilt_friction_washer_left.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt friction washer right",
+     "file": "7167f23b08/tilt_friction_washer_right.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt head",
+     "file": "3db7722a3d/tilt_head.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      38.0,
+      24.0,
+      47.3
+     ],
+     "volume_mm3": 13230,
+     "area_mm2": 4985,
+     "filament": "PETG",
+     "on": "Side face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 40
+    },
+    {
+     "name": "Knob M5 tilt",
+     "file": "da9ef8d20b/knob_m5_tilt.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      21.4,
+      13.5,
+      22.0
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle",
+     "file": "80d6112a2e/cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      33.6,
+      81.0,
+      71.1
+     ],
+     "volume_mm3": 19824,
+     "area_mm2": 14888,
+     "filament": "PETG",
+     "on": "Lower jaw bottom down",
+     "down": [
+      0.342,
+      0.0,
+      -0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle face pad",
+     "file": "ccd55b42ed/cradle_face_pad.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      17.9,
+      26.4,
+      46.0
+     ],
+     "volume_mm3": 1853,
+     "area_mm2": 2772,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad left",
+     "file": "49d6d059af/lower_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad right",
+     "file": "1e3f4451c1/lower_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Sliding jaw",
+     "file": "e7067bb788/sliding_jaw.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      53.3,
+      50.0,
+      72.1
+     ],
+     "volume_mm3": 16239,
+     "area_mm2": 8184,
+     "filament": "PETG",
+     "on": "Upper jaw top down",
+     "down": [
+      -0.342,
+      0.0,
+      0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Upper jaw pad left",
+     "file": "5702a04ddf/upper_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Upper jaw pad right",
+     "file": "5c9bf85e48/upper_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M5 cradle",
+     "file": "3db7e8c81f/knob_m5_cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      19.6,
+      22.0,
+      24.4
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    }
+   ],
+   "spares": [
+    {
+     "name": "Fit gauge",
+     "file": "3dff64f344/fit_gauge.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      2.4,
+      122.1,
+      28.5
+     ],
+     "volume_mm3": 3121,
+     "area_mm2": 3581,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 3,
+     "infill": 100
+    },
+    {
+     "name": "Jaw pad 12 mm lower left",
+     "file": "f35f7e1200/jaw_pad_12_mm_lower_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm lower right",
+     "file": "830b3b9f1f/jaw_pad_12_mm_lower_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper left",
+     "file": "33a64cc540/jaw_pad_12_mm_upper_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper right",
+     "file": "10f941d418/jaw_pad_12_mm_upper_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower left",
+     "file": "7c79ce420b/jaw_pad_14_mm_lower_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower right",
+     "file": "b0b83fadec/jaw_pad_14_mm_lower_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper left",
+     "file": "94811e9d37/jaw_pad_14_mm_upper_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper right",
+     "file": "c951df1041/jaw_pad_14_mm_upper_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower left",
+     "file": "9875e34716/jaw_pad_16_mm_lower_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower right",
+     "file": "82d366edf8/jaw_pad_16_mm_lower_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper left",
+     "file": "089291ee34/jaw_pad_16_mm_upper_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper right",
+     "file": "469b46b559/jaw_pad_16_mm_upper_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    }
+   ],
+   "metal": [],
+   "models": [
+    {
+     "file": "models/480b218aaa.stl",
+     "color": "#8b93a3",
+     "name": "Boxer clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/a29ce760d2.stl",
+     "color": "#8b93a3",
+     "name": "Antenna clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/0d803c9fbe.stl",
+     "color": "#8b93a3",
+     "name": "Phone envelope",
+     "opacity": 0.22
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "boltTilt",
+     "qty": 1,
+     "size": "M5 x 50"
+    },
+    {
+     "kind": "boltCradle",
+     "qty": 1,
+     "size": "M5 x 30"
+    },
+    {
+     "kind": "boltThumb",
+     "qty": 2,
+     "size": "M4 x 16"
+    },
+    {
+     "kind": "handleScrew",
+     "qty": 4,
+     "size": "M3 x 10"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M5"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M5"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M4"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M3"
+    }
+   ],
+   "thumb": null
+  },
+  {
+   "id": "mounts/gx12",
+   "kind": "mount",
+   "dir": "mounts/common",
+   "use": "radio",
+   "build": "compact",
+   "family": "mount-gx12",
+   "radio": "RadioMaster GX12",
+   "fixing": "handle",
+   "phoneLimitG": 400,
+   "boards": [],
+   "boardCount": 0,
+   "screens": [],
+   "size": [
+    101.2,
+    90.6,
+    177.8
+   ],
+   "parts": [
+    {
+     "name": "Pad left",
+     "file": "4f0819c4a6/pad_left.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      23.0,
+      19.5,
+      22.0
+     ],
+     "volume_mm3": 4536,
+     "area_mm2": 3823,
+     "filament": "PETG",
+     "on": "Top face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Pad right",
+     "file": "af66b35c8a/pad_right.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      23.0,
+      19.5,
+      22.0
+     ],
+     "volume_mm3": 4536,
+     "area_mm2": 3823,
+     "filament": "PETG",
+     "on": "Top face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Pad gasket left",
+     "file": "db4481717c/pad_gasket_left.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      1.5,
+      12.0,
+      22.0
+     ],
+     "volume_mm3": 341,
+     "area_mm2": 600,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Pad gasket right",
+     "file": "b3c4ccb740/pad_gasket_right.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      1.5,
+      12.0,
+      22.0
+     ],
+     "volume_mm3": 341,
+     "area_mm2": 600,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M4 left",
+     "file": "a6bd8906cd/knob_m4_left.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      11.0,
+      14.0,
+      13.8
+     ],
+     "volume_mm3": 1287,
+     "area_mm2": 950,
+     "filament": "PETG",
+     "on": "Inner face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Knob M4 right",
+     "file": "47fbd3c410/knob_m4_right.stl",
+     "group": "Radio Pads",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      11.0,
+      14.0,
+      13.8
+     ],
+     "volume_mm3": 1287,
+     "area_mm2": 950,
+     "filament": "PETG",
+     "on": "Inner face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Portal",
+     "file": "24857380d5/portal.stl",
+     "group": "Portal",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      23.0,
+      81.0,
+      121.7
+     ],
+     "volume_mm3": 36289,
+     "area_mm2": 15210,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 35
+    },
+    {
+     "name": "Tilt friction washer left",
+     "file": "5d2fa987f8/tilt_friction_washer_left.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt friction washer right",
+     "file": "43c39b51eb/tilt_friction_washer_right.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt head",
+     "file": "669630b88f/tilt_head.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      38.0,
+      24.0,
+      47.3
+     ],
+     "volume_mm3": 13230,
+     "area_mm2": 4985,
+     "filament": "PETG",
+     "on": "Side face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 40
+    },
+    {
+     "name": "Knob M5 tilt",
+     "file": "19924e0f3b/knob_m5_tilt.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      21.4,
+      13.5,
+      22.0
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle",
+     "file": "378a15fdd1/cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      33.6,
+      81.0,
+      71.1
+     ],
+     "volume_mm3": 19824,
+     "area_mm2": 14888,
+     "filament": "PETG",
+     "on": "Lower jaw bottom down",
+     "down": [
+      0.342,
+      0.0,
+      -0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle face pad",
+     "file": "5a00004df4/cradle_face_pad.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      17.9,
+      26.4,
+      46.0
+     ],
+     "volume_mm3": 1853,
+     "area_mm2": 2772,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad left",
+     "file": "848ba395bd/lower_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad right",
+     "file": "1abdf6e60a/lower_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Sliding jaw",
+     "file": "4e24888da4/sliding_jaw.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      53.3,
+      50.0,
+      72.1
+     ],
+     "volume_mm3": 16239,
+     "area_mm2": 8184,
+     "filament": "PETG",
+     "on": "Upper jaw top down",
+     "down": [
+      -0.342,
+      0.0,
+      0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Upper jaw pad left",
+     "file": "2f59f634f9/upper_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Upper jaw pad right",
+     "file": "56baf11f32/upper_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M5 cradle",
+     "file": "c3047ff4e1/knob_m5_cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      19.6,
+      22.0,
+      24.4
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    }
+   ],
+   "spares": [
+    {
+     "name": "Fit gauge",
+     "file": "1a69f63768/fit_gauge.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      2.4,
+      87.1,
+      28.5
+     ],
+     "volume_mm3": 2575,
+     "area_mm2": 2958,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 3,
+     "infill": 100
+    },
+    {
+     "name": "Jaw pad 12 mm lower left",
+     "file": "f35f7e1200/jaw_pad_12_mm_lower_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm lower right",
+     "file": "830b3b9f1f/jaw_pad_12_mm_lower_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper left",
+     "file": "33a64cc540/jaw_pad_12_mm_upper_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper right",
+     "file": "10f941d418/jaw_pad_12_mm_upper_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower left",
+     "file": "7c79ce420b/jaw_pad_14_mm_lower_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower right",
+     "file": "b0b83fadec/jaw_pad_14_mm_lower_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper left",
+     "file": "94811e9d37/jaw_pad_14_mm_upper_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper right",
+     "file": "c951df1041/jaw_pad_14_mm_upper_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower left",
+     "file": "9875e34716/jaw_pad_16_mm_lower_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower right",
+     "file": "82d366edf8/jaw_pad_16_mm_lower_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper left",
+     "file": "089291ee34/jaw_pad_16_mm_upper_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper right",
+     "file": "469b46b559/jaw_pad_16_mm_upper_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    }
+   ],
+   "metal": [],
+   "models": [
+    {
+     "file": "models/385471be10.stl",
+     "color": "#8b93a3",
+     "name": "GX12 clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/784d99dd5b.stl",
+     "color": "#8b93a3",
+     "name": "Antenna clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/5fe5410b00.stl",
+     "color": "#8b93a3",
+     "name": "Phone envelope",
+     "opacity": 0.22
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "boltTilt",
+     "qty": 1,
+     "size": "M5 x 50"
+    },
+    {
+     "kind": "boltCradle",
+     "qty": 1,
+     "size": "M5 x 30"
+    },
+    {
+     "kind": "boltThumb",
+     "qty": 2,
+     "size": "M4 x 16"
+    },
+    {
+     "kind": "handleScrew",
+     "qty": 4,
+     "size": "M3 x 10"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M5"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M5"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M4"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M3"
+    }
+   ],
+   "thumb": null
+  },
+  {
+   "id": "mounts/pocket",
+   "kind": "mount",
+   "dir": "mounts/common",
+   "use": "radio",
+   "build": "compact",
+   "family": "mount-pocket",
+   "radio": "RadioMaster Pocket",
+   "fixing": "nano",
+   "phoneLimitG": 250,
+   "boards": [],
+   "boardCount": 0,
+   "screens": [],
+   "size": [
+    84.8,
+    81.0,
+    237.1
+   ],
+   "parts": [
+    {
+     "name": "Bay mast",
+     "file": "911c244e4b/bay_mast.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      26.6,
+      42.4,
+      184.0
+     ],
+     "volume_mm3": 50889,
+     "area_mm2": 28102,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 35
+    },
+    {
+     "name": "Tilt friction washer left",
+     "file": "9df21208bd/tilt_friction_washer_left.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt friction washer right",
+     "file": "1a3b4d9837/tilt_friction_washer_right.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt head",
+     "file": "0a5796a193/tilt_head.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      38.0,
+      24.0,
+      47.3
+     ],
+     "volume_mm3": 13230,
+     "area_mm2": 4985,
+     "filament": "PETG",
+     "on": "Side face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 40
+    },
+    {
+     "name": "Knob M5 tilt",
+     "file": "0c8f25f751/knob_m5_tilt.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      21.4,
+      13.5,
+      22.0
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle",
+     "file": "b59cd91ca4/cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      33.6,
+      81.0,
+      71.1
+     ],
+     "volume_mm3": 19824,
+     "area_mm2": 14888,
+     "filament": "PETG",
+     "on": "Lower jaw bottom down",
+     "down": [
+      0.342,
+      0.0,
+      -0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle face pad",
+     "file": "f8875ab106/cradle_face_pad.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      17.9,
+      26.4,
+      46.0
+     ],
+     "volume_mm3": 1853,
+     "area_mm2": 2772,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad left",
+     "file": "760bfbef3a/lower_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad right",
+     "file": "835fac433d/lower_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Sliding jaw",
+     "file": "784c842f04/sliding_jaw.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      53.3,
+      50.0,
+      72.1
+     ],
+     "volume_mm3": 16239,
+     "area_mm2": 8184,
+     "filament": "PETG",
+     "on": "Upper jaw top down",
+     "down": [
+      -0.342,
+      0.0,
+      0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Upper jaw pad left",
+     "file": "1726ac4e54/upper_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Upper jaw pad right",
+     "file": "934c3638ef/upper_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M5 cradle",
+     "file": "610251a61d/knob_m5_cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      19.6,
+      22.0,
+      24.4
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    }
+   ],
+   "spares": [
+    {
+     "name": "Fit gauge",
+     "file": "3fcf4f415b/fit_gauge.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      15.1,
+      30.0,
+      43.0
+     ],
+     "volume_mm3": 9569,
+     "area_mm2": 4382,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 3,
+     "infill": 30
+    },
+    {
+     "name": "Jaw pad 12 mm lower left",
+     "file": "f35f7e1200/jaw_pad_12_mm_lower_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm lower right",
+     "file": "830b3b9f1f/jaw_pad_12_mm_lower_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper left",
+     "file": "33a64cc540/jaw_pad_12_mm_upper_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper right",
+     "file": "10f941d418/jaw_pad_12_mm_upper_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower left",
+     "file": "7c79ce420b/jaw_pad_14_mm_lower_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower right",
+     "file": "b0b83fadec/jaw_pad_14_mm_lower_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper left",
+     "file": "94811e9d37/jaw_pad_14_mm_upper_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper right",
+     "file": "c951df1041/jaw_pad_14_mm_upper_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower left",
+     "file": "9875e34716/jaw_pad_16_mm_lower_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower right",
+     "file": "82d366edf8/jaw_pad_16_mm_lower_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper left",
+     "file": "089291ee34/jaw_pad_16_mm_upper_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper right",
+     "file": "469b46b559/jaw_pad_16_mm_upper_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    }
+   ],
+   "metal": [
+    {
+     "name": "Nano shoe",
+     "file": "4b5362fee3/nano_shoe.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#b5bdc4",
+     "size": [
+      4.5,
+      30.0,
+      43.0
+     ],
+     "volume_mm3": 4981,
+     "area_mm2": 3731,
+     "filament": "metal",
+     "on": "",
+     "supports": false
+    }
+   ],
+   "models": [
+    {
+     "file": "models/d626e80a79.stl",
+     "color": "#8b93a3",
+     "name": "Pocket clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/d7ab71e8fd.stl",
+     "color": "#8b93a3",
+     "name": "Antenna clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/1791f84893.stl",
+     "color": "#8b93a3",
+     "name": "Phone envelope",
+     "opacity": 0.22
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "boltTilt",
+     "qty": 1,
+     "size": "M5 x 50"
+    },
+    {
+     "kind": "boltCradle",
+     "qty": 1,
+     "size": "M5 x 30"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M5"
+    },
+    {
+     "kind": "countersunk",
+     "qty": 4,
+     "size": "M3 x 10"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M5"
+    },
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M3 x 5.7"
+    },
+    {
+     "kind": "cord",
+     "qty": 1
+    }
+   ],
+   "thumb": null
+  },
+  {
+   "id": "mounts/gx10",
+   "kind": "mount",
+   "dir": "mounts/common",
+   "use": "radio",
+   "build": "compact",
+   "family": "mount-gx10",
+   "radio": "RadioMaster GX10",
+   "fixing": "nano",
+   "phoneLimitG": 250,
+   "boards": [],
+   "boardCount": 0,
+   "screens": [],
+   "size": [
+    84.8,
+    81.0,
+    245.1
+   ],
+   "parts": [
+    {
+     "name": "Bay mast",
+     "file": "2f86561775/bay_mast.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      26.6,
+      42.4,
+      192.0
+     ],
+     "volume_mm3": 50660,
+     "area_mm2": 26750,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 35
+    },
+    {
+     "name": "Tilt friction washer left",
+     "file": "ccce62dab6/tilt_friction_washer_left.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt friction washer right",
+     "file": "4feca06ca8/tilt_friction_washer_right.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt head",
+     "file": "107e1965bf/tilt_head.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      38.0,
+      24.0,
+      47.3
+     ],
+     "volume_mm3": 13230,
+     "area_mm2": 4985,
+     "filament": "PETG",
+     "on": "Side face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 40
+    },
+    {
+     "name": "Knob M5 tilt",
+     "file": "dd1cf86941/knob_m5_tilt.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      21.4,
+      13.5,
+      22.0
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle",
+     "file": "a18ff4f0e9/cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      33.6,
+      81.0,
+      71.1
+     ],
+     "volume_mm3": 19824,
+     "area_mm2": 14888,
+     "filament": "PETG",
+     "on": "Lower jaw bottom down",
+     "down": [
+      0.342,
+      0.0,
+      -0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle face pad",
+     "file": "21ef71d47d/cradle_face_pad.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      17.9,
+      26.4,
+      46.0
+     ],
+     "volume_mm3": 1853,
+     "area_mm2": 2772,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad left",
+     "file": "8965ac0c8d/lower_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad right",
+     "file": "dafa8b6d3d/lower_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Sliding jaw",
+     "file": "d6c3a2beec/sliding_jaw.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      53.3,
+      50.0,
+      72.1
+     ],
+     "volume_mm3": 16239,
+     "area_mm2": 8184,
+     "filament": "PETG",
+     "on": "Upper jaw top down",
+     "down": [
+      -0.342,
+      0.0,
+      0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Upper jaw pad left",
+     "file": "950f810641/upper_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Upper jaw pad right",
+     "file": "09cadd33e6/upper_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M5 cradle",
+     "file": "f5654433bb/knob_m5_cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      19.6,
+      22.0,
+      24.4
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    }
+   ],
+   "spares": [
+    {
+     "name": "Fit gauge",
+     "file": "2030210f79/fit_gauge.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      15.1,
+      30.0,
+      43.0
+     ],
+     "volume_mm3": 9569,
+     "area_mm2": 4382,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 3,
+     "infill": 30
+    },
+    {
+     "name": "Jaw pad 12 mm lower left",
+     "file": "f35f7e1200/jaw_pad_12_mm_lower_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm lower right",
+     "file": "830b3b9f1f/jaw_pad_12_mm_lower_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper left",
+     "file": "33a64cc540/jaw_pad_12_mm_upper_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper right",
+     "file": "10f941d418/jaw_pad_12_mm_upper_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower left",
+     "file": "7c79ce420b/jaw_pad_14_mm_lower_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower right",
+     "file": "b0b83fadec/jaw_pad_14_mm_lower_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper left",
+     "file": "94811e9d37/jaw_pad_14_mm_upper_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper right",
+     "file": "c951df1041/jaw_pad_14_mm_upper_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower left",
+     "file": "9875e34716/jaw_pad_16_mm_lower_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower right",
+     "file": "82d366edf8/jaw_pad_16_mm_lower_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper left",
+     "file": "089291ee34/jaw_pad_16_mm_upper_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper right",
+     "file": "469b46b559/jaw_pad_16_mm_upper_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    }
+   ],
+   "metal": [
+    {
+     "name": "Nano shoe",
+     "file": "9e0e932d53/nano_shoe.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#b5bdc4",
+     "size": [
+      4.5,
+      30.0,
+      43.0
+     ],
+     "volume_mm3": 4981,
+     "area_mm2": 3731,
+     "filament": "metal",
+     "on": "",
+     "supports": false
+    }
+   ],
+   "models": [
+    {
+     "file": "models/7e3b46c637.stl",
+     "color": "#8b93a3",
+     "name": "GX10 clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/2eb1d193ce.stl",
+     "color": "#8b93a3",
+     "name": "Antenna clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/c047cd49af.stl",
+     "color": "#8b93a3",
+     "name": "Phone envelope",
+     "opacity": 0.22
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "boltTilt",
+     "qty": 1,
+     "size": "M5 x 50"
+    },
+    {
+     "kind": "boltCradle",
+     "qty": 1,
+     "size": "M5 x 30"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M5"
+    },
+    {
+     "kind": "countersunk",
+     "qty": 4,
+     "size": "M3 x 10"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M5"
+    },
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M3 x 5.7"
+    },
+    {
+     "kind": "cord",
+     "qty": 1
+    }
+   ],
+   "thumb": null
+  },
+  {
+   "id": "mounts/gx15",
+   "kind": "mount",
+   "dir": "mounts/common",
+   "use": "radio",
+   "build": "compact",
+   "family": "mount-gx15",
+   "radio": "RadioMaster GX15",
+   "fixing": "jr",
+   "phoneLimitG": 400,
+   "boards": [],
+   "boardCount": 0,
+   "screens": [],
+   "size": [
+    84.8,
+    81.0,
+    229.6
+   ],
+   "parts": [
+    {
+     "name": "Bay mast",
+     "file": "280dec5677/bay_mast.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      26.6,
+      47.4,
+      176.5
+     ],
+     "volume_mm3": 47819,
+     "area_mm2": 23396,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 35
+    },
+    {
+     "name": "JR shoe",
+     "file": "65ed357f4a/jr_shoe.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      21.5,
+      46.4,
+      59.6
+     ],
+     "volume_mm3": 8953,
+     "area_mm2": 10678,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 35
+    },
+    {
+     "name": "Bay gasket",
+     "file": "e965af5d96/bay_gasket.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      1.5,
+      47.4,
+      63.0
+     ],
+     "volume_mm3": 382,
+     "area_mm2": 1035,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt friction washer left",
+     "file": "6614ce47b5/tilt_friction_washer_left.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt friction washer right",
+     "file": "e2241baba3/tilt_friction_washer_right.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt head",
+     "file": "dcdccafbba/tilt_head.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      38.0,
+      24.0,
+      47.3
+     ],
+     "volume_mm3": 13230,
+     "area_mm2": 4985,
+     "filament": "PETG",
+     "on": "Side face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 40
+    },
+    {
+     "name": "Knob M5 tilt",
+     "file": "d183d27908/knob_m5_tilt.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      21.4,
+      13.5,
+      22.0
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle",
+     "file": "fabb129c40/cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      33.6,
+      81.0,
+      71.1
+     ],
+     "volume_mm3": 19824,
+     "area_mm2": 14888,
+     "filament": "PETG",
+     "on": "Lower jaw bottom down",
+     "down": [
+      0.342,
+      0.0,
+      -0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle face pad",
+     "file": "92de4b82b3/cradle_face_pad.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      17.9,
+      26.4,
+      46.0
+     ],
+     "volume_mm3": 1853,
+     "area_mm2": 2772,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad left",
+     "file": "3c04020158/lower_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad right",
+     "file": "f9c7e83d6c/lower_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Sliding jaw",
+     "file": "809dfa661c/sliding_jaw.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      53.3,
+      50.0,
+      72.1
+     ],
+     "volume_mm3": 16239,
+     "area_mm2": 8184,
+     "filament": "PETG",
+     "on": "Upper jaw top down",
+     "down": [
+      -0.342,
+      0.0,
+      0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Upper jaw pad left",
+     "file": "5a731ccd17/upper_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Upper jaw pad right",
+     "file": "d509bb7ea5/upper_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M5 cradle",
+     "file": "7a0917f42b/knob_m5_cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      19.6,
+      22.0,
+      24.4
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    }
+   ],
+   "spares": [
+    {
+     "name": "Fit gauge 1.8 mm",
+     "file": "c6d48fdf59/fit_gauge_1_8_mm.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      29.6,
+      46.4,
+      59.6
+     ],
+     "volume_mm3": 18435,
+     "area_mm2": 13863,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Fit gauge 2.2 mm",
+     "file": "635947bb82/fit_gauge_2_2_mm.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      29.6,
+      46.4,
+      59.6
+     ],
+     "volume_mm3": 18435,
+     "area_mm2": 13867,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Fit gauge 2.6 mm",
+     "file": "19ad65b132/fit_gauge_2_6_mm.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      29.6,
+      46.4,
+      59.6
+     ],
+     "volume_mm3": 18436,
+     "area_mm2": 13868,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Jaw pad 12 mm lower left",
+     "file": "f35f7e1200/jaw_pad_12_mm_lower_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm lower right",
+     "file": "830b3b9f1f/jaw_pad_12_mm_lower_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper left",
+     "file": "33a64cc540/jaw_pad_12_mm_upper_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper right",
+     "file": "10f941d418/jaw_pad_12_mm_upper_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower left",
+     "file": "7c79ce420b/jaw_pad_14_mm_lower_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower right",
+     "file": "b0b83fadec/jaw_pad_14_mm_lower_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper left",
+     "file": "94811e9d37/jaw_pad_14_mm_upper_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper right",
+     "file": "c951df1041/jaw_pad_14_mm_upper_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower left",
+     "file": "9875e34716/jaw_pad_16_mm_lower_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower right",
+     "file": "82d366edf8/jaw_pad_16_mm_lower_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper left",
+     "file": "089291ee34/jaw_pad_16_mm_upper_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper right",
+     "file": "469b46b559/jaw_pad_16_mm_upper_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    }
+   ],
+   "metal": [],
+   "models": [
+    {
+     "file": "models/a7f45b0f07.stl",
+     "color": "#8b93a3",
+     "name": "GX15 clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/8c1dd1394f.stl",
+     "color": "#8b93a3",
+     "name": "Antenna clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/57f6965858.stl",
+     "color": "#8b93a3",
+     "name": "Phone envelope",
+     "opacity": 0.22
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "boltTilt",
+     "qty": 1,
+     "size": "M5 x 50"
+    },
+    {
+     "kind": "boltCradle",
+     "qty": 1,
+     "size": "M5 x 30"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M5"
+    },
+    {
+     "kind": "countersunk",
+     "qty": 4,
+     "size": "M3 x 10"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M5"
+    },
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M3 x 5.7"
+    },
+    {
+     "kind": "cord",
+     "qty": 1
+    }
+   ],
+   "thumb": null
+  },
+  {
+   "id": "mounts/tx16s-mk3",
+   "kind": "mount",
+   "dir": "mounts/common",
+   "use": "radio",
+   "build": "compact",
+   "family": "mount-tx16s-mk3",
+   "radio": "RadioMaster TX16S MK3",
+   "fixing": "jr",
+   "phoneLimitG": 400,
+   "boards": [],
+   "boardCount": 0,
+   "screens": [],
+   "size": [
+    84.8,
+    81.0,
+    231.6
+   ],
+   "parts": [
+    {
+     "name": "Bay mast",
+     "file": "39614612af/bay_mast.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      26.6,
+      47.4,
+      178.5
+     ],
+     "volume_mm3": 48199,
+     "area_mm2": 23552,
+     "filament": "PETG",
+     "on": "Flat back face down",
+     "down": [
+      1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 35
+    },
+    {
+     "name": "JR shoe",
+     "file": "709f145181/jr_shoe.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      21.5,
+      46.4,
+      59.6
+     ],
+     "volume_mm3": 8953,
+     "area_mm2": 10678,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 35
+    },
+    {
+     "name": "Bay gasket",
+     "file": "8a4ceb214e/bay_gasket.stl",
+     "group": "Bay Mast",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      1.5,
+      47.4,
+      63.0
+     ],
+     "volume_mm3": 382,
+     "area_mm2": 1035,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt friction washer left",
+     "file": "53c1f990e5/tilt_friction_washer_left.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt friction washer right",
+     "file": "2bc1f74795/tilt_friction_washer_right.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      20.0,
+      1.0,
+      20.0
+     ],
+     "volume_mm3": 291,
+     "area_mm2": 661,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Tilt head",
+     "file": "bd30ce0cb5/tilt_head.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      38.0,
+      24.0,
+      47.3
+     ],
+     "volume_mm3": 13230,
+     "area_mm2": 4985,
+     "filament": "PETG",
+     "on": "Side face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 5,
+     "infill": 40
+    },
+    {
+     "name": "Knob M5 tilt",
+     "file": "331a6b1f9f/knob_m5_tilt.stl",
+     "group": "Tilt Joint",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      21.4,
+      13.5,
+      22.0
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle",
+     "file": "46f3728e7a/cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#464d56",
+     "size": [
+      33.6,
+      81.0,
+      71.1
+     ],
+     "volume_mm3": 19824,
+     "area_mm2": 14888,
+     "filament": "PETG",
+     "on": "Lower jaw bottom down",
+     "down": [
+      0.342,
+      0.0,
+      -0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Cradle face pad",
+     "file": "6907430f89/cradle_face_pad.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      17.9,
+      26.4,
+      46.0
+     ],
+     "volume_mm3": 1853,
+     "area_mm2": 2772,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad left",
+     "file": "0819c021a7/lower_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Lower jaw pad right",
+     "file": "906789d4db/lower_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.2
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Sliding jaw",
+     "file": "5a85b587ef/sliding_jaw.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#58616d",
+     "size": [
+      53.3,
+      50.0,
+      72.1
+     ],
+     "volume_mm3": 16239,
+     "area_mm2": 8184,
+     "filament": "PETG",
+     "on": "Upper jaw top down",
+     "down": [
+      -0.342,
+      0.0,
+      0.94
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Upper jaw pad left",
+     "file": "99dc1e7af5/upper_jaw_pad_left.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Upper jaw pad right",
+     "file": "f58aa67a2a/upper_jaw_pad_right.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#282c32",
+     "size": [
+      15.5,
+      13.9,
+      7.6
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 643,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Knob M5 cradle",
+     "file": "a5635dce8e/knob_m5_cradle.stl",
+     "group": "Cradle",
+     "count": 1,
+     "color": "#d96b27",
+     "size": [
+      19.6,
+      22.0,
+      24.4
+     ],
+     "volume_mm3": 4078,
+     "area_mm2": 1935,
+     "filament": "PETG",
+     "on": "Inner washer face down",
+     "down": [
+      -0.94,
+      0.0,
+      -0.342
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    }
+   ],
+   "spares": [
+    {
+     "name": "Fit gauge 1.8 mm",
+     "file": "95ef759d21/fit_gauge_1_8_mm.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      29.6,
+      46.4,
+      59.6
+     ],
+     "volume_mm3": 18435,
+     "area_mm2": 13863,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Fit gauge 2.2 mm",
+     "file": "48cb63678d/fit_gauge_2_2_mm.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      29.6,
+      46.4,
+      59.6
+     ],
+     "volume_mm3": 18435,
+     "area_mm2": 13867,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Fit gauge 2.6 mm",
+     "file": "b22ebf4bb0/fit_gauge_2_6_mm.stl",
+     "group": "Fit Gauge",
+     "count": 1,
+     "color": "#e07a32",
+     "size": [
+      29.6,
+      46.4,
+      59.6
+     ],
+     "volume_mm3": 18436,
+     "area_mm2": 13868,
+     "filament": "PETG",
+     "on": "Lower end standing up",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false,
+     "walls": 4,
+     "infill": 30
+    },
+    {
+     "name": "Jaw pad 12 mm lower left",
+     "file": "f35f7e1200/jaw_pad_12_mm_lower_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm lower right",
+     "file": "830b3b9f1f/jaw_pad_12_mm_lower_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper left",
+     "file": "33a64cc540/jaw_pad_12_mm_upper_left.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      -1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 12 mm upper right",
+     "file": "10f941d418/jaw_pad_12_mm_upper_right.stl",
+     "group": "Set 12 mm",
+     "count": 1,
+     "color": "#39424e",
+     "size": [
+      15.8,
+      14.0,
+      5.0
+     ],
+     "volume_mm3": 498,
+     "area_mm2": 642,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      1.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower left",
+     "file": "7c79ce420b/jaw_pad_14_mm_lower_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm lower right",
+     "file": "b0b83fadec/jaw_pad_14_mm_lower_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper left",
+     "file": "94811e9d37/jaw_pad_14_mm_upper_left.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 14 mm upper right",
+     "file": "c951df1041/jaw_pad_14_mm_upper_right.stl",
+     "group": "Set 14 mm",
+     "count": 1,
+     "color": "#2b5876",
+     "size": [
+      15.8,
+      13.9,
+      5.0
+     ],
+     "volume_mm3": 495,
+     "area_mm2": 641,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      -1.0,
+      0.0,
+      0.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower left",
+     "file": "9875e34716/jaw_pad_16_mm_lower_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm lower right",
+     "file": "82d366edf8/jaw_pad_16_mm_lower_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper left",
+     "file": "089291ee34/jaw_pad_16_mm_upper_left.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    },
+    {
+     "name": "Jaw pad 16 mm upper right",
+     "file": "469b46b559/jaw_pad_16_mm_upper_right.stl",
+     "group": "Set 16 mm",
+     "count": 1,
+     "color": "#4b3869",
+     "size": [
+      15.8,
+      14.0,
+      3.0
+     ],
+     "volume_mm3": 444,
+     "area_mm2": 580,
+     "filament": "TPU",
+     "on": "Largest flat face down",
+     "down": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "supports": false
+    }
+   ],
+   "metal": [],
+   "models": [
+    {
+     "file": "models/6ca78af088.stl",
+     "color": "#8b93a3",
+     "name": "MK3 clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/e7de621170.stl",
+     "color": "#8b93a3",
+     "name": "Antenna clearance envelope",
+     "opacity": 0.22
+    },
+    {
+     "file": "models/f0985613b7.stl",
+     "color": "#8b93a3",
+     "name": "Phone envelope",
+     "opacity": 0.22
+    }
+   ],
+   "hardware": [
+    {
+     "kind": "boltTilt",
+     "qty": 1,
+     "size": "M5 x 50"
+    },
+    {
+     "kind": "boltCradle",
+     "qty": 1,
+     "size": "M5 x 30"
+    },
+    {
+     "kind": "nut",
+     "qty": 2,
+     "size": "M5"
+    },
+    {
+     "kind": "countersunk",
+     "qty": 4,
+     "size": "M3 x 10"
+    },
+    {
+     "kind": "washer",
+     "qty": 4,
+     "size": "M5"
+    },
+    {
+     "kind": "insert",
+     "qty": 4,
+     "size": "M3 x 5.7"
+    },
+    {
+     "kind": "cord",
+     "qty": 1
+    }
+   ],
+   "thumb": null
   }
  ]
 }

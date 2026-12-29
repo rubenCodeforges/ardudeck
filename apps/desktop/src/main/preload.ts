@@ -66,6 +66,7 @@ import type {
   TrainerCatalogue,
   TrainerLaunchInput,
   TrainerLinkState, TrainerLive,
+  TrainerSwarmState,
   TrainerStatus,
 } from '../shared/trainer-types.js';
 import type { UdpVehicleSighting } from '../shared/udp-vehicle-types.js';
@@ -3320,6 +3321,16 @@ const api = {
     const handler = (_: unknown, state: TrainerLinkState) => callback(state);
     ipcRenderer.on(IPC_CHANNELS.TRAINER_LINK_STATE, handler);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.TRAINER_LINK_STATE, handler);
+  },
+  trainerSwarmOpen: (): Promise<{ ok: boolean; error?: string }> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_SWARM_OPEN),
+  trainerSwarmClose: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_SWARM_CLOSE),
+  trainerSwarmGet: (): Promise<TrainerSwarmState> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_SWARM_GET),
+  trainerSwarmFollow: (cmd: 'follow' | 'form', shape: string, spacing: number): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_SWARM_FOLLOW, cmd, shape, spacing),
+  trainerSwarmStopFollow: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_SWARM_STOP_FOLLOW),
+  onTrainerSwarmState: (callback: (state: TrainerSwarmState) => void): (() => void) => {
+    const handler = (_: unknown, state: TrainerSwarmState) => callback(state);
+    ipcRenderer.on(IPC_CHANNELS.TRAINER_SWARM_STATE, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.TRAINER_SWARM_STATE, handler);
   },
   trainerLive: (): Promise<TrainerLive | null> => ipcRenderer.invoke(IPC_CHANNELS.TRAINER_LIVE),
   udpVehicleSeen: (): Promise<UdpVehicleSighting | null> => ipcRenderer.invoke(IPC_CHANNELS.UDP_VEHICLE_SEEN),

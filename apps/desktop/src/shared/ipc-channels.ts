@@ -1053,6 +1053,13 @@ export const IPC_CHANNELS = {
   TRAINER_LINK_GET: 'trainer:link-get',
   TRAINER_LINK_STATE: 'trainer:link-state',
   TRAINER_LINK_SITL_STARTED: 'trainer:link-sitl-started',
+  /** The running SITL swarm, shown in the browser Trainer. */
+  TRAINER_SWARM_OPEN: 'trainer:swarm-open',
+  TRAINER_SWARM_CLOSE: 'trainer:swarm-close',
+  TRAINER_SWARM_GET: 'trainer:swarm-get',
+  TRAINER_SWARM_FOLLOW: 'trainer:swarm-follow',
+  TRAINER_SWARM_STOP_FOLLOW: 'trainer:swarm-stop-follow',
+  TRAINER_SWARM_STATE: 'trainer:swarm-state',
   UDP_VEHICLE_SEEN: 'udp-vehicle:seen',
   /** Renderer -> main: Locus surveys on this machine that a region can be baked from. */
   TRAINER_LOCUS_SURVEYS: 'trainer:locus-surveys',
@@ -2476,6 +2483,10 @@ export interface SwarmSitlConfig {
   speedup?: number;
   /** Wipe each instance's EEPROM on first start. */
   wipeOnStart?: boolean;
+  /** Copters only: take the exact position from the simulator, so they can arm within seconds instead of finding GPS first. */
+  quickReady?: boolean;
+  /** Copters only: an obstacle sensor all around, fed by the Trainer, and ArduPilot told to keep its distance. */
+  obstacleSensor?: boolean;
   /** Number of vehicles to spawn (2-20). */
   count: number;
   /** Nominal distance between neighbouring spawn points, metres. */

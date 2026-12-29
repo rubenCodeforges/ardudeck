@@ -7,6 +7,7 @@ import { useVehicleColor } from '../../stores/vehicle-appearance-store';
 import { formatParamValue } from '../../../shared/parameter-types';
 import { mavTypeToVehicleType, validateParameterValue, REBOOT_REQUIRED_OVERRIDES, type ParameterMetadataStore } from '../../../shared/parameter-metadata';
 import type { FleetParamReadResult, FleetParamValue, FleetParamWriteResult } from '../../../shared/fleet-param-types';
+import { isCalibrationParam } from '../../../shared/calibration-params';
 import { ui } from '../ui/ui-hooks';
 
 interface Row {
@@ -28,6 +29,8 @@ interface CellEval {
 }
 
 const cellKey = (vehicleKey: string, paramId: string) => `${vehicleKey}|${paramId}`;
+/** Calibration and ids belong to one vehicle: on the others they are written only when ticked by hand. */
+const belongsToOne = (paramId: string): boolean => isCalibrationParam(paramId) || paramId === 'MAV_SYSID' || paramId === 'SYSID_THISMAV' || paramId === 'MAV_SYS_ID';
 const PARAM_ID_RE = /^[A-Z0-9_]{1,16}$/;
 
 function VehicleDot({ v }: { v: FleetVehicle }) {
@@ -133,9 +136,9 @@ export function FleetParamsDialog({ onClose }: { onClose: () => void }) {
     };
   };
 
-  const isOn = (ck: string, e: CellEval) => {
+  const isOn = (ck: string, e: CellEval, v: FleetVehicle, paramId: string) => {
     if (e.kind !== 'change' || e.armed) return false;
-    const def = !e.outOfRange;
+    const def = !e.outOfRange && (v.isActive || !belongsToOne(paramId));
     return toggled.has(ck) ? !def : def;
   };
 
@@ -144,7 +147,7 @@ export function FleetParamsDialog({ onClose }: { onClose: () => void }) {
     for (const v of pickedList) for (const row of rows) {
       const e = evaluate(v, row);
       const ck = cellKey(v.key, row.id);
-      if (isOn(ck, e)) cells.push({ v, row, e, ck });
+      if (isOn(ck, e, v, row.id)) cells.push({ v, row, e, ck });
     }
     return cells;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -272,6 +275,7 @@ export function FleetParamsDialog({ onClose }: { onClose: () => void }) {
           {focusedClass && sorted.some((v) => mavTypeToVehicleType(v.mavType) !== focusedClass) && (
             <p className="text-[11px] text-content-tertiary mt-2">{t('parameters:fleetParams.otherTypesHint')}</p>
           )}
+          {rows.some((r) => belongsToOne(r.id)) && <p className="text-[11px] text-amber-600 dark:text-amber-400 mt-1">{t('parameters:fleetParams.oneVehicleHint')}</p>}
         </div>
 
         <div className="flex-1 min-h-0 overflow-auto">
@@ -322,7 +326,7 @@ export function FleetParamsDialog({ onClose }: { onClose: () => void }) {
                     {pickedList.map((v) => {
                       const e = evaluate(v, row);
                       const ck = cellKey(v.key, row.id);
-                      return <Cell key={v.key} e={e} on={isOn(ck, e)} result={results[ck]} beforeValue={before[ck]?.value} onToggle={() => setToggled((s) => { const n = new Set(s); if (n.has(ck)) n.delete(ck); else n.add(ck); return n; })} disabled={writing} />;
+                      return <Cell key={v.key} e={e} on={isOn(ck, e, v, row.id)} result={results[ck]} beforeValue={before[ck]?.value} onToggle={() => setToggled((s) => { const n = new Set(s); if (n.has(ck)) n.delete(ck); else n.add(ck); return n; })} disabled={writing} />;
                     })}
                   </tr>
                 ))}

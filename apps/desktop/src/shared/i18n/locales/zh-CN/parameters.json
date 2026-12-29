@@ -27,7 +27,12 @@
     "restartNeeded": "请重启 ArduDeck 后使用此功能。",
     "motorStillRunning": "电机可能仍在转动，请拔掉电池",
     "batteryUnplugged": "电池已拔掉",
-    "refused": {"reversible": "飞控启用了可反转电机时无法进行电机测试。", "armed": "飞控已解锁。请上锁后再测试电机。", "unreadable": "无法读取飞控状态，因此没有启动任何电机。", "stopPending": "上一次电机停止尚未确认。"},
+    "refused": {
+      "reversible": "飞控启用了可反转电机时无法进行电机测试。",
+      "armed": "飞控已解锁。请上锁后再测试电机。",
+      "unreadable": "无法读取飞控状态，因此没有启动任何电机。",
+      "stopPending": "上一次电机停止尚未确认。"
+    },
     "reading": "正在读取飞控...",
     "readFailed": "飞控没有响应。请重新连接后再打开此页面。",
     "alignmentTitle": "飞控安装方向",
@@ -1143,7 +1148,9 @@
       "failed": "发送失败",
       "written": "已写入"
     },
-    "needsRestart": "请重启一次 ArduDeck 以使用机队参数。"
+    "needsRestart": "请重启一次 ArduDeck 以使用机队参数。",
+    "applyToAll": "应用到全部 {{count}} 架",
+    "oneVehicleHint": "校准值和 ID 只属于单个载具，因此在其他载具上未勾选。"
   },
   "paramLink": {
     "waitingFrom": "来自 {{source}} 的参数正在等待 （{{count}}）。连接飞行器以查看。",

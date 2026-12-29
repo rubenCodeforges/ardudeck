@@ -35,22 +35,29 @@ import { useLinkUp } from './useLinkUp';
 import { rssiState } from '../../../utils/rssi-state';
 import { useBatteryLevels, useMapHomeStore } from './registry';
 import { STRIP_HEIGHT } from './stripMetrics';
+import { fmtAmps } from './usePower';
+import { measuresCurrent } from '../../../stores/power-stats-store';
 
 export type ReadoutSource = 'battery' | 'gps' | 'altitude' | 'speed' | 'heading' | 'vsi' | 'home' | 'link';
 export type ReadoutTreatment = 'strip' | 'vstrip' | 'cell' | 'inline';
 
-interface Readout {
+export interface Readout {
   /** Short tag: BAT, GPS. */
   tag: string;
   /** The already-formatted headline ("78%", "3D", "--"). */
   value: string;
   /** Width of the widest real value in characters (speed 000.0, altitude -0000). */
   valueCh?: number;
+  /** A second reading of equal interest (amps beside charge, watts beside amps). */
+  second?: string;
+  secondCh?: number;
   /** The supporting line ("16.8V 12A", "14 sats  0.8 hdop"). */
   detail: string;
   /** 0..1 for the fill and segment treatments, or null when the quantity has
    * no honest range (altitude, speed, vsi, home draw no bar). */
   fraction: number | null;
+  /** What a full bar stands for ("LIM 45A"), where it is not simply 100 %. */
+  limit?: string;
   /** True when the numbers mean something. */
   known: boolean;
   /** A gauge-palette css color (var() string). */
@@ -110,6 +117,7 @@ function StripReadout({ r, signalGlyph }: { r: Readout; signalGlyph: boolean }):
             ) : (
               <SegmentBar fraction={r.fraction} color={r.color} />
             )}
+            {r.limit && <span className={`${monoBase} ml-1.5 text-[8px] font-semibold`} style={{ color: GAUGE_COLORS.textDim }}>{r.limit}</span>}
           </div>
         )}
         <span
@@ -118,6 +126,11 @@ function StripReadout({ r, signalGlyph }: { r: Readout; signalGlyph: boolean }):
         >
           <Stable text={r.value} ch={r.valueCh ?? r.value.length + 1} />
         </span>
+        {r.second !== undefined && (
+          <span className={`${monoBase} ml-2 text-[12px] font-bold`} style={{ color: r.known ? GAUGE_COLORS.text : GAUGE_COLORS.textDim }}>
+            <Stable text={r.second} ch={r.secondCh ?? r.second.length} />
+          </span>
+        )}
         <span className={`${monoBase} ml-2 text-[9px]`} style={{ color: GAUGE_COLORS.textDim }}>
           <Stable text={r.detail} />
         </span>
@@ -130,13 +143,14 @@ const VSTRIP_WIDTH = 50;
 const VSTRIP_BAR_HEIGHT = 96;
 
 function VerticalStripReadout({ r, signalGlyph }: { r: Readout; signalGlyph: boolean }): JSX.Element {
-  const detailLines = r.detail.split(/\s{2,}/).filter(Boolean);
+  const detailLines = r.detail.split(r.known ? /\s{2,}/ : /\s+/).filter(Boolean);
   return (
     <Shell style={{ width: VSTRIP_WIDTH, padding: '6px 0' }}>
       <div className="flex flex-col items-center">
         <span className={`${monoBase} text-[8px] font-semibold`} style={{ color: GAUGE_COLORS.tickMinor }}>
           {r.tag}
         </span>
+        {r.limit && <span className={`${monoBase} mt-[5px] text-[8px] font-semibold`} style={{ color: GAUGE_COLORS.textDim }}>{r.limit}</span>}
         {r.fraction !== null && (
           <div className="mt-[6px] flex items-end justify-center" style={{ height: signalGlyph ? 24 : VSTRIP_BAR_HEIGHT }}>
             {signalGlyph ? (
@@ -150,8 +164,13 @@ function VerticalStripReadout({ r, signalGlyph }: { r: Readout; signalGlyph: boo
           className={`${monoBase} mt-[6px] text-[13px] font-bold`}
           style={{ color: r.known ? r.color : GAUGE_COLORS.textDim }}
         >
-          <Stable text={r.value} ch={r.valueCh ?? r.value.length + 1} />
+          {r.value}
         </span>
+        {r.second !== undefined && (
+          <span className={`${monoBase} mt-[4px] text-[12px] font-bold`} style={{ color: r.known ? GAUGE_COLORS.text : GAUGE_COLORS.textDim }}>
+            {r.second}
+          </span>
+        )}
         {detailLines.map((line, i) => (
           <span key={i} className={`${monoBase} mt-[3px] text-[9px]`} style={{ color: GAUGE_COLORS.textDim }}>
             <Stable text={line} />
@@ -175,19 +194,26 @@ function CellReadout({ r }: { r: Readout }): JSX.Element {
           </span>
         </div>
         {r.fraction !== null && (
-          <FillBehind
-            fraction={r.fraction}
-            fill={r.color}
-            trough={gaugeTint(GAUGE_COLORS.bezelEdge, 50)}
-            edge="transparent"
-            style={{ height: 4, marginTop: 5 }}
-          />
+          <div className="flex items-center" style={{ marginTop: 5 }}>
+            <FillBehind
+              fraction={r.fraction}
+              fill={r.color}
+              trough={gaugeTint(GAUGE_COLORS.bezelEdge, 50)}
+              edge="transparent"
+              style={{ height: 4, flex: 1 }}
+            />
+            {r.limit && <span className={`${monoBase} ml-1.5 text-[8px] font-semibold`} style={{ color: GAUGE_COLORS.textDim }}>{r.limit}</span>}
+          </div>
         )}
-        <div
-          className={`${monoBase} text-[9px] overflow-hidden text-ellipsis`}
-          style={{ color: GAUGE_COLORS.textDim, marginTop: 5 }}
-        >
-          <Stable text={r.detail} />
+        <div className="flex items-baseline" style={{ marginTop: 5 }}>
+          {r.second !== undefined && (
+          <span className={`${monoBase} mr-2 text-[12px] font-bold`} style={{ color: r.known ? GAUGE_COLORS.text : GAUGE_COLORS.textDim }}>
+            <Stable text={r.second} ch={r.secondCh ?? r.second.length} />
+          </span>
+          )}
+          <span className={`${monoBase} min-w-0 text-[9px] overflow-hidden text-ellipsis ${r.second !== undefined ? 'ml-auto' : ''}`} style={{ color: GAUGE_COLORS.textDim }}>
+            <Stable text={r.detail} />
+          </span>
         </div>
       </div>
     </Shell>
@@ -211,6 +237,12 @@ function InlineReadout({ r }: { r: Readout }): JSX.Element {
             </span>
           </div>
         </FillBehind>
+        {r.limit && <span className={`${monoBase} ml-1.5 text-[8px] font-semibold`} style={{ color: GAUGE_COLORS.textDim }}>{r.limit}</span>}
+        {r.second !== undefined && (
+          <span className={`${monoBase} ml-[9px] text-[14px] font-bold`} style={{ color: r.known ? GAUGE_COLORS.text : GAUGE_COLORS.textDim }}>
+            <Stable text={r.second} ch={r.secondCh ?? r.second.length} />
+          </span>
+        )}
         <span className={`${monoBase} ml-[9px] text-[10px]`} style={{ color: GAUGE_COLORS.textDim }}>
           <Stable text={r.detail} />
         </span>
@@ -226,7 +258,7 @@ function Stable({ text, ch = 0 }: { text: string; ch?: number }): JSX.Element {
   return <span className="inline-block" style={{ minWidth: `${most.current}ch` }}>{text}</span>;
 }
 
-function ReadoutView({ treatment, r, signalGlyph = false }: { treatment: ReadoutTreatment; r: Readout; signalGlyph?: boolean }): JSX.Element {
+export function ReadoutView({ treatment, r, signalGlyph = false }: { treatment: ReadoutTreatment; r: Readout; signalGlyph?: boolean }): JSX.Element {
   switch (treatment) {
     case 'strip':
       return <StripReadout r={r} signalGlyph={signalGlyph} />;
@@ -248,17 +280,19 @@ function BatteryReadout({ treatment }: { treatment: ReadoutTreatment }): JSX.Ele
   const connected = useLinkUp();
   const voltage = useTelemetryStore((s) => s.battery.voltage);
   const current = useTelemetryStore((s) => s.battery.current);
+  const sensed = useTelemetryStore((s) => measuresCurrent(s.battery));
   const remaining = useTelemetryStore((s) => s.battery.remaining);
   const levels = useBatteryLevels(useTelemetryStore((s) => s.primaryBatteryId) ?? 0);
   const charge = levels.charge(remaining, voltage);
 
   const known = connected && charge.pct >= 0;
-  const currentKnown = connected && current > 0;
   const r: Readout = {
     tag: t('map:instrument.bat'),
     value: known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--',
     valueCh: 4,
-    detail: connected ? `${voltage.toFixed(1)}V${currentKnown ? `  ${current.toFixed(0)}A` : ''}` : '--',
+    second: connected && sensed ? `${fmtAmps(current)}A` : undefined,
+    secondCh: 5,
+    detail: connected ? `${voltage.toFixed(1)}V` : '--',
     fraction: known ? charge.pct / 100 : 0,
     known,
     color: known ? bandColor(charge.pct) : GAUGE_COLORS.tickMinor,
@@ -284,12 +318,13 @@ export function BatteryInstanceReadout({ monitorId, treatment }: { monitorId: nu
   const charge = levels.charge(remaining, inst?.voltage ?? 0);
 
   const known = fresh && charge.pct >= 0;
-  const currentKnown = fresh && current > 0;
   const r: Readout = {
     tag: t('map:instrument.batN', { n: monitorId + 1 }),
     value: known ? `${charge.estimated ? '~' : ''}${Math.round(charge.pct)}%` : '--',
     valueCh: 4,
-    detail: fresh && inst ? `${inst.voltage.toFixed(1)}V${currentKnown ? `  ${current.toFixed(0)}A` : ''}` : '--',
+    second: fresh && measuresCurrent(inst) ? `${fmtAmps(current)}A` : undefined,
+    secondCh: 5,
+    detail: fresh && inst ? `${inst.voltage.toFixed(1)}V` : '--',
     fraction: known ? charge.pct / 100 : 0,
     known,
     color: known ? bandColor(charge.pct) : GAUGE_COLORS.tickMinor,

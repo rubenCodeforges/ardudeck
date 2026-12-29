@@ -1144,7 +1144,7 @@ const ParameterTable: React.FC = () => {
                         />
                         {(editError || editWarning) && (
                           <div className={`absolute left-0 top-full mt-1 px-2 py-1 text-xs rounded shadow-lg z-10 max-w-xs ${
-                            editError ? 'bg-red-900/90 text-red-300' : 'bg-amber-900/90 text-amber-300'
+                            editError ? 'bg-red-900/90 on-dark text-red-300' : 'bg-amber-900/90 on-dark text-amber-300'
                           }`}>
                             {editError || editWarning}
                           </div>

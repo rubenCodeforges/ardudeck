@@ -120,7 +120,15 @@
     "siliconeWire": "Silikonlitze 28 bis 30 AWG, 35 bis 50 mm je Leitung",
     "kapton": "Kaptonband",
     "dupont": "DuPont-Kabel Buchse auf Buchse, 100 mm",
-    "velcro": "Klettband, 15 mm"
+    "velcro": "Klettband, 15 mm",
+    "boltTilt": "Sechskantschraube {{size}} mm, Stahl 8.8 (Neigung)",
+    "boltCradle": "Sechskantschraube {{size}} mm, Stahl 8.8 (Halterung)",
+    "boltThumb": "Sechskantschraube {{size}} mm (kleine Knöpfe)",
+    "handleScrew": "Griffschrauben deiner Funke, {{size}} mm",
+    "countersunk": "Senkschraube {{size}} mm",
+    "nut": "Sechskantmutter {{size}}",
+    "washer": "Unterlegscheibe {{size}}",
+    "cord": "Sicherungsschnur"
   },
   "wiring": {
     "title": "Verdrahtung",
@@ -204,5 +212,124 @@
     "done": "Dein Cockpit nutzt jetzt diese Blende. Auf der Cockpit-Seite kannst du alles verschieben.",
     "openCockpit": "Cockpit-Seite öffnen",
     "note": "Die grauen Teile verdeckt die gedruckte Blende."
+  },
+  "mount": {
+    "fixing": {
+      "handle": "Hält an den vier Schrauben des Tragegriffs. Ein externes Modul kann drin bleiben.",
+      "nano": "Wird in den Nano-Modulschacht geschoben.",
+      "jr": "Rastet im JR-Modulschacht ein."
+    },
+    "fits": "Für Handys von 58 bis 96 mm Breite und 7 bis 15,5 mm Dicke, mit Hülle. Schwerstes Handy: {{limit}} g.",
+    "warning": {
+      "metalShoe": "Der Schuh im Modulschacht muss aus Metall sein (Aluminium AlSi10Mg oder 6061-T6). Ein gedruckter dient nur zur Passprobe und darf nie ein Handy tragen.",
+      "bayTaken": "Der Halter belegt den Modulschacht, ein externes Modul passt dann nicht mehr. Binde eine Sicherungsschnur vom Mast an die Trageöse.",
+      "handleDown": "Lass den klappbaren Tragegriff unten, solange der Halter montiert ist. Ein hochgeklappter Griff stößt an den Mast.",
+      "boxerAntenna": "Steht die Antenne deiner Boxer etwa 77 mm über dem Gehäuse, prüfe vor dem Neigen nach unten, dass das Handy sie nicht berührt."
+    },
+    "check": {
+      "title": "Vor dem Flug",
+      "range": "Mache einen Reichweitentest mit montiertem Handy.",
+      "carry": "Trage die Funke nicht am Halter.",
+      "rotate": "Zum Wechsel zwischen Quer- und Hochformat nimm das Handy heraus, drehe die leere Halterung und setze das Handy mit der Unterkante auf die Markierung."
+    },
+    "print": {
+      "pla": "PLA wird in der Sonne weich. Nimm PETG oder ASA.",
+      "light": "Nimm eine helle Farbe: dunkle Teile werden in der Sonne sehr heiß.",
+      "tpu": "Drucke die weichen Teile aus TPU 95A, 0,2 mm Schichten, mit den Temperaturen von deiner Spule.",
+      "saveHint": "Gespeichert in einen Ordner je Material. Jedes Druckteil liegt schon auf seiner Druckfläche."
+    },
+    "guide": {
+      "title": "Montage",
+      "colours": "Orange: die Teile, die in diesem Schritt dazukommen.",
+      "whole": "Ganzer Halter",
+      "need": "Du brauchst:"
+    },
+    "step": {
+      "gaugeHandle": {
+        "title": "Passung prüfen",
+        "text": "Nimm den Stoffgriff ab. Halte die gedruckte Lehre an die Rückseite der Funke: alle vier Löcher müssen passen. Prüfe, ob deine Schrauben M3 oder M2,5 sind, bevor du den Rest druckst."
+      },
+      "gaugeNano": {
+        "title": "Passung prüfen",
+        "text": "Drucke die Lehre, schiebe sie auf die Modulschienen und drücke sie an. Sie dient nur zur Passprobe und darf nie ein Handy tragen."
+      },
+      "gaugeJr": {
+        "title": "Passung prüfen",
+        "text": "Drucke alle drei Lehren. Raste jede im Modulschacht ein und nimm das Rastmaß, das ohne Gewalt am festesten hält."
+      },
+      "knobs": {
+        "title": "Drehknöpfe vorbereiten",
+        "text": "Drücke in jeden großen Knopf eine M5-Mutter. Kleine Knöpfe, falls dein Halter welche hat, nehmen den Kopf einer M4-Schraube auf."
+      },
+      "metal": {
+        "title": "Metallschuh bestellen",
+        "text": "Lass den Schuh fräsen oder aus Metall drucken. Eloxiere ihn oder klebe die Seite zu den Modulstiften ab, mindestens 3 mm Abstand."
+      },
+      "pads": {
+        "title": "Die zwei Pads montieren",
+        "text": "Setze in jedes Pad eine M4-Mutter und klebe die weiche Dichtung auf die Rückseite. Schraube die Pads mit den vier Griffschrauben und M3-Scheiben an die Funke. Nur leicht anziehen."
+      },
+      "portal": {
+        "title": "Bügel einsetzen",
+        "text": "Schiebe beide Beine bis zum Anschlag in die Pads und sichere sie mit den zwei kleinen Knöpfen. Zum Einklappen der Antenne den Bügel abziehen."
+      },
+      "mastNano": {
+        "title": "Mast zusammenbauen",
+        "text": "Schmelze die vier Messingeinsätze mit dem Lötkolben in den Mast und befestige den Metallschuh mit den vier Senkschrauben."
+      },
+      "slideOn": {
+        "title": "Aufschieben",
+        "text": "Setze den Schuh 3 bis 5 mm höher auf die Modulschienen und schiebe ihn bis zum Anschlag nach unten. Binde die Sicherungsschnur an. Zum Abnehmen nach oben ziehen."
+      },
+      "mastJr": {
+        "title": "Mast zusammenbauen",
+        "text": "Schmelze die vier Messingeinsätze mit dem Lötkolben in den Mast. Lege die Dichtung auf und befestige den Schuh mit den vier Senkschrauben."
+      },
+      "clickIn": {
+        "title": "Einrasten",
+        "text": "Klappe den Tragegriff herunter und drücke den Schuh in den Modulschacht, bis beide Rasten klicken. Binde die Sicherungsschnur an."
+      },
+      "head": {
+        "title": "Neigekopf ansetzen",
+        "text": "Setze den Kopf mit je einer weichen Scheibe zwischen die Gabelarme. Stecke die Schraube M5 x 50 durch, sodass ihr Kopf in einem Arm sitzt, und drehe auf das andere Ende einen großen Knopf."
+      },
+      "cradle": {
+        "title": "Halterung ansetzen",
+        "text": "Lege den Kopf der Schraube M5 x 30 in die Nut der Schiebebacke und schiebe die Backe in die Halterung. Setze die Halterung auf den Vierkant des Kopfes und klemme sie von hinten mit dem zweiten großen Knopf."
+      },
+      "jaws": {
+        "title": "Polster eindrücken",
+        "text": "Wähle die Backenpolster nach deinem Handy mit Hülle: 9,5 für 7 bis 9 mm, 12 für 9 bis 11,5, 14 für 11,5 bis 13,5, 16 für 13,5 bis 15,5 mm. Drücke sie und das Rückenpolster ein."
+      },
+      "phone": {
+        "title": "Handy einsetzen",
+        "text": "Löse den hinteren Knopf, setze das Handy mit der Unterkante auf die Markierung, schließe die obere Backe und ziehe fest."
+      }
+    },
+    "radios": "Deine Funke",
+    "noFit": {
+      "title": "Wenn es nicht passt",
+      "tight": {
+        "when": "Zu eng",
+        "do": "Stelle die horizontale Ausdehnung auf -0,1 mm und drucke nur die Lehre neu. Nimm den passenden Wert für alle Teile."
+      },
+      "loose": {
+        "when": "Zu locker",
+        "do": "Stelle die horizontale Ausdehnung auf +0,1 mm und drucke die Lehre neu. Nimm den passenden Wert für alle Teile."
+      },
+      "holes": {
+        "when": "Löcher zu klein",
+        "do": "Bohre sie mit einem Bohrer in Schraubengröße (M3, M4 oder M5) auf."
+      },
+      "way": {
+        "when": "Weit daneben",
+        "do": "Kalibriere zuerst den Materialfluss und prüfe die Düsengröße."
+      },
+      "still": {
+        "when": "Passt immer noch nicht",
+        "do": "Schreib uns im Forum, mit Foto und Druckermodell."
+      },
+      "forum": "Forum öffnen"
+    }
   }
 }

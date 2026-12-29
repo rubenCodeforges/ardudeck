@@ -8,7 +8,7 @@ import { gramsOf, levelsOf, textKey } from './housing-model';
 
 const LEVEL_KEYS: Record<string, string> = { Draft: 'housings:print.level.draft', Prototype: 'housings:print.level.prototype', Finish: 'housings:print.level.finish' };
 
-function SaveButton({ id, what, label, icon: Icon }: { id: string; what: 'stl' | 'cutout'; label: string; icon: typeof Download }): JSX.Element {
+export function SaveButton({ id, what, label, icon: Icon }: { id: string; what: 'stl' | 'cutout'; label: string; icon: typeof Download }): JSX.Element {
   const { t } = useTranslation();
   const [state, setState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [saved, setSaved] = useState<{ folder?: string; count?: number }>({});

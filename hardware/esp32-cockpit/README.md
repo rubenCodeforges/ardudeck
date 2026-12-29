@@ -102,7 +102,7 @@ HELLO says `looks: 1`, `colors: 1` and `bearings: 1`.
 ## Wi-Fi
 
 Set up like the instrument displays: `wifi` (`ssid`, `pass`), `tcp` (`host`, an IP address, and `port`), `order` and `off`.
-It receives MAVLink on UDP 14550 or from that TCP address, and the commands below, except SHOT, on UDP 14560. `order` names the
+It receives MAVLink on UDP 14550 or from that TCP address. UDP 14560 answers HELLO, without the settings; every other command needs USB. `order` names the
 inputs `fc`, `usb`, `bridge` and `net`; what it leaves out comes last. Default: that order, all on.
 
 The board reads all inputs all the time and shows the first one in `order` that is alive. After 1.5 seconds of silence the next one takes

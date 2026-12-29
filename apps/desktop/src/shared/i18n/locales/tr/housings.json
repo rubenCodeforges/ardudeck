@@ -120,7 +120,15 @@
     "siliconeWire": "28 ile 30 AWG silikon kablo, her uç 35 ile 50 mm",
     "kapton": "Kapton bant",
     "dupont": "Dişi-dişi DuPont kablolar, 100 mm",
-    "velcro": "Cırt bant, 15 mm"
+    "velcro": "Cırt bant, 15 mm",
+    "boltTilt": "Altı köşe başlı cıvata {{size}} mm, 8.8 çelik (eğim)",
+    "boltCradle": "Altı köşe başlı cıvata {{size}} mm, 8.8 çelik (beşik)",
+    "boltThumb": "Altı köşe başlı cıvata {{size}} mm (küçük düğmeler)",
+    "handleScrew": "Kumandanızın sap vidaları, {{size}} mm",
+    "countersunk": "Havşa başlı vida {{size}} mm",
+    "nut": "{{size}} altı köşe somun",
+    "washer": "{{size}} düz pul",
+    "cord": "Güvenlik ipi"
   },
   "wiring": {
     "title": "Kablolama",
@@ -204,5 +212,124 @@
     "done": "Kokpitin artık bu çerçeveyi kullanıyor. Kokpit sayfasında istediğini taşıyabilirsin.",
     "openCockpit": "Kokpit sayfasını aç",
     "note": "Gri kısımlar basılı çerçevenin altında kalır."
+  },
+  "mount": {
+    "fixing": {
+      "handle": "Tutma sapının dört vidasına bağlanır. Harici modül takılı kalabilir.",
+      "nano": "Nano modül yuvasına kaydırılarak takılır.",
+      "jr": "JR modül yuvasına tıklayarak oturur."
+    },
+    "fits": "Kılıfıyla 58 ile 96 mm genişliğinde ve 7 ile 15,5 mm kalınlığındaki telefonlar için. En ağır telefon: {{limit}} g.",
+    "warning": {
+      "metalShoe": "Modül yuvasındaki pabuç metal olmalıdır (AlSi10Mg veya 6061-T6 alüminyum). Basılmış pabuç yalnızca uyum denemesi içindir ve asla telefon taşımamalıdır.",
+      "bayTaken": "Tutucu modül yuvasını kaplar, bu yüzden onunla harici modül kullanamazsınız. Direkten askı halkasına bir güvenlik ipi bağlayın.",
+      "handleDown": "Tutucu takılıyken katlanır taşıma sapını aşağıda tutun. Kaldırılmış sap direğe çarpar.",
+      "boxerAntenna": "Boxer anteniniz gövdeden yaklaşık 77 mm yukarıdaysa, telefonu aşağı eğmeden önce antene değmediğini kontrol edin."
+    },
+    "check": {
+      "title": "Uçuştan önce",
+      "range": "Telefon takılıyken menzil testi yapın.",
+      "carry": "Kumandayı tutucudan taşımayın.",
+      "rotate": "Yatay ve dikey arasında geçmek için telefonu çıkarın, boş beşiği çevirin ve telefonu alt kenarı işarete gelecek şekilde geri koyun."
+    },
+    "print": {
+      "pla": "PLA güneşte yumuşar. PETG veya ASA kullanın.",
+      "light": "Açık renk kullanın: koyu parçalar güneşte çok ısınır.",
+      "tpu": "Yumuşak parçaları TPU 95A ile, 0,2 mm katmanla, makaranızdaki sıcaklıklarda basın.",
+      "saveHint": "Her malzeme için ayrı klasöre kaydedilir. Her baskı parçası zaten tabla yüzeyine yatırılmıştır."
+    },
+    "guide": {
+      "title": "Takma",
+      "colours": "Turuncu: bu adımda eklenen parçalar.",
+      "whole": "Tutucunun tamamı",
+      "need": "Gerekenler:"
+    },
+    "step": {
+      "gaugeHandle": {
+        "title": "Uyumu kontrol edin",
+        "text": "Kumaş sapı çıkarın. Basılı mastarı kumandanın arkasına tutun: dört delik de denk gelmeli. Gerisini basmadan önce vidalarınızın M3 mü M2,5 mi olduğunu kontrol edin."
+      },
+      "gaugeNano": {
+        "title": "Uyumu kontrol edin",
+        "text": "Mastarı basın, modül raylarına kaydırın ve sonuna kadar bastırın. Yalnızca uyum denemesi içindir, asla telefon taşımaz."
+      },
+      "gaugeJr": {
+        "title": "Uyumu kontrol edin",
+        "text": "Üç mastarı da basın. Her birini modül yuvasına oturtun ve zorlamadan en sıkı tutan mandal ölçüsünü seçin."
+      },
+      "knobs": {
+        "title": "Düğmeleri hazırlayın",
+        "text": "Her büyük düğmeye bir M5 somun bastırın. Tutucunuzda varsa küçük düğmelere M4 cıvata başı girer."
+      },
+      "metal": {
+        "title": "Metal pabucu sipariş edin",
+        "text": "Pabucu frezeletin veya metal bastırın. Eloksallayın ya da modül pinlerine bakan yüzü bantlayın, pinlerden en az 3 mm uzakta."
+      },
+      "pads": {
+        "title": "İki pedi takın",
+        "text": "Her pede bir M4 somun, arkasına yumuşak contayı koyun. Pedleri dört sap vidası ve M3 pullarla kumandaya vidalayın. Hafifçe sıkın."
+      },
+      "portal": {
+        "title": "Köprüyü takın",
+        "text": "İki bacağı pedlere dayanana kadar itin ve iki küçük düğmeyle kilitleyin. Anteni katlamak için köprüyü çekip çıkarın."
+      },
+      "mastNano": {
+        "title": "Direği kurun",
+        "text": "Dört pirinç insörtü havyayla direğe eritin, ardından metal pabucu dört havşa başlı vidayla sabitleyin."
+      },
+      "slideOn": {
+        "title": "Kaydırıp takın",
+        "text": "Pabucu modül raylarına 3 ile 5 mm yukarıdan bastırın ve dayanana kadar aşağı kaydırın. Güvenlik ipini bağlayın. Çıkarmak için yukarı çekin."
+      },
+      "mastJr": {
+        "title": "Direği kurun",
+        "text": "Dört pirinç insörtü havyayla direğe eritin. Contayı yerleştirin ve pabucu dört havşa başlı vidayla sabitleyin."
+      },
+      "clickIn": {
+        "title": "Yerine oturtun",
+        "text": "Taşıma sapını aşağı katlayın ve iki mandal tıklayana kadar pabucu modül yuvasına itin. Güvenlik ipini bağlayın."
+      },
+      "head": {
+        "title": "Eğim başlığını ekleyin",
+        "text": "Başlığı iki yanında birer yumuşak pulla çatal kulaklarının arasına koyun. M5 x 50 cıvatayı başı bir kulakta kalacak şekilde geçirin ve öbür ucuna büyük bir düğme takın."
+      },
+      "cradle": {
+        "title": "Beşiği ekleyin",
+        "text": "M5 x 30 cıvatanın başını kayar çenenin kanalına koyun ve çeneyi beşiğe kaydırın. Beşiği başlığın kare pimine oturtun ve arkadan ikinci büyük düğmeyle kilitleyin."
+      },
+      "jaws": {
+        "title": "Pedleri takın",
+        "text": "Çene pedlerini kılıflı telefonunuza göre seçin: 7 ile 9 mm için 9,5, 9 ile 11,5 için 12, 11,5 ile 13,5 için 14, 13,5 ile 15,5 mm için 16. Onları ve arka pedi bastırarak takın."
+      },
+      "phone": {
+        "title": "Telefonu yerleştirin",
+        "text": "Arka düğmeyi gevşetin, telefonun alt kenarını işarete koyun, üst çeneyi kapatıp sıkın."
+      }
+    },
+    "radios": "Kumandanız",
+    "noFit": {
+      "title": "Uymuyorsa",
+      "tight": {
+        "when": "Çok sıkı",
+        "do": "Yatay genişlemeyi -0,1 mm yapın ve yalnızca mastarı yeniden basın. Uyan değeri tüm parçalarda kullanın."
+      },
+      "loose": {
+        "when": "Çok gevşek",
+        "do": "Yatay genişlemeyi +0,1 mm yapın ve mastarı yeniden basın. Uyan değeri tüm parçalarda kullanın."
+      },
+      "holes": {
+        "when": "Delikler küçük",
+        "do": "Vida boyutunda bir matkapla (M3, M4 veya M5) açın."
+      },
+      "way": {
+        "when": "Çok farklı",
+        "do": "Önce akışı kalibre edin ve nozül boyutunu kontrol edin."
+      },
+      "still": {
+        "when": "Hâlâ uymuyor",
+        "do": "Fotoğraf ve yazıcı modeliyle forumda bize bildirin."
+      },
+      "forum": "Forumu aç"
+    }
   }
 }

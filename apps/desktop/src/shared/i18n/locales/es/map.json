@@ -236,7 +236,10 @@
     "batteryPacks": "Baterías",
     "actionsN": "Botones de acción {{n}}",
     "mavlinkFieldsN": "Campos MAVLink {{n}}",
-    "navDisplay": "Pantalla de navegación"
+    "navDisplay": "Pantalla de navegación",
+    "power": "Potencia",
+    "powerN": "Potencia {{n}}",
+    "powerPacks": "Potencia por batería"
   },
   "instrumentsCatalog": {
     "arrange": "Organizar",
@@ -657,7 +660,8 @@
     "endurance": "AUTONOMÍA",
     "needCapacity": "Indica la capacidad de la batería (BATT_CAPACITY) para ver la autonomía",
     "notDrawing": "Se muestra cuando los motores consumen corriente",
-    "atDraw": "Con un consumo medio de {{a}} A"
+    "toEmpty": "Hasta vacía, a {{a}} A (media de los últimos 10 s)",
+    "toReserve": "Hasta la reserva de {{mah}} mAh, a {{a}} A (media de los últimos 10 s)"
   },
   "mapAreaPicker": {
     "subtitle": "Desplaza y haz zoom hasta que el área que quieres llene el encuadre.",
@@ -1241,5 +1245,29 @@
     "layers": "Mostrar",
     "fence": "Geovalla",
     "traffic": "Tráfico"
+  },
+  "power": {
+    "tag": "PWR",
+    "tagN": "PWR{{n}}",
+    "noSensor": "Sin sensor de corriente",
+    "noSensorShort": "sin sensor",
+    "noSensorHint": "Este monitor de batería no mide la corriente (revisa BATT_MONITOR).",
+    "used": "Usado",
+    "voltage": "Tensión",
+    "left": "Restante",
+    "peak": "Pico",
+    "average": "Media vuelo",
+    "charge": "Carga",
+    "limit": "Límite {{a}} A",
+    "vehicleLimit": "Ámbar desde el 80 %, rojo desde el 100 %. Vacío usa el límite del vehículo: {{a}} A.",
+    "noVehicleLimit": "Ámbar desde el 80 %, rojo desde el 100 %. Sin límite, la lectura se queda neutra.",
+    "dialTag": "POTENCIA",
+    "dialTagN": "POTENCIA B{{n}}",
+    "scale": "Escala",
+    "custom": "Otro valor",
+    "limitLabel": "Límite de corriente continua",
+    "limitShort": "LÍM {{a}}A",
+    "autoScale": "Auto",
+    "leftToEmpty": "Hasta vacía"
   }
 }

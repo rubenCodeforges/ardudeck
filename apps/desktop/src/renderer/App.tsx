@@ -711,6 +711,17 @@ function App() {
     }
   }, [connectionState.isConnected, connectionState.protocol, connectionState.mavType, connectionState.connectionType, fetchParameters, fetchMetadata, fetchMission]);
 
+  // A same-link store reset clears metadata after the connect effect ran; ask again.
+  const metadataMissing = useParameterStore((s) => s.metadata === null && !s.isLoadingMetadata);
+  const metadataAttemptsRef = useRef(0);
+  useEffect(() => {
+    if (!connectionState.isConnected) { metadataAttemptsRef.current = 0; return; }
+    if (!metadataMissing || connectionState.protocol !== 'mavlink' || connectionState.mavType === undefined) return;
+    if (metadataAttemptsRef.current >= 3) return;
+    metadataAttemptsRef.current += 1;
+    fetchMetadata(connectionState.mavType);
+  }, [metadataMissing, connectionState.isConnected, connectionState.protocol, connectionState.mavType, fetchMetadata]);
+
   // A reboot the link rides through (isConnected never drops) skips the connect effect above, so the
   // calibration check would wait for a manual reconnect. Run it when such a reconnect ends.
   const reconnectRef = useRef<{ active: boolean; dropped: boolean }>({ active: false, dropped: false });

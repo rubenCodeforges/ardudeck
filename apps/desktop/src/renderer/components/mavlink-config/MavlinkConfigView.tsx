@@ -896,14 +896,14 @@ export const MavlinkConfigView: React.FC = () => {
 
             {fleetCount > 1 && (
               <button
-                {...ui('button', { variant: 'secondary' })}
+                {...ui('button', { variant: modified > 0 ? 'primary' : 'secondary' })}
                 onClick={() => setShowFleetParams(true)}
-                className={`${headerBtn} text-content`}
+                className={modified > 0 ? 'px-4 py-2 shrink-0 whitespace-nowrap text-sm font-medium rounded-lg transition-colors flex items-center gap-2 bg-purple-600 text-white hover:bg-purple-500' : `${headerBtn} text-content`}
                 data-tip={t('parameters:fleetParams.buttonTip')}
-                aria-label={t('parameters:fleetParams.button')}
+                aria-label={t(modified > 0 ? 'parameters:fleetParams.applyToAll' : 'parameters:fleetParams.button', { count: fleetCount })}
               >
                 <Network className="w-4 h-4" />
-                {!compactHeader && t('parameters:fleetParams.button')}
+                {(!compactHeader || modified > 0) && t(modified > 0 ? 'parameters:fleetParams.applyToAll' : 'parameters:fleetParams.button', { count: fleetCount })}
               </button>
             )}
             {showFleetParams && <FleetParamsDialog onClose={() => setShowFleetParams(false)} />}

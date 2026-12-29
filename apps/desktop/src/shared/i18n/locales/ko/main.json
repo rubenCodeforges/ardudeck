@@ -243,6 +243,7 @@
     "allVersions": "모든 버전",
     "connectBeforePreflight": "비행 전 점검을 실행하기 전에 FC에 먼저 연결하세요.",
     "deviceFlowFailed": "장치 인증 흐름 실패",
+    "downloadPartial": "비행 컨트롤러가 {{total}} kB 중 {{got}} kB를 보낸 뒤 전송을 멈췄습니다. 불완전한 파일은 {{path}}에 저장했습니다",
     "downloadFailed": "다운로드 실패",
     "exportAreasTitle": "구역 내보내기",
     "exportEvidenceTitle": "보안 링크 증거 팩 내보내기",

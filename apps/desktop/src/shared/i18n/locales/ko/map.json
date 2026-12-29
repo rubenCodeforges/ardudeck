@@ -236,7 +236,10 @@
     "batteryPacks": "배터리 팩",
     "actionsN": "동작 버튼 {{n}}",
     "mavlinkFieldsN": "MAVLink 필드 {{n}}",
-    "navDisplay": "항법 디스플레이"
+    "navDisplay": "항법 디스플레이",
+    "power": "전력",
+    "powerN": "전력 {{n}}",
+    "powerPacks": "배터리별 전력"
   },
   "instrumentsCatalog": {
     "arrange": "정렬",
@@ -657,7 +660,8 @@
     "endurance": "잔여 비행 가능",
     "needCapacity": "체공 시간을 보려면 배터리 용량(BATT_CAPACITY)을 설정하세요",
     "notDrawing": "모터가 전류를 소모하면 표시됩니다",
-    "atDraw": "평균 {{a}} A 소모 기준"
+    "toEmpty": "완전 방전까지, {{a}} A 기준 (최근 10초 평균)",
+    "toReserve": "예비 용량 {{mah}} mAh까지, {{a}} A 기준 (최근 10초 평균)"
   },
   "mapAreaPicker": {
     "subtitle": "원하는 구역이 프레임에 찰 때까지 이동하고 확대/축소하세요.",
@@ -1231,5 +1235,29 @@
     "layers": "표시 항목",
     "fence": "Fence",
     "traffic": "항공 교통"
+  },
+  "power": {
+    "tag": "PWR",
+    "tagN": "PWR{{n}}",
+    "noSensor": "전류 센서 없음",
+    "noSensorShort": "센서 없음",
+    "noSensorHint": "이 배터리 모니터는 전류를 측정하지 않습니다 (BATT_MONITOR 확인).",
+    "used": "사용량",
+    "voltage": "전압",
+    "left": "남은 시간",
+    "peak": "최대",
+    "average": "비행 평균",
+    "charge": "잔량",
+    "limit": "한계 {{a}} A",
+    "vehicleLimit": "80 %부터 주황색, 100 %부터 빨간색입니다. 비워 두면 기체에 설정된 한계를 사용합니다: {{a}} A.",
+    "noVehicleLimit": "80 %부터 주황색, 100 %부터 빨간색입니다. 한계가 없으면 색이 바뀌지 않습니다.",
+    "dialTag": "전력",
+    "dialTagN": "전력 B{{n}}",
+    "scale": "눈금 범위",
+    "custom": "직접 입력",
+    "limitLabel": "연속 전류 한계",
+    "limitShort": "한계 {{a}}A",
+    "autoScale": "자동",
+    "leftToEmpty": "방전까지"
   }
 }

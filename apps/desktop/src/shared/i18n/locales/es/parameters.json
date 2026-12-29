@@ -27,7 +27,12 @@
     "restartNeeded": "Reinicia ArduDeck para usar esto.",
     "motorStillRunning": "El motor puede seguir girando, desconecta la batería",
     "batteryUnplugged": "La batería está desconectada",
-    "refused": {"reversible": "La prueba de motores no está disponible con motores reversibles activados en la placa.", "armed": "La placa está armada. Desármala para probar los motores.", "unreadable": "No se pudo leer el estado de la placa, así que no se arrancó ningún motor.", "stopPending": "La última parada de motores aún no está confirmada."},
+    "refused": {
+      "reversible": "La prueba de motores no está disponible con motores reversibles activados en la placa.",
+      "armed": "La placa está armada. Desármala para probar los motores.",
+      "unreadable": "No se pudo leer el estado de la placa, así que no se arrancó ningún motor.",
+      "stopPending": "La última parada de motores aún no está confirmada."
+    },
     "reading": "Leyendo la placa...",
     "readFailed": "La placa no respondió. Vuelve a conectar y abre esta página otra vez.",
     "alignmentTitle": "Alineación de la placa",
@@ -1146,7 +1151,9 @@
       "failed": "Error al enviar",
       "written": "Escrito"
     },
-    "needsRestart": "Reinicia ArduDeck una vez para usar los parámetros de flota."
+    "needsRestart": "Reinicia ArduDeck una vez para usar los parámetros de flota.",
+    "applyToAll": "Aplicar a los {{count}}",
+    "oneVehicleHint": "La calibración y los ID son de un solo vehículo, por eso no están marcados en los demás."
   },
   "paramLink": {
     "waitingFrom": "Parámetros de {{source}} en espera ({{count}}). Conecta un vehículo para revisarlos.",

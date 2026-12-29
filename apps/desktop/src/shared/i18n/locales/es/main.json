@@ -243,6 +243,7 @@
     "allVersions": "Todas las versiones",
     "connectBeforePreflight": "Conéctate a una FC antes de ejecutar las comprobaciones previas al vuelo.",
     "deviceFlowFailed": "Falló el flujo de dispositivo",
+    "downloadPartial": "La controladora de vuelo dejó de enviar después de {{got}} de {{total}} kB. El archivo incompleto se guardó en {{path}}",
     "downloadFailed": "Falló la descarga",
     "exportAreasTitle": "Exportar áreas",
     "exportEvidenceTitle": "Exportar paquete de evidencias de Secure Link",
