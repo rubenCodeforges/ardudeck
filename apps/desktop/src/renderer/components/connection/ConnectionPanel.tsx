@@ -1,6 +1,7 @@
 import { useFlightStack } from '../../hooks/useFlightStack';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChevronRight } from 'lucide-react';
 import { DraftNumberInput } from '../../hooks/useNumericDraft';
 import { useConnectionStore } from '../../stores/connection-store';
 import { useTelemetryStore } from '../../stores/telemetry-store';
@@ -64,6 +65,8 @@ export function ConnectionPanel() {
   const [signingInputHasValue, setSigningInputHasValue] = useState(false);
   const signingInputRef = useRef<HTMLInputElement>(null);
   const hasAppliedMemory = useRef(false);
+  // Ref for the tucked-away SITL accordion, which auto-opens while a sim is active.
+  const sitlDetailsRef = useRef<HTMLDetailsElement>(null);
   const { hasKey, keyFingerprint, keyMismatch, savedKeys, loading: signingLoading, setKey: signingSetKey } = useSigningStore();
   // Apply connection memory once settings have loaded from disk.
   // Gating on settingsInitialized prevents applying the empty default memory
@@ -244,18 +247,28 @@ export function ConnectionPanel() {
   const anySitlDownloading = ardupilotIsDownloading || px4IsDownloading;
   const activeDownloadProgress = defaultSitlType === 'px4' ? px4DownloadProgress : ardupilotDownloadProgress;
 
+  // The accordion below Connect opens on its own while there's sim state worth
+  // watching (running, starting or downloading). It never force-closes, so a
+  // manual choice is respected.
+  const sitlAutoOpen = anySitlRunning || anySitlStarting || anySitlDownloading;
+  useEffect(() => {
+    if (sitlAutoOpen && sitlDetailsRef.current) {
+      sitlDetailsRef.current.open = true;
+    }
+  }, [sitlAutoOpen]);
+
   // Quick-launch card presentation, keyed by the selected SITL flavour. Tailwind
-  // class strings must be static (no templating), so each accent is spelled out;
-  // a pending download overrides to amber. PX4 uses teal to match its tab in the
-  // full SITL screen.
+  // class strings must be static (no templating), so each accent is spelled out.
+  // PX4 uses teal to match its tab in the full SITL screen. A pending download
+  // keeps the flavour accent - the small amber "Download needed" pill below
+  // carries that cue, where a full orange card used to dominate the panel.
   const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
   const SITL_CARD_STYLES = {
     inav:      { card: 'bg-purple-600/10 hover:bg-purple-600/15 border border-purple-500/30 hover:border-purple-500/50', iconBg: 'bg-purple-600/20', fg: 'text-purple-400', badge: 'bg-purple-500/15 text-purple-400', bar: 'bg-purple-500' },
     ardupilot: { card: 'bg-blue-600/10 hover:bg-blue-600/15 border border-blue-500/30 hover:border-blue-500/50', iconBg: 'bg-blue-600/20', fg: 'text-blue-400', badge: 'bg-blue-500/15 text-blue-400', bar: 'bg-blue-500' },
     px4:       { card: 'bg-teal-600/10 hover:bg-teal-600/15 border border-teal-500/30 hover:border-teal-500/50', iconBg: 'bg-teal-600/20', fg: 'text-teal-400', badge: 'bg-teal-500/15 text-teal-400', bar: 'bg-teal-500' },
   } as const;
-  const AMBER_CARD_STYLE = { card: 'bg-amber-600/10 hover:bg-amber-600/15 border border-amber-500/30 hover:border-amber-500/50', iconBg: 'bg-amber-600/20', fg: 'text-amber-400', badge: 'bg-amber-500/15 text-amber-400', bar: 'bg-amber-500' };
-  const sitlStyle = activeNeedsDownload ? AMBER_CARD_STYLE : SITL_CARD_STYLES[defaultSitlType];
+  const sitlStyle = SITL_CARD_STYLES[defaultSitlType];
   const sitlLabel = defaultSitlType === 'ardupilot' ? `ArduPilot ${cap(ardupilotVehicleType)}`
     : defaultSitlType === 'px4' ? `PX4 ${cap(px4VehicleType)}`
     : 'iNav';
@@ -749,8 +762,10 @@ export function ConnectionPanel() {
         {connectionTab === 'multi' && <MultiVehiclePanel />}
 
         {connectionTab === 'single' && <>
-        {/* SITL Quick Start - only show when not connected */}
-        {!primaryLinkUp && !connectionState.isWaitingForHeartbeat && (
+        {/* Nearby-vehicle quick connect (Wi-Fi / trainer) - only show when not connected
+            and at least one of them is actually found, so the wrapper never renders
+            empty and leaves a stray gap above the connection-type tabs. */}
+        {!primaryLinkUp && !connectionState.isWaitingForHeartbeat && (wifiVehicle || trainerLive) && (
           <div className="space-y-0">
             {wifiVehicle && (
               <button
@@ -840,127 +855,6 @@ export function ConnectionPanel() {
                   </span>
                 </div>
               </button>
-            )}
-            <button
-              onClick={anySitlRunning ? handleSitlConnect : handleSitlQuickStart}
-              disabled={anySitlStarting || isConnecting || anySitlDownloading || trainerBlocksSitl}
-              className={`w-full rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden ${sitlStyle.card}`}
-            >
-              {/* Header row */}
-              <div className="flex items-center gap-3 px-4 pt-3.5 pb-2">
-                <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${sitlStyle.iconBg}`}>
-                  <svg className={`w-[18px] h-[18px] ${sitlStyle.fg}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <div className="flex-1 text-left min-w-0">
-                  <div className="text-[13px] font-medium text-content">{t('common:sitlSimulator')}</div>
-                  <div className="text-[11px] text-content-secondary mt-0.5">
-                    {trainerBlocksSitl ? t('connection:connectionPanel.sitlPausedForTrainer') : sitlSubtitle}
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {anySitlRunning && (
-                    <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  )}
-                  {anySitlStarting || anySitlDownloading ? (
-                    <svg className={`w-5 h-5 animate-spin ${sitlStyle.fg}`} fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                    </svg>
-                  ) : activeNeedsDownload ? (
-                    <svg className="w-5 h-5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                  ) : (
-                    <svg className={`w-4 h-4 ${sitlStyle.fg}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                    </svg>
-                  )}
-                </div>
-              </div>
-              {/* Tags row */}
-              <div className="flex items-center gap-1.5 px-4 pb-3">
-                <span className={`px-2 py-0.5 text-[10px] font-medium rounded-md ${sitlStyle.badge}`}>
-                  {sitlLabel}
-                </span>
-                {trainerBlocksSitl && (
-                  <span className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-amber-500/15 text-amber-400">
-                    {t('connection:connectionPanel.trainerHasPorts')}
-                  </span>
-                )}
-                {activeNeedsDownload && (
-                  <span className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-amber-500/15 text-amber-400">
-                    {t('connection:connectionPanel.downloadNeeded')}
-                  </span>
-                )}
-                {ardupilotUsesDocker && defaultSitlType === 'ardupilot' && !ardupilotNeedsDownload && (
-                  <span className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-blue-500/15 text-blue-400">
-                    {/* i18n-exempt */}
-                    Docker
-                  </span>
-                )}
-              </div>
-              {/* Download progress bar */}
-              {anySitlDownloading && activeDownloadProgress && (
-                <div className="px-4 pb-3">
-                  <div className="h-1 rounded-full bg-surface-raised overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-300 ${sitlStyle.bar}`}
-                      style={{ width: `${activeDownloadProgress.progress}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-            </button>
-            {/* Running-SITL actions: stopping, recharging and respawning are
-                what the sim screen is otherwise opened for. */}
-            {anySitlRunning && (
-              <div className="pt-2">
-                {sitlActionRow}
-                {sitlNote && (
-                  <div className="pt-1 text-center text-[10px] text-content-tertiary">{sitlNote}</div>
-                )}
-              </div>
-            )}
-
-            {/* SITL Type Selector - show when not running */}
-            {!anySitlRunning && !anySitlStarting && !anySitlDownloading && (
-              <div {...ui('segmented')} className="flex items-center justify-center gap-1.5 pt-2">
-                <button
-                  {...ui('segment', { active: defaultSitlType === 'inav' })}
-                  onClick={() => setDefaultSitlType('inav')}
-                  className={`px-2.5 py-1 text-[10px] rounded-md transition-colors ${
-                    defaultSitlType === 'inav'
-                      ? 'bg-purple-500/20 text-purple-300 font-medium'
-                      : 'text-content-secondary hover:text-content-secondary hover:bg-surface-raised'
-                  }`}
-                >
-                  iNav
-                </button>
-                <button
-                  {...ui('segment', { active: defaultSitlType === 'ardupilot' })}
-                  onClick={() => setDefaultSitlType('ardupilot')}
-                  className={`px-2.5 py-1 text-[10px] rounded-md transition-colors ${
-                    defaultSitlType === 'ardupilot'
-                      ? 'bg-blue-500/20 text-blue-300 font-medium'
-                      : 'text-content-secondary hover:text-content-secondary hover:bg-surface-raised'
-                  }`}
-                >
-                  ArduPilot
-                </button>
-                <button
-                  {...ui('segment', { active: defaultSitlType === 'px4' })}
-                  onClick={() => setDefaultSitlType('px4')}
-                  className={`px-2.5 py-1 text-[10px] rounded-md transition-colors ${
-                    defaultSitlType === 'px4'
-                      ? 'bg-teal-500/20 text-teal-300 font-medium'
-                      : 'text-content-secondary hover:text-content-secondary hover:bg-surface-raised'
-                  }`}
-                >
-                  PX4
-                </button>
-              </div>
             )}
           </div>
         )}
@@ -1458,6 +1352,158 @@ export function ConnectionPanel() {
               t('common:connect')
             )}
           </button>
+        )}
+
+        {/* SITL Quick Start - tucked below Connect and collapsed by default.
+            This is expert/tinkerer territory rather than something a regular
+            user needs, so it stays out of the way; the accordion springs open
+            on its own while a sim is running, starting, or downloading. */}
+        {!primaryLinkUp && !connectionState.isWaitingForHeartbeat && (
+          <details
+            ref={sitlDetailsRef}
+            className="group rounded-xl overflow-hidden"
+          >
+            <summary className="flex cursor-pointer select-none items-center gap-2 py-3 list-none [&::-webkit-details-marker]:hidden">
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 text-content-tertiary transition-transform group-open:rotate-90" />
+              <svg className="w-4 h-4 shrink-0 text-content-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+              </svg>
+              <span className="flex-1 text-xs font-medium text-content-secondary">{t('common:sitlSimulator')}</span>
+              {anySitlRunning ? (
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-[10px] text-content-tertiary">{sitlLabel}</span>
+                </span>
+              ) : anySitlStarting || anySitlDownloading ? (
+                <svg className="w-4 h-4 animate-spin text-content-secondary" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+              ) : null}
+            </summary>
+            <div className="pb-3">
+              <button
+                onClick={anySitlRunning ? handleSitlConnect : handleSitlQuickStart}
+                disabled={anySitlStarting || isConnecting || anySitlDownloading || trainerBlocksSitl}
+                className={`w-full rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden ${sitlStyle.card}`}
+              >
+                {/* Header row */}
+                <div className="flex items-center gap-3 px-4 pt-3.5 pb-2">
+                  <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${sitlStyle.iconBg}`}>
+                    <svg className={`w-[18px] h-[18px] ${sitlStyle.fg}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                  </div>
+                  <div className="flex-1 text-left min-w-0">
+                    <div className="text-[13px] font-medium text-content">{t('common:sitlSimulator')}</div>
+                    <div className="text-[11px] text-content-secondary mt-0.5">
+                      {trainerBlocksSitl ? t('connection:connectionPanel.sitlPausedForTrainer') : sitlSubtitle}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {anySitlRunning && (
+                      <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                    )}
+                    {anySitlStarting || anySitlDownloading ? (
+                      <svg className={`w-5 h-5 animate-spin ${sitlStyle.fg}`} fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                      </svg>
+                    ) : activeNeedsDownload ? (
+                      <svg className="w-5 h-5 text-content-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                      </svg>
+                    ) : (
+                      <svg className={`w-4 h-4 ${sitlStyle.fg}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                      </svg>
+                    )}
+                  </div>
+                </div>
+                {/* Tags row */}
+                <div className="flex items-center gap-1.5 px-4 pb-3">
+                  <span className={`px-2 py-0.5 text-[10px] font-medium rounded-md ${sitlStyle.badge}`}>
+                    {sitlLabel}
+                  </span>
+                  {trainerBlocksSitl && (
+                    <span className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-amber-500/15 text-amber-400">
+                      {t('connection:connectionPanel.trainerHasPorts')}
+                    </span>
+                  )}
+                  {activeNeedsDownload && (
+                    <span className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-amber-500/15 text-amber-400">
+                      {t('connection:connectionPanel.downloadNeeded')}
+                    </span>
+                  )}
+                  {ardupilotUsesDocker && defaultSitlType === 'ardupilot' && !ardupilotNeedsDownload && (
+                    <span className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-blue-500/15 text-blue-400">
+                      {/* i18n-exempt */}
+                      Docker
+                    </span>
+                  )}
+                </div>
+                {/* Download progress bar */}
+                {anySitlDownloading && activeDownloadProgress && (
+                  <div className="px-4 pb-3">
+                    <div className="h-1 rounded-full bg-surface-raised overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all duration-300 ${sitlStyle.bar}`}
+                        style={{ width: `${activeDownloadProgress.progress}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </button>
+              {/* Running-SITL actions: stopping, recharging and respawning are
+                  what the sim screen is otherwise opened for. */}
+              {anySitlRunning && (
+                <div className="pt-2">
+                  {sitlActionRow}
+                  {sitlNote && (
+                    <div className="pt-1 text-center text-[10px] text-content-tertiary">{sitlNote}</div>
+                  )}
+                </div>
+              )}
+              {/* SITL Type Selector - show when not running */}
+              {!anySitlRunning && !anySitlStarting && !anySitlDownloading && (
+                <div {...ui('segmented')} className="flex items-center justify-center gap-1.5 pt-2">
+                  <button
+                    {...ui('segment', { active: defaultSitlType === 'inav' })}
+                    onClick={() => setDefaultSitlType('inav')}
+                    className={`px-2.5 py-1 text-[10px] rounded-md transition-colors ${
+                      defaultSitlType === 'inav'
+                        ? 'bg-purple-500/20 text-purple-300 font-medium'
+                        : 'text-content-secondary hover:text-content-secondary hover:bg-surface-raised'
+                    }`}
+                  >
+                    iNav
+                  </button>
+                  <button
+                    {...ui('segment', { active: defaultSitlType === 'ardupilot' })}
+                    onClick={() => setDefaultSitlType('ardupilot')}
+                    className={`px-2.5 py-1 text-[10px] rounded-md transition-colors ${
+                      defaultSitlType === 'ardupilot'
+                        ? 'bg-blue-500/20 text-blue-300 font-medium'
+                        : 'text-content-secondary hover:text-content-secondary hover:bg-surface-raised'
+                    }`}
+                  >
+                    ArduPilot
+                  </button>
+                  <button
+                    {...ui('segment', { active: defaultSitlType === 'px4' })}
+                    onClick={() => setDefaultSitlType('px4')}
+                    className={`px-2.5 py-1 text-[10px] rounded-md transition-colors ${
+                      defaultSitlType === 'px4'
+                        ? 'bg-teal-500/20 text-teal-300 font-medium'
+                        : 'text-content-secondary hover:text-content-secondary hover:bg-surface-raised'
+                    }`}
+                  >
+                    PX4
+                  </button>
+                </div>
+              )}
+            </div>
+          </details>
         )}
 
         {primaryLinkUp && connectionState.protocol !== 'msp' && <VehicleLinksPanel />}
