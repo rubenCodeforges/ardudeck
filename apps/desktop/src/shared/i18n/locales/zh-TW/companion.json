@@ -41,6 +41,7 @@
     "agentNotConnected": "ArduDeck Companion 未連線",
     "agentVersion": "ArduDeck Companion v{{version}}",
     "apIp": "AP IP",
+    "appView": "ArduDeck",
     "connectAgent": "連線到 ArduDeck Companion",
     "connectHint": "請連線到 DroneBridge 或 ArduDeck MAVLink Bridge 的 WiFi 網路，或透過 USB 讀取其設定。",
     "deviceFound": "找到裝置 (USB)",
@@ -84,6 +85,9 @@
     "tabTemplates": "範本",
     "trying": "正在嘗試 {{ip}}...",
     "versionMismatch": "通訊協定版本不符,請更新 ArduDeck Companion",
+    "webView": "網頁檢視",
+    "webViewFailed": "橋接器的網頁介面載入失敗，可能還在啟動，請稍後再試。",
+    "webViewRetry": "重試",
     "wifiSsid": "WiFi SSID"
   },
   "dbSettings": {

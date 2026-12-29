@@ -28,6 +28,7 @@ import { ServicesPanel } from './panels/ServicesPanel';
 import { ContainersPanel } from './panels/ContainersPanel';
 import { ExtensionsPanel } from './panels/ExtensionsPanel';
 import { DroneBridgeStatusPanel } from './panels/DroneBridgeStatusPanel';
+import { DroneBridgeWebView } from './panels/DroneBridgeWebView';
 import { DroneBridgeSettingsPanel } from './panels/DroneBridgeSettingsPanel';
 import { ArduDeckBridgeSettingsPanel } from './panels/ArduDeckBridgeSettingsPanel';
 import { ARDUDECK_BRIDGE_IP, ARDUDECK_BRIDGE_NAME, DRONEBRIDGE_IP, isArduDeckBridge } from '../../../shared/dronebridge-types';
@@ -288,6 +289,8 @@ function DroneBridgeContent() {
   const droneBridgeInfo = useCompanionStore((s) => s.droneBridgeInfo);
   const setDroneBridgeIp = useCompanionStore((s) => s.setDroneBridgeIp);
   const [autoProbing, setAutoProbing] = useState(false);
+  // The bridge's own web interface first; the native panels are one click away.
+  const [view, setView] = useState<'web' | 'app'>('web');
 
   // Auto-probe default IP on mount if nothing is set
   useEffect(() => {
@@ -352,17 +355,40 @@ function DroneBridgeContent() {
     );
   }
 
+  const subTab = (id: 'web' | 'app', label: string) => (
+    <button type="button" onClick={() => setView(id)}
+      className={`px-3 py-1.5 text-xs rounded transition-colors ${
+        view === id
+          ? 'bg-blue-600/20 text-blue-400 border border-blue-500/30'
+          : 'text-content-secondary hover:text-content hover:bg-surface-raised'
+      }`}>
+      {label}
+    </button>
+  );
+
   return (
-    <div className="h-full grid grid-cols-2 gap-0 divide-x divide-subtle/30">
-      <div className="overflow-y-auto">
-        <DroneBridgeStatusPanel />
+    <div className="flex h-full flex-col">
+      <div className="flex items-center gap-0.5 border-b border-subtle bg-surface px-3 py-1.5">
+        {subTab('web', t('companion:dashboard.webView'))}
+        {subTab('app', t('companion:dashboard.appView'))}
       </div>
-      <div className="overflow-y-auto">
-        {!droneBridgeInfo
-          ? <p className="flex h-full items-center justify-center p-6 text-center text-sm text-content-secondary">{t('companion:ownBridge.waiting')}</p>
-          : droneBridgeIp && isArduDeckBridge(droneBridgeInfo)
-          ? <ArduDeckBridgeSettingsPanel key={droneBridgeIp} ip={droneBridgeIp} />
-          : <DroneBridgeSettingsPanel key={droneBridgeIp} />}
+      <div className="min-h-0 flex-1">
+        {view === 'web' && droneBridgeIp ? (
+          <DroneBridgeWebView ip={droneBridgeIp} />
+        ) : (
+          <div className="h-full grid grid-cols-2 gap-0 divide-x divide-subtle/30">
+            <div className="overflow-y-auto">
+              <DroneBridgeStatusPanel />
+            </div>
+            <div className="overflow-y-auto">
+              {!droneBridgeInfo
+                ? <p className="flex h-full items-center justify-center p-6 text-center text-sm text-content-secondary">{t('companion:ownBridge.waiting')}</p>
+                : droneBridgeIp && isArduDeckBridge(droneBridgeInfo)
+                ? <ArduDeckBridgeSettingsPanel key={droneBridgeIp} ip={droneBridgeIp} />
+                : <DroneBridgeSettingsPanel key={droneBridgeIp} />}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

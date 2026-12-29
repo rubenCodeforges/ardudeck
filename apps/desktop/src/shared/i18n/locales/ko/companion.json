@@ -41,6 +41,7 @@
     "agentNotConnected": "ArduDeck Companion 연결되지 않음",
     "agentVersion": "ArduDeck Companion v{{version}}",
     "apIp": "AP IP",
+    "appView": "ArduDeck",
     "connectAgent": "ArduDeck Companion에 연결",
     "connectHint": "DroneBridge 또는 ArduDeck MAVLink Bridge의 Wi-Fi 네트워크에 연결하거나 USB를 통해 설정을 읽으세요.",
     "deviceFound": "장치 발견됨 (USB)",
@@ -84,6 +85,9 @@
     "tabTemplates": "템플릿",
     "trying": "{{ip}} 시도 중...",
     "versionMismatch": "프로토콜 버전 불일치 - ArduDeck Companion을 업데이트하세요",
+    "webView": "웹 뷰",
+    "webViewFailed": "브리지의 웹 인터페이스가 로드되지 않았습니다. 아직 시작 중일 수 있으니 잠시 후 다시 시도해 주세요.",
+    "webViewRetry": "다시 시도",
     "wifiSsid": "WiFi SSID"
   },
   "dbSettings": {

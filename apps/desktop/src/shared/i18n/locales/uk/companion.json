@@ -41,6 +41,7 @@
     "agentNotConnected": "ArduDeck Companion не підключено",
     "agentVersion": "ArduDeck Companion v{{version}}",
     "apIp": "IP точки доступу",
+    "appView": "ArduDeck",
     "connectAgent": "Підключитися до ArduDeck Companion",
     "connectHint": "Під’єднайтеся до WiFi-мережі вашого DroneBridge або ArduDeck MAVLink Bridge чи прочитайте налаштування через USB.",
     "deviceFound": "Пристрій знайдено (USB)",
@@ -84,6 +85,9 @@
     "tabTemplates": "Шаблони",
     "trying": "Спроба {{ip}}...",
     "versionMismatch": "Версії протоколу не збігаються - оновіть ArduDeck Companion",
+    "webView": "Веб-перегляд",
+    "webViewFailed": "Веб-інтерфейс моста не завантажився. Можливо, він ще запускається; спробуйте ще раз за мить.",
+    "webViewRetry": "Спробувати ще",
     "wifiSsid": "WiFi SSID"
   },
   "dbSettings": {

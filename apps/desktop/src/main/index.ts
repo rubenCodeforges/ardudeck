@@ -270,6 +270,8 @@ function createWindow(splash?: BrowserWindow | null): BrowserWindow {
       sandbox: false,
       contextIsolation: true,
       nodeIntegration: false,
+      // Lets the DroneBridge tab embed the bridge's own web interface in a <webview>.
+      webviewTag: true,
     },
   });
 

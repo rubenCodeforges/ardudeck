@@ -41,6 +41,7 @@
     "agentNotConnected": "ArduDeck Companion Bağlı Değil",
     "agentVersion": "ArduDeck Companion v{{version}}",
     "apIp": "AP IP",
+    "appView": "ArduDeck",
     "connectAgent": "ArduDeck Companion'a Bağlan",
     "connectHint": "DroneBridge veya ArduDeck MAVLink Bridge cihazının WiFi ağına bağlan ya da ayarlarını USB ile oku.",
     "deviceFound": "Cihaz Bulundu (USB)",
@@ -84,6 +85,9 @@
     "tabTemplates": "Şablonlar",
     "trying": "{{ip}} deneniyor...",
     "versionMismatch": "Protokol sürümü uyuşmuyor - ArduDeck Companion'ı güncelle",
+    "webView": "Web görünümü",
+    "webViewFailed": "Köprünün web arayüzü yüklenmedi. Henüz başlıyor olabilir; bir süre sonra tekrar dene.",
+    "webViewRetry": "Yeniden dene",
     "wifiSsid": "WiFi SSID"
   },
   "dbSettings": {

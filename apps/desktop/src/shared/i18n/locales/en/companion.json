@@ -41,6 +41,7 @@
     "agentNotConnected": "ArduDeck Companion Not Connected",
     "agentVersion": "ArduDeck Companion v{{version}}",
     "apIp": "AP IP",
+    "appView": "ArduDeck",
     "connectAgent": "Connect to ArduDeck Companion",
     "connectHint": "Join the Wi-Fi network of your DroneBridge or ArduDeck MAVLink Bridge, or read its settings over USB.",
     "deviceFound": "Device Found (USB)",
@@ -84,6 +85,9 @@
     "tabTemplates": "Templates",
     "trying": "Trying {{ip}}...",
     "versionMismatch": "Protocol version mismatch - update ArduDeck Companion",
+    "webView": "Web view",
+    "webViewFailed": "The bridge's web interface did not load. It may still be starting; try again in a moment.",
+    "webViewRetry": "Retry",
     "wifiSsid": "WiFi SSID"
   },
   "dbSettings": {
