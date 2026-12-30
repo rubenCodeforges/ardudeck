@@ -166,7 +166,8 @@ export async function ensureForward(ip: string, port = NET_MAVLINK_PORT): Promis
     if (status?.running && endpoints.some((e) => e.host === ip && e.port === port)) return true;
     const next = [...endpoints.filter((e) => e.host !== ip), { host: ip, port }];
     if (status?.running) await window.electronAPI.mavlinkForwardStop();
-    await window.electronAPI.mavlinkForwardStart({ listenPort: status?.listenPort ?? undefined, endpoints: next });
+    // A display only listens. On 14550 the forward could take packets from a vehicle that is connected there.
+    await window.electronAPI.mavlinkForwardStart({ listenPort: status?.listenPort ?? 0, endpoints: next });
     return true;
   } catch {
     return false;

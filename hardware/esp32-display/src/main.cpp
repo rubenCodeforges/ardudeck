@@ -86,12 +86,15 @@ static void pushBand(int band) {
   drawing = drawing == &bandSprites[0] ? &bandSprites[1] : &bandSprites[0];
 }
 
+static void pollTelemetryUdp();
+
 template <typename Draw> static void renderFrame(Draw draw) {
   for (int band = 0; band < 240; band += BAND_H) {
     DisplayCanvas g(*drawing, SELECTED_SCREEN_PROFILE, band);
     bandBuffer(g);
     draw(g, band);
     pushBand(band);
+    pollTelemetryUdp();
   }
 }
 
@@ -890,13 +893,23 @@ static void pollDroneCan() {
   canardCleanupStaleTransfers(&canard, (uint64_t)esp_timer_get_time());
 }
 
+/** Everything that waits, not one packet a frame: the network stack only keeps 6, and a vehicle sends far more than that per second. */
+static void pollTelemetryUdp() {
+  if (settings.inputOff[2] || WiFi.status() != WL_CONNECTED) return;
+  uint8_t bytes[256];
+  for (int i = 0; i < 24 && udp.parsePacket() > 0; ++i) {
+    int got;
+    while ((got = udp.read(bytes, sizeof(bytes))) > 0)
+      for (int k = 0; k < got; ++k) feedMavlinkByte(SOURCE_NETWORK, MAVLINK_COMM_0, bytes[k]);
+  }
+}
+
 static void pollInputs() {
   pollSerialInput();
   ensureNetworkSockets();
   pollConfigUdp();
   if (!settings.inputOff[2] && WiFi.status() == WL_CONNECTED) {
-    int packet = udp.parsePacket();
-    while (packet-- > 0 && udp.available()) feedMavlinkByte(SOURCE_NETWORK, MAVLINK_COMM_0, (uint8_t)udp.read());
+    pollTelemetryUdp();
     if (settings.tcpHost[0] && !sitlClient.connected() && (int32_t)(millis() - nextTcpAttemptMs) >= 0) {
       nextTcpAttemptMs = millis() + 3000;
       sitlClient.connect(settings.tcpHost, settings.tcpPort);
@@ -946,6 +959,7 @@ static void configureNetwork(bool reconnect) {
   }
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
+  WiFi.setSleep(false);  // power saving holds packets back for up to a few hundred ms
   if (reconnect || WiFi.status() != WL_CONNECTED) {
     wifiState = 1;
     wifiJoinStartedMs = millis();

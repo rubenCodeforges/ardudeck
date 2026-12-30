@@ -234,7 +234,7 @@ class MavlinkTee {
       });
       socket.bind(listenPort, () => {
         this.socket = socket;
-        this.listenPort = listenPort;
+        this.listenPort = socket.address().port;
         resolve();
       });
     });

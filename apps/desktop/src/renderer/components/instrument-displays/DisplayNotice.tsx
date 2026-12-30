@@ -12,6 +12,7 @@ import { doomHello } from './doom/doom-api';
 import { useUsbBoards } from '../../stores/usb-board-store';
 import { readChip } from '../companion/plugged-boards';
 import { subscribeUsbChanges } from './usb-events';
+import { startWifiFeeds } from './wifi-feed';
 
 const POLL_MS = 3000;
 const POLL_COMPANION_MS = 1000;
@@ -23,6 +24,8 @@ const BACK_CLOSES_MS = 6000;
 function useDisplayPortWatcher(): void {
   const seen = useRef<Set<string> | null>(null);
   const probing = useRef(new Set<string>());
+
+  useEffect(() => startWifiFeeds(), []);
 
   useEffect(() => {
     let alive = true;

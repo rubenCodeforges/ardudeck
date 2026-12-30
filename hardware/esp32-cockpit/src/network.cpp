@@ -58,6 +58,7 @@ void useNetwork(const NetworkSettings &settings) {
   if (!wanted) { WiFi.mode(WIFI_OFF); state = OFF; return; }
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
+  WiFi.setSleep(false);  // power saving holds packets back for up to a few hundred ms
   WiFi.disconnect(false, false);
   // Full power peaks above what a board on a model's 5 V line can supply next to its screens.
   WiFi.setTxPower(WIFI_POWER_11dBm);
