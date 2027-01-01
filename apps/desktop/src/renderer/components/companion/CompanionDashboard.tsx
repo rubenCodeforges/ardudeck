@@ -49,14 +49,15 @@ import { BoardButton, BoardLink, PluggedBoard } from './PluggedBoard';
 import { variantForChip } from './template-flash';
 import { useBoardWatch } from './plugged-boards';
 import { HousingsTab } from '../housings/HousingsTab';
+import droneBridgeLogo from '../../assets/dronebridge-logo.svg';
 
 // ─── Tab types ──────────────────────────────────────────────────────────────
 
 type CompanionTab = 'store' | 'dronebridge' | 'displays' | 'cockpit' | 'housings' | 'dashboard';
 
-const TAB_ITEMS: Array<{ id: CompanionTab; labelKey: string; icon: string; experimental?: boolean }> = [
+const TAB_ITEMS: Array<{ id: CompanionTab; labelKey: string; icon?: string; logo?: string; experimental?: boolean }> = [
   { id: 'store', labelKey: 'companion:dashboard.tabTemplates', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
-  { id: 'dronebridge', labelKey: 'companion:dashboard.tabDroneBridge', icon: 'M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0' },
+  { id: 'dronebridge', labelKey: 'companion:dashboard.tabDroneBridge', logo: droneBridgeLogo },
   { id: 'displays', labelKey: 'displays:settings.tab', experimental: true, icon: 'M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z' },
   { id: 'cockpit', labelKey: 'companion:cockpit.tab', experimental: true, icon: 'M21 12a9 9 0 11-18 0 9 9 0 0118 0zM3.5 14.5L9 12h6l5.5 2.5M12 12V9' },
   { id: 'housings', labelKey: 'housings:tab', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4' },
@@ -233,7 +234,7 @@ function CompanionTabBar({ activeTab, onTabChange }: { activeTab: CompanionTab; 
   const { t } = useTranslation();
   return (
     <div {...ui('tabs')} className="flex items-center gap-0.5 px-3 py-1.5 bg-surface border-b border-subtle">
-      {TAB_ITEMS.map(({ id, labelKey, icon, experimental }) => (
+      {TAB_ITEMS.map(({ id, labelKey, icon, logo, experimental }) => (
         <button {...ui('tab', { active: activeTab === id })}
           key={id}
           onClick={() => onTabChange(id)}
@@ -243,9 +244,13 @@ function CompanionTabBar({ activeTab, onTabChange }: { activeTab: CompanionTab; 
               : 'text-content-secondary hover:text-content hover:bg-surface-raised'
           }`}
         >
-          <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-            <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
-          </svg>
+          {logo
+            ? <img src={logo} alt="" className="w-3.5 h-3.5 shrink-0 object-contain" />
+            : (
+              <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d={icon} />
+              </svg>
+            )}
           {t(labelKey)}
           {experimental && <ExperimentalBadge />}
         </button>
@@ -319,9 +324,7 @@ function DroneBridgeContent() {
       <div className="h-full flex items-center justify-center p-8">
         <div className="max-w-md text-center space-y-4">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-surface border border-subtle">
-            <svg className="w-7 h-7 text-content-tertiary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.858 15.355-5.858 21.213 0" />
-            </svg>
+            <img src={droneBridgeLogo} alt="" className="w-9 h-9 object-contain" />
           </div>
           <h3 className="text-sm font-medium text-content">
             {autoProbing ? t('companion:dashboard.scanning') : t('companion:dashboard.noDroneBridge')}

@@ -1,0 +1,58 @@
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="46.36 85.53 137.7 56">
+<g id="Logo_1_">
+
+		<linearGradient id="rect45_1_" gradientUnits="userSpaceOnUse" x1="-84.705" y1="86.537" x2="-84.705" y2="142.537" gradientTransform="matrix(1.2162 0 0 -1 186.0758 228)">
+		<stop  offset="0" style="stop-color:#FF8300"/>
+		<stop  offset="1" style="stop-color:#FFB400"/>
+	</linearGradient>
+	<rect id="rect45" x="78.56" y="85.53" fill="url(#rect45_1_)" width="9" height="56"/>
+
+		<linearGradient id="rect52_1_" gradientUnits="userSpaceOnUse" x1="-68.705" y1="86.5703" x2="-68.705" y2="121.9703" gradientTransform="matrix(1.2162 0 0 -1 182.6163 228)">
+		<stop  offset="0" style="stop-color:#FF8300"/>
+		<stop  offset="1" style="stop-color:#FFB400"/>
+	</linearGradient>
+	<rect id="rect52" x="94.56" y="106.03" fill="url(#rect52_1_)" width="9" height="35.4"/>
+
+		<linearGradient id="rect59_1_" gradientUnits="userSpaceOnUse" x1="-52.605" y1="86.537" x2="-52.605" y2="101.9653" gradientTransform="matrix(1.2162 0 0 -1 179.1352 228)">
+		<stop  offset="0" style="stop-color:#FF8300"/>
+		<stop  offset="1" style="stop-color:#FFB400"/>
+	</linearGradient>
+	<rect id="rect59" x="110.66" y="126.03" fill="url(#rect59_1_)" width="9" height="15.4"/>
+
+		<linearGradient id="polygon66_1_" gradientUnits="userSpaceOnUse" x1="-100.8049" y1="86.5703" x2="-100.8049" y2="121.9703" gradientTransform="matrix(1.2162 0 0 -1 189.5567 228)">
+		<stop  offset="0" style="stop-color:#FF8300"/>
+		<stop  offset="1" style="stop-color:#FFB400"/>
+	</linearGradient>
+	<polygon id="polygon66" fill="url(#polygon66_1_)" points="62.46,141.43 71.46,141.43 71.46,106.03 62.46,106.03 	"/>
+
+		<linearGradient id="rect73_1_" gradientUnits="userSpaceOnUse" x1="-116.905" y1="86.537" x2="-116.905" y2="101.9653" gradientTransform="matrix(1.2162 0 0 -1 193.0379 228)">
+		<stop  offset="0" style="stop-color:#FF8300"/>
+		<stop  offset="1" style="stop-color:#FFB400"/>
+	</linearGradient>
+	<rect id="rect73" x="46.36" y="126.03" fill="url(#rect73_1_)" width="9" height="15.4"/>
+
+		<linearGradient id="polygon80_1_" gradientUnits="userSpaceOnUse" x1="-20.4049" y1="86.5703" x2="-20.4049" y2="142.5286" gradientTransform="matrix(1.2162 0 0 -1 172.173 228)">
+		<stop  offset="0" style="stop-color:#FF8300"/>
+		<stop  offset="1" style="stop-color:#FFB400"/>
+	</linearGradient>
+	<polygon id="polygon80" fill="url(#polygon80_1_)" points="142.86,141.43 151.86,141.43 151.86,85.53 142.86,85.53 	"/>
+
+		<linearGradient id="polygon87_1_" gradientUnits="userSpaceOnUse" x1="-36.5049" y1="86.5703" x2="-36.5049" y2="121.9703" gradientTransform="matrix(1.2162 0 0 -1 175.6541 228)">
+		<stop  offset="0" style="stop-color:#FF8300"/>
+		<stop  offset="1" style="stop-color:#FFB400"/>
+	</linearGradient>
+	<polygon id="polygon87" fill="url(#polygon87_1_)" points="126.76,141.43 135.76,141.43 135.76,106.03 126.76,106.03 	"/>
+
+		<linearGradient id="rect94_1_" gradientUnits="userSpaceOnUse" x1="-4.305" y1="86.5703" x2="-4.305" y2="121.9703" gradientTransform="matrix(1.2162 0 0 -1 168.692 228)">
+		<stop  offset="0" style="stop-color:#FF8300"/>
+		<stop  offset="1" style="stop-color:#FFB400"/>
+	</linearGradient>
+	<rect id="rect94" x="158.96" y="106.03" fill="url(#rect94_1_)" width="9" height="35.4"/>
+
+		<linearGradient id="polygon101_1_" gradientUnits="userSpaceOnUse" x1="1.8101" y1="86.537" x2="1.8101" y2="101.9653" gradientTransform="matrix(1.2329 0 0 -1 177.3246 228)">
+		<stop  offset="0" style="stop-color:#FF8300"/>
+		<stop  offset="1" style="stop-color:#FFB400"/>
+	</linearGradient>
+	<polygon id="polygon101" fill="url(#polygon101_1_)" points="184.06,141.43 184.06,126.03 175.06,126.03 175.06,141.43 	"/>
+</g>
+</svg>
