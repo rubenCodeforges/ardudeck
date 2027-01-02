@@ -112,14 +112,14 @@ import { useCameraFeedbackFeed } from './hooks/useCameraFeedbackFeed';
 // them Tailwind-purge-safe (no dynamically built class names).
 type WelcomeCardColor = 'orange' | 'teal' | 'purple' | 'blue' | 'amber' | 'indigo' | 'emerald';
 
-const WELCOME_CARD_STYLES: Record<WelcomeCardColor, { border: string; ring: string; iconBg: string; iconText: string }> = {
-  orange: { border: 'hover:border-orange-500/40', ring: 'focus:ring-orange-500/40', iconBg: 'bg-orange-500/10', iconText: 'text-orange-400' },
-  teal: { border: 'hover:border-teal-500/40', ring: 'focus:ring-teal-500/40', iconBg: 'bg-teal-500/10', iconText: 'text-teal-400' },
-  purple: { border: 'hover:border-purple-500/40', ring: 'focus:ring-purple-500/40', iconBg: 'bg-purple-500/10', iconText: 'text-purple-400' },
-  blue: { border: 'hover:border-blue-500/40', ring: 'focus:ring-blue-500/40', iconBg: 'bg-blue-500/10', iconText: 'text-blue-400' },
-  amber: { border: 'hover:border-amber-500/40', ring: 'focus:ring-amber-500/40', iconBg: 'bg-amber-500/10', iconText: 'text-amber-400' },
-  indigo: { border: 'hover:border-indigo-500/40', ring: 'focus:ring-indigo-500/40', iconBg: 'bg-indigo-500/10', iconText: 'text-indigo-400' },
-  emerald: { border: 'hover:border-emerald-500/40', ring: 'focus:ring-emerald-500/40', iconBg: 'bg-emerald-500/10', iconText: 'text-emerald-400' },
+const WELCOME_CARD_STYLES: Record<WelcomeCardColor, { ring: string; iconBg: string; iconText: string }> = {
+  orange: { ring: 'focus:ring-orange-500/40', iconBg: 'bg-orange-500/10', iconText: 'text-orange-400' },
+  teal: { ring: 'focus:ring-teal-500/40', iconBg: 'bg-teal-500/10', iconText: 'text-teal-400' },
+  purple: { ring: 'focus:ring-purple-500/40', iconBg: 'bg-purple-500/10', iconText: 'text-purple-400' },
+  blue: { ring: 'focus:ring-blue-500/40', iconBg: 'bg-blue-500/10', iconText: 'text-blue-400' },
+  amber: { ring: 'focus:ring-amber-500/40', iconBg: 'bg-amber-500/10', iconText: 'text-amber-400' },
+  indigo: { ring: 'focus:ring-indigo-500/40', iconBg: 'bg-indigo-500/10', iconText: 'text-indigo-400' },
+  emerald: { ring: 'focus:ring-emerald-500/40', iconBg: 'bg-emerald-500/10', iconText: 'text-emerald-400' },
 };
 
 interface WelcomeCard {
@@ -1300,7 +1300,7 @@ function App() {
                     key={card.titleKey}
                     type="button"
                     onClick={() => { if (card.run) card.run(); else if (card.view) setView(card.view); }}
-                    className={`group relative h-full p-4 text-left rounded-xl bg-surface border border-subtle transition-colors hover:bg-surface-raised ${s.border} focus:outline-none focus:ring-2 ${s.ring}`}
+                    className={`group relative h-full p-4 text-left rounded-xl bg-surface transition-colors hover:bg-surface-raised focus:outline-none focus:ring-2 ${s.ring}`}
                   >
                     {card.badgeKey ? (
                       <span className="absolute top-3 right-3 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-teal-300 bg-teal-500/15 border border-teal-500/30 rounded">
