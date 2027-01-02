@@ -9,7 +9,7 @@
  */
 
 import { decodeTerrarium } from '../../../utils/terrain-colors';
-import { resolveTileCacheUrl } from '../../../utils/tile-cache-url';
+import { loadTileInto } from '../../../utils/tile-cache-url';
 import { tileVersionSuffix } from '../../../stores/tile-source-store';
 import {
   TILE_SIZE,
@@ -80,7 +80,8 @@ async function loadTilePixels(z: number, x: number, y: number): Promise<Uint8Cla
       }
     };
     img.onerror = () => finish(null);
-    img.src = resolveTileCacheUrl(
+    loadTileInto(
+      img,
       TILE_URL.replace('{z}', String(z)).replace('{x}', String(x)).replace('{y}', String(y)) + tileVersionSuffix(),
     );
   });

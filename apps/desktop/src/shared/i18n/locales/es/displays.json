@@ -65,7 +65,8 @@
       "wide": "2,4 in panorámica",
       "cyd": "CYD 2,8 in"
     },
-    "coming": "Próximamente"
+    "coming": "Próximamente",
+    "otherBoard": "Planificaste esta pantalla para {{planned}}, pero hay un {{plugged}} conectado. Sus pines son distintos: cablea como se muestra aquí."
   },
   "board": {
     "kind": {
@@ -109,7 +110,8 @@
     "skipTest": "Omitir",
     "details": "Detalles",
     "startingTool": "Iniciando la herramienta de grabación y borrando la placa. Puede tardar hasta un minuto.",
-    "keepOpen": "Mantén ArduDeck abierto y la placa conectada, en total un minuto aproximadamente."
+    "keepOpen": "Mantén ArduDeck abierto y la placa conectada, en total un minuto aproximadamente.",
+    "black": "¿La pantalla sigue en negro? Revisa VCC, LED y los cables."
   },
   "inputs": {
     "name": "Nombre",
@@ -198,7 +200,12 @@
       "stay": "Quedarse en la primera página"
     },
     "follows": "Muestra la página en la que está la placa. Haz clic en una página para mostrarla allí.",
-    "noShow": "La placa no ha mostrado esa página. Comprueba su conexión."
+    "noShow": "La placa no ha mostrado esa página. Comprueba su conexión.",
+    "title": "Páginas",
+    "page": "Página {{n}}",
+    "add": "Añadir una página",
+    "remove": "Quitar esta página",
+    "how": "Toca la pantalla para pasar a la página siguiente. Mantenla pulsada para volver a la primera."
   },
   "alerts": {
     "battery": "Failsafe de batería",
@@ -244,7 +251,8 @@
     "noAnswer": "{{link}}, no responde",
     "useAs": "Usar como {{name}}",
     "addBoard": "Añadir esta pantalla",
-    "notAdded": "Aún no está en tus pantallas"
+    "notAdded": "Aún no está en tus pantallas",
+    "plannedFor": "Planificada para: {{board}}"
   },
   "wifi": {
     "joining": "Conectando a la red Wi-Fi {{ssid}}",
@@ -343,7 +351,7 @@
     "board": "Placa ESP32",
     "boardText": "DevKitC, C3 SuperMini o XIAO S3",
     "screen": "Pantalla",
-    "screenText": "Ahora 1,28 in, más tamaños en camino",
+    "screenText": "De 1,28 a 3,5 pulgadas",
     "housing": "Carcasa",
     "housingText": "Archivos STL para imprimir"
   },
@@ -361,5 +369,22 @@
     "throttle": "Acelerador",
     "useAll": "Usar los siete",
     "previewOnly": "Esta placa necesita un firmware más nuevo para estos. Haz clic en uno para verlo en la vista previa."
+  },
+  "fix": {
+    "title": "¿Imagen reflejada o colores incorrectos?",
+    "mirror": "Reflejar",
+    "negative": "Invertir colores",
+    "swapRB": "Intercambiar rojo y azul"
+  },
+  "extra": {
+    "touch": "Táctil",
+    "full": "No quedan pines libres en el {{chip}} para: {{name}}.",
+    "fits": "Cabe en: {{chips}}.",
+    "resistive": "El firmware aún no puede leer el sensor táctil de esta pantalla."
+  },
+  "touch": {
+    "ok": "Táctil encontrado: {{chip}}",
+    "unknown": "Chip táctil no reconocido: {{chip}}",
+    "none": "No se encontró ningún sensor táctil. Revisa los cables SDA y SCL."
   }
 }

@@ -9,6 +9,7 @@
  * Shown in the connection panel once a primary connection exists.
  */
 
+import { pilotEndedFlight } from '../../lib/external-link-guard';
 import { useEffect, useState, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TransportInfoIpc } from '../../../shared/ipc-channels';
@@ -70,6 +71,7 @@ export function LinksManager() {
   const remove = async (id: string) => {
     try {
       await window.electronAPI?.removeTransport?.(id);
+      pilotEndedFlight(id);
       refresh();
     } catch {
       // primary refuses removal; ignore

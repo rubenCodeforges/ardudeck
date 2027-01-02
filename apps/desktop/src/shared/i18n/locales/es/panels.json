@@ -454,7 +454,12 @@
     "vtolDialogNote": "Sube en hover con modos Q (NAV_VTOL_TAKEOFF). La transición a vuelo hacia delante es manual después.",
     "vtolDialogPrompt": "Ascender en vertical a",
     "vtolFailed": "Falló el comando de despegue VTOL",
-    "waitingGps": "Esperando GPS/EKF ({{waited}} s): fix={{fix}} sats={{sats}} hdop={{hdop}}"
+    "waitingGps": "Esperando GPS/EKF ({{waited}} s): fix={{fix}} sats={{sats}} hdop={{hdop}}",
+    "qGuidedTitle": "¿Poner {{param}} en {{value}} para este despegue?",
+    "qGuidedMessage": "{{param}} está ahora en {{current}}. El despegue vertical solo funciona con {{value}}. El nuevo valor se queda en el vehículo después del vuelo: en Guided llegará en hover en lugar de dar vueltas.",
+    "qGuidedUnknown": "{{param}} aún no se ha leído. El despegue vertical solo funciona con {{value}}. El valor se queda en el vehículo después del vuelo: en Guided llegará en hover en lugar de dar vueltas.",
+    "qGuidedConfirm": "Cambiar y despegar",
+    "qGuidedDeclined": "Despegue cancelado, no se ha cambiado nada"
   },
   "velocityPanel": {
     "down": "Abajo",

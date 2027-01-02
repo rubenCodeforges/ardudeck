@@ -558,7 +558,8 @@
     "sub": "潜艇",
     "tracker": "天线追踪器",
     "unknown": "未知",
-    "vtol": "VTOL"
+    "vtol": "VTOL",
+    "wind": "风 {{speed}}"
   },
   "trafficAltFilter": {
     "ceiling": "上限 <v>{{m}} m</v> <ft>({{ft}} ft)</ft>",
@@ -870,12 +871,15 @@
     "modeReadOnly": "只读",
     "modeCommands": "指令",
     "requestDetail": "{{host}} 在网络中发现了此站",
+    "compareCode": "仅当另一块屏幕显示相同数字时才允许。",
+    "outdated": "{{host}} 的 ArduDeck 版本较旧，不支持加密连接。请更新后再连接。",
     "allow": "允许",
     "deny": "拒绝",
     "topBarLabel": "链接",
     "topBarIdleTitle": "将手机或另一台 ArduDeck 连接到此飞行器链路",
     "popoverTitle": "连接手机或电脑",
     "scanHintShort": "手机：在 ArduDeck 应用中扫描（连接，扫描二维码）。",
+    "appVersionHint": "需要最新版 ArduDeck 应用。旧版本无法识别此二维码。",
     "sameNetworkShort": "同一 WiFi，或手机热点。",
     "sharingAs": "以 {{name}} 共享",
     "off": "关闭",

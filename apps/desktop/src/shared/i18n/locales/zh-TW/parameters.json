@@ -242,7 +242,9 @@
     "useSingleMotor": "使用單馬達(建議)",
     "whatIs": "什麼是馬達混控?",
     "whatIsMulti": "馬達混控告訴飛控:當你移動搖桿時,每顆馬達該如何回應。請選擇符合你機架形狀的預設。",
-    "whatIsPlane": "馬達混控控制你的馬達如何回應油門。多數飛機只有一顆馬達:由控制舵面負責轉向。"
+    "whatIsPlane": "馬達混控控制你的馬達如何回應油門。多數飛機只有一顆馬達:由控制舵面負責轉向。",
+    "placeholder": "僅佔位：此馬達在此設定檔中保持關閉",
+    "spinsInTransition": "飛行中關閉，轉換期間以 {{percent}}% 轉動"
   },
   "mspConfigView": {
     "errors": {

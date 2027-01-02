@@ -242,7 +242,9 @@
     "useSingleMotor": "Utiliser moteur unique (recommandé)",
     "whatIs": "Qu'est-ce que le mixeur moteur ?",
     "whatIsMulti": "Le mixeur moteur indique à votre contrôleur de vol comment chaque moteur doit réagir quand vous bougez les manches. Choisissez un préréglage correspondant à la forme de votre cadre.",
-    "whatIsPlane": "Le mixeur moteur contrôle la réaction de votre ou vos moteurs aux gaz. La plupart des avions ont un seul moteur, les gouvernes assurent la direction."
+    "whatIsPlane": "Le mixeur moteur contrôle la réaction de votre ou vos moteurs aux gaz. La plupart des avions ont un seul moteur, les gouvernes assurent la direction.",
+    "placeholder": "Garde seulement la place : ce moteur reste arrêté dans ce profil",
+    "spinsInTransition": "Arrêté en vol, tourne à {{percent}} % pendant la transition"
   },
   "mspConfigView": {
     "errors": {

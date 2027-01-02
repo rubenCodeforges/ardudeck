@@ -47,6 +47,7 @@ import { buildGuideSnapshot } from './link-guides.js';
 import { sanitizeGuides } from '../shared/guide-types.js';
 import { linkBeacon } from './link-beacon.js';
 import { linkClient } from './link-client.js';
+import { LINK_SECRET_BYTES } from './link-secure.js';
 
 const PHONE_PAIR_PORT = 14560;
 const stationName = (): string => hostname().replace(/\.local$/, '');
@@ -78,6 +79,9 @@ import { InavStickOrder } from './inav-stick-order';
 import { OrchestrationServerLink } from './connection/orchestration-link.js';
 import { makeVehicleKey } from './connection/types.js';
 import type { TransportConfig, TransportEntry, TransportId, VehicleEntry } from './connection/types.js';
+import { FcOsdReceiver } from './fc-osd.js';
+import type { FcOsdLink } from '../shared/fc-osd-types.js';
+import { LinkSigner, markForeign, signedTransport } from './link-signing.js';
 import { LinkBond, type BondLinkKind, type LinkBondEvent, type LinkBondStatus } from './link-bond.js';
 import {
   MAVLinkParser,
@@ -216,6 +220,7 @@ import { GpsPassthrough } from './gps/gps-passthrough.js';
 import { telemetryKeyFor } from './telemetry-routing.js';
 import { MavlinkFtpClient, parseParamPack, PARAM_PCK_PATH, parseFtpPayload } from './mavlink-ftp/index.js';
 import { VEHICLE_NAMES, isVehicleHeartbeat } from '@ardudeck/vehicle-core';
+import type { CameraOrientation } from '../shared/camera-orientation.js';
 import {
   probeArduDeckOs, isOsLinkEndpoint, fetchOsParams, isOsManaged, getOsLinks, setOsActiveLink, openOsLinkSettings,
   startOsSimSwarm, stopOsSimSwarm, getOsSimStatus, connectOsDiscovered,
@@ -520,6 +525,11 @@ import type { ParamChange, ParamCheckpoint, BoardParamHistory } from '../shared/
 import { areasToKml, type ExportArea } from '../shared/kml-export.js';
 import { evaluateLinkLiveness, LINK_STALE_MS, LINK_DEAD_MS } from './link-liveness.js';
 import { installTerrainUplink, terrainUplink } from './terrain/terrain-uplink.js';
+
+/** A vehicle's own heartbeat. System 0 means "everyone" in MAVLink, so a bridge or Wi-Fi module sending from it is never a vehicle. */
+function isFromVehicle(vehicleType: number, autopilot: number, packet: { sysid: number; compid: number }): boolean {
+  return packet.sysid !== 0 && isVehicleHeartbeat(vehicleType, autopilot, packet.compid);
+}
 const paramHistoryStore = new Store<{ boards: Record<string, BoardParamHistory> }>({
   name: 'param-history',
   defaults: { boards: {} },
@@ -1651,6 +1661,12 @@ function cancelBondRelinks(): void {
   bondRelinks.clear();
 }
 const bondWaiting = new Set<TransportId>();
+const linkSigners = new Map<TransportId, LinkSigner>();
+
+/** The active key first, then the other saved ones. */
+function knownSigningKeys(): readonly Uint8Array[] {
+  return signingKey ? [signingKey, ...allSavedKeys] : allSavedKeys;
+}
 
 function bondLinkKind(cfg?: TransportConfig | null): BondLinkKind {
   if (cfg?.type === 'serial' || cfg?.type === 'udp' || cfg?.type === 'tcp') return cfg.type;
@@ -1839,6 +1855,7 @@ async function closeBondedLinks(): Promise<void> {
       // closing anyway
     }
     connectionRegistry.unregister(id);
+    linkSigners.delete(id);
   }
 }
 
@@ -2530,7 +2547,7 @@ function decodeFleetTelemetry(packet: MAVLinkPacket): Record<string, unknown> | 
       const vehicleType = payload[4]!;
       const baseMode = payload[6]!;
       const systemStatus = payload[7]!;
-      if (!isVehicleHeartbeat(vehicleType, payload[5]!, packet.compid)) return null;
+      if (!isFromVehicle(vehicleType, payload[5]!, packet)) return null;
       const armed = (baseMode & 0x80) !== 0 && systemStatus >= 3;
       let modeName = `Mode ${customMode}`;
       // PX4 encodes the mode as a main/sub bitfield, keyed by autopilot type,
@@ -2649,6 +2666,19 @@ function createBackgroundDiscoveryHandler(
         const chunk = queue.shift()!;
         for await (const packet of entry.parser.parse(chunk)) {
           connectionRegistry.recordPacketRx(transportId);
+          if (packet.msgid === 0 && packet.payload.length >= 6 && isFromVehicle(packet.payload[4]!, packet.payload[5]!, packet)) {
+            const change = await linkSigners.get(transportId)?.noteHeartbeat(packet);
+            const link = bondLinkLabel(entry.config);
+            if (change === 'keyFound') {
+              sendLog(mainWindow, 'info', t('main:linkBond.keyFound', { link }));
+              // Until now the other side dropped everything, the stream requests too.
+              if (bondedTransportIds.has(transportId)) void requestStreamsOnTransport(entry.transport, packet.sysid, packet.compid, currentTelemetrySpeed, packet.payload[4]!).catch(() => {});
+            } else if (change === 'keyMissing') {
+              sendLog(mainWindow, 'warn', t('main:linkBond.keyMissing', { link }), t('main:linkBond.keyMissingHint'));
+            } else if (change === 'signingStopped') {
+              sendLog(mainWindow, 'warn', t('main:linkBond.signingStopped', { link }));
+            }
+          }
           if (bondedTransportIds.has(transportId)) {
             acceptBondedPacket(transportId, packet);
             continue;
@@ -2663,7 +2693,7 @@ function createBackgroundDiscoveryHandler(
           }
           if (packet.msgid === 0 && packet.payload.length >= 8) {
             const vehicleType = packet.payload[4]!;
-            if (!isVehicleHeartbeat(vehicleType, packet.payload[5]!, packet.compid)) continue;
+            if (!isFromVehicle(vehicleType, packet.payload[5]!, packet)) continue;
             if (tryJoinBond(transportId, packet.sysid, packet.compid, vehicleType)) {
               acceptBondedPacket(transportId, packet);
               continue;
@@ -4519,7 +4549,7 @@ function parseTelemetry(mainWindow: BrowserWindow, packet: MAVLinkPacket): void 
       }
 
       // Only process heartbeats from the connected autopilot, not companion computers/cameras/radios/etc.
-      if (!isVehicleHeartbeat(vehicleType, autopilotType, packet.compid)) break;
+      if (!isFromVehicle(vehicleType, autopilotType, packet)) break;
       if (connectionState.componentId != null && packet.compid !== connectionState.componentId) break;
 
       currentVehicleType = vehicleType;
@@ -6039,6 +6069,19 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     });
   });
 
+  // The flight controller's own OSD for the synthetic view, which may run in a window of its own.
+  const toAllWindows = (channel: string, data: unknown): void => {
+    for (const w of BrowserWindow.getAllWindows()) safeSend(w, channel, data);
+  };
+  const fcOsd = new FcOsdReceiver(
+    (frame) => toAllWindows(IPC_CHANNELS.FC_OSD_FRAME, frame),
+    (status) => toAllWindows(IPC_CHANNELS.FC_OSD_CHANGED, status),
+  );
+  ipcMain.handle(IPC_CHANNELS.FC_OSD_START, (_e, link: FcOsdLink) => fcOsd.start(link));
+  ipcMain.handle(IPC_CHANNELS.FC_OSD_STOP, () => fcOsd.stop());
+  ipcMain.handle(IPC_CHANNELS.FC_OSD_STATUS, () => fcOsd.status());
+  app.once('before-quit', () => void fcOsd.stop());
+
   // Scan ports for MAVLink devices
   ipcMain.handle(IPC_CHANNELS.COMMS_SCAN_PORTS, async (): Promise<ScanResult[]> => {
     return scanPorts({
@@ -6196,6 +6239,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       // Best-effort close; we unregister regardless.
     }
     connectionRegistry.unregister(transportId);
+    linkSigners.delete(transportId);
     syncVehicleFocus(mainWindow);
   };
 
@@ -6207,15 +6251,48 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     pushBondStatus(mainWindow);
   });
 
+  /**
+   * An extra link that has to speak first: a UDP server learns our address from our first packet, and a
+   * signing server waits for a signed one. Once the link has joined the vehicle, the heartbeat goes there anyway.
+   */
+  const greetOnLink = (transportId: TransportId, options: ConnectOptions, signer: LinkSigner): void => {
+    const udpClient = options.type === 'udp' && options.udpMode === 'client';
+    if (!udpClient && options.type !== 'tcp') return;
+    const greet = (): void => {
+      const transport = connectionRegistry.getTransport(transportId)?.transport;
+      if (!transport) {
+        clearInterval(timer);
+        return;
+      }
+      if (!transport.isOpen || bondedTransportIds.has(transportId)) return;
+      if (!udpClient && !signer.hasKey && (!signer.silent || !signingKey)) return;
+      const payload = serializeHeartbeat({
+        type: 6, // MAV_TYPE_GCS
+        autopilot: 8, // MAV_AUTOPILOT_INVALID
+        baseMode: 0,
+        customMode: 0,
+        systemStatus: 4, // MAV_STATE_ACTIVE
+        mavlinkVersion: 3,
+      });
+      sendMavlinkPacket(HEARTBEAT_ID, payload, HEARTBEAT_CRC_EXTRA, { link: transport })
+        .then((pkt) => transport.write(pkt))
+        .catch(() => { /* the next tick tries again */ });
+    };
+    const timer = setInterval(greet, 1000);
+    greet();
+  };
+
   const openBackgroundTransport = async (options: ConnectOptions): Promise<string> => {
     // The registry is MAVLink-only; MSP is mutually exclusive (single, legacy).
     if (connectionState.protocol === 'msp') {
       throw new Error('Cannot add background transports while connected via MSP');
     }
-    const transport = buildBackgroundTransport(options);
+    const signer = new LinkSigner(() => signingKey, knownSigningKeys, () => signingLinkId);
+    const transport = signedTransport(buildBackgroundTransport(options), signer);
     const parser = new MAVLinkParser();
     parser.registerMessages(getAllMessageInfos());
     const transportId = connectionRegistry.register(transport, parser, options);
+    linkSigners.set(transportId, signer);
 
     const dataHandler = createBackgroundDiscoveryHandler(transportId, mainWindow);
     transport.on('data', dataHandler);
@@ -6235,6 +6312,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       await removeBackgroundTransport(transportId);
       throw err;
     }
+    greetOnLink(transportId, options, signer);
     return transportId;
   };
   bondRelinkOpen = (options) => openBackgroundTransport(options).catch(() => null);
@@ -6536,11 +6614,19 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
   // ==================== Camera / video ====================
   mediaEngine.onPhase = (sourceId, phase) => safeSend(mainWindow, IPC_CHANNELS.CAMERA_START_PHASE, { sourceId, phase });
-  ipcMain.handle(IPC_CHANNELS.CAMERA_START, async (_, source: CameraSourceConfig, resolvedUrl?: string) => {
-    const result = await mediaEngine.start(source, resolvedUrl);
+  const feedWindows = new Set<number>();
+  ipcMain.handle(IPC_CHANNELS.CAMERA_START, async (event, source: CameraSourceConfig, resolvedUrl?: string, view = 'view') => {
+    const windowId = event.sender.id;
+    if (!feedWindows.has(windowId)) {
+      feedWindows.add(windowId);
+      const letGo = () => mediaEngine.releaseAllFrom(`${windowId}:`);
+      event.sender.on('did-start-navigation', (details) => { if (details.isMainFrame && !details.isSameDocument) letGo(); });
+      event.sender.once('destroyed', () => { feedWindows.delete(windowId); letGo(); });
+    }
+    const result = await mediaEngine.acquire(source, resolvedUrl, `${windowId}:${view}`);
     // A feed that fails in the field is reported by screenshot, so the reason
     // and the hub's own log lines go to the console where they can be read.
-    if (!result.ok) {
+    if (!result.ok && !result.cancelled) {
       const where = resolvedUrl ?? source.url ?? source.kind;
       sendLog(
         mainWindow,
@@ -6558,14 +6644,14 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     }
     return result;
   });
-  ipcMain.handle(IPC_CHANNELS.CAMERA_STOP, async (_, sourceId: string) => {
-    await mediaEngine.stop(sourceId);
+  ipcMain.handle(IPC_CHANNELS.CAMERA_STOP, async (event, sourceId: string, view = 'view', linger = false) => {
+    await mediaEngine.release(sourceId, `${event.sender.id}:${view}`, linger);
   });
-  ipcMain.handle(IPC_CHANNELS.CAMERA_SNAPSHOT, async (_, sourceId: string) => {
-    return mediaEngine.snapshot(sourceId);
+  ipcMain.handle(IPC_CHANNELS.CAMERA_SNAPSHOT, async (_, sourceId: string, orientation?: CameraOrientation) => {
+    return mediaEngine.snapshot(sourceId, orientation);
   });
-  ipcMain.handle(IPC_CHANNELS.CAMERA_RECORD_TOGGLE, async (_, sourceId: string) => {
-    return mediaEngine.toggleRecord(sourceId);
+  ipcMain.handle(IPC_CHANNELS.CAMERA_RECORD_TOGGLE, async (_, sourceId: string, orientation?: CameraOrientation) => {
+    return mediaEngine.toggleRecord(sourceId, orientation);
   });
   ipcMain.handle(IPC_CHANNELS.CAMERA_REVEAL_MEDIA, (_, filePath: string) => {
     if (typeof filePath === 'string' && isOwnMedia(filePath)) shell.showItemInFolder(filePath);
@@ -6939,7 +7025,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
    * Reusable for both initial connection and reconnection.
    */
   // Everything the app does with one packet from the connected vehicle, whichever link brought it.
-  const processPrimaryPacket = async (packet: MAVLinkPacket): Promise<void> => {
+  // Only the original connection decides the shared signing state: every extra link has its own (link-signing.ts).
+  const processPrimaryPacket = async (packet: MAVLinkPacket, fromOrigin = true): Promise<void> => {
             connectionState.packetsReceived++;
             noteVehicleTraffic();
             if (!(currentTransport instanceof TlogReplayTransport)) tlogRecorder.record(packet.buffer, packet.rxtime.getTime());
@@ -6949,10 +7036,10 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
             // Another ground station on the same proxy may sign with its own key, so only the vehicle counts.
             const fromVehicle = connectionState.systemId !== undefined
               ? packet.sysid === connectionState.systemId && packet.compid === (connectionState.componentId ?? packet.compid)
-              : packet.msgid === 0 && isVehicleHeartbeat(packet.payload[4]!, packet.payload[5]!, packet.compid);
+              : packet.msgid === 0 && isFromVehicle(packet.payload[4]!, packet.payload[5]!, packet);
             const firstSigned = !connectionState.fcSigning;
             const checkDue = signingCheck.failures < SIGNING_CHECK_FAILURES || Date.now() - signingCheck.lastAt >= SIGNING_RECHECK_MS;
-            if (packet.isSigned && packet.crcValidated && fromVehicle && (firstSigned || (!signingCheck.settled && checkDue))) {
+            if (fromOrigin && packet.isSigned && packet.crcValidated && fromVehicle && (firstSigned || (!signingCheck.settled && checkDue))) {
               signingCheck.lastAt = Date.now();
               if (firstSigned) {
                 connectionState.fcSigning = true;
@@ -7098,13 +7185,13 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
 
               // Skip heartbeats from non-vehicle components (companion computers, cameras, GCS, radios, etc.)
               // These send their own heartbeats but don't represent the actual vehicle
-              if (!isVehicleHeartbeat(vehicleType, autopilotType, packet.compid)) {
+              if (!isFromVehicle(vehicleType, autopilotType, packet)) {
                 sendLog(mainWindow, 'debug', `Ignoring heartbeat from non-vehicle component: ${VEHICLE_NAMES[vehicleType] || vehicleType} (sysid=${packet.sysid}, compid=${packet.compid})`);
                 return;
               }
 
               // From the vehicle only: a v1 heartbeat of another ground station would turn signing off.
-              detectedMavlinkVersion = packet.isMavlink2 ? 2 : 1;
+              if (fromOrigin) detectedMavlinkVersion = packet.isMavlink2 ? 2 : 1;
 
               if (connectionState.isConnected) {
                 noteVehicleHeartbeat();
@@ -7302,12 +7389,11 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     mavlinkTee.forward(packet.buffer);
     phoneRelay.forward(packet.buffer);
     forwardPacketToUsbFeeds(packet.buffer);
-    void processPrimaryPacket(packet).catch((err) => console.error('[link-bond] packet error:', err));
+    void processPrimaryPacket(packet, false).catch((err) => console.error('[link-bond] packet error:', err));
   };
 
   const createMavlinkDataHandler = (): ((data: Uint8Array) => Promise<void>) => {
     return async (data: Uint8Array) => {
-      if (linkClient.consume(data)) return;
       if (!mavlinkParser) return;
 
       // Second-screen tee: mirror the raw stream before any parsing so the
@@ -7690,11 +7776,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
         // force-closes a silent UDP link, or if the socket errors.
         const o = pendingReconnect.options;
         const transport = o.udpMode === 'client' && o.udpRemoteHost && o.udpRemotePort
-          ? new UdpTransport({
-              localPort: o.udpClientLocalPort ?? 14550,
-              remoteHost: o.udpRemoteHost,
-              remotePort: o.udpRemotePort,
-            })
+          ? new UdpTransport(linkClient.endpoint(o))
           : new UdpTransport({ localPort: o.udpPort ?? 14550 });
 
         await transport.open();
@@ -7973,11 +8055,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     // end up with two sockets racing to the same target.
     const myConnectGeneration = ++connectGeneration;
 
-    linkClient.attach(options.type === 'udp' ? options.linkStation : undefined, (bytes) => {
-      currentTransport?.write(bytes).catch(() => {
-        // Link down; the next keepalive retries.
-      });
-    }, stationName());
+    linkClient.attach(options.type === 'udp' ? options.linkStation : undefined);
 
     // Cancel any pending auto-reconnect (user is manually connecting)
     if (pendingReconnect) {
@@ -8079,16 +8157,13 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
             // replies there for the lifetime of the link; using an ephemeral
             // port (0) breaks reconnects because the new source port doesn't
             // match the one the FC cached. See issue #86.
-            const clientLocalPort = options.udpClientLocalPort ?? 14550;
-            currentTransport = new UdpTransport({
-              localPort: clientLocalPort,
-              remoteHost: options.udpRemoteHost,
-              remotePort: options.udpRemotePort,
-            });
+            const endpoint = linkClient.endpoint(options);
+            const clientLocalPort = endpoint.localPort;
+            currentTransport = new UdpTransport(endpoint);
             connectedViaOs = isOsLinkEndpoint(options.udpRemoteHost, options.udpRemotePort);
             transportName = connectedViaOs
               ? t('main:ardudeckOs.transportName')
-              : `UDP client ${options.udpRemoteHost}:${options.udpRemotePort} (local :${clientLocalPort})`;
+              : `UDP client ${options.udpRemoteHost}:${options.udpRemotePort}${options.linkStation ? '' : ` (local :${clientLocalPort})`}`;
           } else {
             currentTransport = new UdpTransport({
               localPort: options.udpPort ?? 14550,
@@ -9078,8 +9153,10 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!connectionState.isConnected) return { success: false, sent: 0 };
     let sent = 0;
     for (const { msgId, hz } of rates) {
-      // 0 Hz means "hand this message back to the FC's own rate"
-      const intervalUs = hz > 0 ? Math.round(1_000_000 / hz) : 0;
+      // 0 Hz means "hand this message back to the FC's own rate", below 0 "back to what this session asks for"
+      const preset = hz < 0 && currentTelemetrySpeed !== 'fc' ? TELEM_STREAM_MESSAGES.find((m) => m.msgId === msgId) : undefined;
+      const wanted = preset && currentTelemetrySpeed !== 'fc' ? preset.hz ?? STREAM_RATE_PRESETS[currentTelemetrySpeed][preset.cat] : hz;
+      const intervalUs = wanted > 0 ? Math.round(1_000_000 / wanted) : 0;
       if (await sendMessageInterval(msgId, intervalUs)) sent++;
     }
     return { success: sent > 0, sent };
@@ -9197,6 +9274,11 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     if (!signingKey) {
       return { success: false, error: t('main:ipc.noSigningKey') };
     }
+    // The message carries the key in plain text, so it never goes out on an extra link, which may be somebody's server.
+    const vehicleLink = bondOriginTransport ?? currentTransport;
+    if (!vehicleLink.isOpen) {
+      return { success: false, error: t('main:ipc.signingNeedsFirstLink') };
+    }
 
     try {
       const targetSys = connectionState.systemId ?? 1;
@@ -9216,9 +9298,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
         compid: 190,
       });
 
-      await currentTransport.write(packet);
+      await vehicleLink.write(packet);
       connectionState.packetsSent++;
-      await currentTransport.write(packet);
+      await vehicleLink.write(packet);
       connectionState.packetsSent++;
 
       signingSentToFc = true;
@@ -9243,7 +9325,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
         actor: 'user',
         fingerprint: signingFingerprint(signingKey),
         sysid: targetSys,
-        transport: currentTransport?.portName,
+        transport: vehicleLink.portName,
         detail: isNetwork ? 'SETUP_SIGNING delivered over network link; signing auto-enabled' : 'SETUP_SIGNING delivered over serial link; signing auto-enabled',
       });
 
@@ -9281,6 +9363,10 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   ipcMain.handle(IPC_CHANNELS.MAVLINK_SIGNING_REMOVE_KEY, async (): Promise<{ success: boolean; error?: string }> => {
     // If connected to a MAVLink FC, send zero-key SETUP_SIGNING to disable on FC side
     if (currentTransport?.isOpen && connectionState.isConnected && connectionState.protocol === 'mavlink') {
+      const vehicleLink = bondOriginTransport ?? currentTransport;
+      if (!vehicleLink.isOpen) {
+        return { success: false, error: t('main:ipc.signingNeedsFirstLink') };
+      }
       try {
         const targetSys = connectionState.systemId ?? 1;
         const targetComp = connectionState.componentId ?? 1;
@@ -9304,9 +9390,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
               sysid: gcsSysid,
               compid: 190,
             });
-        await currentTransport.write(packet);
+        await vehicleLink.write(packet);
         connectionState.packetsSent++;
-        await currentTransport.write(packet);
+        await vehicleLink.write(packet);
         connectionState.packetsSent++;
         sendLog(mainWindow, 'info', `SETUP_SIGNING (disable) sent to FC (sys=${targetSys}, comp=${targetComp})`);
       } catch (error) {
@@ -14117,7 +14203,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
               const autopilotType = payload.length > 5 ? payload[5]! : 0;
 
               // Skip non-vehicle heartbeats (companion computers, cameras, radios, etc.)
-              if (!isVehicleHeartbeat(vehicleType ?? 0, autopilotType, packet.compid)) {
+              if (!isFromVehicle(vehicleType ?? 0, autopilotType, packet)) {
                 sendLog(mainWindow, 'debug', `Skipping non-vehicle heartbeat: ${vTypeName}`);
                 return;
               }
@@ -14353,7 +14439,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
                 const vType = pkt.payload.length > 4 ? pkt.payload[4]! : 0;
                 const vAutopilot = pkt.payload.length > 5 ? pkt.payload[5]! : 0;
                 // Skip non-vehicle heartbeats (companion computers, cameras, radios, etc.)
-                if (!isVehicleHeartbeat(vType, vAutopilot, pkt.compid)) continue;
+                if (!isFromVehicle(vType, vAutopilot, pkt)) continue;
                 gotHeartbeat = true;
                 transport.off('data', handler);
                 resolve({
@@ -15416,7 +15502,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   // MAVLink forwarding tee (mobile second-screen / secondary GCS). The
   // injector reads currentTransport at call time so it survives reconnects.
   const injectIntoLink = (bytes: Uint8Array): void => {
-    currentTransport?.write(bytes).catch(() => {
+    currentTransport?.write(markForeign(bytes)).catch(() => {
       // Link down mid-forward; the phone will retry with its own heartbeat.
     });
   };
@@ -15445,7 +15531,8 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       hostname: stationName(),
       allowCommands: s.allowCommands,
       devices: running ? s.learned : [],
-      pending: running ? s.pending.map(({ host, port, name, requestedAt }) => ({ host, port, name, requestedAt })) : [],
+      pending: running ? s.pending.map(({ host, port, name, requestedAt, code }) => ({ host, port, name, requestedAt, code })) : [],
+      outdatedHost: running ? (s.outdated?.host ?? null) : null,
       announcing: running && linkBeacon.announcing,
     };
   };
@@ -15461,7 +15548,7 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
       ? { sysid: connectionState.systemId, type: connectionState.vehicleType ?? '', autopilot: connectionState.autopilot ?? '' }
       : null;
   ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_START, async () => {
-    await phoneRelay.start({ listenPort: PHONE_PAIR_PORT, pairToken: randomBytes(12).toString('hex'), allowCommands: false });
+    await phoneRelay.start({ listenPort: PHONE_PAIR_PORT, pairToken: randomBytes(LINK_SECRET_BYTES).toString('base64url'), allowCommands: false });
     linkBeacon.startAnnouncing(() => ({ name: stationName(), port: PHONE_PAIR_PORT, vehicle: beaconVehicle() }));
     sendLog(mainWindow, 'info', 'Phone pairing started', `listen :${PHONE_PAIR_PORT}`);
     pushPhonePairStatus();
@@ -15494,9 +15581,9 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
     phoneRelay.kick(host, port);
     return phonePairStatus();
   });
-  ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_APPROVE, (_e, host: string, port: number) => {
-    phoneRelay.approve(host, port);
-    sendLog(mainWindow, 'info', 'Device allowed to join', `${host}:${port}`);
+  ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_APPROVE, (_e, host: string, port: number, code: string) => {
+    const joined = phoneRelay.approve(host, port, code).learned.some((d) => d.host === host && d.port === port);
+    if (joined) sendLog(mainWindow, 'info', 'Device allowed to join', `${host}:${port}`);
     return phonePairStatus();
   });
   ipcMain.handle(IPC_CHANNELS.PHONE_PAIR_DENY, (_e, host: string, port: number) => {
@@ -15515,14 +15602,15 @@ export function setupIpcHandlers(mainWindow: BrowserWindow): void {
   });
   ipcMain.handle(IPC_CHANNELS.LINK_JOIN, async (_e, target: LinkStationTarget) => {
     try {
-      const { localPort } = await linkClient.join(target, stationName());
+      await linkClient.join(target, stationName());
       sendLog(mainWindow, 'info', 'Joined station', `${target.name} ${target.host}:${target.port}`);
-      return { ok: true as const, localPort };
+      return { ok: true as const };
     } catch (err) {
       return { ok: false as const, reason: err instanceof Error ? err.message : String(err) };
     }
   });
   ipcMain.handle(IPC_CHANNELS.LINK_JOIN_CANCEL, () => linkClient.cancelJoin());
+  ipcMain.handle(IPC_CHANNELS.LINK_JOIN_CONFIRM, (_e, code: string) => linkClient.confirmCode(code));
   ipcMain.handle(IPC_CHANNELS.LINK_CLIENT_STATUS, () => linkClient.getStatus());
 
   // Map overlays (RainViewer radar, OpenAIP airspace/airports)

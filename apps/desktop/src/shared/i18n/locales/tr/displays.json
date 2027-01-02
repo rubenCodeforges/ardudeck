@@ -65,7 +65,8 @@
       "wide": "2,4 inç geniş",
       "cyd": "CYD 2,8 inç"
     },
-    "coming": "Yakında"
+    "coming": "Yakında",
+    "otherBoard": "Bu ekranı {{planned}} için planladınız, ancak bir {{plugged}} takılı. Pinleri farklı: burada gösterildiği gibi bağlayın."
   },
   "board": {
     "kind": {
@@ -109,7 +110,8 @@
     "skipTest": "Atla",
     "details": "Ayrıntılar",
     "startingTool": "Yazma aracı başlatılıyor ve kart siliniyor. Bu bir dakikaya kadar sürebilir.",
-    "keepOpen": "ArduDeck açık ve kart takılı kalsın, toplam yaklaşık bir dakika."
+    "keepOpen": "ArduDeck açık ve kart takılı kalsın, toplam yaklaşık bir dakika.",
+    "black": "Ekran siyah mı kalıyor? VCC, LED ve kabloları kontrol edin."
   },
   "inputs": {
     "name": "Ad",
@@ -198,7 +200,12 @@
       "stay": "İlk sayfada kal"
     },
     "follows": "Kartın gösterdiği sayfayı gösterir. Kartta göstermek için bir sayfaya tıkla.",
-    "noShow": "Kart o sayfayı göstermedi. Bağlantısını kontrol et."
+    "noShow": "Kart o sayfayı göstermedi. Bağlantısını kontrol et.",
+    "title": "Sayfalar",
+    "page": "Sayfa {{n}}",
+    "add": "Sayfa ekle",
+    "remove": "Bu sayfayı kaldır",
+    "how": "Sonraki sayfa için ekrana dokunun. İlk sayfaya dönmek için basılı tutun."
   },
   "alerts": {
     "battery": "Batarya failsafe",
@@ -244,7 +251,8 @@
     "noAnswer": "{{link}}, yanıt vermiyor",
     "useAs": "{{name}} olarak kullan",
     "addBoard": "Bu ekranı ekle",
-    "notAdded": "Henüz ekranlarının arasında değil"
+    "notAdded": "Henüz ekranlarının arasında değil",
+    "plannedFor": "Planlanan kart: {{board}}"
   },
   "wifi": {
     "joining": "{{ssid}} Wi-Fi ağına bağlanılıyor",
@@ -343,7 +351,7 @@
     "board": "ESP32 kartı",
     "boardText": "DevKitC, C3 SuperMini veya XIAO S3",
     "screen": "Ekran",
-    "screenText": "Şimdilik 1,28 inç, başka boyutlar geliyor",
+    "screenText": "1,28 ile 3,5 inç arası",
     "housing": "Kutu",
     "housingText": "Basılacak STL dosyaları"
   },
@@ -361,5 +369,22 @@
     "throttle": "Gaz",
     "useAll": "Yedisini de kullan",
     "previewOnly": "Bu kartın bunlar için daha yeni bir yazılıma ihtiyacı var. Önizlemede görmek için birine tıklayın."
+  },
+  "fix": {
+    "title": "Görüntü aynalanmış mı ya da renkler yanlış mı?",
+    "mirror": "Aynala",
+    "negative": "Renkleri ters çevir",
+    "swapRB": "Kırmızı ve maviyi değiştir"
+  },
+  "extra": {
+    "touch": "Dokunmatik",
+    "full": "{{chip}} üzerinde şunun için boş pin kalmadı: {{name}}.",
+    "fits": "Şunlara sığar: {{chips}}.",
+    "resistive": "Yazılım bu ekranın dokunmatik sensörünü henüz okuyamıyor."
+  },
+  "touch": {
+    "ok": "Dokunmatik bulundu: {{chip}}",
+    "unknown": "Dokunmatik çipi tanınmadı: {{chip}}",
+    "none": "Dokunmatik sensör bulunamadı. SDA ve SCL kablolarını kontrol edin."
   }
 }

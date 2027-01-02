@@ -111,6 +111,12 @@ export class MspContext {
     return major! < 2 || (major! === 2 && minor! < 3);
   }
 
+  /** INAV 7.0 began to send the motor mixer's throttle as (value + 2) * 1000; before that it was value * 1000. */
+  motorThrottleOffset(): 0 | 2 {
+    const major = Number(this.inavVersion.split('.')[0]);
+    return major > 0 && major < 7 ? 0 : 2;
+  }
+
   /** Check if iNav version requires MSP2 for PIDs (>= 7.0.0) */
   usesMsp2Pid(): boolean {
     if (!this.isInavFirmware || !this.inavVersion) return false;

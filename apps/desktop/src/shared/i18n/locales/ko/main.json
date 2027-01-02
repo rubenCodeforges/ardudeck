@@ -372,7 +372,8 @@
     "auxUploadDiffers": "업로드 미확인: 기체에 저장된 내용이 전송한 내용과 다릅니다 (항목 {{items}}). 비행 전에 다시 업로드하세요.",
     "clearUnconfirmed": "지우기 미확인: 기체가 응답하지 않았습니다. 비행 전에 다운로드하여 확인하세요.",
     "exportLogTitle": "로그 내보내기",
-    "joystickOwnsSticks": "조이스틱이 Stick을 점유하고 있습니다. 먼저 입력 페이지에서 해제하세요."
+    "joystickOwnsSticks": "조이스틱이 Stick을 점유하고 있습니다. 먼저 입력 페이지에서 해제하세요.",
+    "signingNeedsFirstLink": "기체와의 첫 번째 링크가 끊겼습니다. 키는 그 링크로만 전송되며 추가 링크로는 전송되지 않습니다."
   },
   "licenseValidator": {
     "invalidKeyFormat": "유효하지 않은 키 형식",
@@ -792,6 +793,10 @@
     "switchedManual": "기본 링크가 {{to}}(으)로 설정됨",
     "linkLost": "{{link}} 손실",
     "linkRegained": "{{link}} 복구됨",
-    "noOpenLink": "기체로 열린 링크가 없습니다"
+    "noOpenLink": "기체로 열린 링크가 없습니다",
+    "keyFound": "{{link}}: 서명 키를 찾았습니다. 이 링크의 패킷에 서명합니다",
+    "keyMissing": "{{link}}에는 서명된 패킷이 필요하지만 저장된 키 중 맞는 것이 없습니다",
+    "keyMissingHint": "MAVLink 서명에 해당 서버의 키를 입력하세요. 그때까지 이 링크에서는 하트비트만 수신됩니다.",
+    "signingStopped": "{{link}}에서 더 이상 서명된 패킷이 오지 않아 이 링크의 서명을 껐습니다"
   }
 }

@@ -46,7 +46,11 @@ export interface CameraSourceConfig {
   vfovDeg?: number;
   /** Trade buffering for latency (small jitter buffer, drop-late). */
   lowLatency?: boolean;
-  /** Draw guides world-locked over this feed. Off until the optics below are calibrated. */
+  /** Turn the picture for a camera mounted upside down or sideways. Applied here, so it works with any camera. */
+  mirror?: boolean;
+  flip?: boolean;
+  rotateDeg?: 90 | 180 | 270;
+  /** Draw guides world-locked over this feed. On unless set to false; the optics below make them fit. */
   arGuides?: boolean;
   /** Fixed camera tilt against the airframe, degrees, negative down. Used without a gimbal. */
   mountPitchDeg?: number;
@@ -132,6 +136,8 @@ export interface CameraStreamSession {
 export type CameraStartPhase = 'connecting' | 'checking-video' | 'converting' | 'opening';
 
 export interface CameraStartResult {
+  /** Stopped by the user before it came up; not a failure. */
+  cancelled?: boolean;
   ok: boolean;
   session?: CameraStreamSession;
   error?: string;

@@ -1,7 +1,8 @@
 /** Shared types for the ExpressLRS updater. */
 
 export type ElrsKind = 'rx' | 'tx';
-export type ElrsWay = 'wifi' | 'usb' | 'etx';
+/** fc: over the wires of an ArduPilot flight controller, through its USB. */
+export type ElrsWay = 'wifi' | 'usb' | 'etx' | 'fc';
 /** EU CE needs listen-before-talk firmware; ISM is the rest of the world. */
 export type ElrsRegion = 'LBT' | 'FCC';
 export type ElrsRxAsTx = 'internal' | 'external';
@@ -56,6 +57,10 @@ export interface ElrsDevice {
    */
   binding: 'known' | 'loaned' | 'own';
   boundUid: number[] | null;
+  /** Models it can be, when it only gave its short name. */
+  candidates?: string[];
+  /** The flight controller's serial port it is on. */
+  fcPort?: number;
 }
 
 /** What the user changed. A missing field stays as it is on the device. */
@@ -88,11 +93,12 @@ export interface ElrsProgress { stage: ElrsStage; percent: number }
 
 export type ElrsErrorCode =
   | 'offline' | 'badDownload' | 'unknownModel' | 'wrongFirmware' | 'settingsTooLong' | 'needSettings' | 'badPhrase'
-  | 'noDevice' | 'notElrs' | 'portBusy' | 'noTool' | 'noConnect' | 'noCli' | 'unreadable' | 'phraseForOlder' | 'rejected' | 'readFailed' | 'writeFailed' | 'cancelled' | 'busy' | 'other';
+  | 'noDevice' | 'notElrs' | 'portBusy' | 'noTool' | 'noConnect' | 'noCli' | 'unreadable' | 'phraseForOlder' | 'rejected' | 'readFailed' | 'writeFailed' | 'cancelled' | 'busy' | 'other'
+  | 'fcSilent' | 'fcOther' | 'fcArmed' | 'fcNoReceiver' | 'fcSettings' | 'fcNoAnswer' | 'fcNotFound' | 'radioOn' | 'rxMavlink' | 'modelUnknown';
 
 export type ElrsResult<T> = { ok: true; value: T } | { ok: false; code: ElrsErrorCode; detail?: string };
 
-export interface ElrsWritten { savedTo?: string; restarts: 'self' | 'power' | 'none' }
+export interface ElrsWritten { savedTo?: string; restarts: 'self' | 'power' | 'none' | 'running' }
 
 export interface EdgeTxFirmwareInfo {
   latest: string;

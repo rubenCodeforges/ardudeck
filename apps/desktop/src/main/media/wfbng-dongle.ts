@@ -21,6 +21,19 @@
 export const WFB_DONGLE_VENDOR = 0x0bda;
 export const WFB_DONGLE_PRODUCTS = new Set([0x8812, 0x881a, 0x0811, 0x8811, 0x0821, 0x8814]);
 
+/** The same chips sold under another vendor's USB ID. Matches the mobile app's list. */
+const WFB_REBRANDED_DONGLES = new Set([
+  '0b05:17d2', // ASUS USB-AC56
+  '2604:0012', // Tenda
+  '0846:9052', // Netgear
+]);
+
+/** USB ID the way the receiver's --device option takes it. */
+export function usbIdOf(d: { vendorId: number; productId: number }): string {
+  const hex = (n: number): string => n.toString(16).padStart(4, '0');
+  return `${hex(d.vendorId)}:${hex(d.productId)}`;
+}
+
 export interface DetectedDongle {
   vendorId: number;
   productId: number;
@@ -28,7 +41,10 @@ export interface DetectedDongle {
 }
 
 function idsMatch(vendorId: number, productId: number): boolean {
-  return vendorId === WFB_DONGLE_VENDOR && WFB_DONGLE_PRODUCTS.has(productId);
+  return (
+    (vendorId === WFB_DONGLE_VENDOR && WFB_DONGLE_PRODUCTS.has(productId)) ||
+    WFB_REBRANDED_DONGLES.has(usbIdOf({ vendorId, productId }))
+  );
 }
 
 /** Parse `system_profiler -json SPUSBDataType` output (macOS). */
@@ -136,6 +152,8 @@ export function isDongleOpenFailure(message: string): boolean {
 
 export interface WfbReceiverOptions {
   gsKeyPath: string;
+  /** "vid:pid" to open. Without it the receiver takes the first adapter it finds, which can be a USB network card. */
+  device?: string;
   channel: number;
   bandwidth: 20 | 40;
   outputPort: number;
@@ -147,6 +165,7 @@ export function buildReceiverArgs(o: WfbReceiverOptions): string[] {
     '--channel', String(o.channel),
     '--bandwidth', String(o.bandwidth),
     '--output', `udp://127.0.0.1:${o.outputPort}`,
+    ...(o.device ? ['--device', o.device] : []),
   ];
 }
 

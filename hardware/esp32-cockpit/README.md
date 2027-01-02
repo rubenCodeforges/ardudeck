@@ -4,7 +4,8 @@ Firmware for 1 to 3 screens plus a HUD in a model's cockpit, driven by one ESP32
 flight controller. Part of the drawing code comes from `../esp32-display`.
 
 Status: builds for all three chips. The layouts were compared with the approved design on a computer and the telemetry code
-was run there against a simulated flight controller. Nothing has run on a board yet.
+was run there against a simulated flight controller. 1.4.1 ran on an ESP32-C3 SuperMini
+with one 3.5 in ST7796 screen.
 
 `pio run` builds and leaves one image per chip for address 0x0 in `images/ardudeck-cockpit-<esp32|esp32s3|esp32c3>.bin`.
 
@@ -137,6 +138,8 @@ only for messages that do not arrive, at most three times, and for 25 Hz attitud
 | `st7735` | 128 x 160 (1.8 in) | 61, at its usual 20 MHz |
 
 ST7735 modules come in several versions. Stripes along two edges: set `dx` 2 and `dy` 1. Red and blue swapped: set `swapRB`.
+
+Touch: `"touch": {"sda": 0, "scl": 1}` uses a capacitive sensor (FT6x36 or GT911) on two free pins, from `PINS_EXTRA` in `platformio.ini`; its reset goes to RST, its interrupt stays empty. `null` switches it off. A tap shows the next of the first screen's `pages` (`[{"layout": "map", "areas": []}]`, up to 5 after its own picture), holding goes back to the first. HELLO answers with `touch.state` (`off`, `searching`, `ok`, `unknown`) and `touch.chip`.
 
 Screens on the same bus share that time. Rows that did not change are not sent, so calm panels leave it to the moving ones.
 

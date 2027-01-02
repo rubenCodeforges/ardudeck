@@ -3,21 +3,23 @@ import { turnBox, type DisplayModule, type Mounted, type Rot, mounted } from './
 import type { Area } from './areas';
 import { drawHud, drawPicture, type FaceId, type Fitted, type HudId } from './faces';
 import { bearingsOf } from './cockpit-model';
+import type { BearingId } from './flight';
 import type { LookId } from './looks';
 import { paint, type Colors } from './schemes';
 import { useCockpitStore } from '../../stores/cockpit-store';
 import { useFlightPicture } from './use-flight';
 
 /** `pixels` draws exactly the display's own pixels and enlarges them without smoothing; made smaller, they are smoothed so no line drops out. */
-export function Face({ type, face, areas, width, live = true, pixels = false, look, colors }: { type: Pick<Mounted, 'w' | 'h' | 'round'> & { fitted?: Fitted }; face: FaceId; areas?: Area[]; width: number; live?: boolean; pixels?: boolean; /** Left out, the look of the cockpit. */ look?: LookId; /** Left out, the colours of the cockpit; null for the style's own. */ colors?: Colors | null }): JSX.Element {
-  const own = useCockpitStore((s) => s.kit.cabin); const bearings = useCockpitStore((s) => bearingsOf(s.kit)); const mine = useCockpitStore((s) => s.kit.colors); const tint = colors === undefined ? mine : colors ?? undefined;
-  const k = pixels ? 1 : 2; const ref = useFlightPicture((c, f) => { c.scale(k, k); drawPicture(c, { face, fitted: areas ? undefined : type.fitted, areas, look: look ?? own, colors: tint, bearings }, type.w, type.h, f, type.round); }, type.w, type.h, live);
-  return <canvas ref={ref} width={type.w * k} height={type.h * k} style={{ width, height: (width * type.h) / type.w, borderRadius: type.round ? '50%' : 2, imageRendering: pixels && width * (window.devicePixelRatio || 1) >= type.w ? 'pixelated' : undefined }} className="block bg-black" />;
+export function Face({ type, face, areas, width, live = true, pixels = false, look, colors, pointers }: { type: Pick<Mounted, 'w' | 'h' | 'round'> & { fitted?: Fitted }; face: FaceId; areas?: Area[]; width: number; live?: boolean; pixels?: boolean; /** Left out, the look of the cockpit. */ look?: LookId; /** Left out, the colours of the cockpit; null for the style's own. */ colors?: Colors | null; /** Left out, the pointers of the cockpit. */ pointers?: readonly BearingId[] }): JSX.Element {
+  const own = useCockpitStore((s) => s.kit.cabin); const theirs = useCockpitStore((s) => bearingsOf(s.kit)); const bearings = pointers ?? theirs; const mine = useCockpitStore((s) => s.kit.colors); const tint = colors === undefined ? mine : colors ?? undefined;
+  // Drawn about as large as it is shown: shrunk from a big canvas, thin lines break up into dots.
+  const k = pixels ? 1 : Math.min(2, (width * 4) / type.w); const ref = useFlightPicture((c, f) => { c.scale(k, k); drawPicture(c, { face, fitted: areas ? undefined : type.fitted, areas, look: look ?? own, colors: tint, bearings }, type.w, type.h, f, type.round); }, type.w * k, type.h * k, live);
+  return <canvas ref={ref} width={Math.round(type.w * k)} height={Math.round(type.h * k)} style={{ width, height: (width * type.h) / type.w, borderRadius: type.round ? '50%' : 2, imageRendering: pixels && width * (window.devicePixelRatio || 1) >= type.w ? 'pixelated' : undefined }} className="block bg-black" />;
 }
 export function Hud({ style, flipX = false, flipY = false, width, colors }: { style: HudId; flipX?: boolean; flipY?: boolean; width: number; colors?: Colors | null }): JSX.Element {
   const mine = useCockpitStore((s) => s.kit.colors); const { hud } = paint('plain', colors === undefined ? mine : colors ?? undefined);
-  const ref = useFlightPicture((c, f) => { c.scale(2, 2); drawHud(c, style, 240, 240, f, hud); }, 240, 240);
-  return <canvas ref={ref} width={480} height={480} style={{ width, height: width, borderRadius: 3, transform: `scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1})` }} className="block bg-black" />;
+  const k = Math.min(2, (width * 4) / 240); const ref = useFlightPicture((c, f) => { c.scale(k, k); drawHud(c, style, 240, 240, f, hud); }, 240 * k, 240 * k);
+  return <canvas ref={ref} width={Math.round(240 * k)} height={Math.round(240 * k)} style={{ width, height: width, borderRadius: 3, transform: `scale(${flipX ? -1 : 1}, ${flipY ? -1 : 1})` }} className="block bg-black" />;
 }
 export function Chips<T extends string>({ items, value, onPick, label }: { items: { id: T; label: string; disabled?: boolean; title?: string }[]; value: T; onPick: (id: T) => void; label: string }): JSX.Element {
   return (

@@ -387,7 +387,7 @@
     "slowRates": "Actitud {{attitude}} Hz, posición {{position}} Hz.",
     "slowAsk": "Pedir datos más rápidos",
     "slowAsking": "Pidiendo...",
-    "slowAskTip": "Solo para esta sesión. Pide al vehículo actitud y posición más rápidas y menos datos de los ESC. No se cambia ningún parámetro.",
+    "slowAskTip": "Cambia datos de ESC por actitud y posición más rápidas mientras esta vista está abierta, y después restablece las frecuencias. A partir de entonces ArduDeck lo hace solo. No se cambia ningún parámetro.",
     "slowLinkFull": "Sigue lenta después de pedirlo. Probablemente el enlace de radio está lleno.",
     "slowFailed": "No se pudo enviar la petición al vehículo. Comprueba el enlace.",
     "slowHide": "Ocultar",
@@ -401,7 +401,10 @@
     "loadingBuildings": "Cargando edificios...",
     "heightUnverified": "Terreno no cargado: la altura de la vista no está verificada, vuela por instrumentos",
     "loading3dTiles": "Cargando 3D Tiles...",
-    "tiles3dUnavailable": "3D Tiles no disponibles (revise la clave API o la URL)"
+    "tiles3dUnavailable": "3D Tiles no disponibles (revise la clave API o la URL)",
+    "oldPicture": "Imagen antigua: sin datos nuevos desde hace {{seconds}} s",
+    "stopped": "La visión sintética falla una y otra vez y se ha detenido.",
+    "startAgain": "Iniciar de nuevo"
   },
   "view": {
     "clickToActivate": "Haz clic para activar",
@@ -519,5 +522,24 @@
     "hover": "ESTACIONARIO",
     "roi": "ROI",
     "dist": "DIST"
+  },
+  "fcOsd": {
+    "title": "OSD del controlador de vuelo",
+    "serial": "Serie",
+    "tcp": "TCP",
+    "port": "Puerto",
+    "choosePort": "Elige un puerto",
+    "baud": "Velocidad",
+    "host": "Dirección",
+    "hideOwnHud": "Ocultar mientras tanto el HUD de ArduDeck",
+    "start": "Mostrar",
+    "stop": "Detener",
+    "state": {
+      "waiting": "Conectado, esperando la primera imagen",
+      "live": "En vivo",
+      "silent": "El controlador de vuelo ha dejado de dibujar",
+      "lost": "Sin conexión, reintentando"
+    },
+    "hint": "Necesita un segundo puerto del controlador de vuelo, no el que usa ArduDeck. ArduPilot: SERIALx_PROTOCOL 42 y OSD_TYPE 5, luego reinicia. INAV y Betaflight: MSP DisplayPort en ese puerto."
   }
 }

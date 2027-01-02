@@ -17,16 +17,21 @@ export const AREA_STEP_PX = 4;
 const EPS = 1e-4;
 const near = (a: number, b: number) => Math.abs(a - b) < EPS;
 
-export type SplitId = 'side' | 'stack' | 'three' | 'grid' | 'ring';
-export const SPLITS: Record<SplitId, (wide: boolean) => Box[]> = {
+export type SplitId = 'side' | 'stack' | 'three' | 'grid' | 'five' | 'six' | 'ring';
+const THIRD = 1 / 3;
+/** Equal areas row by row, from `top` down to `end`. */
+const tiles = (across: number, down: number, top = 0, end = 1): Box[] => Array.from({ length: across * down }, (_, i) => ({ x: (i % across) / across, y: top + (Math.floor(i / across) * (end - top)) / down, w: 1 / across, h: (end - top) / down }));
+export const SPLITS: Record<SplitId, (wide: boolean, tall?: boolean) => Box[]> = {
   side: () => [{ x: 0, y: 0, w: 0.5, h: 1 }, { x: 0.5, y: 0, w: 0.5, h: 1 }],
   stack: () => [{ x: 0, y: 0, w: 1, h: 0.5 }, { x: 0, y: 0.5, w: 1, h: 0.5 }],
   three: (wide) => (wide ? [{ x: 0, y: 0, w: 0.5, h: 1 }, { x: 0.5, y: 0, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }] : [{ x: 0, y: 0, w: 1, h: 0.5 }, { x: 0, y: 0.5, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }]),
   grid: () => [{ x: 0, y: 0, w: 0.5, h: 0.5 }, { x: 0.5, y: 0, w: 0.5, h: 0.5 }, { x: 0, y: 0.5, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.5, w: 0.5, h: 0.5 }],
+  five: (_wide, tall) => (tall ? [{ x: 0, y: 0, w: 1, h: THIRD }, ...tiles(2, 2, THIRD)] : [...tiles(2, 1, 0, 0.5), ...tiles(3, 1, 0.5)]),
+  six: (_wide, tall) => (tall ? tiles(2, 3) : tiles(3, 2)),
   // Round glass only: an arc along each side, and over them one instrument in the middle.
   ring: () => [ringSide(0, true), ringSide(1, true), { x: 1 / 6, y: 1 / 6, w: 2 / 3, h: 2 / 3 }],
 };
-export const SPLIT_IDS: SplitId[] = ['side', 'stack', 'three', 'grid'];
+export const SPLIT_IDS: SplitId[] = ['side', 'stack', 'three', 'grid', 'five', 'six'];
 export const splitIds = (round: boolean): SplitId[] => (round ? ['ring', ...SPLIT_IDS] : SPLIT_IDS);
 /** Its middle lies over its sides, so it has no borders to drag. */
 export const isRing = (areas: Box[]): boolean => areas.length === 3 && isMiddle(areas[2]!) && [0, 1].every((i) => [true, false].some((arc) => same(areas[i]!, ringSide(i, arc))));
@@ -34,7 +39,7 @@ export const isRing = (areas: Box[]): boolean => areas.length === 3 && isMiddle(
 export const ringSide = (i: number, arc: boolean): Box => ({ x: i ? (arc ? 0.5 : 5 / 6) : 0, y: 0, w: arc ? 0.5 : 1 / 6, h: 1 });
 const same = (a: Box, b: Box): boolean => near(a.x, b.x) && near(a.y, b.y) && near(a.w, b.w) && near(a.h, b.h);
 /** The ready-made division these areas are, if any. */
-export const splitOf = (areas: Box[], wide: boolean): SplitId | undefined => splitIds(true).find((id) => { if (id === 'ring') return isRing(areas); const s = SPLITS[id](wide); return s.length === areas.length && s.every((b, i) => same(b, areas[i]!)); });
+export const splitOf = (areas: Box[], wide: boolean, tall = false): SplitId | undefined => splitIds(true).find((id) => { if (id === 'ring') return isRing(areas); const s = SPLITS[id](wide, tall); return s.length === areas.length && s.every((b, i) => same(b, areas[i]!)); });
 
 /** Whole pixels; neighbours share their edge exactly. */
 export function pixels(a: Box, w: number, h: number): PixelBox {

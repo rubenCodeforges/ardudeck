@@ -454,7 +454,12 @@
     "vtolDialogNote": "使用 Q 模式向上懸停 (NAV_VTOL_TAKEOFF)。之後的前飛轉換需手動進行。",
     "vtolDialogPrompt": "垂直爬升至",
     "vtolFailed": "VTOL 起飛指令失敗",
-    "waitingGps": "正在等待 GPS/EKF({{waited}} 秒):fix={{fix}} sats={{sats}} hdop={{hdop}}"
+    "waitingGps": "正在等待 GPS/EKF({{waited}} 秒):fix={{fix}} sats={{sats}} hdop={{hdop}}",
+    "qGuidedTitle": "為本次起飛將 {{param}} 設為 {{value}}？",
+    "qGuidedMessage": "{{param}} 目前為 {{current}}。垂直起飛只有在值為 {{value}} 時才有效。新值會在飛行後保留在飛行器上：在 Guided 模式下抵達時將懸停，而不是盤旋。",
+    "qGuidedUnknown": "尚未讀取 {{param}}。垂直起飛只有在值為 {{value}} 時才有效。該值會在飛行後保留在飛行器上：在 Guided 模式下抵達時將懸停，而不是盤旋。",
+    "qGuidedConfirm": "設定並起飛",
+    "qGuidedDeclined": "起飛已取消，未作任何變更"
   },
   "velocityPanel": {
     "down": "下",

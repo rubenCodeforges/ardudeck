@@ -452,7 +452,12 @@
     "vtolDialogNote": "Q-모드로 수직 상승합니다 (NAV_VTOL_TAKEOFF). 이후 전진 비행 전환은 수동으로 진행합니다.",
     "vtolDialogPrompt": "수직 상승 고도",
     "vtolFailed": "VTOL 이륙 명령 실패",
-    "waitingGps": "GPS/EKF 대기 중 ({{waited}}초): fix={{fix}} 위성={{sats}} hdop={{hdop}}"
+    "waitingGps": "GPS/EKF 대기 중 ({{waited}}초): fix={{fix}} 위성={{sats}} hdop={{hdop}}",
+    "qGuidedTitle": "이번 이륙을 위해 {{param}}을(를) {{value}}(으)로 설정할까요?",
+    "qGuidedMessage": "{{param}}의 현재 값은 {{current}}입니다. 수직 이륙은 {{value}}에서만 작동합니다. 새 값은 비행 후에도 기체에 남으며, Guided에서 도착 시 선회하지 않고 호버링합니다.",
+    "qGuidedUnknown": "{{param}}을(를) 아직 읽지 않았습니다. 수직 이륙은 {{value}}에서만 작동합니다. 이 값은 비행 후에도 기체에 남으며, Guided에서 도착 시 선회하지 않고 호버링합니다.",
+    "qGuidedConfirm": "설정하고 이륙",
+    "qGuidedDeclined": "이륙이 취소되었으며 변경된 내용이 없습니다"
   },
   "velocityPanel": {
     "down": "하강",

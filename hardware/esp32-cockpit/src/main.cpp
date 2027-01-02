@@ -9,16 +9,18 @@
 #include "network.h"
 #include "panel.h"
 #include "telemetry.h"
+#include "touch.h"
 
-static const char VERSION[] = "1.4.1";
+static const char VERSION[] = "1.5.0";
 static const uint32_t IDENTIFY_MS = 4000, REDRAW_ALL_MS = 5000;
 static const int CS_PINS[MAX_SCREENS] = {PIN_CS1, PIN_CS2, PIN_CS3};
+static const int EXTRA_PINS[] = {PINS_EXTRA};  // free for extras while no screen uses them
 static const int HUD = MAX_SCREENS;  // its place after the panel screens
 // A picture is recorded once and painted strip by strip. The fullest one, the map with a long mission, needs 16 KB.
 static const size_t PICTURE_BYTES = 19000, AREAS_BYTES = 36000;
 static const int BLOCK = 32;  // columns that are compared and sent together
 static const int MIN_AREA = 16, FAR_AREA = 2000;
-static const int AREAS_VERSION = 6;  // 2: zoom and clip; 3: zoom from 20 and areas from 16 pixels; 5: zoom from 10 and form; 6: the dials of the instrument displays
+static const int AREAS_VERSION = 7;  // 2: zoom and clip; 3: zoom from 20 and areas from 16 pixels; 5: zoom from 10 and form; 6: the dials of the instrument displays; 7: touch and pages
 SET_LOOP_TASK_STACK_SIZE(16 * 1024);
 #if CONFIG_IDF_TARGET_ESP32
 static const spi_host_device_t PANEL_HOST = SPI3_HOST;  // its native pins are 18 and 23, which allow 80 MHz
@@ -54,6 +56,11 @@ struct Screen {
   float fps = 0;
 };
 static Screen screens[MAX_SCREENS + 1];
+/** What a tap leafs through on the first screen; the first page is the screen's own picture. */
+struct Page { int layout = 0; LayoutArea areas[MAX_AREAS]; int areaCount = 0; };
+static const int MAX_PAGES = 6;
+static Page pages[MAX_PAGES];
+static int pageCount = 1, page = 0;
 static char deviceName[32] = "ArduDeck cockpit";
 static volatile uint32_t identifyUntilMs = 0;
 static uint32_t restartAtMs = 0;
@@ -174,6 +181,30 @@ static const char *readSources(const JsonDocument &doc, uint8_t order[SOURCES], 
   return nullptr;
 }
 
+/** Reads the first screen's pages after its own picture. Returns what is wrong, or nullptr. */
+static const char *readPages(JsonArrayConst list, const PanelConfig &c, Page *out, int &count) {
+  count = 1;
+  if (list.size() > MAX_PAGES - 1) return "at most 6 pages on a screen";
+  for (JsonObjectConst json : list) {
+    Page &p = out[count++];
+    p.layout = findLayout(json["layout"] | "");
+    if (p.layout < 0) return "unknown layout in a page";
+    if (const char *error = readAreas(json["areas"].as<JsonArrayConst>(), c.rotation & 1 ? c.height : c.width, c.rotation & 1 ? c.width : c.height, p.areas, p.areaCount)) return error;
+  }
+  return nullptr;
+}
+
+/** Turns the first screen to a page. */
+static void showPage(int to) {
+  Screen &s = screens[0];
+  if (s.lane->lock) xSemaphoreTake(s.lane->lock, portMAX_DELAY);
+  page = to;
+  s.layout = pages[to].layout;
+  s.areaCount = pages[to].areaCount;
+  memcpy(s.areas, pages[to].areas, sizeof(s.areas));
+  if (s.lane->lock) xSemaphoreGive(s.lane->lock);
+}
+
 /** Whether a screen has to be started again for these settings. The rest is taken over while it runs. */
 static bool needsRestart(const Screen &s, bool used, const PanelConfig &c) {
   if (s.used != used) return true;
@@ -188,6 +219,21 @@ static const char *applyConfig(JsonDocument &doc, bool take, bool *restart = nul
   const int count = list.size(), outputs = count + (hud.isNull() ? 0 : 1);
   if (outputs < 1 || count > MAX_SCREENS) return "1 to 3 screens, plus the HUD";
   if (outputs > MAX_OUTPUTS) return "too many screens for this chip";
+  int touch[2] = {-1, -1};
+  if (doc["touch"].is<JsonObject>()) {
+    touch[0] = doc["touch"]["sda"] | -1;
+    touch[1] = doc["touch"]["scl"] | -1;
+    if (touch[0] == touch[1]) return "touch needs two pins";
+    for (int pin : touch) {
+      bool known = false;
+      for (int p : EXTRA_PINS) known |= p == pin;
+      if (!known) return "touch cannot use this pin";
+      for (int i = 0; i < count; ++i) if (CS_PINS[i] == pin) return "touch needs the pin of a screen";
+      if (!hud.isNull()) for (int p : {PIN_HUD_CS, PIN_HUD_SCK, PIN_HUD_MOSI, PIN_HUD_DC, PIN_HUD_RST}) if (p == pin) return "touch needs a pin of the HUD";
+    }
+  }
+  static Page wanted[MAX_PAGES];
+  int wantedPages = 1;
   const int sysid = doc["sysid"] | 0;
   if (sysid < 0 || sysid > 255) return "sysid must be 0 to 255";
   uint8_t order[SOURCES];
@@ -224,6 +270,12 @@ static const char *applyConfig(JsonDocument &doc, bool take, bool *restart = nul
     if (used) {
       const bool alone = outputs == 1 || (HUD_OWN_BUS && (i == HUD || count == 1));
       if (const char *error = readScreen(i == HUD ? hud : list[i].as<JsonObjectConst>(), i == HUD ? PIN_HUD_CS : CS_PINS[i], alone, c, layout, areas, areaCount)) return error;
+      if (i == 0) {
+        if (const char *error = readPages(list[0]["pages"].as<JsonArrayConst>(), c, wanted, wantedPages)) return error;
+        wanted[0].layout = layout;
+        wanted[0].areaCount = areaCount;
+        memcpy(wanted[0].areas, areas, sizeof(areas));
+      }
     }
     Screen &s = screens[i];
     if (restart && needsRestart(s, used, c)) *restart = true;
@@ -237,13 +289,19 @@ static const char *applyConfig(JsonDocument &doc, bool take, bool *restart = nul
     memcpy(s.areas, areas, sizeof(areas));
     s.lane = &lanes[i == HUD && HUD_OWN_BUS ? 1 : 0];
     if (running) {
-      if (areaCount) s.lane->canvas.begin(AREAS_BYTES);
+      bool divided = areaCount > 0;
+      for (int p = 0; i == 0 && p < wantedPages; ++p) divided |= wanted[p].areaCount > 0;
+      if (divided) s.lane->canvas.begin(AREAS_BYTES);
       s.panel.adjust(c);
       memset(s.sums, 0, sizeof(s.sums));  // sends everything again
       xSemaphoreGive(s.lane->lock);
     }
   }
   if (!take) return nullptr;
+  memcpy(pages, wanted, sizeof(pages));
+  pageCount = wantedPages;
+  showPage(min(page, pageCount - 1));
+  useTouch(touch[0], touch[1]);
   // One look for all screens, so none may be in the middle of a picture. Before the start there are no locks yet.
   for (Lane &l : lanes) if (l.lock) xSemaphoreTake(l.lock, portMAX_DELAY);
   setLook(look, hudTint, bearings);
@@ -318,6 +376,11 @@ static void sendHello(Print &out) {
   JsonObject hud = pins["hud"].to<JsonObject>();
   hud["sck"] = PIN_HUD_SCK; hud["mosi"] = PIN_HUD_MOSI; hud["dc"] = PIN_HUD_DC; hud["rst"] = PIN_HUD_RST; hud["cs"] = PIN_HUD_CS;
   pins["fcRx"] = PIN_FC_RX; pins["fcTx"] = PIN_FC_TX;
+  JsonObject touch = doc["touch"].to<JsonObject>();
+  touch["state"] = touchState();
+  if (touchChip()[0]) touch["chip"] = String(touchChip());
+  doc["page"] = page;
+  doc["pages"] = pageCount;
   doc["areas"] = AREAS_VERSION;
   doc["looks"] = 1;
   doc["colors"] = 1;
@@ -557,6 +620,7 @@ void setup() {
     int widest = 0;
     bool shared = false;
     for (const Screen &s : screens) shared |= s.used && s.lane == &lanes[l] && s.areaCount;
+    for (int p = 0; l == 0 && p < pageCount; ++p) shared |= pages[p].areaCount > 0;
     for (const Screen &s : screens) if (s.used && s.lane == &lanes[l]) widest = max(widest, (int)max(s.config.width, s.config.height));  // either way up
     if (!widest) continue;
     const bool open = !lanes[l].canvas.begin(shared ? AREAS_BYTES : PICTURE_BYTES) ? false : l == 0 ? lanes[0].bus.begin(PANEL_HOST, PIN_SCK, PIN_MOSI, PIN_DC, PIN_RST, widest)
@@ -583,6 +647,9 @@ void loop() {
   pollUsb();
   pollNetwork(handleCommand);
   pollBridge();
+  const TouchEvent touch = pollTouch();
+  if (touch == TOUCH_TAP && pageCount > 1) showPage((page + 1) % pageCount);
+  else if (touch == TOUCH_HOLD && page) showPage(0);
   for (int i = 0; i <= HUD; ++i) {
     if (!screens[i].ready || (HUD_OWN_BUS && i == HUD)) continue;
     drawScreen(i);

@@ -11,7 +11,7 @@ const preset = (id: string) => PRESETS.find((p) => p.id === id)!.cockpit;
 
 describe('boardConfig', () => {
   it('sends the upright size and turns wide screens', () => {
-    expect(boardConfig(preset('warbird'), 'x').screens).toEqual([{ chip: 'st7796', w: 320, h: 480, rot: 1, flipH: false, flipV: false, layout: 'sixpack' }]);
+    expect(boardConfig(preset('warbird'), 'x').screens).toEqual([{ chip: 'st7796', w: 320, h: 480, rot: 1, flipH: false, flipV: false, layout: 'sixpack', invert: true }]);
     expect(boardConfig(preset('fighter'), 'x').screens[1]).toMatchObject({ w: 240, h: 320, rot: 0 });
   });
   it('mirrors the HUD, and removes it when there is none', () => {
@@ -49,12 +49,14 @@ it('every board has every pin', () => {
     for (const g of [sck, mosi, dc, rst, ...cs, rx, tx, hud.cs, ...Object.values(hud.own ?? {})]) expect(pinAt(LAYOUTS[id]!, g), `${id} ${g}`).toBeDefined();
   }
 });
+/** Five and six are a fixed set the user asks for, also on small glass, where the page says that the text is small. */
+const FIXED_SET = new Set<string>(['five', 'six']);
 describe('divided screens', () => {
   const FW_MIN = 40;
   it('every division of every display, either way round, adds only what reads well, and the firmware takes it', () => {
     for (const m of MODULES.filter((x) => !x.round)) for (const rot of [0, 1]) for (const id of SPLIT_IDS) {
       const s = divide({ type: m.id, rot, face: 'glass' }, id); const on = mounted(s);
-      for (const a of s.areas!.slice(1)) if (surfaceOf(on, a).w >= 76 && surfaceOf(on, a).h >= 76) expect(fitOf(a.face, surfaceOf(on, a)).level, `${m.id} ${rot} ${id} ${a.face}`).not.toBe('tiny');
+      for (const a of s.areas!.slice(1)) if (!FIXED_SET.has(id) && surfaceOf(on, a).w >= 76 && surfaceOf(on, a).h >= 76) expect(fitOf(a.face, surfaceOf(on, a)).level, `${m.id} ${rot} ${id} ${a.face}`).not.toBe('tiny');
       const sent = boardConfig({ ...preset('warbird'), screens: [s] }, 'x').screens[0]!;
       for (const a of sent.areas!) expect(a.x >= 0 && a.y >= 0 && a.x + a.w <= on.w && a.y + a.h <= on.h && a.w >= FW_MIN && a.h >= FW_MIN).toBe(true);
       expect(sent.layout).toBe(sent.areas![0]!.layout);
@@ -78,7 +80,7 @@ it('round glass: every division works, and nothing a board gets lies beyond the 
   for (const id of splitIds(true)) {
     const s = divide({ type: 'gc9a01-128', face: 'adi' }, id); const on = mounted(s); const sent = boardConfig({ ...preset('warbird'), screens: [s] }, 'x').screens[0]!;
     s.areas!.forEach((a, i) => {
-      expect(fitOf(a.face, surfaceOf(on, a)).level, `${id} ${a.face}`).not.toBe('tiny'); const b = sent.areas![i]!; expect(Math.min(b.w, b.h)).toBeGreaterThanOrEqual(40);
+      if (!FIXED_SET.has(id)) expect(fitOf(a.face, surfaceOf(on, a)).level, `${id} ${a.face}`).not.toBe('tiny'); const b = sent.areas![i]!; expect(Math.min(b.w, b.h)).toBeGreaterThanOrEqual(40);
       const boxed = ['fighter', 'glass', 'map', 'radar', 'systems', 'sixpack', 'boxes'].includes(a.face); const cx = b.x + b.w / 2 - 120; const cy = b.y + b.h / 2 - 120;
       if (a.face.startsWith('arc-')) return;
       expect(boxed ? Math.hypot(Math.abs(cx) + b.w / 2, Math.abs(cy) + b.h / 2) : Math.hypot(cx, cy) + b.w / 2, `${id} ${a.face}`).toBeLessThanOrEqual(120.5);

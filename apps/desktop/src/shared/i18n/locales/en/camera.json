@@ -387,7 +387,7 @@
     "slowRates": "Attitude {{attitude}} Hz, position {{position}} Hz.",
     "slowAsk": "Ask for faster data",
     "slowAsking": "Asking...",
-    "slowAskTip": "For this session only. Asks the vehicle for faster attitude and position, and for less ESC data. No parameters are changed.",
+    "slowAskTip": "Swaps ESC data for faster attitude and position while this view is open, and puts the rates back afterwards. ArduDeck does this by itself from then on. No parameters are changed.",
     "slowLinkFull": "Still slow after asking. The radio link is probably full.",
     "slowFailed": "The vehicle could not be asked. Check the link.",
     "slowHide": "Hide",
@@ -401,7 +401,10 @@
     "loadingBuildings": "Loading buildings...",
     "heightUnverified": "Terrain not loaded: view height is not verified, fly by the instruments",
     "loading3dTiles": "Loading 3D Tiles...",
-    "tiles3dUnavailable": "3D Tiles unavailable (check API key or URL)"
+    "tiles3dUnavailable": "3D Tiles unavailable (check API key or URL)",
+    "oldPicture": "Old picture: no new data for {{seconds}} s",
+    "stopped": "Synthetic vision keeps failing and was stopped.",
+    "startAgain": "Start again"
   },
   "view": {
     "clickToActivate": "Click to make active",
@@ -519,5 +522,24 @@
     "hover": "HOVER",
     "roi": "ROI",
     "dist": "DIST"
+  },
+  "fcOsd": {
+    "title": "OSD of the flight controller",
+    "serial": "Serial",
+    "tcp": "TCP",
+    "port": "Port",
+    "choosePort": "Choose a port",
+    "baud": "Baud rate",
+    "host": "Address",
+    "hideOwnHud": "Hide ArduDeck's own HUD meanwhile",
+    "start": "Show",
+    "stop": "Stop",
+    "state": {
+      "waiting": "Connected, waiting for the first picture",
+      "live": "Live",
+      "silent": "The flight controller has stopped drawing",
+      "lost": "No connection, trying again"
+    },
+    "hint": "Needs a second port of the flight controller, not the one ArduDeck is connected to. ArduPilot: SERIALx_PROTOCOL 42 and OSD_TYPE 5, then restart. INAV and Betaflight: MSP DisplayPort on that port."
   }
 }

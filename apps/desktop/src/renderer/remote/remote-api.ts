@@ -2,7 +2,9 @@
  * Read-only `window.electronAPI` shim backed by the Remote Deck WebSocket.
  *
  * Wire contract (matches src/main/remote-deck/remote-deck-server.ts):
- *   WS URL:       ws(s)://<host>/ws?k=<token>&view=<views>
+ *   WS URL:       ws(s)://<host>/ws
+ *   Opening:      { t: "nonce", n } from each side, then every message is sealed (deck-secure.ts)
+ *   Client hello: { t: "hello", view: "<views>" }, the first sealed message
  *   Server push:  { t: "ev", ch: "<IPC channel>", a: [...args] }
  *   Heartbeat:    { t: "hb", ts: <epochMs> } (every 500 ms)
  *   Client call:  { t: "call", id: <n>, m: "<getter>" }
@@ -16,7 +18,9 @@
 
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
 import { IDLE_STREAM } from '../../shared/camera-types.js';
-import { resolveTileCacheUrl, setRemoteTileToken } from '../utils/tile-cache-url';
+import { setRemoteTileFetcher } from '../utils/tile-cache-url';
+import { createTileFetcher, DeckChannel, toBase64Url } from './deck-secure';
+import { installRemoteLeafletTiles } from './remote-leaflet-tiles';
 
 export type RemoteLinkStatus = 'connecting' | 'connected' | 'reconnecting' | 'kicked' | 'auth-error';
 
@@ -88,7 +92,8 @@ interface WsLike {
   onmessage: ((ev: { data: unknown }) => void) | null;
   onclose: ((ev: { code?: number }) => void) | null;
   onerror: ((ev: unknown) => void) | null;
-  send(data: string): void;
+  binaryType?: string;
+  send(data: string | Uint8Array): void;
   close(code?: number, reason?: string): void;
 }
 
@@ -97,6 +102,7 @@ const WS_OPEN = 1;
 export interface RemoteClientOptions {
   wsUrl: string;
   token: string;
+  view?: string;
   theme?: 'dark' | 'light' | null;
   lang?: string | null;
   createWebSocket?: (url: string) => WsLike;
@@ -119,19 +125,21 @@ export interface RemoteDeckClient {
   dispose(): void;
 }
 
-export function buildRemoteWsUrl(loc: Pick<Location, 'protocol' | 'host' | 'search'>): {
+/** The link's secret sits behind the #, which browsers keep to themselves. */
+export function remoteSecret(loc: Pick<Location, 'hash'>): string {
+  return new URLSearchParams(loc.hash.replace(/^#/, '')).get('k') ?? '';
+}
+
+export function buildRemoteWsUrl(loc: Pick<Location, 'protocol' | 'host' | 'search' | 'hash'>): {
   wsUrl: string;
   token: string;
   view: string;
 } {
   const params = new URLSearchParams(loc.search);
-  const token = params.get('k') ?? '';
+  const token = remoteSecret(loc);
   const view = (params.get('view') ?? params.get('componentId') ?? '').trim();
   const proto = loc.protocol === 'https:' ? 'wss:' : 'ws:';
-  const q = new URLSearchParams({ k: token });
-  if (view) q.set('view', view);
-  if (params.get('preview') === '1') q.set('preview', '1');
-  const wsUrl = `${proto}//${loc.host}/ws?${q.toString()}`;
+  const wsUrl = `${proto}//${loc.host}/ws${params.get('preview') === '1' ? '?preview=1' : ''}`;
   return { wsUrl, token, view };
 }
 
@@ -143,6 +151,7 @@ export function createRemoteDeckClient(options: RemoteClientOptions): RemoteDeck
 
   let nextCallId = 1;
   let ws: WsLike | null = null;
+  let channel: DeckChannel | null = null;
   let disposed = false;
   let paused = false;
   let backoffMs = RECONNECT_MIN_MS;
@@ -211,12 +220,12 @@ export function createRemoteDeckClient(options: RemoteClientOptions): RemoteDeck
   }
 
   function flushQueuedCalls(): void {
-    if (!ws || ws.readyState !== WS_OPEN) return;
+    if (!ws || ws.readyState !== WS_OPEN || !channel) return;
     while (queuedCalls.length > 0) {
       const item = queuedCalls.shift()!;
       if (!pendingCalls.has(item.id)) continue;
       try {
-        ws.send(JSON.stringify({ t: 'call', id: item.id, m: item.m }));
+        ws.send(channel.seal(JSON.stringify({ t: 'call', id: item.id, m: item.m })));
       } catch {
         // Socket failed mid-flush; pending call will time out cleanly.
       }
@@ -235,9 +244,9 @@ export function createRemoteDeckClient(options: RemoteClientOptions): RemoteDeck
         resolve: (v) => resolve((v ?? null) as T | null),
         timer,
       });
-      if (ws && ws.readyState === WS_OPEN) {
+      if (ws && ws.readyState === WS_OPEN && channel) {
         try {
-          ws.send(JSON.stringify({ t: 'call', id, m: method }));
+          ws.send(channel.seal(JSON.stringify({ t: 'call', id, m: method })));
         } catch {
           clearTimeout(timer);
           pendingCalls.delete(id);
@@ -272,9 +281,13 @@ export function createRemoteDeckClient(options: RemoteClientOptions): RemoteDeck
       return;
     }
     ws = socket;
+    channel = null;
+    socket.binaryType = 'arraybuffer';
+    let proven = false;
 
-    socket.onopen = () => {
-      if (disposed || ws !== socket) return;
+    // The first message that opens proves the other side is our ArduDeck.
+    const onProven = () => {
+      proven = true;
       backoffMs = RECONNECT_MIN_MS;
       const now = Date.now();
       linkState = {
@@ -290,9 +303,30 @@ export function createRemoteDeckClient(options: RemoteClientOptions): RemoteDeck
 
     socket.onmessage = (ev) => {
       if (disposed || ws !== socket) return;
+      if (!channel) {
+        try {
+          const first = JSON.parse(String(ev.data)) as { t?: string; n?: string };
+          if (first.t !== 'nonce' || typeof first.n !== 'string') return;
+          const next = new DeckChannel(options.token, first.n);
+          socket.send(JSON.stringify({ t: 'nonce', n: toBase64Url(next.nonce) }));
+          socket.send(next.seal(JSON.stringify({ t: 'hello', view: options.view ?? '' })));
+          channel = next;
+        } catch {
+          socket.close();
+        }
+        return;
+      }
+      let text: string;
+      try {
+        text = channel.open(new Uint8Array(ev.data as ArrayBuffer));
+      } catch {
+        socket.close();
+        return;
+      }
+      if (!proven) onProven();
       let msg: { t?: string; ch?: string; a?: unknown[]; id?: number; v?: unknown; ts?: number };
       try {
-        msg = JSON.parse(String(ev.data)) as typeof msg;
+        msg = JSON.parse(text) as typeof msg;
       } catch {
         return;
       }
@@ -318,7 +352,10 @@ export function createRemoteDeckClient(options: RemoteClientOptions): RemoteDeck
     };
 
     socket.onclose = (ev) => {
-      if (ws === socket) ws = null;
+      // A socket replaced by reconnect() must not start another connection of its own.
+      if (ws !== socket) return;
+      ws = null;
+      channel = null;
       if (disposed || paused) return;
       // Reject in-flight calls with null so callers don't hang during drops.
       for (const [id, pending] of pendingCalls) {
@@ -340,6 +377,8 @@ export function createRemoteDeckClient(options: RemoteClientOptions): RemoteDeck
       scheduleReconnect();
     };
   }
+
+  const fetchTile = createTileFetcher(options.token);
 
   // Build explicit read-only methods on the API object.
   const baseApi: Record<string, unknown> = {
@@ -397,15 +436,7 @@ export function createRemoteDeckClient(options: RemoteClientOptions): RemoteDeck
     wfbngLocalIps: () => Promise.resolve([]),
     tileCacheGetTile: async (url: string): Promise<ArrayBuffer | null> => {
       if (!options.token || !url.startsWith('tile-cache://')) return null;
-      const rest = url.slice('tile-cache://'.length);
-      const sep = rest.includes('?') ? '&' : '?';
-      const httpUrl = `/tile-cache/${rest}${sep}k=${encodeURIComponent(options.token)}`;
-      try {
-        const res = await fetch(httpUrl);
-        return res.ok ? await res.arrayBuffer() : null;
-      } catch {
-        return null;
-      }
+      return fetchTile(url.slice('tile-cache://'.length));
     },
     userModels: {
       list: () => Promise.resolve([]),
@@ -501,13 +532,14 @@ let activeClient: RemoteDeckClient | null = null;
 /** Install the WebSocket-backed `window.electronAPI` shim once at remote boot. */
 export function installRemoteElectronAPI(): RemoteDeckClient {
   if (activeClient) return activeClient;
-  const { wsUrl, token } = buildRemoteWsUrl(window.location);
+  const { wsUrl, token, view } = buildRemoteWsUrl(window.location);
   const params = new URLSearchParams(window.location.search);
   const themeParam = params.get('theme');
   const theme = themeParam === 'light' || themeParam === 'dark' ? themeParam : null;
   const lang = params.get('lang');
-  const client = createRemoteDeckClient({ wsUrl, token, theme, lang });
-  setRemoteTileToken(token);
+  const client = createRemoteDeckClient({ wsUrl, token, view, theme, lang });
+  setRemoteTileFetcher(createTileFetcher(token));
+  installRemoteLeafletTiles();
   const win = window as unknown as {
     electronAPI?: Record<string, unknown>;
     __ardudeckRemoteApi?: Record<string, unknown>;
@@ -532,8 +564,6 @@ export function installRemoteElectronAPI(): RemoteDeckClient {
   activeClient = client;
   return client;
 }
-
-export { resolveTileCacheUrl };
 
 export function getRemoteDeckClient(): RemoteDeckClient | null {
   return activeClient;

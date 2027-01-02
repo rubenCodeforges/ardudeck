@@ -11,6 +11,7 @@
  * telemetry keeper, command passthrough). Stopping the swarm removes its sources.
  */
 
+import { pilotEndedFlight } from '../lib/external-link-guard';
 import { create } from 'zustand';
 import { t } from '../../shared/i18n/index.js';
 import { persist } from 'zustand/middleware';
@@ -159,6 +160,7 @@ export const useSwarmSitlStore = create<SwarmSitlStore>()(
           // best-effort; we still stop the SITL processes below
         }
         try {
+          pilotEndedFlight();
           await window.electronAPI.swarmSitlStop();
         } catch {
           // fall through — we still clear local state

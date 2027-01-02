@@ -31,6 +31,7 @@ import {
   type TacticalPolygonFence,
 } from './svt-tactical-layers';
 import { createWorldPaths, markerDistanceOpacity, type LocalWorldPath, type WorldPath, type WorldPathsLayer } from './world-paths';
+import { releaseWebGl } from '../../../utils/release-webgl';
 import { observeSettledResize } from '../../../utils/observe-settled-resize';
 import { effectiveVfovDeg } from '../hud/hud-projection';
 import type { FramePose, FramePoseBus } from './frame-pose-bus';
@@ -442,7 +443,7 @@ export function HudWorldOverlay({
       tactical.dispose();
       paths.dispose();
       pathsRef.current = null;
-      renderer.dispose();
+      releaseWebGl(renderer);
       rendererRef.current = null;
       sceneRef.current = null;
       cameraRef.current = null;

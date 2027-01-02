@@ -1030,8 +1030,14 @@ export interface MSPMotorMixerRule {
  *   throttle=1.0  → MSP=3000
  *   roll=-1.0     → MSP=1000
  *   roll=1.0      → MSP=3000
+ *
+ * INAV before 7.0 sends the throttle without the offset (throttle * 1000): pass throttleOffset 0.
+ *
+ * The place in the list IS the motor number, so a row is never skipped. A VTOL keeps one with
+ * throttle -1 (holds the place, motor stays off) or -1.05 to -2 (spins during the transition).
+ * Only the unused rows at the end (throttle 0) are left out.
  */
-export function deserializeMotorMixerRules(payload: Uint8Array): MSPMotorMixerRule[] {
+export function deserializeMotorMixerRules(payload: Uint8Array, throttleOffset: 0 | 2 = 2): MSPMotorMixerRule[] {
   const reader = new PayloadReader(payload);
   const rules: MSPMotorMixerRule[] = [];
 
@@ -1041,22 +1047,17 @@ export function deserializeMotorMixerRules(payload: Uint8Array): MSPMotorMixerRu
   // Each motor rule is 8 bytes (4 × uint16)
   while (reader.remaining() >= 8 && rules.length < MAX_MOTORS) {
     // iNav encoding: (value + 2) * 1000, so we reverse it
-    const throttle = reader.readU16() / 1000 - 2;
+    const throttle = (reader.readU16() - throttleOffset * 1000) / 1000;
     const roll = reader.readU16() / 1000 - 2;
     const pitch = reader.readU16() / 1000 - 2;
     const yaw = reader.readU16() / 1000 - 2;
 
-    // Validate entry - real motors must have:
-    // 1. Positive throttle (motors need throttle > 0)
-    // 2. Values within valid range (-2.0 to 2.0)
-    const isValidThrottle = throttle > 0 && throttle <= 2.0;
-    const isValidRange = Math.abs(roll) <= 2.0 && Math.abs(pitch) <= 2.0 && Math.abs(yaw) <= 2.0;
-
-    if (isValidThrottle && isValidRange) {
-      rules.push({ throttle, roll, pitch, yaw });
-    }
+    // INAV limits every value to -2..2, so anything else is not a mixer row and the rest is no better.
+    if ([throttle, roll, pitch, yaw].some((v) => Math.abs(v) > 2)) break;
+    rules.push({ throttle, roll, pitch, yaw });
   }
 
+  while (rules.length > 0 && rules[rules.length - 1]!.throttle === 0) rules.pop();
   return rules;
 }
 
@@ -1071,12 +1072,12 @@ export function deserializeMotorMixerRules(payload: Uint8Array): MSPMotorMixerRu
  *   roll=-1.0     → MSP=1000
  *   roll=1.0      → MSP=3000
  */
-export function serializeMotorMixerRule(index: number, rule: MSPMotorMixerRule): Uint8Array {
+export function serializeMotorMixerRule(index: number, rule: MSPMotorMixerRule, throttleOffset: 0 | 2 = 2): Uint8Array {
   const builder = new PayloadBuilder();
 
   builder.writeU8(index);
   // iNav encoding: (value + 2) * 1000
-  builder.writeU16(Math.round((rule.throttle + 2) * 1000));
+  builder.writeU16(Math.round((Math.max(rule.throttle, -throttleOffset) + throttleOffset) * 1000));
   builder.writeU16(Math.round((rule.roll + 2) * 1000));
   builder.writeU16(Math.round((rule.pitch + 2) * 1000));
   builder.writeU16(Math.round((rule.yaw + 2) * 1000));
@@ -1091,13 +1092,13 @@ export const EMPTY_MOTOR_MIXER_RULE: MSPMotorMixerRule = { throttle: 0, roll: 0,
  * Build one MSP2_COMMON_SET_MOTOR_MIXER payload per slot up to the board's motor count, padding
  * unused slots with the empty rule (configurator: MOTOR_RULES.inflate() then sendMotorMixer).
  */
-export function buildMotorMixerSlotPayloads(rules: MSPMotorMixerRule[], slotCount: number): Uint8Array[] {
+export function buildMotorMixerSlotPayloads(rules: MSPMotorMixerRule[], slotCount: number, throttleOffset: 0 | 2 = 2): Uint8Array[] {
   if (rules.slice(slotCount).some(r => r.throttle !== 0)) {
     throw new Error(`${rules.length} motor rules exceed the ${slotCount} motor slots on this board`);
   }
   const payloads: Uint8Array[] = [];
   for (let i = 0; i < slotCount; i++) {
-    payloads.push(serializeMotorMixerRule(i, rules[i] ?? EMPTY_MOTOR_MIXER_RULE));
+    payloads.push(serializeMotorMixerRule(i, rules[i] ?? EMPTY_MOTOR_MIXER_RULE, throttleOffset));
   }
   return payloads;
 }

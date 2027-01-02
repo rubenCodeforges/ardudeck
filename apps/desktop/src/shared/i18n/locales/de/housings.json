@@ -331,5 +331,13 @@
       },
       "forum": "Forum öffnen"
     }
+  },
+  "link": {
+    "offer": "Das ist das Cockpit, das du ausgewählt hast. Übernimm es, um das Board einzurichten und zu flashen.",
+    "offerBoards": "Das ist das Cockpit, das du ausgewählt hast. Es hat zwei Boards: richte erst das eine ein und flashe es, dann das andere.",
+    "use": "Dieses Cockpit übernehmen",
+    "useBoard": "Board {{letter}} einrichten",
+    "done": "Die Cockpit-Seite zeigt jetzt dieses Cockpit.",
+    "doneBoard": "Die Cockpit-Seite zeigt jetzt die Bildschirme von Board {{letter}}."
   }
 }

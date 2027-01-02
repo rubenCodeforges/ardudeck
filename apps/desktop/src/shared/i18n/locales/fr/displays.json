@@ -65,7 +65,8 @@
       "wide": "2,4 po large",
       "cyd": "CYD 2,8 po"
     },
-    "coming": "Bientôt"
+    "coming": "Bientôt",
+    "otherBoard": "Vous avez prévu cet écran pour {{planned}}, mais un {{plugged}} est branché. Ses broches sont différentes : câblez-le comme indiqué ici."
   },
   "board": {
     "kind": {
@@ -109,7 +110,8 @@
     "skipTest": "Passer",
     "details": "Détails",
     "startingTool": "Démarrage de l'outil de flash et effacement de la carte. Cela peut prendre jusqu'à une minute.",
-    "keepOpen": "Laissez ArduDeck ouvert et la carte branchée, environ une minute au total."
+    "keepOpen": "Laissez ArduDeck ouvert et la carte branchée, environ une minute au total.",
+    "black": "L'écran reste noir ? Vérifiez VCC, LED et les fils."
   },
   "inputs": {
     "name": "Nom",
@@ -199,7 +201,12 @@
       "stay": "Rester sur la première page"
     },
     "follows": "Affiche la page visible sur la carte. Cliquez sur une page pour l'y afficher.",
-    "noShow": "La carte n'a pas affiché cette page. Vérifiez sa connexion."
+    "noShow": "La carte n'a pas affiché cette page. Vérifiez sa connexion.",
+    "title": "Pages",
+    "page": "Page {{n}}",
+    "add": "Ajouter une page",
+    "remove": "Supprimer cette page",
+    "how": "Touchez l'écran pour passer à la page suivante. Maintenez-le appuyé pour revenir à la première."
   },
   "alerts": {
     "battery": "Failsafe batterie",
@@ -245,7 +252,8 @@
     "noAnswer": "{{link}}, ne répond pas",
     "useAs": "Utiliser comme {{name}}",
     "addBoard": "Ajouter cet écran",
-    "notAdded": "Pas encore dans vos écrans"
+    "notAdded": "Pas encore dans vos écrans",
+    "plannedFor": "Prévu pour : {{board}}"
   },
   "wifi": {
     "joining": "Connexion au réseau Wi-Fi {{ssid}}",
@@ -344,7 +352,7 @@
     "board": "Carte ESP32",
     "boardText": "DevKitC, C3 SuperMini ou XIAO S3",
     "screen": "Écran",
-    "screenText": "1,28 po pour l'instant, d'autres tailles arrivent",
+    "screenText": "De 1,28 à 3,5 pouces",
     "housing": "Boîtier",
     "housingText": "Fichiers STL à imprimer"
   },
@@ -362,5 +370,22 @@
     "throttle": "Gaz",
     "useAll": "Utiliser les sept",
     "previewOnly": "Cette carte a besoin d'un firmware plus récent pour ces cadrans. Cliquez sur l'un d'eux pour le voir dans l'aperçu."
+  },
+  "fix": {
+    "title": "Image en miroir ou couleurs incorrectes ?",
+    "mirror": "Miroir",
+    "negative": "Inverser les couleurs",
+    "swapRB": "Échanger rouge et bleu"
+  },
+  "extra": {
+    "touch": "Tactile",
+    "full": "Plus de broches libres sur le {{chip}} pour : {{name}}.",
+    "fits": "Possible avec : {{chips}}.",
+    "resistive": "Le firmware ne sait pas encore lire le capteur tactile de cet écran."
+  },
+  "touch": {
+    "ok": "Tactile trouvé : {{chip}}",
+    "unknown": "Puce tactile non reconnue : {{chip}}",
+    "none": "Aucun capteur tactile trouvé. Vérifiez les fils SDA et SCL."
   }
 }

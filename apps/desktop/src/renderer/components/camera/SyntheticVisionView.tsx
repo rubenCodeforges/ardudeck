@@ -10,11 +10,13 @@
  * streamed from the DEM around the vehicle and rebuilt as it travels.
  */
 
-import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useMissionStore } from '../../stores/mission-store';
 import { useMapHomeStore } from '../map/instruments/registry';
 import { resolveHudHome } from './hud/home-readout';
 import type { OsdLayers } from '../../../shared/camera-types';
+import { useFcOsdStore } from '../../stores/fc-osd-store';
+import { FcOsdOverlay } from './FcOsdOverlay';
 import type { FleetVehicle } from '../../hooks/useFleet';
 import { useTelemetryStore } from '../../stores/telemetry-store';
 import { useSmoothTelemetry } from '../../perf/render-governor';
@@ -48,8 +50,9 @@ import { loadDrapeRings, recenterDistanceM, validImagery } from './svt/svt-satel
 import { loadBuildings, buildBuildingsGeometry, cancelBuildingLoads, BUILDINGS_RECENTER_M, type Building } from './svt/svt-buildings';
 import { exclusionZonesFor } from '../../three/scene-model-exclusion';
 import { validBuildings } from './svt/svt-building-sources';
-import { AttitudeTrack, PositionTrack, RateMeter, VehicleClock, type AttitudeInput, type PositionInput } from './svt/svt-motion';
+import { AttitudeTrack, PositionTrack, RateMeter, VehicleClock, type AttitudeInput, type PositionInput, type LeanKind } from './svt/svt-motion';
 import { SvtRateNotice } from './svt/SvtRateNotice';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { useTranslation } from 'react-i18next';
 import { observeSettledResize } from '../../utils/observe-settled-resize';
 import { subscribeTerrainChanged, useTileSourceStore } from '../../stores/tile-source-store';
@@ -66,7 +69,7 @@ const gridCache = new Map<string, ElevationGrid>();
 /** Offset from a vehicle's reported MSL to the terrain model, per vehicle: each one has its own home and baro datum. */
 // homeMsl (MSL minus height above home) is the reference the offset was taken against;
 // when it moves (SITL/EKF origin settling, home reset) the offset is stale and is redone.
-const datumByVehicle = new Map<string, { offset: number; fromGround: boolean; homeMsl: number; refGround: number }>();
+const datumByVehicle = new Map<string, { offset: number; fromGround: boolean; homeMsl: number; refGround: number; at: [number, number]; lift: number | null }>();
 const DATUM_REF_JUMP_M = 20;
 // The eye may never sit further than this from (home terrain + height above home):
 // a stale or missing datum otherwise flies the camera at raw MSL, hundreds of metres off.
@@ -184,7 +187,62 @@ function debounceAlert(h: AlertHold, raw: TerrainAlert, now: number): TerrainAle
   return h.shown;
 }
 
-export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, streamSlot, moduleOverlays = true }: SyntheticVisionViewProps) {
+/** A lost graphics context that has not come back by itself after this long gets a new one. */
+const CONTEXT_WAIT_MS = 1500;
+/** Frames in a row that may fail before the scene is built anew. */
+const MAX_BAD_FRAMES = 5;
+/** More new starts than this within a minute: the fault stays, and the pilot decides. */
+const MAX_RESTARTS_PER_MIN = 4;
+
+/** Newest data older than this is no basis for a picture of now. */
+const OLD_ATTITUDE_MS = 1500;
+const OLD_POSITION_MS = 2500;
+
+/** Keeps the view alive: whatever breaks it, it starts again by itself. */
+export function SyntheticVisionView(props: SyntheticVisionViewProps) {
+  const { t } = useTranslation();
+  const [life, setLife] = useState(0);
+  const [gaveUp, setGaveUp] = useState(false);
+  const restartsRef = useRef<number[]>([]);
+  const restart = useCallback((why: string) => {
+    const now = performance.now();
+    console.error(`[SVT] starting again: ${why}`);
+    restartsRef.current = [...restartsRef.current.filter((at) => now - at < 60_000), now];
+    if (restartsRef.current.length > MAX_RESTARTS_PER_MIN) setGaveUp(true);
+    else setLife((n) => n + 1);
+  }, []);
+  if (gaveUp) {
+    return (
+      <div className="relative h-full w-full bg-black">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-center">
+          <div className="text-sm on-dark text-amber-300">{t('camera:svt.stopped')}</div>
+          <button
+            type="button"
+            className="rounded bg-white/15 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/25"
+            onClick={(e) => { e.stopPropagation(); restartsRef.current = []; setGaveUp(false); setLife((n) => n + 1); }}
+          >
+            {t('camera:svt.startAgain')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <ErrorBoundary key={life} fallback={(error) => <Restarting why={error.message} restart={restart} />}>
+      <LiveSyntheticVision {...props} onBroken={restart} />
+    </ErrorBoundary>
+  );
+}
+
+function Restarting({ why, restart }: { why: string; restart: (why: string) => void }) {
+  useEffect(() => {
+    const timer = setTimeout(() => restart(why), 500);
+    return () => clearTimeout(timer);
+  }, [why, restart]);
+  return <div className="h-full w-full bg-black" />;
+}
+
+function LiveSyntheticVision({ vehicle, isPrimary, osd, onActivate, streamSlot, moduleOverlays = true, onBroken }: SyntheticVisionViewProps & { onBroken: (why: string) => void }) {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -199,12 +257,19 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   // The scene is static between inputs: the loop repaints only when the pose,
   // viewport or terrain changed, instead of burning GPU at display rate.
   const dirtyRef = useRef(true);
-  // Timestamped history per channel: the camera renders a fraction of a second
-  // behind live and walks between samples at constant speed, instead of easing
-  // toward the newest one (which surges then coasts once per tick). Position
-  // and attitude arrive at different rates, so they buffer separately.
-  const posTrackRef = useRef(new PositionTrack(SNAP_DIST_M));
-  const attTrackRef = useRef(new AttitudeTrack());
+  // Position and attitude arrive at different rates and fill each other's gaps, see svt-motion.
+  const leanKindRef = useRef<LeanKind>('none');
+  const [tracks] = useState(() => {
+    const att = new AttitudeTrack();
+    return { att, pos: new PositionTrack(SNAP_DIST_M, att, () => leanKindRef.current) };
+  });
+  const posTrackRef = useRef(tracks.pos);
+  const attTrackRef = useRef(tracks.att);
+  /** Arrival of the last message of each kind, changed or not. */
+  const heardRef = useRef({ att: 0, pos: 0 });
+  const [oldForS, setOldForS] = useState(0);
+  const onBrokenRef = useRef(onBroken);
+  onBrokenRef.current = onBroken;
   const posRateRef = useRef(new RateMeter());
   const attRateRef = useRef(new RateMeter());
   // Offset between the vehicle's altitude reference and the DEM's, measured
@@ -293,8 +358,13 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
   const mavType = useConnectionStore((s) => s.connectionState.mavType);
   // A rover sits on the surface: terrain clearance is zero by definition, so
   // the CFIT caution is an aircraft idea and would latch red for a whole drive.
-  const onSurface = getVehicleClass(mavType) === 'rover';
+  const vehicleClass = getVehicleClass(mavType);
+  const onSurface = vehicleClass === 'rover';
+  leanKindRef.current = !isPrimary ? 'none' : vehicleClass === 'copter' ? 'copter' : vehicleClass === 'plane' || vehicleClass === 'vtol' ? 'wing' : 'none';
   // Read by the render loop, which never re-closes over props.
+  const [ownGround, setOwnGround] = useState(false);
+  const liftRef = useRef(0);
+  const liftAtRef = useRef(0);
   const eyeFloorRef = useRef(ROVER_EYE_M);
   eyeFloorRef.current = onSurface ? ROVER_EYE_M : AIR_EYE_M;
 
@@ -345,7 +415,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     const stored = datumByVehicle.get(vehicle.key);
     const known = stored && Math.abs(stored.homeMsl - homeMsl) <= DATUM_REF_JUMP_M ? stored : undefined;
     if (onGround) {
-      datumByVehicle.set(vehicle.key, { offset: ground - altMsl, fromGround: true, homeMsl, refGround: ground - relAlt });
+      datumByVehicle.set(vehicle.key, { offset: ground - altMsl, fromGround: true, homeMsl, refGround: ground - relAlt, at: [position[0], position[1]], lift: stored?.lift ?? null });
     } else if (!known) {
       // Opened in the air: no ground fix, so take home's terrain (focused vehicle, home nearby) or else the terrain below, plus the height above home.
       const resolved = vehicle.isActive ? resolveHudHome(useMapHomeStore.getState().home, useMissionStore.getState().homePosition) : null;
@@ -354,22 +424,32 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       const homeInGrid = !!homeLocal && Math.abs(homeLocal.x) < drapeGrid.halfSizeM && Math.abs(homeLocal.z) < drapeGrid.halfSizeM;
       const homeGround = home && homeInGrid ? sampleElevation(drapeGrid, home.lat, home.lon) : NaN;
       const base = Number.isFinite(homeGround) ? homeGround : ground;
-      datumByVehicle.set(vehicle.key, { offset: base + relAlt - altMsl, fromGround: false, homeMsl, refGround: base });
-    } else if (datumKnownRef.current && Number.isFinite(refGroundRef.current)) {
+      datumByVehicle.set(vehicle.key, { offset: base + relAlt - altMsl, fromGround: false, homeMsl, refGround: base, at: home && Number.isFinite(homeGround) ? [home.lat, home.lon] : [position[0], position[1]], lift: null });
+    } else if (datumKnownRef.current && Number.isFinite(refGroundRef.current) && (!ownGround || known.lift !== null)) {
       return;
     }
     const datum = datumByVehicle.get(vehicle.key)!;
-    datumOffsetRef.current = datum.offset;
-    refGroundRef.current = datum.refGround;
+    // Own 3D tiles lie higher or lower than the terrain model: take the difference where the height was set,
+    // or below the aircraft while that place is not loaded, and keep it for the flight.
+    const now = performance.now();
+    if (!ownGround) datum.lift = null;
+    else if (now - liftAtRef.current > 1000 && (onGround || datum.lift === null)) {
+      liftAtRef.current = now;
+      datum.lift = sceneRef.current?.ownGroundLiftAt(...datum.at) ?? sceneRef.current?.ownGroundLiftAt(position[0], position[1]) ?? datum.lift;
+    }
+    liftRef.current = datum.lift ?? 0;
+    datumOffsetRef.current = datum.offset + liftRef.current;
+    refGroundRef.current = datum.refGround + liftRef.current;
     datumKnownRef.current = true;
     setHeightRefKnown(true);
     dirtyRef.current = true;
-  }, [armed, drapeGrid, position, climbRate, groundspeed, vehicle, vehicle?.altitudeMsl, flatAltMsl, flatRelAlt, isPrimary]);
+  }, [armed, drapeGrid, position, climbRate, groundspeed, vehicle, vehicle?.altitudeMsl, flatAltMsl, flatRelAlt, isPrimary, ownGround]);
 
   useEffect(() => {
     const known = vehicle ? datumByVehicle.get(vehicle.key) : undefined;
-    datumOffsetRef.current = known?.offset ?? 0;
-    refGroundRef.current = known?.refGround ?? NaN;
+    liftRef.current = known?.lift ?? 0;
+    datumOffsetRef.current = (known?.offset ?? 0) + liftRef.current;
+    refGroundRef.current = (known?.refGround ?? NaN) + liftRef.current;
     datumKnownRef.current = !!known;
     setHeightRefKnown(!!known);
     dirtyRef.current = true;
@@ -410,11 +490,13 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     const clock = new VehicleClock();
     posRateRef.current = new RateMeter();
     attRateRef.current = new RateMeter();
+    heardRef.current = { att: 0, pos: 0 };
     let lastPos: PositionInput | null = null;
     let lastAtt: AttitudeInput | null = null;
     const same = <T extends object>(a: T | null, b: T): boolean =>
       a !== null && (Object.keys(b) as Array<keyof T>).every((k) => a[k] === b[k]);
     const pushPos = (t: number, bootMs: number | undefined, v: PositionInput) => {
+      heardRef.current.pos = t;
       if (same(lastPos, v)) return;
       lastPos = v;
       posRateRef.current.add(t);
@@ -422,6 +504,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       dirtyRef.current = true;
     };
     const pushAtt = (t: number, bootMs: number | undefined, v: AttitudeInput) => {
+      heardRef.current.att = t;
       if (same(lastAtt, v)) return;
       lastAtt = v;
       attRateRef.current.add(t);
@@ -498,6 +581,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       onDirty: () => { dirtyRef.current = true; },
       onModelsLoaded: () => setModelsLoaded((n) => n + 1),
       onWorld3dTilesState: (st) => setTiles3dState(st),
+      onOwnGround: setOwnGround,
     });
     sceneRef.current = scene;
     const probeHandle = {
@@ -530,15 +614,38 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
     // the canvas stretches via CSS until the resize settles.
     const stopObservingSize = observeSettledResize(container, sizeToContainer);
 
+    let contextTimer: ReturnType<typeof setTimeout> | null = null;
+    const onContextLost = () => {
+      console.error('[SVT] graphics context lost');
+      contextTimer ??= setTimeout(() => onBrokenRef.current('graphics context lost'), CONTEXT_WAIT_MS);
+    };
+    const onContextRestored = () => {
+      if (contextTimer) clearTimeout(contextTimer);
+      contextTimer = null;
+      dirtyRef.current = true;
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
+
     let raf = 0;
+    let badFrames = 0;
+    let oldCheckAt = 0;
     let fpsFrames = 0;
     let fpsLastAt = performance.now();
-    const loop = () => {
+    const frame = () => {
       const now = performance.now();
       const pos = posTrackRef.current.at(now);
       const att = attTrackRef.current.at(now);
+      if (now - oldCheckAt > 250) {
+        oldCheckAt = now;
+        const heard = heardRef.current;
+        const attAge = heard.att > 0 ? now - heard.att : 0;
+        const posAge = heard.pos > 0 ? now - heard.pos : 0;
+        const age = Math.max(attAge > OLD_ATTITUDE_MS ? attAge : 0, posAge > OLD_POSITION_MS ? posAge : 0);
+        setOldForS(Math.round(age / 1000));
+      }
       const shown: SvtPose | null = pos && att
-        ? { ...pos, ...att, eyeMsl: eyeMslFor(pos.altMsl, pos.agl, datumKnownRef.current ? datumOffsetRef.current : NaN, refGroundRef.current), eyeFloorM: eyeFloorRef.current }
+        ? { ...pos, ...att, eyeMsl: eyeMslFor(pos.altMsl, pos.agl, datumKnownRef.current ? datumOffsetRef.current : NaN, refGroundRef.current), eyeFloorM: eyeFloorRef.current, liftM: liftRef.current }
         : null;
       const was = shownRef.current;
       const moved =
@@ -601,7 +708,21 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         fpsFrames = 0;
         fpsLastAt = now;
       }
+    };
+    // The next frame is booked before this one is drawn: one failing frame must not end the picture.
+    const loop = () => {
       raf = requestAnimationFrame(loop);
+      try {
+        frame();
+        badFrames = 0;
+      } catch (err) {
+        badFrames++;
+        if (badFrames === 1) console.error('[SVT] frame failed:', err instanceof Error ? err.stack ?? err.message : err);
+        if (badFrames === MAX_BAD_FRAMES) {
+          cancelAnimationFrame(raf);
+          onBrokenRef.current('frames keep failing');
+        }
+      }
     };
     const onVisibilityChange = () => {
       if (!document.hidden) dirtyRef.current = true;
@@ -614,6 +735,9 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       if (w.__ardudeckSvtProbe === probeHandle) delete w.__ardudeckSvtProbe;
       document.removeEventListener('visibilitychange', onVisibilityChange);
       cancelAnimationFrame(raf);
+      if (contextTimer) clearTimeout(contextTimer);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       stopObservingSize();
       scene.dispose();
       sceneRef.current = null;
@@ -837,7 +961,11 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
 
   const overlayAttitude = att ? { roll: att.roll, pitch: att.pitch } : null;
   // The 3D scene already shows a true banked horizon — drop the flat cyan line.
-  const svtOsd: OsdLayers = { ...osd, artificialHorizon: false };
+  const fcOsdLive = useFcOsdStore((s) => s.status.state === 'live') && !!vehicle?.isActive;
+  const fcOsdAlone = useFcOsdStore((s) => s.hideOwnHud) && fcOsdLive;
+  const svtOsd: OsdLayers = fcOsdAlone
+    ? (Object.fromEntries(Object.keys(osd).map((k) => [k, false])) as unknown as OsdLayers)
+    : { ...osd, artificialHorizon: false };
 
   // Drive the world-locked waypoint overlay with the SAME pose + fov the SVT
   // camera uses, so the symbology lands on the terrain. altMsl is the primary's
@@ -896,6 +1024,7 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
       )}
 
       {position && <CameraOverlays vehicle={vehicle} isPrimary={isPrimary} osd={svtOsd} attitude={overlayAttitude} worldOverlay={worldOverlay} moduleOverlays={moduleOverlays} />}
+      {fcOsdLive && <FcOsdOverlay />}
 
       {!position && (
         <Center>
@@ -930,6 +1059,11 @@ export function SyntheticVisionView({ vehicle, isPrimary, osd, onActivate, strea
         <SvtRateNotice attRate={attRateRef} posRate={posRateRef} canRequest={isPrimary} armed={armed} />
       )}
 
+      {position && oldForS > 0 && (
+        <div className="pointer-events-none absolute left-1/2 top-12 z-20 -translate-x-1/2 rounded bg-amber-500 px-3 py-1.5 text-[13px] font-semibold text-black shadow-lg" data-testid="svt-old-picture">
+          {t('camera:svt.oldPicture', { seconds: oldForS })}
+        </div>
+      )}
       {position && !heightRefKnown && (
         <div className="pointer-events-none absolute left-1/2 top-3 -translate-x-1/2 rounded bg-amber-500/90 px-3 py-1.5 text-[12px] font-semibold text-black shadow-lg">
           {t('camera:svt.heightUnverified')}

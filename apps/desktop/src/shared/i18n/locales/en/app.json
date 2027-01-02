@@ -1,5 +1,6 @@
 {
   "altFrameReset": "Default altitude reference reset to Home (terrain-relative was refused by the vehicle).",
+  "linkIgnoredArmed": "Link from outside ArduDeck ignored: a vehicle is armed, or its state is unknown.",
   "cliExit": {
     "body": "Leaving the CLI tab will send an exit command which triggers a flight controller reboot (2-4 seconds).",
     "leave": "Leave and Reboot",

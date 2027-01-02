@@ -242,7 +242,9 @@
     "useSingleMotor": "단일 모터 사용 (권장)",
     "whatIs": "모터 믹서란?",
     "whatIsMulti": "모터 믹서는 Stick을 움직일 때 각 모터가 어떻게 반응해야 하는지 FC에 알려줍니다. 프레임 모양에 맞는 프리셋을 선택하세요.",
-    "whatIsPlane": "모터 믹서는 Throttle에 모터가 어떻게 반응할지 제어합니다. 대부분의 고정익기는 모터가 1개이며 조종면이 조향을 담당합니다."
+    "whatIsPlane": "모터 믹서는 Throttle에 모터가 어떻게 반응할지 제어합니다. 대부분의 고정익기는 모터가 1개이며 조종면이 조향을 담당합니다.",
+    "placeholder": "자리만 유지합니다. 이 프로필에서 이 모터는 꺼져 있습니다",
+    "spinsInTransition": "비행 중에는 꺼져 있고 전환 중에 {{percent}}%로 회전합니다"
   },
   "mspConfigView": {
     "errors": {

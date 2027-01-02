@@ -107,6 +107,7 @@ export function createTacticalVehicleIcon(opts: TacticalIconOptions): L.DivIcon 
         ${labelLine1}
         <div class="tvi-detail-block"><span style="color:${modeColor};" class="tvi-mode">${opts.mode}</span></div>
         <div class="tvi-detail-block" style="color:#d1d5db;"><span class="tvi-alt">0 m</span> <span class="tvi-spd">0.0 m/s</span></div>
+        <div class="tvi-detail-block tvi-wind-line" style="color:#7dd3fc;display:none;"></div>
       </div>`;
 
   // Dot tier: a filled identity-colour circle with a heading tick, drawn tiny at the true
@@ -194,25 +195,9 @@ export function createTacticalVehicleIcon(opts: TacticalIconOptions): L.DivIcon 
         transform:rotate(0deg);
         display:none;
       ">
-        <svg width="18" height="30" viewBox="0 0 18 30" style="position:absolute;top:calc(100% + 2px);left:50%;transform:translateX(-50%);overflow:visible;">
+        <svg width="18" height="30" viewBox="0 0 18 30" style="position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);overflow:visible;">
           <path d="M7 0 H11 V17 H17 L9 29 L1 17 H7 Z" fill="#38bdf8" stroke="#0b1220" stroke-width="2" stroke-linejoin="round" paint-order="stroke" />
         </svg>
-        <div class="tvi-wind-label" style="
-          position:absolute;
-          top:calc(100% + 34px);
-          left:50%;
-          transform:translateX(-50%);
-          padding:1px 5px;
-          border-radius:4px;
-          background:rgba(11,18,32,0.85);
-          border:1px solid #38bdf8;
-          font-family:ui-monospace,monospace;
-          font-size:11px;
-          font-weight:700;
-          color:#e0f2fe;
-          white-space:nowrap;
-          pointer-events:none;
-        "></div>
       </div>` : '';
 
   // The viewBox stays 0 0 60 60, so a smaller width/height scales the whole composition.
@@ -284,23 +269,23 @@ export function updateTacticalIconDOM(
   const spdEl = markerElement.querySelector<HTMLElement>('.tvi-spd');
   if (spdEl) spdEl.textContent = dynamics.speedText;
 
-  // Wind indicator - points in the direction wind is GOING (opposite of "from" direction)
+  // Wind indicator - stands where the wind comes from and points at the vehicle
   // Rotates independently of heading (wind is absolute, not relative to vehicle)
   const windEl = markerElement.querySelector<HTMLElement>('.tvi-wind');
   if (windEl) {
     const windSpd = dynamics.windSpeed ?? 0;
     if (windSpd >= 0.5) {
-      // The arrow is drawn pointing south, so rotating by the FROM bearing makes it point where the wind goes.
+      // Drawn north of the vehicle pointing south, so the FROM bearing puts it on the windward side.
       const windFrom = (dynamics.windDirection ?? 0) % 360;
       windEl.style.transform = `rotate(${windFrom}deg)`;
       windEl.style.display = '';
-      const windLabel = windEl.querySelector<HTMLElement>('.tvi-wind-label');
-      if (windLabel) {
-        windLabel.style.transform = `translateX(-50%) rotate(${-windFrom}deg)`;
-        windLabel.textContent = dynamics.windSpeedText ?? '';
-      }
     } else {
       windEl.style.display = 'none';
+    }
+    const windLine = markerElement.querySelector<HTMLElement>('.tvi-wind-line');
+    if (windLine) {
+      windLine.style.display = windSpd >= 0.5 ? '' : 'none';
+      windLine.textContent = t('map:tacticalIcon.wind', { speed: dynamics.windSpeedText ?? '' });
     }
   }
 }

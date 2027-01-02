@@ -14,10 +14,13 @@
 
 import { ui } from '../ui/ui-hooks';
 import { useEffect, useMemo, useState } from 'react';
+import { FcOsdPicker } from './FcOsdPicker';
 import { SvtImageryPicker, SvtBuildingsPicker, Svt3dTilesPicker } from './svt/SvtImageryPicker';
 import { ArrowLeftRight, Camera, Circle, Columns2, Film, Layers, LayoutGrid, PictureInPicture2, RotateCw, SlidersHorizontal, Square } from 'lucide-react';
 import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
 import { useHudStore } from '../../stores/hud-store';
+import { useConnectionStore } from '../../stores/connection-store';
+import { resolveHudProfile } from './hud/hud-config';
 import { useFleetVehicles, type FleetVehicle } from '../../hooks/useFleet';
 import { secondaryFeedId, useCameraStore } from '../../stores/camera-store';
 import type { OsdLayers, CameraRenderMode, CameraFeedLayout, CameraSourceConfig } from '../../../shared/camera-types';
@@ -33,10 +36,10 @@ import { VideoLinkBanner } from './VideoLinkBanner';
 import { describePeers } from './webrtc-diag';
 import { MediaGallery } from './MediaGallery';
 import { Trans, useTranslation } from 'react-i18next';
+import { orientationOf } from '../../../shared/camera-orientation';
 
-// Partial: the `waypoints` layer intentionally has no OSD toggle — the 3D
-// waypoint overlay is toggled from the HUD instruments editor (HudPanel) via the
-// `waypoints` HUD widget, so there is one control and no dead duplicate here.
+// Partial: the `waypoints` OSD layer has no toggle here. The 3D waypoints follow the HUD
+// widget of the same name, listed with the other world layers below.
 const OSD_LABEL_KEYS: Partial<Record<keyof OsdLayers, string>> = {
   cornerTelemetry: 'common:telemetry',
   crosshair: 'camera:panel.osdCrosshair',
@@ -45,6 +48,9 @@ const OSD_LABEL_KEYS: Partial<Record<keyof OsdLayers, string>> = {
   artificialHorizon: 'camera:panel.osdHorizon',
   hud: 'camera:panel.osdFlightHud',
 };
+
+/** What is placed in the world over the picture, video and terrain alike. */
+const WORLD_LAYERS = ['waypoints', 'homePath', 'markers', 'guides', 'fenceHome', 'wpTunnel'] as const;
 
 const ICON_BTN =
   'flex h-6 w-6 items-center justify-center rounded text-content-secondary hover:bg-surface-raised disabled:opacity-40';
@@ -82,6 +88,11 @@ export function CameraPanel() {
   const [showOsdMenu, setShowOsdMenu] = useState(false);
   const hudOverlays = useHudStore((st) => st.config.overlays);
   const setHudOverlay = useHudStore((st) => st.setOverlay);
+  const toggleWidget = useHudStore((st) => st.toggleWidget);
+  const hudProfile = useHudStore((st) => st.config.profile);
+  const mavType = useConnectionStore((st) => st.connectionState.mavType);
+  const groundHud = resolveHudProfile(hudProfile, mavType) === 'ground';
+  const worldLayers = useHudStore((st) => (groundHud ? st.config.widgetsGround : st.config.widgets));
   const [recordingSourceId, setRecordingSourceId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; filePath?: string } | null>(null);
   const [showGallery, setShowGallery] = useState(false);
@@ -143,14 +154,14 @@ export function CameraPanel() {
 
   const handleSnapshot = async () => {
     if (!liveSourceId) return;
-    const r = await window.electronAPI.cameraSnapshot(liveSourceId);
+    const r = await window.electronAPI.cameraSnapshot(liveSourceId, orientationOf(liveSource));
     if (r.ok) { flash(t('camera:panel.snapshotSaved'), r.filePath); refreshMediaCount(); }
     else flash(t('camera:panel.snapshotFailed', { error: r.error ?? '' }));
   };
 
   const handleRecord = async () => {
     if (!liveSourceId) return;
-    const r = await window.electronAPI.cameraRecordToggle(liveSourceId);
+    const r = await window.electronAPI.cameraRecordToggle(liveSourceId, orientationOf(liveSource));
     if (!r.ok) { flash(t('camera:panel.recordFailed', { error: r.error ?? '' })); return; }
     if (recordingSourceId === liveSourceId) { setRecordingSourceId(null); flash(t('camera:panel.recordingSaved', { folder: navigator.userAgent.includes('Macintosh') ? 'Movies' : 'Videos' }), r.filePath); refreshMediaCount(); }
     else { setRecordingSourceId(liveSourceId); flash(t('camera:panel.recording')); }
@@ -284,6 +295,15 @@ export function CameraPanel() {
                   </label>
                 ))}
 
+                <div className="mt-1 border-t border-subtle pt-1">
+                  {WORLD_LAYERS.map((k) => (
+                    <label key={k} className="flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[11px] text-content hover:bg-surface-raised">
+                      <input type="checkbox" checked={!!worldLayers[k]} onChange={() => toggleWidget(k, groundHud)} className="accent-blue-500" />
+                      {t(`camera:hudWidgets.${k}`)}
+                    </label>
+                  ))}
+                </div>
+
                 {osd.hud && (
                   <div className="mt-1 border-t border-subtle pt-1">
                     <div className="px-1.5 pb-1 pt-1 text-[10px] uppercase tracking-wide text-content-tertiary">{t('camera:panel.hudPanels')}</div>
@@ -313,6 +333,7 @@ export function CameraPanel() {
 
                 {renderMode === 'synthetic' && (
                   <div className="mt-1 border-t border-subtle pt-1">
+                    <FcOsdPicker />
                     <Svt3dTilesPicker onOpenSettings={() => setShowOsdMenu(false)} />
                     <label className={`flex cursor-pointer items-center gap-2 rounded px-1.5 py-1 text-[11px] text-content hover:bg-surface-raised ${store.svt3dTilesMode === 'google' ? 'pointer-events-none opacity-50' : ''}`}>
                       <input

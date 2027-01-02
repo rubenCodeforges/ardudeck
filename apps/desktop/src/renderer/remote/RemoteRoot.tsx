@@ -1,7 +1,7 @@
 /**
  * RemoteRoot — production mobile/tablet web shell for ArduDeck Remote Deck.
  *
- * URL: http://<lan-ip>:<port>/remote.html?k=<token>&view=<views>[&theme=dark|light][&sat=1][&lang=en][&autostart=1]
+ * URL: http://<lan-ip>:<port>/remote.html?view=<views>[&theme=dark|light][&sat=1][&lang=en][&autostart=1]#k=<secret>
  *
  * Features:
  * - Single (`?view=svt`, `?view=attitude`, `?view=map`) or multi-panel (`?view=svt,battery,altitude`) layouts
@@ -30,7 +30,7 @@ import { useTheme } from '../hooks/useTheme';
 import { applyViewSettingsMirrorSnapshot } from '../utils/view-settings-mirror';
 import { applyMapOverlaysMirror, followMapOverlaysMirror } from '../utils/map-overlays-mirror';
 import { GlobalTooltip } from '../components/GlobalTooltip';
-import { getRemoteDeckClient, type RemoteLinkState } from './remote-api';
+import { getRemoteDeckClient, remoteSecret, type RemoteLinkState } from './remote-api';
 import {
   createKeepAwake,
   isFullscreenSupported,
@@ -70,7 +70,7 @@ function parseRemoteQuery(): RemoteQuery {
         .map((s) => s.trim())
         .filter(Boolean)
     : [];
-  const token = p.get('k') ?? '';
+  const token = remoteSecret(window.location);
   const themeRaw = p.get('theme');
   const theme = themeRaw === 'light' || themeRaw === 'dark' ? themeRaw : null;
   const title = p.get('title') ?? (views.length > 0 ? `ArduDeck · ${views.join(' + ')}` : 'ArduDeck Remote');

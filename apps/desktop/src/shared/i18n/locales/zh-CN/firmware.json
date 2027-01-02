@@ -338,7 +338,8 @@
       "wifi": "Wi-Fi",
       "usb": "USB 转接器",
       "usbCable": "USB 线",
-      "file": "保存文件"
+      "file": "保存文件",
+      "fc": "通过飞控"
     },
     "connectTitle": "连接设备",
     "connectSub": "请按以下步骤操作",
@@ -352,7 +353,7 @@
       "rx": {
         "wifi": {
           "1": "关闭遥控器。",
-          "2": "给飞行器通电并等待一分钟，接收机会开启自己的 Wi-Fi。",
+          "2": "给飞行器通电并等待一分钟，接收机会开启自己的 Wi-Fi。更快的方法：按住接收机按钮，直到 LED 显示 Wi-Fi 状态（极快闪烁或绿色呼吸），然后立即松开。ExpressLRS 3.3 约需 2 秒，更新的版本约需 5 秒。",
           "3": "连接 Wi-Fi ExpressLRS RX，密码是 expresslrs。"
         },
         "usb": {
@@ -365,6 +366,11 @@
           "2": "关闭遥控器，给飞行器通电。一分钟后接收机会开启 Wi-Fi。",
           "3": "连接 Wi-Fi ExpressLRS RX，密码是 expresslrs。",
           "4": "在浏览器中打开 10.0.0.1 并上传文件。"
+        },
+        "fc": {
+          "1": "拆下螺旋桨。让接收机与遥控器连接一次，然后关闭遥控器。如果还没有遥控器，请在通电后一分钟内读取。",
+          "2": "将 USB 线插入飞控。接收机也需要供电：如果指示灯不亮，请接上电池。",
+          "3": "选择飞控和接收机所在的端口，然后读取。飞控会为此重启，之后恢复原来的设置。"
         }
       },
       "module": {
@@ -459,7 +465,8 @@
     "restart": {
       "self": "设备会检查文件并自行重启，恢复之前请勿断电。",
       "power": "断开后重新通电即可启动新版本。",
-      "radio": "拔掉线缆，然后关闭并重新打开遥控器。"
+      "radio": "拔掉线缆，然后关闭并重新打开遥控器。",
+      "running": "接收机已恢复，正在运行新版本。"
     },
     "fileSecret": "此文件包含你的对频短语和 Wi-Fi 密码，请勿分享。",
     "firmwareReady": "{{version}} 已在这台电脑上，无需联网",
@@ -504,13 +511,34 @@
       "other": "出现问题：{{detail}}",
       "unreadable": "无法读取已保存的设置，因此未写入任何内容。此设备请使用 Wi-Fi。",
       "phraseForOlder": "旧版本会丢失对频信息，请先在设置中输入对频短语。",
-      "readFailed": "读取中断，未写入任何内容。请拔下线缆，关机再开机，然后重新读取。"
+      "readFailed": "读取中断，未写入任何内容。请拔下线缆，关机再开机，然后重新读取。",
+      "fcSilent": "此端口没有飞控响应。请选择其他端口，或拔下后重新插入。",
+      "fcOther": "目前仅支持 ArduPilot。请使用 Wi-Fi 或 USB 适配器。",
+      "fcArmed": "飞行器已解锁。请先上锁。",
+      "fcNoReceiver": "此飞控没有为接收机设置串口（SERIALx_PROTOCOL 23）。",
+      "fcSettings": "飞控未接受设置 {{detail}}。",
+      "fcNoAnswer": "端口 {{detail}} 上的接收机没有响应。让它与遥控器连接一次，关闭遥控器后重新读取。如果仍无响应：端口是否正确，RX 和 TX 两根线是否都已连接？",
+      "radioOn": "接收机已与遥控器连接。请关闭遥控器后重试。",
+      "modelUnknown": "ArduDeck 无法确定 {{detail}} 是哪个型号，因此未写入任何内容。请对此接收机使用 Wi-Fi。",
+      "fcNotFound": "所有端口都没有接收机响应。让它与遥控器连接一次，关闭遥控器后重新读取。如果仍无响应，请检查两根信号线：接收机的 TX 接飞控的 RX 焊盘，RX 接 TX 焊盘。",
+      "rxMavlink": "端口 {{detail}} 上的接收机处于 MAVLink 模式，因此无法通过接线启动更新。有两种方法：1. Wi-Fi：在遥控器上打开 ExpressLRS 页面，WiFi Connectivity，Enable Rx WiFi，然后在这里选择 Wi-Fi。2. ExpressLRS 4 及以上：关闭接收机，在遥控器上把 Link Mode 设为 Normal，让两者连接一次，关闭遥控器后重新读取。完成后再改回 MAVLink。3.5 和 3.6 则在 Other Devices 中把 Protocol 设为 CRSF。"
     },
     "goingBack": "这是较旧的版本，可能会重置模型和引脚等其他设置。",
     "radioPaused": "现在不更新？请拔下线缆，将遥控器关机再开机，在此之前 ELRS 处于暂停状态。",
     "listChecked": "{{version}} 是最新版本。检查时间：{{time}}。",
     "listOld": "无法连接 ExpressLRS 服务器。此版本列表来自 {{time}}。",
-    "checkAgain": "重新检查"
+    "checkAgain": "重新检查",
+    "fc": {
+      "propsOff": "拆下螺旋桨，关闭遥控器。飞控会重启一到两次，ArduDeck 每搜索一个端口还会再重启一次。",
+      "readingSub": "不会向接收机写入任何内容",
+      "leftOver": "飞控中还留有上次中断的更新设置，接收机可能无法工作。",
+      "putBack": "恢复设置",
+      "puttingBack": "正在恢复设置",
+      "settingsKept": "ArduDeck 会在写入前读取并保留其设置",
+      "settingsLost": "这款接收机无法通过此方式读取设置。如果使用对频短语，请在设置中输入，否则可能需要重新对频。",
+      "receiverPort": "接收机所在端口",
+      "search": "帮我查找"
+    }
   },
   "edgetxUpdate": {
     "title": "此遥控器上的 EdgeTX",

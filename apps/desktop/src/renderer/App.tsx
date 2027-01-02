@@ -19,6 +19,10 @@ import { TelemetryDashboard } from './components/telemetry/TelemetryDashboard';
 import { NavigationRail } from './components/navigation/NavigationRail';
 import { useActiveCargoTheme } from './hooks/useTheme';
 import { ParametersView } from './components/parameters/ParametersView';
+import { useCockpitLinkStore } from './stores/cockpit-link-store';
+import { housingCatalog } from './components/instrument-displays/display-api';
+import { leaveUnlessFlashing } from './stores/flash-guard-store';
+import { externalLinkAllowed, noteDisconnected, noteFlight, pilotEndedFlight } from './lib/external-link-guard';
 import { DeepLinkInstallPrompt } from './components/modules/DeepLinkInstallPrompt';
 import { MissionPlanningView } from './components/mission';
 import { SettingsView } from './components/settings';
@@ -38,6 +42,7 @@ import { ModuleDock } from './modules/ModuleDock';
 import { ModuleDrawer } from './modules/ModuleDrawer';
 import { ModuleProposalDialog } from './modules/ModuleProposalDialog';
 import { MissionFitDialog } from './components/mission/MissionFitDialog';
+import { TakeoffParamDialog } from './components/panels/TakeoffParamDialog';
 import { InavStickOrder } from './components/layout/InavStickOrder';
 import { useMissionFitStore } from './components/mission/mission-fit-actions';
 import { ProductionWriteDialog } from './modules/ProductionWriteDialog';
@@ -312,6 +317,7 @@ function CollapsedSidebar({ onExpand }: { onExpand: () => void }) {
   const identity = useActiveVehicleIdentity();
 
   const handleDisconnect = async () => {
+    pilotEndedFlight();
     await window.electronAPI?.disconnect();
   };
 
@@ -806,6 +812,7 @@ function App() {
   useEffect(() => {
     const unsubscribe = window.electronAPI?.onConnectionState((state) => {
       setConnectionState(state);
+      if (!state.isConnected && !state.isReconnecting) noteDisconnected();
       // SYS_STATUS health is only valid for a live link: drop it on any disconnect or reconnect gap.
       if ((!state.isConnected || state.isReconnecting) && useTelemetryStore.getState().sensorHealth) {
         useTelemetryStore.setState({ sensorHealth: null });
@@ -868,6 +875,7 @@ function App() {
   useEffect(() => {
     const unsubscribe = window.electronAPI?.onTelemetryBatch((batch) => {
       const vehicleKey = batch.__vehicleKey ?? '__primary__';
+      noteFlight(vehicleKey, batch.flight);
       // Always accumulate per-vehicle telemetry for the fleet strip / map.
       const fleet = useFleetTelemetryStore.getState();
       fleet.applyBatch(vehicleKey, batch);
@@ -901,7 +909,7 @@ function App() {
         case 'gps': updateGps(update.data); break;
         case 'battery': updateBattery(update.data); break;
         case 'vfrHud': updateVfrHud(update.data); break;
-        case 'flight': updateFlight(update.data); break;
+        case 'flight': noteFlight('__primary__', update.data); updateFlight(update.data); break;
       }
     });
     return () => { unsubscribe?.(); };
@@ -1111,6 +1119,30 @@ function App() {
       }
       useParamLinkStore.getState().setPending(link);
       setView('parameters');
+    });
+    return () => { unsub?.(); };
+  }, [setView]);
+
+  // Every ardudeck:// link asks here before it opens anything. A refusal goes to the Messages list, which covers nothing.
+  useEffect(() => {
+    const unsub = window.electronAPI.onExternalLinkAsk?.((id) => {
+      const connected = useConnectionStore.getState().connectionState.isConnected || Object.keys(useActiveVehicleStore.getState().knownVehicles).length > 0;
+      if (externalLinkAllowed(connected)) void window.electronAPI.allowExternalLink(id);
+      else useMessagesStore.getState().addMessage(6, 'INFO', i18nT('app:linkIgnoredArmed'));
+    });
+    return () => { unsub?.(); };
+  }, []);
+
+  // ardudeck://cockpit link: only shows a cockpit we have, on the Housings page. Any website can send one.
+  useEffect(() => {
+    const unsub = window.electronAPI.onCockpitDeepLink?.((link) => {
+      void housingCatalog().then((catalog) => {
+        if (!catalog?.items.some((i) => i.kind === 'cockpit' && i.id === `cockpits/${link.cockpit}`)) return;
+        leaveUnlessFlashing(() => {
+          useCockpitLinkStore.getState().open(link);
+          setView('companion', 'housings');
+        });
+      });
     });
     return () => { unsub?.(); };
   }, [setView]);
@@ -1514,6 +1546,7 @@ function App() {
     <ModuleDock />
     <ModuleProposalDialog />
     <MissionFitDialog />
+    <TakeoffParamDialog />
     <ErrorBoundary label="stick order" /* i18n-exempt */ fallback={() => null}><InavStickOrder /></ErrorBoundary>
     <ProductionWriteDialog />
     <DroneCanReviewDialog />

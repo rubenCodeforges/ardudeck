@@ -564,7 +564,8 @@
     "sub": "Denizaltı",
     "tracker": "Anten Takipçisi",
     "unknown": "Bilinmiyor",
-    "vtol": "VTOL"
+    "vtol": "VTOL",
+    "wind": "Rüzgâr {{speed}}"
   },
   "trafficAltFilter": {
     "ceiling": "Tavan <v>{{m}} m</v> <ft>({{ft}} ft)</ft>",
@@ -870,12 +871,15 @@
     "modeReadOnly": "Salt okunur",
     "modeCommands": "Komutlar",
     "requestDetail": "{{host}} bu istasyonu ağda buldu",
+    "compareCode": "Yalnızca diğer ekranda aynı numara görünüyorsa izin verin.",
+    "outdated": "{{host}} şifreli bağlantıyı desteklemeyen eski bir ArduDeck kullanıyor. Bağlanmak için güncelleyin.",
     "allow": "İzin ver",
     "deny": "Reddet",
     "topBarLabel": "Bağlantı",
     "topBarIdleTitle": "Bir telefonu veya başka bir ArduDeck'i bu araç bağlantısına bağla",
     "popoverTitle": "Telefon veya bilgisayar bağla",
     "scanHintShort": "Telefon: ArduDeck uygulamasında tara (Bağlan, QR tara).",
+    "appVersionHint": "En yeni ArduDeck uygulaması gerekir. Eski sürümler bu kodu tanımaz.",
     "sameNetworkShort": "Aynı WiFi veya telefonun hotspot'u.",
     "sharingAs": "{{name}} olarak paylaşılıyor",
     "off": "Kapalı",

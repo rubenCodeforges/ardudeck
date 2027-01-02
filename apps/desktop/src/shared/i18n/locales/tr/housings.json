@@ -331,5 +331,13 @@
       },
       "forum": "Forumu aç"
     }
+  },
+  "link": {
+    "offer": "Seçtiğiniz kokpit bu. Kartı ayarlamak ve yazılımını yüklemek için kullanın.",
+    "offerBoards": "Seçtiğiniz kokpit bu. İki kartı var: önce birini ayarlayıp yazılımını yükleyin, sonra diğerini.",
+    "use": "Bu kokpiti kullan",
+    "useBoard": "{{letter}} kartını ayarla",
+    "done": "Kokpit sayfası artık bu kokpiti gösteriyor.",
+    "doneBoard": "Kokpit sayfası artık {{letter}} kartının ekranlarını gösteriyor."
   }
 }

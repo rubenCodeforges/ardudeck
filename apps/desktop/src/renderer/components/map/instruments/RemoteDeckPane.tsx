@@ -46,10 +46,10 @@ function useDeckTheme(): DeckTheme {
 }
 
 function deckUrl(status: RemoteDeckStatus, address: string, satellite: boolean, lang: string, theme: DeckTheme): string {
-  const params = new URLSearchParams({ k: status.token, view: 'canvas', canvas: '1', theme });
+  const params = new URLSearchParams({ view: 'canvas', canvas: '1', theme });
   if (satellite) params.set('sat', '1');
   if (lang) params.set('lang', lang);
-  return `http://${address}:${status.port}/remote.html?${params.toString()}`;
+  return `http://${address}:${status.port}/remote.html?${params.toString()}#k=${status.token}`;
 }
 
 type PairTarget = 'web' | 'app';

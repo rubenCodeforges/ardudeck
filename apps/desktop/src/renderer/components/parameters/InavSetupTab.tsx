@@ -60,7 +60,7 @@ export function InavSetupTab() {
   };
 
   useEffect(() => {
-    void window.electronAPI.mspGetMotorMixer().then((mixer) => setMotors((mixer ?? []).filter((m) => m.throttle > 0).length));
+    void window.electronAPI.mspGetMotorMixer().then((mixer) => setMotors((mixer ?? []).length));
     // Leaving the screen stops whatever is turning
     return () => void window.electronAPI.mspMotorTest?.(null, 1000);
   }, []);

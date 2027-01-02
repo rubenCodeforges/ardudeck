@@ -10,6 +10,8 @@ export interface PanelPhoto { src: string; /** Height over width. */ ratio: numb
 
 interface CockpitState {
   kit: Cockpit;
+  /** The one display planned in the display setup, apart from the cockpit. */
+  single: (Pick<Cockpit, 'screens' | 'source' | 'extras'> & { /** The ESP32 board it was planned for. */ board?: string }) | null;
   board: CockpitBoardLink | null;
   /** The settings the board has, to know when the cockpit on screen is newer. */
   sent: string;
@@ -22,6 +24,7 @@ interface CockpitState {
   monitors: Record<string, number>;
   photo: PanelPhoto | null;
   setKit: (next: Cockpit | ((kit: Cockpit) => Cockpit)) => void;
+  setSingle: (single: CockpitState['single']) => void;
   setBoard: (board: CockpitBoardLink | null) => void;
   setSent: (sent: string) => void;
   setWifiSsid: (ssid: string) => void;
@@ -34,6 +37,7 @@ export const useCockpitStore = create<CockpitState>()(
   persist(
     (set) => ({
       kit: PRESETS[0]!.cockpit,
+      single: null,
       board: null,
       sent: '',
       wifiSsid: '',
@@ -41,6 +45,7 @@ export const useCockpitStore = create<CockpitState>()(
       monitors: {},
       photo: null,
       setKit: (next) => set((s) => ({ kit: typeof next === 'function' ? next(s.kit) : next })),
+      setSingle: (single) => set({ single }),
       setBoard: (board) => set({ board }),
       setSent: (sent) => set({ sent }),
       setWifiSsid: (wifiSsid) => set({ wifiSsid }),
@@ -53,7 +58,7 @@ export const useCockpitStore = create<CockpitState>()(
       version: 1,
       // Before version 1 every cabin kept the jet's HUD.
       migrate: (old, version) => { const was = old as { kit?: Cockpit }; return (version < 1 && was?.kit && was.kit.cabin !== 'fighter' ? { ...was, kit: { ...was.kit, hud: null } } : was) as never; },
-      partialize: ({ kit, board, sent, wifiSsid, bridgeSsid, monitors, photo }) => ({ kit, board: board && { ...board, port: undefined }, sent, wifiSsid, bridgeSsid, monitors, photo }),
+      partialize: ({ kit, single, board, sent, wifiSsid, bridgeSsid, monitors, photo }) => ({ kit, single, board: board && { ...board, port: undefined }, sent, wifiSsid, bridgeSsid, monitors, photo }),
     },
   ),
 );

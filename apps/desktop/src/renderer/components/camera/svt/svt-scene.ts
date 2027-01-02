@@ -11,6 +11,7 @@
  */
 
 import * as THREE from 'three';
+import { releaseWebGl } from '../../../utils/release-webgl';
 import type { DrapeRing } from './svt-satellite';
 import type { SceneMeshEntry } from '../../../../shared/tile-source-types';
 import { initGltfDecoders } from '../../../three/gltf-cache';
@@ -70,6 +71,8 @@ export interface SvtPose {
   /** Render floor above the terrain. A rover's camera sits under a metre, an
       aircraft's is held clear of the surface so the ground never goes edge-on. */
   eyeFloorM?: number;
+  /** How much of eyeMsl comes from own 3D tiles lying higher or lower than the terrain model. */
+  liftM?: number;
   rollDeg: number;
   pitchDeg: number;
   /** True heading, degrees (0 = North, 90 = East). */
@@ -112,6 +115,8 @@ export interface SvtScene {
   terrainMslAt: (lat: number, lon: number) => number | null;
   /** Ground as drawn: the Google 3D surface when it is shown and loaded there, else the terrain model. */
   surfaceMslAt: (lat: number, lon: number) => number | null;
+  /** Own 3D tiles minus terrain model at a point, metres. 0 when the tiles bring no ground of their own, null when none is loaded there yet. */
+  ownGroundLiftAt: (lat: number, lon: number) => number | null;
   /** Tint terrain at or above the aircraft red and within the caution band
       below it amber; NaN turns the tint off (on the ground, or no height). */
   setTerrainShade: (eyeMsl: number, cautionBand?: boolean | number) => void;
@@ -137,6 +142,8 @@ export interface SvtSceneOptions {
   onModelsLoaded?: () => void;
   /** World-scale 3D Tiles state update (loading/ready/error + dynamic attribution). */
   onWorld3dTilesState?: (state: Svt3dTilesState) => void;
+  /** Own 3D tiles turned out to bring their own ground, or went away. */
+  onOwnGround?: (has: boolean) => void;
 }
 
 export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions = {}): SvtScene {
@@ -235,12 +242,27 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
 
   // TAWS-style relative-height tint, layered over the elevation ramp or the drape.
   const shadeUniforms = { uTawsEye: { value: 0 }, uTawsOn: { value: 0 }, uTawsBand: { value: 0 } };
+  // Within own 3D tiles that bring their ground, the coarse terrain goes behind everything else. Behind and not
+  // cut out: where the tiles have a gap there is still land and not sky. What lies above the eye is cut out, or a
+  // camera over lower tiles would have it as a ceiling.
+  const ownGroundUniforms = { uOwnBox: { value: new THREE.Matrix4() }, uOwnY: { value: 0 } };
+  terrainMat.defines = { ...terrainMat.defines, OWN_GROUND: 0 };
   const drapeCompile = terrainMat.onBeforeCompile;
   terrainMat.onBeforeCompile = (shader, r) => {
     drapeCompile.call(terrainMat, shader, r);
-    Object.assign(shader.uniforms, shadeUniforms);
+    Object.assign(shader.uniforms, shadeUniforms, ownGroundUniforms);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uTawsEye;\nuniform float uTawsOn;\nuniform float uTawsBand;')
+      .replace('#include <common>', '#include <common>\nuniform float uTawsEye;\nuniform float uTawsOn;\nuniform float uTawsBand;\nuniform mat4 uOwnBox;\nuniform float uOwnY;')
+      .replace(
+        '#include <clipping_planes_fragment>',
+        `#include <clipping_planes_fragment>
+        #if OWN_GROUND
+          vec3 inOwn = abs((uOwnBox * vec4(vSvtWorld.x, uOwnY, vSvtWorld.z, 1.0)).xyz);
+          bool isOwn = max(inOwn.x, max(inOwn.y, inOwn.z)) < 1.0;
+          if (isOwn && vSvtWorld.y > cameraPosition.y) discard;
+          gl_FragDepth = isOwn ? 0.9999999 : gl_FragCoord.z;
+        #endif`,
+      )
       .replace(
         '#include <emissivemap_fragment>',
         `if (uTawsOn > 0.5) {
@@ -317,12 +339,61 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
   let worldTilesSourceKey = '';
   let worldTilesConfig: Svt3dTilesSceneConfig | null = null;
   let worldTilesHasVisible = false;
+  // An own tileset may hold the land with everything on it, or only houses to stand on the terrain model.
+  let ownGround = false;
+  let ownGroundCheckAt = 0;
+  let floorGround = NaN;
+  let floorTarget = NaN;
+  let floorAt = 0;
+  const ownCentre = new THREE.Vector3();
+
+  const setOwnGround = (has: boolean) => {
+    if (has === ownGround) return;
+    ownGround = has;
+    floorGround = NaN;
+    surfaceCache.clear();
+    opts.onOwnGround?.(has);
+  };
+
+  /** Height of the own tiles straight below or above a point, NaN where there are none. */
+  const tileHeightAt = (x: number, z: number, dem: number): number => {
+    if (!worldTiles) return NaN;
+    rayOrigin.set(x, dem + 600, z);
+    rayDir.set(0, -1, 0);
+    obstacleRay.set(rayOrigin, rayDir);
+    obstacleRay.near = 0;
+    obstacleRay.far = 1200;
+    return obstacleRay.intersectObjects([worldTiles.object], true)[0]?.point.y ?? NaN;
+  };
+
+  /** Land has no gaps: with the tiles everywhere around the aircraft it is land, with a gap between houses it is not. */
+  const checkOwnGround = (now: number) => {
+    if (ownGround || !grid || !lastPose || worldTilesConfig?.mode !== 'custom' || !worldTilesHasVisible || now - ownGroundCheckAt < 2000) return;
+    ownGroundCheckAt = now;
+    const c = lonLatToLocal(grid, lastPose.lat, lastPose.lon);
+    const dem = sampleElevation(grid, lastPose.lat, lastPose.lon);
+    let gaps = 0;
+    for (let i = 0; i < 17; i++) {
+      const r = i === 0 ? 0 : i < 9 ? 15 : 45;
+      const a = (i * Math.PI) / 4 + (i < 9 ? 0 : Math.PI / 8);
+      if (Number.isNaN(tileHeightAt(c.x + r * Math.cos(a), c.z + r * Math.sin(a), dem)) && ++gaps > 1) return;
+    }
+    setOwnGround(true);
+    syncLayerVisibility();
+    opts.onDirty?.();
+  };
 
   const syncLayerVisibility = () => {
+    const behind = ownGround && worldTilesHasVisible && !!worldTiles?.footprint(ownGroundUniforms.uOwnBox.value, ownCentre);
+    ownGroundUniforms.uOwnY.value = ownCentre.y;
+    if (terrainMat.defines!.OWN_GROUND !== (behind ? 1 : 0)) {
+      terrainMat.defines!.OWN_GROUND = behind ? 1 : 0;
+      terrainMat.needsUpdate = true;
+    }
     const hideBaseTerrain = worldTilesConfig?.mode === 'google' && worldTilesHasVisible;
     const hideOsmBuildings = worldTilesConfig !== null && (worldTilesConfig.mode === 'google' || worldTilesHasVisible);
     if (terrainMesh) terrainMesh.visible = !hideBaseTerrain;
-    if (terrainGrid) terrainGrid.visible = !hideBaseTerrain;
+    if (terrainGrid) terrainGrid.visible = !hideBaseTerrain && !behind;
     if (buildingsMesh) buildingsMesh.visible = !hideOsmBuildings;
     fog.near = worldTilesHasVisible ? TILES_FOG_START : FOG_START;
     fog.far = worldTilesHasVisible ? TILES_FOG_END : FOG_END;
@@ -410,6 +481,7 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
         }
         worldTilesSourceKey = '';
         worldTilesHasVisible = false;
+        setOwnGround(false);
         syncLayerVisibility();
         opts.onWorld3dTilesState?.({ status: 'idle', hasVisibleTiles: false, attribution: '' });
         opts.onDirty?.();
@@ -423,6 +495,7 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
         }
         worldTilesSourceKey = nextKey;
         worldTilesHasVisible = false;
+        setOwnGround(false);
         worldTiles = createSvt3dTilesLayer(
           { ...config, maxAnisotropy: renderer.capabilities.getMaxAnisotropy() },
           {
@@ -450,7 +523,18 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
 
     setPose(pose: SvtPose) {
       const local = grid ? lonLatToLocal(grid, pose.lat, pose.lon) : { x: 0, z: 0 };
-      const groundElev = grid ? sampleElevation(grid, pose.lat, pose.lon) : 0;
+      let groundElev = grid ? sampleElevation(grid, pose.lat, pose.lon) : 0;
+      if (grid && ownGround && worldTilesHasVisible) {
+        // Rays into the tiles are costly, so five a second, and the height glides between them.
+        const now = performance.now();
+        if (now - floorAt > 200) {
+          floorAt = now;
+          const h = tileHeightAt(local.x, local.z, groundElev);
+          floorTarget = Number.isNaN(h) ? groundElev : h;
+        }
+        floorGround = Number.isNaN(floorGround) || Math.abs(floorTarget - floorGround) > 20 ? floorTarget : floorGround + (floorTarget - floorGround) * 0.15;
+        groundElev = floorGround;
+      }
       clearanceM = grid ? pose.eyeMsl - groundElev : NaN;
       lastPose = pose;
       camera.position.set(local.x, Math.max(pose.eyeMsl, groundElev + (pose.eyeFloorM ?? MIN_EYE_M)), local.z);
@@ -485,21 +569,26 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       const now = performance.now();
       const hitCached = surfaceCache.get(key);
       if (hitCached && now - hitCached.t < 2000) return hitCached.h;
-      rayOrigin.set(p.x, dem + 600, p.z);
-      rayDir.set(0, -1, 0);
-      obstacleRay.set(rayOrigin, rayDir);
-      obstacleRay.near = 0;
-      obstacleRay.far = 1200;
-      const hit = obstacleRay.intersectObjects([worldTiles.object], true)[0];
-      const h = hit ? hit.point.y : dem;
+      const tile = tileHeightAt(p.x, p.z, dem);
+      const h = Number.isNaN(tile) ? dem : tile;
       if (surfaceCache.size > 5000) surfaceCache.clear();
       surfaceCache.set(key, { h, t: now });
       return h;
     },
 
+    ownGroundLiftAt(lat: number, lon: number) {
+      if (!ownGround) return 0;
+      if (!grid || !worldTilesHasVisible) return null;
+      const p = lonLatToLocal(grid, lat, lon);
+      if (Math.abs(p.x) > grid.halfSizeM || Math.abs(p.z) > grid.halfSizeM) return null;
+      const dem = sampleElevation(grid, lat, lon);
+      const h = tileHeightAt(p.x, p.z, dem);
+      return Number.isNaN(h) ? null : h - dem;
+    },
+
     assessTerrain(vN: number, vE: number, vUp: number) {
       if (!grid || !lastPose) return { level: 'none', seconds: NaN };
-      return assessTerrain(grid, lastPose.lat, lastPose.lon, lastPose.eyeMsl, vN, vE, vUp);
+      return assessTerrain(grid, lastPose.lat, lastPose.lon, lastPose.eyeMsl - (lastPose.liftM ?? 0), vN, vE, vUp);
     },
 
     setTerrainShade(eyeMsl: number, cautionBand: boolean | number = false) {
@@ -567,6 +656,7 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       // Pass drawing-buffer (device) pixels so Retina displays resolve full 3D Tiles detail.
       worldTiles?.update(camera, bufferSize.x, bufferSize.y);
       renderer.render(scene, camera);
+      checkOwnGround(performance.now());
     },
 
     dispose() {
@@ -590,7 +680,7 @@ export function createSvtScene(canvas: HTMLCanvasElement, opts: SvtSceneOptions 
       terrainGridMat.dispose();
       skyGeom.dispose();
       skyMat.dispose();
-      renderer.dispose();
+      releaseWebGl(renderer);
     },
   };
 }

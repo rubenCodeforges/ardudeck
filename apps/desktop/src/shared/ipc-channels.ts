@@ -415,6 +415,8 @@ export const IPC_CHANNELS = {
   ELRS_FIND_WIFI: 'elrs-update:find-wifi',
   ELRS_READ_USB: 'elrs-update:read-usb',
   ELRS_UPDATE: 'elrs-update:update',
+  ELRS_FC_LEFT_OVER: 'elrs-update:fc-left-over',
+  ELRS_FC_PUT_BACK: 'elrs-update:fc-put-back',
   ELRS_SAVE_FILE: 'elrs-update:save-file',
   ELRS_UPDATE_CANCEL: 'elrs-update:cancel',
   ELRS_UPDATE_PROGRESS: 'elrs-update:progress',
@@ -480,6 +482,11 @@ export const IPC_CHANNELS = {
   INSTRUMENT_DISPLAY_HOUSING_FILE: 'instrument-display:housing-file',
   INSTRUMENT_DISPLAY_HOUSING_SAVE: 'instrument-display:housing-save',
   INSTRUMENT_DISPLAY_USB_FEED: 'instrument-display:usb-feed',
+  FC_OSD_START: 'fc-osd:start',
+  FC_OSD_STOP: 'fc-osd:stop',
+  FC_OSD_STATUS: 'fc-osd:status',
+  FC_OSD_FRAME: 'fc-osd:frame',
+  FC_OSD_CHANGED: 'fc-osd:changed',
   INSTRUMENT_DISPLAY_ROI: 'instrument-display:roi',
   INSTRUMENT_DISPLAY_MISSION: 'instrument-display:mission',
   DOOM_FIRMWARE: 'doom:firmware',
@@ -532,6 +539,7 @@ export const IPC_CHANNELS = {
   LINK_NEARBY_CHANGED: 'link-nearby:changed',
   LINK_JOIN: 'link:join',
   LINK_JOIN_CANCEL: 'link:join-cancel',
+  LINK_JOIN_CONFIRM: 'link:join-confirm',
   LINK_CLIENT_STATUS: 'link:client-status',
   LINK_CLIENT_CHANGED: 'link:client-changed',
   // One vehicle over several links (SiK, mLRS, LTE): status pushes, switch events, manual primary
@@ -913,6 +921,11 @@ export const IPC_CHANNELS = {
   NAV_DEEP_LINK_OPEN: 'nav:deep-link-open',
   // ardudeck://params?set=NAME:VALUE,...&source=<label> -> parameter review dialog (never writes on its own)
   PARAM_DEEP_LINK: 'param:deep-link',
+  // Any ardudeck:// link: main asks with an id, the renderer calls back with it only when no vehicle is (or might be) armed
+  EXTERNAL_LINK_ASK: 'external-link:ask',
+  EXTERNAL_LINK_ALLOW: 'external-link:allow',
+  // ardudeck://cockpit?c=<cockpit>&s=<instrument>,... -> show that printed cockpit on the Housings page
+  COCKPIT_DEEP_LINK: 'cockpit:deep-link',
   NAV_OPEN_VIEW: 'nav:open-view',  // renderer (any window) -> main: focus main window + navigate it to a view
 
   // Module Host (runtime API exposed to loaded modules)
@@ -1566,7 +1579,7 @@ export interface PhonePairDevice {
 export interface PhonePairStatus {
   running: boolean;
   port: number;
-  /** Per-session pairing token; a new one on every start. Empty while stopped. */
+  /** QR secret the link is encrypted with; a new one on every start. Never sent in the clear. Empty while stopped. */
   token: string;
   addresses: string[];
   hostname: string;
@@ -1574,6 +1587,8 @@ export interface PhonePairStatus {
   devices: PhonePairDevice[];
   /** Devices that found this station by its beacon and wait for the pilot to allow them. */
   pending: PhonePairRequest[];
+  /** Address of a device whose ArduDeck is too old for the encrypted link, for a short while after it tried. */
+  outdatedHost: string | null;
   /** This station is announcing itself on the local network. */
   announcing: boolean;
 }
@@ -1583,6 +1598,8 @@ export interface PhonePairRequest {
   port: number;
   name: string;
   requestedAt: number;
+  /** Six digits, shown on both screens: equal digits mean nobody sits in between. */
+  code: string;
 }
 
 export interface LinkBeaconVehicle {
@@ -1672,6 +1689,10 @@ export interface LinkClientStatus {
   state: LinkClientState;
   mode: 'ro' | 'rw' | null;
   station: LinkStationTarget | null;
+  /** Digits to compare with the station's screen while it decides. */
+  code: string | null;
+  /** The user here said the digits are the same. */
+  confirmed: boolean;
 }
 
 /** Another ArduDeck station found on the local network by its beacon. */

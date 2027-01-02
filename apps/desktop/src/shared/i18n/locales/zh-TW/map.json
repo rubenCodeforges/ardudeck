@@ -558,7 +558,8 @@
     "sub": "潛艇",
     "tracker": "天線追蹤器",
     "unknown": "未知",
-    "vtol": "VTOL"
+    "vtol": "VTOL",
+    "wind": "風 {{speed}}"
   },
   "trafficAltFilter": {
     "ceiling": "上限 <v>{{m}} m</v> <ft>({{ft}} ft)</ft>",
@@ -870,12 +871,15 @@
     "modeReadOnly": "唯讀",
     "modeCommands": "指令",
     "requestDetail": "{{host}} 在網路中發現了此站",
+    "compareCode": "僅當另一個螢幕顯示相同數字時才允許。",
+    "outdated": "{{host}} 的 ArduDeck 版本較舊，不支援加密連線。請更新後再連線。",
     "allow": "允許",
     "deny": "拒絕",
     "topBarLabel": "連結",
     "topBarIdleTitle": "將手機或另一台 ArduDeck 連接到此飛行器連線",
     "popoverTitle": "連接手機或電腦",
     "scanHintShort": "手機：在 ArduDeck 應用程式中掃描（連線，掃描 QR 碼）。",
+    "appVersionHint": "需要最新版 ArduDeck 應用程式。舊版本無法辨識此 QR 碼。",
     "sameNetworkShort": "同一 WiFi，或手機熱點。",
     "sharingAs": "以 {{name}} 分享",
     "off": "關閉",

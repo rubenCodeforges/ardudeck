@@ -251,11 +251,15 @@
     "noVehicle": "Kein Fahrzeug verbunden",
     "join": "Beitreten",
     "waiting": "Wartet auf Freigabe",
+    "compareCode": "Der andere Bildschirm muss diese Zahl zeigen",
+    "codeMatches": "Die Zahlen stimmen überein",
+    "checkCode": "Zahlen vergleichen",
     "connecting": "Verbinde",
     "hint": "Der Pilot an dieser Station muss dich zulassen. Du trittst nur lesend bei, außer er erlaubt Befehle.",
     "fail": {
       "denied": "{{name}} hat die Anfrage abgelehnt.",
       "timeout": "{{name}} hat nicht auf die Anfrage geantwortet.",
+      "noAnswer": "{{name}} antwortet nicht. Beide Computer brauchen das neueste ArduDeck und dasselbe Netzwerk.",
       "other": "{{name}} ist nicht erreichbar.",
       "noVehicle": "{{name}} beigetreten, aber es kommen keine Fahrzeugdaten. Ist dort ein Fahrzeug verbunden?"
     },

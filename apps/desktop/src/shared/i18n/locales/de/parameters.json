@@ -242,7 +242,9 @@
     "useSingleMotor": "Einzelmotor verwenden (empfohlen)",
     "whatIs": "Was ist der Motormischer?",
     "whatIsMulti": "Der Motormischer teilt Ihrem Flugcontroller mit, wie jeder Motor auf Ihre Stickbewegungen reagieren soll. Wählen Sie eine Voreinstellung, die zu Ihrer Rahmenform passt.",
-    "whatIsPlane": "Der Motormischer steuert, wie Ihr(e) Motor(en) auf das Gas reagieren. Die meisten Flugzeuge haben einen Motor, gesteuert wird über die Ruderflächen."
+    "whatIsPlane": "Der Motormischer steuert, wie Ihr(e) Motor(en) auf das Gas reagieren. Die meisten Flugzeuge haben einen Motor, gesteuert wird über die Ruderflächen.",
+    "placeholder": "Hält nur den Platz frei: Dieser Motor bleibt in diesem Profil aus",
+    "spinsInTransition": "Im Flug aus, dreht während der Transition mit {{percent}} %"
   },
   "mspConfigView": {
     "errors": {

@@ -65,7 +65,8 @@
       "wide": "2.4 in wide",
       "cyd": "CYD 2.8 in"
     },
-    "coming": "Coming"
+    "coming": "Coming",
+    "otherBoard": "You planned this display for the {{planned}}, but an {{plugged}} is plugged in. Its pins are different: wire it as shown here."
   },
   "board": {
     "kind": {
@@ -109,7 +110,8 @@
     "skipTest": "Skip",
     "details": "Details",
     "startingTool": "Starting the flash tool and erasing the board. This can take up to a minute.",
-    "keepOpen": "Keep ArduDeck open and the board plugged in, about one minute in total."
+    "keepOpen": "Keep ArduDeck open and the board plugged in, about one minute in total.",
+    "black": "Screen stays black? Check VCC, LED and the wires."
   },
   "inputs": {
     "name": "Name",
@@ -198,7 +200,12 @@
       "stay": "Stay on the first page"
     },
     "follows": "Shows the page the board is on. Click a page to show it there.",
-    "noShow": "The board did not show that page. Check its connection."
+    "noShow": "The board did not show that page. Check its connection.",
+    "title": "Pages",
+    "page": "Page {{n}}",
+    "add": "Add a page",
+    "remove": "Remove this page",
+    "how": "Tap the display for the next page. Hold it to go back to the first."
   },
   "alerts": {
     "battery": "Battery failsafe",
@@ -244,7 +251,8 @@
     "noAnswer": "{{link}}, not answering",
     "useAs": "Use as {{name}}",
     "addBoard": "Add this display",
-    "notAdded": "Not in your displays yet"
+    "notAdded": "Not in your displays yet",
+    "plannedFor": "Planned for: {{board}}"
   },
   "wifi": {
     "joining": "Joining the Wi-Fi network {{ssid}}",
@@ -343,7 +351,7 @@
     "board": "ESP32 board",
     "boardText": "DevKitC, C3 SuperMini or XIAO S3",
     "screen": "Screen",
-    "screenText": "1.28 in now, more sizes coming",
+    "screenText": "1.28 to 3.5 in",
     "housing": "Housing",
     "housingText": "STL files to print"
   },
@@ -361,5 +369,22 @@
     "throttle": "Throttle",
     "useAll": "Use all seven",
     "previewOnly": "This board needs newer firmware for these. Click one to see it in the preview."
+  },
+  "fix": {
+    "title": "Picture mirrored or colours wrong?",
+    "mirror": "Mirror",
+    "negative": "Invert colours",
+    "swapRB": "Swap red and blue"
+  },
+  "extra": {
+    "touch": "Touch",
+    "full": "No pins left on the {{chip}} for: {{name}}.",
+    "fits": "It fits on: {{chips}}.",
+    "resistive": "The firmware cannot read this display's touch sensor yet."
+  },
+  "touch": {
+    "ok": "Touch found: {{chip}}",
+    "unknown": "Touch chip not recognised: {{chip}}",
+    "none": "No touch sensor found. Check its SDA and SCL wires."
   }
 }

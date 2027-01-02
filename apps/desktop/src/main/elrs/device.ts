@@ -95,9 +95,8 @@ const ESP8285_FLASH = 0x100000;
 /** Constants of the app and the file system, for the progress bar. */
 const USUAL_READ = 0x80000;
 
-/** Through an EdgeTX radio: esptool starts its loader in the chip, the reading is ours. */
-async function readThroughRadio(port: string, onPercent: (percent: number) => void, signal: AbortSignal): Promise<{ info: ImageInfo | null; fs: Buffer | null }> {
-  await openRadioPassthrough(port);
+/** With a radio or a flight controller in between: esptool starts its loader in the chip, the reading is ours. */
+async function readPassedOn(port: string, onPercent: (percent: number) => void, signal: AbortSignal): Promise<{ info: ImageInfo | null; fs: Buffer | null }> {
   const log = await runEsptool(['--port', port, '--baud', BAUD, '--before', 'no-reset', '--after', 'no-reset-stub', 'flash-id'], () => undefined, signal);
   return withStubReader(port, Number(BAUD), signal, async (chip) => {
     let done = 0;
@@ -125,9 +124,10 @@ function whole8285(data: Buffer): { info: ImageInfo | null; fs: Buffer } {
  * Reads the firmware and its saved settings out of the chip. It takes about a minute, and is the only way to keep the
  * settings on USB: new firmware brings its own. The chip stays in its loader for the write that follows.
  */
-export async function readUsbDevice(way: Extract<ElrsWay, 'usb' | 'etx'>, port: string, onPercent: (percent: number) => void, signal: AbortSignal): Promise<ElrsDevice> {
-  if (way === 'etx') {
-    const found = await readThroughRadio(port, onPercent, signal);
+export async function readUsbDevice(way: 'usb' | 'etx' | 'fc', port: string, onPercent: (percent: number) => void, signal: AbortSignal): Promise<ElrsDevice> {
+  if (way !== 'usb') {
+    if (way === 'etx') await openRadioPassthrough(port);
+    const found = await readPassedOn(port, onPercent, signal);
     return describe(way, port, found.info, found.fs);
   }
   const common = ['--port', port, '--baud', BAUD, '--before', 'default-reset', '--after', 'no-reset'];

@@ -65,7 +65,8 @@
       "wide": "2.4 英吋寬螢幕",
       "cyd": "CYD 2.8 英吋"
     },
-    "coming": "即將推出"
+    "coming": "即將推出",
+    "otherBoard": "你為 {{planned}} 規劃了此顯示器，但目前連接的是 {{plugged}}。它的腳位不同，請依此處所示接線。"
   },
   "board": {
     "kind": {
@@ -109,7 +110,8 @@
     "skipTest": "略過",
     "details": "詳細資訊",
     "startingTool": "正在啟動燒錄工具並清除開發板，最多可能需要一分鐘。",
-    "keepOpen": "請保持 ArduDeck 開啟並保持板子連接，總共約一分鐘。"
+    "keepOpen": "請保持 ArduDeck 開啟並保持板子連接，總共約一分鐘。",
+    "black": "螢幕一直是黑的？請檢查 VCC、LED 和接線。"
   },
   "inputs": {
     "name": "名稱",
@@ -197,7 +199,12 @@
       "stay": "停留在第一頁"
     },
     "follows": "顯示開發板目前所在的頁面。點選某個頁面即可在開發板上顯示。",
-    "noShow": "開發板沒有顯示該頁面。請檢查連線。"
+    "noShow": "開發板沒有顯示該頁面。請檢查連線。",
+    "title": "頁面",
+    "page": "第 {{n}} 頁",
+    "add": "新增頁面",
+    "remove": "移除此頁面",
+    "how": "輕點顯示器前往下一頁，長按返回第一頁。"
   },
   "alerts": {
     "battery": "電池 Failsafe",
@@ -243,7 +250,8 @@
     "noAnswer": "{{link}}，沒有回應",
     "useAs": "用作 {{name}}",
     "addBoard": "新增此顯示器",
-    "notAdded": "尚未加入你的顯示器清單"
+    "notAdded": "尚未加入你的顯示器清單",
+    "plannedFor": "規劃用於：{{board}}"
   },
   "wifi": {
     "joining": "正在連線 Wi-Fi 網路 {{ssid}}",
@@ -342,7 +350,7 @@
     "board": "ESP32 板子",
     "boardText": "DevKitC、C3 SuperMini 或 XIAO S3",
     "screen": "螢幕",
-    "screenText": "目前支援 1.28 英吋，更多尺寸即將推出",
+    "screenText": "1.28 至 3.5 吋",
     "housing": "外殼",
     "housingText": "可列印的 STL 檔案"
   },
@@ -360,5 +368,22 @@
     "throttle": "油門",
     "useAll": "使用全部七個",
     "previewOnly": "此開發板需要更新韌體才能顯示這些儀表。點一個即可在預覽中查看。"
+  },
+  "fix": {
+    "title": "畫面鏡像或顏色不對？",
+    "mirror": "鏡像",
+    "negative": "反轉顏色",
+    "swapRB": "交換紅色和藍色"
+  },
+  "extra": {
+    "touch": "觸控",
+    "full": "{{chip}} 上沒有剩餘腳位可用於：{{name}}。",
+    "fits": "可用於：{{chips}}。",
+    "resistive": "韌體目前無法讀取此顯示器的觸控感測器。"
+  },
+  "touch": {
+    "ok": "已找到觸控晶片：{{chip}}",
+    "unknown": "無法辨識觸控晶片：{{chip}}",
+    "none": "找不到觸控感測器。請檢查 SDA 和 SCL 接線。"
   }
 }

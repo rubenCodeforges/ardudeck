@@ -1,20 +1,53 @@
 /**
- * Rewrites Electron's `tile-cache://` URLs to the Remote Deck HTTP endpoint
- * (`/tile-cache/<layer>/<z>/<x>/<y>.png?k=<token>`) when running inside a
- * remote browser. On desktop Electron windows, returns the URL unchanged.
+ * Tile images. Desktop windows load `tile-cache://` directly; the Remote Deck page fetches each
+ * tile through its encrypted loader (see remote/deck-secure.ts) and shows it from memory.
  */
 
 const TILE_CACHE_SCHEME = 'tile-cache://';
+const MAX_KEPT_TILES = 256;
 
-let remoteTileToken: string | null = null;
+type TileFetcher = (rest: string) => Promise<ArrayBuffer | null>;
 
-export function setRemoteTileToken(token: string | null): void {
-  remoteTileToken = token || null;
+let remoteFetcher: TileFetcher | null = null;
+const kept = new Map<string, Promise<Blob | null>>();
+
+export function setRemoteTileFetcher(fetcher: TileFetcher | null): void {
+  remoteFetcher = fetcher;
+  kept.clear();
 }
 
-export function resolveTileCacheUrl(url: string): string {
-  if (!remoteTileToken || !url.startsWith(TILE_CACHE_SCHEME)) return url;
-  const rest = url.slice(TILE_CACHE_SCHEME.length);
-  const sep = rest.includes('?') ? '&' : '?';
-  return `/tile-cache/${rest}${sep}k=${encodeURIComponent(remoteTileToken)}`;
+export function isRemoteTile(url: string): boolean {
+  return remoteFetcher !== null && url.startsWith(TILE_CACHE_SCHEME);
+}
+
+function remoteTile(url: string): Promise<Blob | null> {
+  const known = kept.get(url);
+  if (known) return known;
+  const tile = remoteFetcher!(url.slice(TILE_CACHE_SCHEME.length)).then((bytes) => {
+    if (bytes) return new Blob([bytes]);
+    kept.delete(url);
+    return null;
+  });
+  if (kept.size >= MAX_KEPT_TILES) kept.delete(kept.keys().next().value!);
+  kept.set(url, tile);
+  return tile;
+}
+
+/** Points an image at a tile; set onload and onerror first. */
+export function loadTileInto(img: HTMLImageElement, url: string): void {
+  if (!isRemoteTile(url)) {
+    img.src = url;
+    return;
+  }
+  void remoteTile(url).then((blob) => {
+    if (!blob) {
+      img.dispatchEvent(new Event('error'));
+      return;
+    }
+    const objectUrl = URL.createObjectURL(blob);
+    const release = (): void => URL.revokeObjectURL(objectUrl);
+    img.addEventListener('load', release, { once: true });
+    img.addEventListener('error', release, { once: true });
+    img.src = objectUrl;
+  });
 }

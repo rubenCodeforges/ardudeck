@@ -5,7 +5,7 @@
  * Used when GPS is not available (disabled on FC, no fix, not connected).
  *
  * Falls back to:
- * 1. ip-api.com (free, no API key, 45 req/min)
+ * 1. GeoJS over https (free, no API key)
  * 2. Browser geolocation API
  * 3. Default location (0, 0)
  */
@@ -74,17 +74,20 @@ export function clearLocationCache(): void {
 async function fetchLocation(): Promise<GeoLocation> {
   // Try IP-based geolocation first (more reliable, works without permission)
   try {
-    const response = await fetch('http://ip-api.com/json/?fields=lat,lon,status', {
+    const response = await fetch('https://get.geojs.io/v1/ip/geo.json', {
       signal: AbortSignal.timeout(5000), // 5 second timeout
     });
 
     if (response.ok) {
       const data = await response.json();
-      if (data.status === 'success' && data.lat && data.lon) {
-        console.log('[ip-geolocation] Got location from IP:', data.lat, data.lon);
+      // GeoJS sends coordinates as strings, and "nil" when it does not know the address
+      const lat = Number.parseFloat(data.latitude);
+      const lon = Number.parseFloat(data.longitude);
+      if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180 && (lat !== 0 || lon !== 0)) {
+        console.log('[ip-geolocation] Got location from IP:', lat, lon);
         return {
-          lat: data.lat,
-          lon: data.lon,
+          lat,
+          lon,
           source: 'ip',
         };
       }

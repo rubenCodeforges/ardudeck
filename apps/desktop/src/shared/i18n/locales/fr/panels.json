@@ -454,7 +454,12 @@
     "vtolDialogNote": "Monte en stationnaire avec les modes Q (NAV_VTOL_TAKEOFF). La transition en vol avant se fait ensuite manuellement.",
     "vtolDialogPrompt": "Monter à la verticale à",
     "vtolFailed": "Échec de la commande de décollage VTOL",
-    "waitingGps": "En attente du GPS/EKF ({{waited}} s) : fix={{fix}} sats={{sats}} hdop={{hdop}}"
+    "waitingGps": "En attente du GPS/EKF ({{waited}} s) : fix={{fix}} sats={{sats}} hdop={{hdop}}",
+    "qGuidedTitle": "Mettre {{param}} à {{value}} pour ce décollage ?",
+    "qGuidedMessage": "{{param}} vaut actuellement {{current}}. Le décollage vertical ne fonctionne qu'avec {{value}}. La nouvelle valeur reste sur l'appareil après le vol : en Guided, il arrive alors en stationnaire au lieu de tourner en cercle.",
+    "qGuidedUnknown": "{{param}} n'a pas encore été lu. Le décollage vertical ne fonctionne qu'avec {{value}}. La valeur reste sur l'appareil après le vol : en Guided, il arrive alors en stationnaire au lieu de tourner en cercle.",
+    "qGuidedConfirm": "Modifier et décoller",
+    "qGuidedDeclined": "Décollage annulé, rien n'a été modifié"
   },
   "velocityPanel": {
     "down": "Bas",

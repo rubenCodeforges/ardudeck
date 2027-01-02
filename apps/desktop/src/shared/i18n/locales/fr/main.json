@@ -372,7 +372,8 @@
     "auxUploadDiffers": "Envoi non confirmé : le contenu du véhicule diffère de ce qui a été envoyé (élément {{items}}). Renvoyez avant de voler.",
     "clearUnconfirmed": "Effacement non confirmé : le véhicule n’a pas répondu. Téléchargez pour vérifier avant de voler.",
     "exportLogTitle": "Exporter le journal",
-    "joystickOwnsSticks": "Le joystick a les commandes. Rendez-le d'abord dans la page Entrée."
+    "joystickOwnsSticks": "Le joystick a les commandes. Rendez-le d'abord dans la page Entrée.",
+    "signingNeedsFirstLink": "La première liaison avec l'appareil est coupée. La clé n'est envoyée que par là, jamais par une liaison supplémentaire."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Format de clé invalide",
@@ -792,6 +793,10 @@
     "switchedManual": "Liaison principale : {{to}}",
     "linkLost": "{{link}} perdue",
     "linkRegained": "{{link}} rétablie",
-    "noOpenLink": "Aucune liaison ouverte vers le véhicule"
+    "noOpenLink": "Aucune liaison ouverte vers le véhicule",
+    "keyFound": "{{link}} : clé de signature trouvée, les paquets sont signés sur cette liaison",
+    "keyMissing": "{{link}} exige des paquets signés et aucune de tes clés enregistrées ne convient",
+    "keyMissingHint": "Saisis la clé de ce serveur dans la signature MAVLink. D'ici là, seuls les heartbeats arrivent sur cette liaison.",
+    "signingStopped": "{{link}} n'envoie plus de paquets signés, la signature est désactivée sur cette liaison"
   }
 }

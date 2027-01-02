@@ -387,7 +387,7 @@
     "slowRates": "자세 {{attitude}} Hz, 위치 {{position}} Hz.",
     "slowAsk": "더 빠른 데이터 요청",
     "slowAsking": "요청 중...",
-    "slowAskTip": "이 세션에만 적용됩니다. 기체에 자세와 위치 데이터를 더 자주, ESC 데이터를 더 적게 요청합니다. 파라미터는 변경되지 않습니다.",
+    "slowAskTip": "이 화면이 열려 있는 동안 ESC 데이터를 줄이고 자세와 위치를 더 빠르게 받으며, 이후 원래 속도로 되돌립니다. 다음부터는 ArduDeck이 자동으로 처리합니다. 파라미터는 변경되지 않습니다.",
     "slowLinkFull": "요청 후에도 여전히 느립니다. 무선 링크가 포화 상태일 수 있습니다.",
     "slowFailed": "기체에 요청을 보낼 수 없습니다. 링크를 확인하세요.",
     "slowHide": "숨기기",
@@ -401,7 +401,10 @@
     "loadingBuildings": "건물 불러오는 중...",
     "heightUnverified": "지형 미로드: 화면 고도가 검증되지 않았습니다. 계기를 보고 비행하세요",
     "loading3dTiles": "3D Tiles 불러오는 중...",
-    "tiles3dUnavailable": "3D Tiles를 사용할 수 없습니다 (API 키 또는 URL 확인)"
+    "tiles3dUnavailable": "3D Tiles를 사용할 수 없습니다 (API 키 또는 URL 확인)",
+    "oldPicture": "오래된 화면: {{seconds}}초 동안 새 데이터 없음",
+    "stopped": "합성 비전이 계속 실패하여 중지되었습니다.",
+    "startAgain": "다시 시작"
   },
   "view": {
     "clickToActivate": "클릭하여 활성화",
@@ -519,5 +522,24 @@
     "hover": "HOVER",
     "roi": "ROI",
     "dist": "DIST"
+  },
+  "fcOsd": {
+    "title": "비행 컨트롤러의 OSD",
+    "serial": "시리얼",
+    "tcp": "TCP",
+    "port": "포트",
+    "choosePort": "포트 선택",
+    "baud": "전송 속도",
+    "host": "주소",
+    "hideOwnHud": "표시하는 동안 ArduDeck HUD 숨기기",
+    "start": "표시",
+    "stop": "중지",
+    "state": {
+      "waiting": "연결됨, 첫 화면을 기다리는 중",
+      "live": "실시간",
+      "silent": "비행 컨트롤러가 그리기를 멈췄습니다",
+      "lost": "연결 없음, 다시 시도 중"
+    },
+    "hint": "ArduDeck이 연결된 포트가 아닌 비행 컨트롤러의 두 번째 포트가 필요합니다. ArduPilot: SERIALx_PROTOCOL 42, OSD_TYPE 5로 설정한 뒤 재시작하세요. INAV와 Betaflight: 해당 포트에 MSP DisplayPort를 설정하세요."
   }
 }

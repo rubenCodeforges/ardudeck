@@ -8,6 +8,7 @@ import { gzipSync } from 'zlib';
 import type { ElrsDevice, ElrsJob, ElrsOptions, ElrsProgress, ElrsWritten } from '../../shared/elrs-types.js';
 import { compareVersions, ElrsError, findTarget, firmwareFiles, firmwarePackage, hardwareFiles, type FirmwareFiles, type RawTarget } from './catalog.js';
 import { probeWifi, withTemp } from './device.js';
+import { updateThroughController } from './fc-receiver.js';
 import { runEsptool } from './esptool-run.js';
 import { buildFirmware, firmwareName, ImageError, imageIntact, phraseToUid, sameFirmware } from './firmware-image.js';
 
@@ -64,7 +65,7 @@ export function newOptions(job: ElrsJob, isTx: boolean): ElrsOptions {
   return out;
 }
 
-interface Built { target: RawTarget; files: FirmwareFiles; image: Buffer; firmware: string; is8285: boolean }
+export interface Built { target: RawTarget; files: FirmwareFiles; image: Buffer; firmware: string; is8285: boolean }
 
 export async function build(job: ElrsJob, onProgress: OnProgress, options?: ElrsOptions): Promise<Built> {
   const target = await findTarget(job.targetId);
@@ -159,7 +160,7 @@ async function writeWifi(built: Built, job: ElrsJob, device: ElrsDevice, onProgr
   return { restarts: 'self' };
 }
 
-async function writeSerial(built: Built, job: ElrsJob, port: string, onProgress: OnProgress, signal: AbortSignal): Promise<ElrsWritten> {
+export async function writeSerial(built: Built, job: ElrsJob, port: string, onProgress: OnProgress, signal: AbortSignal): Promise<ElrsWritten> {
   // Never written blind: without a look at the device its settings would be gone.
   if (!job.device || job.device.address !== port) throw new ElrsError('noDevice');
   checkMatches(built, job, job.device);
@@ -195,6 +196,7 @@ async function writeSerial(built: Built, job: ElrsJob, port: string, onProgress:
 }
 
 export async function runJob(job: ElrsJob, onProgress: OnProgress, signal: AbortSignal): Promise<ElrsWritten> {
+  if (job.way === 'fc') return updateThroughController(job, onProgress, signal);
   const built = await build(job, onProgress);
   if (signal.aborted) throw new ElrsError('cancelled');
   if (job.way === 'wifi') {

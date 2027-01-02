@@ -65,7 +65,8 @@
       "wide": "2,4 Zoll breit",
       "cyd": "CYD 2,8 Zoll"
     },
-    "coming": "Folgt"
+    "coming": "Folgt",
+    "otherBoard": "Du hast dieses Display für {{planned}} geplant, angeschlossen ist aber ein {{plugged}}. Dessen Pins sind anders: verdrahte es wie hier gezeigt."
   },
   "board": {
     "kind": {
@@ -109,7 +110,8 @@
     "skipTest": "Überspringen",
     "details": "Details",
     "startingTool": "Flash-Werkzeug wird gestartet und das Board gelöscht. Das kann bis zu einer Minute dauern.",
-    "keepOpen": "Lass ArduDeck offen und das Board eingesteckt, insgesamt etwa eine Minute."
+    "keepOpen": "Lass ArduDeck offen und das Board eingesteckt, insgesamt etwa eine Minute.",
+    "black": "Bildschirm bleibt schwarz? Prüfe VCC, LED und die Kabel."
   },
   "inputs": {
     "name": "Name",
@@ -198,7 +200,12 @@
       "stay": "Auf der ersten Seite bleiben"
     },
     "follows": "Zeigt die Seite, die das Board gerade anzeigt. Klicke auf eine Seite, um sie dort zu zeigen.",
-    "noShow": "Das Board hat diese Seite nicht gezeigt. Prüfe die Verbindung."
+    "noShow": "Das Board hat diese Seite nicht gezeigt. Prüfe die Verbindung.",
+    "title": "Seiten",
+    "page": "Seite {{n}}",
+    "add": "Seite hinzufügen",
+    "remove": "Diese Seite entfernen",
+    "how": "Tippe auf das Display für die nächste Seite. Halte es gedrückt, um zur ersten zurückzukehren."
   },
   "alerts": {
     "battery": "Akku-Failsafe",
@@ -244,7 +251,8 @@
     "noAnswer": "{{link}}, antwortet nicht",
     "useAs": "Als {{name}} verwenden",
     "addBoard": "Dieses Display hinzufügen",
-    "notAdded": "Noch nicht in Ihren Displays"
+    "notAdded": "Noch nicht in Ihren Displays",
+    "plannedFor": "Geplant für: {{board}}"
   },
   "wifi": {
     "joining": "Verbinde mit dem WLAN {{ssid}}",
@@ -343,7 +351,7 @@
     "board": "ESP32-Board",
     "boardText": "DevKitC, C3 SuperMini oder XIAO S3",
     "screen": "Bildschirm",
-    "screenText": "Jetzt 1,28 Zoll, weitere Größen folgen",
+    "screenText": "1,28 bis 3,5 Zoll",
     "housing": "Gehäuse",
     "housingText": "STL-Dateien zum Drucken"
   },
@@ -361,5 +369,22 @@
     "throttle": "Gas",
     "useAll": "Alle sieben verwenden",
     "previewOnly": "Dieses Board braucht dafür eine neuere Firmware. Klicke eines an, um es in der Vorschau zu sehen."
+  },
+  "fix": {
+    "title": "Bild gespiegelt oder Farben falsch?",
+    "mirror": "Spiegeln",
+    "negative": "Farben umkehren",
+    "swapRB": "Rot und Blau tauschen"
+  },
+  "extra": {
+    "touch": "Touch",
+    "full": "Am {{chip}} sind keine Pins mehr frei für: {{name}}.",
+    "fits": "Passt auf: {{chips}}.",
+    "resistive": "Die Firmware kann den Touchsensor dieses Displays noch nicht lesen."
+  },
+  "touch": {
+    "ok": "Touch gefunden: {{chip}}",
+    "unknown": "Touch-Chip nicht erkannt: {{chip}}",
+    "none": "Kein Touchsensor gefunden. Prüfe die Kabel SDA und SCL."
   }
 }

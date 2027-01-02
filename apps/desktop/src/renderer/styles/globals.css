@@ -1306,6 +1306,11 @@ select,
   }
 }
 
+/* A line with a tooltip takes focus, and Chromium then frames its whole bounding box. */
+.leaflet-container path.leaflet-interactive:focus {
+  outline: none;
+}
+
 /* While a click places something on the map, the click belongs to the map and
    not to a shape already drawn there. Leaflet puts `pointer-events: auto` on
    the interactive elements themselves, and a descendant that re-enables them

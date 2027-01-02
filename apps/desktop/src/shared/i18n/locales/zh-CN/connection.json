@@ -251,11 +251,15 @@
     "noVehicle": "未连接飞行器",
     "join": "加入",
     "waiting": "等待批准",
+    "compareCode": "另一块屏幕必须显示此数字",
+    "codeMatches": "数字一致",
+    "checkCode": "请比较数字",
     "connecting": "正在连接",
     "hint": "需要该站的飞手允许。除非对方允许指令，否则以只读方式加入。",
     "fail": {
       "denied": "{{name}} 拒绝了请求。",
       "timeout": "{{name}} 未响应请求。",
+      "noAnswer": "{{name}} 没有响应。两台电脑都需要最新版 ArduDeck，并处于同一网络。",
       "other": "无法连接 {{name}}。",
       "noVehicle": "已加入 {{name}}，但没有收到飞行器数据。对方是否已连接飞行器？"
     },

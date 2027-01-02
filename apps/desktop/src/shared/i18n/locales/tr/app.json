@@ -1,5 +1,6 @@
 {
   "altFrameReset": "Varsayılan irtifa referansı Home'a sıfırlandı (araç araziye göreli irtifayı reddetti).",
+  "linkIgnoredArmed": "ArduDeck dışından gelen bağlantı yok sayıldı: bir araç arm edilmiş durumda ya da durumu bilinmiyor.",
   "cliExit": {
     "body": "CLI sekmesinden ayrılmak bir çıkış komutu gönderir ve uçuş kontrolcüsünü yeniden başlatır (2-4 saniye).",
     "leave": "Ayrıl ve Yeniden Başlat",

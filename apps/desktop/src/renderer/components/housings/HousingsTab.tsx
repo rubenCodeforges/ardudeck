@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, ArrowRight, Box, Loader2, Radio, Sparkles } from 'lucide-react';
+import type { CockpitLink } from '../../../shared/cockpit-types';
 import type { HousingCatalog, HousingItem, HousingUse } from '../../../shared/instrument-display-types';
 import { useInstrumentDisplayStore } from '../../stores/instrument-display-store';
 import { useCockpitStore } from '../../stores/cockpit-store';
@@ -9,11 +10,14 @@ import { housingCatalog } from '../instrument-displays/display-api';
 import { findBoard } from '../instrument-displays/catalog';
 import { ExperimentalBadge } from '../ui/ExperimentalBadge';
 import { moduleOf } from '../cockpit/display-modules';
-import { PRESETS } from '../cockpit/cockpit-model';
+import { PRESETS, type CabinId, type Cockpit } from '../cockpit/cockpit-model';
 import { useScreenLabel } from '../cockpit/parts';
 import { usePreviewIsLive, usePreviewSource } from '../cockpit/use-flight';
-import type { LookId } from '../cockpit/looks';
-import { CABIN_OF, HOUSING_BOARDS, HOUSING_LOOK, USES, boardName, picturesFor, ranked, rotFor, score, type Mine } from './housing-model';
+import { LOOKS, type LookId } from '../cockpit/looks';
+import { PICKS, SCHEME_IDS, type Colors } from '../cockpit/schemes';
+import { BEARINGS, type BearingId } from '../cockpit/flight';
+import { CABIN_OF, HOUSING_BOARDS, HOUSING_LOOK, USES, boardName, boardsOf, linkedPictures, picturesFor, ranked, rotFor, score, screensOf, type Mine, type Shown } from './housing-model';
+import { useCockpitLinkStore } from '../../stores/cockpit-link-store';
 import { useNavigationStore } from '../../stores/navigation-store';
 import { areasOfBezel, type BezelHole } from '../cockpit/cockpit-model';
 import { mounted } from '../cockpit/display-modules';
@@ -129,7 +133,7 @@ function DataSource(): JSX.Element {
   );
 }
 
-export function Detail({ options, first, catalog, mine, title, onBack, onDone }: { options: HousingItem[]; first: HousingItem; catalog: HousingCatalog; mine: Mine; title: string; /** Left out in a dialog. */ onBack?: () => void; /** The user goes on to another page. */ onDone?: () => void }): JSX.Element {
+export function Detail({ options, first, catalog, mine, title, link, onBack, onDone }: { /** What a link asked this cockpit to show. */ link?: CockpitLink | null; options: HousingItem[]; first: HousingItem; catalog: HousingCatalog; mine: Mine; title: string; /** Left out in a dialog. */ onBack?: () => void; /** The user goes on to another page. */ onDone?: () => void }): JSX.Element {
   const { t } = useTranslation(); const optionLabel = useOptionLabel();
   const [id, setId] = useState(first.id); const item = options.find((o) => o.id === id) ?? first;
   const boards = [...new Set(options.flatMap((o) => o.boards))];
@@ -141,8 +145,10 @@ export function Detail({ options, first, catalog, mine, title, onBack, onDone }:
     const next = [...options].sort((x, y) => rank(y) - rank(x))[0]!;
     setId(next.id); setBoard(next.boards.includes(b) ? b : next.boards[0]!);
   };
-  const pictures = useMemo(() => picturesFor(item, mine), [item, mine]);
-  const look = (item.kind === 'housing' ? HOUSING_LOOK : item.kind === 'cockpit' && item.slug && !(mine.cockpit && CABIN_OF[item.slug] === mine.cockpit.cabin) ? item.look : undefined) as LookId | undefined;
+  const linked = useMemo(() => (link ? linkedPictures(item, link) : null), [item, link]);
+  const pictures = useMemo(() => linked ?? picturesFor(item, mine), [item, mine, linked]);
+  const paint = linked && link ? paintOf(item, link) : null;
+  const look = paint?.cabin ?? (item.kind === 'housing' ? HOUSING_LOOK : item.kind === 'cockpit' && item.slug && !(mine.cockpit && CABIN_OF[item.slug] === mine.cockpit.cabin) ? item.look : undefined) as LookId | undefined;
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -158,10 +164,11 @@ export function Detail({ options, first, catalog, mine, title, onBack, onDone }:
           <ChoiceRow label={t('housings:option.board')} value={board} onPick={(v) => choose({ board: v })} items={boards.map((b) => ({ id: b, label: boardName(b), mine: mine.boards.has(b) }))} />
         </div>
       )}
-      {item.kind === 'cockpit' && item.screens.some((s) => s.bezel) && <LineUp item={item} onDone={onDone} />}
+      {linked && paint && <UseLinked key={`use-${item.id}`} item={item} pictures={linked} paint={paint} onDone={onDone} />}
+      {!linked && item.kind === 'cockpit' && item.screens.some((s) => s.bezel) && <LineUp item={item} onDone={onDone} />}
       {item.kind === 'cockpit' && options.length > 1 && <div className="flex flex-wrap items-center gap-1.5"><span className="mr-1 text-[11px] font-medium uppercase tracking-wide text-content-tertiary">{t(item.kind === 'cockpit' ? 'housings:option.cockpit' : 'housings:option.housing')}</span>{options.map((o) => <button key={o.id} type="button" aria-pressed={o.id === item.id} onClick={() => setId(o.id)} className={`rounded-lg border px-2.5 py-1 text-xs ${o.id === item.id ? 'border-blue-500/40 bg-blue-600/15 text-blue-600 dark:text-blue-400' : 'border-subtle bg-surface text-content-secondary hover:text-content'}`}>{optionLabel(o)}</button>)}</div>}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="h-[440px] min-w-0"><Housing3D item={item} pictures={pictures} look={look} /></div>
+        <div className="h-[440px] min-w-0"><Housing3D item={item} pictures={pictures} look={look} colors={paint ? paint.colors ?? null : undefined} pointers={paint?.bearings} /></div>
         <HousingPrint key={item.id} item={item} catalog={catalog} />
       </div>
       <HousingWiring key={item.id} item={item} pictures={pictures} mine={mine.boards} board={item.kind === 'housing' ? board : undefined} />
@@ -194,6 +201,35 @@ function LineUp({ item, onDone }: { item: HousingItem; onDone?: () => void }): J
   );
 }
 
+interface LinkPaint { cabin: CabinId; colors?: Colors; bearings?: readonly BearingId[] }
+/** Style and colours of a link, or the cockpit's own where it names none we have. */
+function paintOf(item: HousingItem, link: CockpitLink): LinkPaint {
+  const { setup } = link; const wanted = setup?.look ?? link.look; const named = (Object.keys(LOOKS) as LookId[]).find((l) => l === wanted);
+  const scheme = SCHEME_IDS.find((s) => s === (setup ? setup.colors?.scheme : link.colors)); const own = Object.fromEntries(PICKS.flatMap((r) => { const c = setup?.colors?.own?.[r]; return c ? [[r, c]] : []; })); const tuned = Object.keys(own).length > 0;
+  return { cabin: named && named !== 'plain' ? named : CABIN_OF[item.slug ?? ''] ?? 'fighter', ...(scheme || tuned ? { colors: { ...(scheme ? { scheme } : {}), ...(tuned ? { own } : {}) } } : {}), ...(setup?.bearings ? { bearings: BEARINGS.filter((b) => setup.bearings!.includes(b)) } : {}) };
+}
+
+/** Takes the cockpit of a link over as the user's own. Each board is set up by itself, so one with two boards is taken over in two goes. */
+function UseLinked({ item, pictures, paint, onDone }: { item: HousingItem; pictures: Shown[]; paint: LinkPaint; onDone?: () => void }): JSX.Element {
+  const { t } = useTranslation(); const [before, setBefore] = useState<{ kit: Cockpit; board: number } | null>(null);
+  const apply = (board: number) => {
+    const { kit, setKit } = useCockpitStore.getState();
+    setBefore({ kit: before?.kit ?? kit, board });
+    setKit({ cabin: paint.cabin, colors: paint.colors, source: kit.source, via: kit.via, bearings: paint.bearings ?? kit.bearings, hud: null, screens: screensOf(item, pictures, board) });
+  };
+  const letter = (i: number) => String.fromCharCode(65 + i); const boards = boardsOf(item, pictures); const many = boards.length > 1;
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-blue-500/40 bg-blue-600/10 px-3 py-2 text-xs">
+      <span role="status" className="min-w-0 flex-1 text-content">{before ? (many ? t('housings:link.doneBoard', { letter: letter(before.board) }) : t('housings:link.done')) : t(many ? 'housings:link.offerBoards' : 'housings:link.offer')}</span>
+      {boards.map((b) => before?.board !== b && (
+        <button key={b} type="button" onClick={() => apply(b)} className="rounded-lg bg-blue-600 px-3 py-1.5 font-medium text-white hover:bg-blue-500">{many ? t('housings:link.useBoard', { letter: letter(b) }) : t('housings:link.use')}</button>
+      ))}
+      {before && <button type="button" onClick={() => { useCockpitStore.getState().setKit(before.kit); setBefore(null); }} className="rounded-lg border border-subtle bg-surface px-3 py-1.5 text-content hover:bg-surface-raised">{t('companion:cockpit.style.undo')}</button>}
+      {before && <button type="button" onClick={() => { onDone?.(); useNavigationStore.getState().setView('companion', 'cockpit'); }} className="font-medium text-blue-600 hover:underline dark:text-blue-400">{t('housings:bezel.openCockpit')}</button>}
+    </div>
+  );
+}
+
 /** The gallery's two groups, headed like the template categories. */
 const GROUPS: { kind: HousingItem['kind']; label: string; badge: string }[] = [
   { kind: 'cockpit', label: 'housings:group.cockpits', badge: 'bg-amber-500/15 text-amber-400 border-amber-500/20' },
@@ -203,7 +239,8 @@ const GROUPS: { kind: HousingItem['kind']; label: string; badge: string }[] = [
 export function HousingsTab(): JSX.Element {
   const { t } = useTranslation(); const inch = useScreenLabel();
   const [catalog, setCatalog] = useState<HousingCatalog | null | undefined>(undefined);
-  const [open, setOpen] = useState<string | null>(null);
+  const [picked, setOpen] = useState<string | null>(null);
+  const link = useCockpitLinkStore((s) => s.link); const clearLink = useCockpitLinkStore((s) => s.clear);
   const mine = useMine(); const title = useItemTitle();
   const [display, setDisplay] = useState<string>('all'); const [board, setBoard] = useState<string>('all'); const [use, setUse] = useState<HousingUse | 'all'>('all');
   useEffect(() => { void housingCatalog().then(setCatalog); }, []);
@@ -212,8 +249,9 @@ export function HousingsTab(): JSX.Element {
   if (catalog === null) return <div className="p-6 text-xs text-content-secondary">{t('housings:gallery.missing')}</div>;
   /** Phone mounts belong to the radio, so they are listed on the Radio page. */
   const families = new Map<string, HousingItem[]>(); for (const i of catalog.items.filter((x) => x.kind !== 'mount')) families.set(i.family, [...(families.get(i.family) ?? []), i]);
+  const wanted = link ? catalog.items.find((i) => i.kind === 'cockpit' && i.id === `cockpits/${link.cockpit}`) : undefined; const open = wanted?.family ?? picked;
   const openList = open ? families.get(open) : undefined;
-  if (openList) { const options = ranked(openList, mine); return <div className="p-6"><Detail key={open} options={openList} first={options[0]!} catalog={catalog} mine={mine} title={title(options[0]!)} onBack={() => setOpen(null)} /></div>; }
+  if (openList) { const options = ranked(openList, mine); return <div className="p-6"><Detail key={wanted ? `link-${link!.n}` : open} link={wanted ? link : null} options={openList} first={wanted ?? options[0]!} catalog={catalog} mine={mine} title={title(options[0]!)} onBack={() => { clearLink(); setOpen(null); }} /></div>; }
 
   const modules = [...new Set(catalog.items.flatMap((i) => i.screens.map((s) => s.module)))].sort((a, b) => Number(moduleOf(a).inch) - Number(moduleOf(b).inch));
   const fits = (i: HousingItem) => (display === 'all' || i.screens.some((s) => s.module === display)) && (board === 'all' || i.boards.includes(board)) && (use === 'all' || i.use === use);

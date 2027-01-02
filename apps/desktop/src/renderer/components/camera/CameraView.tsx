@@ -18,6 +18,8 @@ import { useTelemetryStore } from '../../stores/telemetry-store';
 import { CameraOverlays } from './CameraOverlays';
 import { StreamHealthReadout } from './StreamHealthReadout';
 import { useCameraStream } from './useCameraStream';
+import { FeedVideo } from './FeedVideo';
+import { orientedFov } from '../../../shared/camera-orientation';
 import { projectPixelToGround, projectFrameCenter, type CameraPose } from './geolocation';
 import { useTranslation } from 'react-i18next';
 import type { WorldOverlayPose } from './hud3d/LiveHudWorldOverlay';
@@ -64,10 +66,9 @@ export function CameraView({ source, vehicle, isPrimary, osd, onActivate, onErro
       altMslM: vehicle.altitudeAgl, // flat-earth: treat AGL as height above ground
       bearingDeg,
       pitchDownDeg,
-      hfovDeg: hfov,
-      vfovDeg: vfov,
+      ...orientedFov(source, hfov, vfov),
     };
-  }, [vehicle, gimbal, source.hfovDeg, source.vfovDeg]);
+  }, [vehicle, gimbal, source]);
 
   // Frame-center ground coordinate for the OSD readout.
   const frameCenter = osd.frameCenterCoords ? (() => {
@@ -84,6 +85,7 @@ export function CameraView({ source, vehicle, isPrimary, osd, onActivate, onErro
     ? (() => {
         const hfov = source.hfovDeg ?? 60;
         const vfov = source.vfovDeg ?? (2 * Math.atan(Math.tan((hfov * Math.PI) / 360) * 0.5625) * 180) / Math.PI;
+        const shown = orientedFov(source, hfov, vfov);
         return {
           lat: position.lat,
           lon: position.lon,
@@ -91,13 +93,13 @@ export function CameraView({ source, vehicle, isPrimary, osd, onActivate, onErro
           yawDeg: (gimbal ? (gimbal.yawEarthFrame ? gimbal.yawDeg : heading + gimbal.yawDeg) : heading) + (source.arYawTrimDeg ?? 0),
           pitchDeg: gimbal ? gimbal.pitchDeg : attitude.pitch + (source.mountPitchDeg ?? 0),
           rollDeg: gimbal ? gimbal.rollDeg : attitude.roll,
-          fov: vfov,
-          hfov,
-          hideGuides: !source.arGuides,
+          fov: shown.vfovDeg,
+          hfov: shown.hfovDeg,
+          hideGuides: source.arGuides === false,
         };
       })()
     : null, [isPrimary, position.lat, position.lon, position.alt, heading, gimbal, attitude.pitch, attitude.roll,
-    source.hfovDeg, source.vfovDeg, source.arYawTrimDeg, source.mountPitchDeg, source.arGuides]);
+    source.hfovDeg, source.vfovDeg, source.arYawTrimDeg, source.mountPitchDeg, source.arGuides, source.rotateDeg]);
 
   const delayedOverlay = useDelayed(worldOverlay, source.videoLatencyMs ?? 0);
 
@@ -127,7 +129,7 @@ export function CameraView({ source, vehicle, isPrimary, osd, onActivate, onErro
       onClick={handleClick}
       title={isPrimary ? t('camera:view.clickToPoint') : t('camera:view.clickToActivate')}
     >
-      <video ref={videoRef} className="h-full w-full object-contain" muted playsInline autoPlay />
+      <FeedVideo source={source} videoRef={videoRef} fit="contain" />
 
       <CameraOverlays
         vehicle={vehicle}

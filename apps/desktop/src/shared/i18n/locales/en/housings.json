@@ -331,5 +331,13 @@
       },
       "forum": "Open the forum"
     }
+  },
+  "link": {
+    "offer": "This is the cockpit you chose. Use it to set up and flash the board.",
+    "offerBoards": "This is the cockpit you chose. It has two boards: set up and flash one, then the other.",
+    "use": "Use this cockpit",
+    "useBoard": "Set up board {{letter}}",
+    "done": "Your Cockpit page now shows this cockpit.",
+    "doneBoard": "Your Cockpit page now shows the screens of board {{letter}}."
   }
 }

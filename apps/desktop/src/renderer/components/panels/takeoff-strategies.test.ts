@@ -46,6 +46,7 @@ function makeCtx(firmware: 'px4' | undefined) {
     setStatus: vi.fn(),
     // Synchronous immediate check: every state the mocks need is set before the
     // poll runs, so a single evaluation is enough.
+    confirmParam: async () => true,
     waitForState: async (check) => check(),
   };
 

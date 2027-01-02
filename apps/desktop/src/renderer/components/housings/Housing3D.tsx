@@ -7,7 +7,9 @@ import { Loader2, RotateCcw, Eye } from 'lucide-react';
 import type { HousingItem } from '../../../shared/instrument-display-types';
 import { Face } from '../cockpit/parts';
 import { mounted } from '../cockpit/display-modules';
+import type { BearingId } from '../cockpit/flight';
 import type { LookId } from '../cockpit/looks';
+import type { Colors } from '../cockpit/schemes';
 import type { Shown } from './housing-model';
 import type { Stage } from './mount-steps';
 import { disposeScene, faceMesh, loadHousing, v3 } from './housing-scene';
@@ -37,11 +39,13 @@ function applyStage(models: THREE.Object3D[], stage: Stage | undefined): THREE.B
 }
 
 /** The printed model with its displays, orbit and zoom; each screen shows its instrument, animated. */
-export function Housing3D({ item, pictures, look, stage }: { item: HousingItem; pictures: Shown[]; look?: LookId; /** Phone mounts: the fit guide step to show. */ stage?: Stage }): JSX.Element {
+export function Housing3D({ item, pictures, look, colors, pointers, stage }: { item: HousingItem; pictures: Shown[]; look?: LookId; /** Left out, the user's own. */ colors?: Colors | null; /** Left out, the user's own. */ pointers?: readonly BearingId[]; /** Phone mounts: the fit guide step to show. */ stage?: Stage }): JSX.Element {
   const { t } = useTranslation();
   const host = useRef<HTMLDivElement>(null);
   const ref = useRef<Scene | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+  /** Openings without a display: there one looks at the print behind. */
+  const empty = useRef<boolean[]>([]); empty.current = item.screens.map((_, i) => !!pictures[i]?.empty);
   const holders = useMemo(() => item.screens.map(() => document.createElement('div')), [item]);
 
   useEffect(() => {
@@ -63,6 +67,7 @@ export function Housing3D({ item, pictures, look, stage }: { item: HousingItem; 
     const faces = item.screens.map((s) => { const m = faceMesh(s); scene.add(m); return { mesh: m, tex: null as THREE.CanvasTexture | null }; });
     /** Each face is drawn on its own canvas by the cockpit pictures; the texture follows it every frame. */
     const paintFaces = () => faces.forEach((f, i) => {
+      f.mesh.visible = !empty.current[i]; if (!f.mesh.visible) return;
       if (f.tex) { f.tex.needsUpdate = true; return; }
       const canvas = holders[i]?.querySelector('canvas'); if (!canvas) return;
       f.tex = new THREE.CanvasTexture(canvas); f.tex.colorSpace = THREE.SRGBColorSpace; f.tex.anisotropy = 4;
@@ -117,8 +122,8 @@ export function Housing3D({ item, pictures, look, stage }: { item: HousingItem; 
     <div className="relative h-full min-h-[360px] overflow-hidden rounded-xl border border-subtle bg-gradient-to-b from-surface-raised to-surface-input">
       <div ref={host} className="absolute inset-0 cursor-grab active:cursor-grabbing" />
       {item.screens.map((s, i) => {
-        const p = pictures[i]; if (!p?.face) return null;
-        return createPortal(<Face type={mounted({ type: s.module, rot: p.rot })} face={p.face} areas={p.areas} width={FACE_PX} look={look} colors={item.kind === 'housing' ? null : undefined} />, holders[i]!, `${item.id}-${i}`);
+        const p = pictures[i]; if (!p?.face || p.empty) return null;
+        return createPortal(<Face type={mounted({ type: s.module, rot: p.rot })} face={p.face} areas={p.areas} width={FACE_PX} look={look} colors={item.kind === 'housing' ? null : colors} />, holders[i]!, `${item.id}-${i}`);
       })}
       {state === 'loading' && <div className="absolute inset-0 flex items-center justify-center gap-2 text-xs text-content-secondary"><Loader2 className="h-4 w-4 animate-spin" />{t('housings:view.loading')}</div>}
       {state === 'failed' && <div className="absolute inset-0 flex items-center justify-center text-xs text-content-secondary">{t('housings:view.failed')}</div>}

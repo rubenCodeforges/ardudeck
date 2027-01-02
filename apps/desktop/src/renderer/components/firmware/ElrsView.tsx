@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  AlertTriangle, ArrowRight, Cable, Check, Cpu, Download, Gamepad2, Globe, HardDrive, KeyRound, Laptop, Link, Lock, Pencil, Plug, Power,
+  AlertTriangle, ArrowRight, Cable, Check, CircuitBoard, Cpu, Download, Gamepad2, Globe, HardDrive, KeyRound, Laptop, Link, Lock, Pencil, Plug, Power,
   RadioReceiver, RadioTower, RefreshCw, Save, ShieldCheck, SlidersHorizontal, Timer, Usb, Wifi, Zap, type LucideIcon,
 } from 'lucide-react';
 import type { ElrsRxAsTx } from '../../../shared/elrs-types';
@@ -15,9 +15,9 @@ const GROUPS: Record<ElrsGroup, { icon: LucideIcon; tone: Tone }> = {
   module: { icon: RadioTower, tone: 'amber' },
   radio: { icon: Gamepad2, tone: 'violet' },
 };
-const WAY_ICONS: Record<ElrsWayOrFile, LucideIcon> = { wifi: Wifi, usb: Cable, etx: Usb, file: Download };
+const WAY_ICONS: Record<ElrsWayOrFile, LucideIcon> = { wifi: Wifi, usb: Cable, etx: Usb, fc: CircuitBoard, file: Download };
 const STEP_ICONS: Record<string, LucideIcon[]> = {
-  'rx.wifi': [Power, Timer, Wifi], 'rx.usb': [Cable, Plug, Cpu], 'rx.file': [Save, Timer, Wifi, Globe],
+  'rx.wifi': [Power, Timer, Wifi], 'rx.usb': [Cable, Plug, Cpu], 'rx.fc': [Power, Usb, CircuitBoard], 'rx.file': [Save, Timer, Wifi, Globe],
   'module.usb': [Usb, Plug], 'module.wifi': [Gamepad2, Wifi], 'module.file': [Save, Gamepad2, Wifi, Globe],
   'radio.etx': [Power, Usb, Gamepad2], 'radio.wifi': [Gamepad2, Wifi], 'radio.file': [Save, Gamepad2, Wifi, Globe],
 };
@@ -25,11 +25,15 @@ const STEP_ICONS: Record<string, LucideIcon[]> = {
 const DOMAINS = [[2, 'EU868'], [1, 'FCC915'], [0, 'AU915'], [3, 'IN866'], [4, 'AU433'], [5, 'EU433'], [6, 'US433'], [7, 'US433 Wide']] as const;
 /** USB chips on modules and adapters, and the ones flight controllers and radios use. */
 const ADAPTERS = ['10c4', '1a86', '0403', '303a', '067b'];
+const CONTROLLERS = ['1209', '2dae', '0483', '3162', '26ac', '27ac'];
+
+const FC_PORTS = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 interface PortInfo { path: string; manufacturer?: string; vendorId?: string; friendlyName?: string }
 const isRadio = (p: PortInfo) => /edgetx|opentx|radiomaster|jumper/i.test(`${p.manufacturer ?? ''} ${p.friendlyName ?? ''}`);
 function rank(way: ElrsWayOrFile, p: PortInfo): number {
   const adapter = ADAPTERS.includes((p.vendorId ?? '').toLowerCase());
+  if (way === 'fc') return CONTROLLERS.includes((p.vendorId ?? '').toLowerCase()) && !isRadio(p) ? 0 : adapter ? 2 : 1;
   if (way === 'etx') return isRadio(p) ? 0 : adapter ? 2 : 1;
   return adapter ? 0 : 1;
 }
@@ -54,13 +58,15 @@ export function ElrsView({ onOpenEdgeTx }: { onOpenEdgeTx: () => void }) {
   const target = targetOf(s);
   const need = missing(s);
   const file = way === 'file';
-  const serial = way === 'usb' || way === 'etx';
+  const serial = way === 'usb' || way === 'etx' || way === 'fc';
   const [ports, setPorts] = useState<PortInfo[]>([]);
 
   useEffect(() => {
     listenToElrs();
     void useElrsUpdate.getState().loadCatalog();
   }, []);
+
+  useEffect(() => { if (way === 'fc') void useElrsUpdate.getState().checkLeftOver(); }, [way]);
 
   useEffect(() => {
     if (way !== 'wifi') return;
@@ -89,11 +95,11 @@ export function ElrsView({ onOpenEdgeTx }: { onOpenEdgeTx: () => void }) {
   }, [serial, refreshPorts]);
 
   const models = useMemo(() => {
-    const list = (catalog?.targets ?? []).filter((x) => (group === 'rx' ? x.kind === 'rx' : x.kind === 'tx' && x.inRadio === (group === 'radio')) && (!version || newer(version, x.minVersion)));
+    const list = (catalog?.targets ?? []).filter((x) => (group === 'rx' ? x.kind === 'rx' : x.kind === 'tx' && x.inRadio === (group === 'radio')) && (!version || newer(version, x.minVersion)) && (!device?.candidates?.length || device.candidates.includes(x.id)));
     const byVendor = new Map<string, typeof list>();
     for (const x of list) byVendor.set(x.vendor, [...(byVendor.get(x.vendor) ?? []), x]);
     return [...byVendor].sort(([a], [b]) => a.localeCompare(b));
-  }, [catalog, group, version]);
+  }, [catalog, group, version, device]);
 
   const goingBack = !!device?.version && !!version && !newer(version, device.version);
   const kindFits = !device || device.kind === (group === 'rx' ? 'rx' : 'tx');
@@ -104,7 +110,8 @@ export function ElrsView({ onOpenEdgeTx }: { onOpenEdgeTx: () => void }) {
   const checkedAt = catalog && new Date(catalog.checkedAt).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
   const settingsShown = file || s.settingsOpen;
   const major = version?.split('.')[0] ?? '';
-  const otherMajor = !file && device?.version ? device.version.split('.')[0] !== major : file;
+  // A new receiver can already differ from the radio, so its owner always reads it.
+  const otherMajor = group === 'rx' ? true : !file && device?.version ? device.version.split('.')[0] !== major : file;
   const deviceName = (device?.product || target?.name || '').trim();
   const shortName = target?.name.replace(/\s*(2\.4(GHz|\/900)?|900MHz)\s*(RX|TX)?$/i, '').replace(/\s*(RX|TX)$/i, '') ?? '';
   const option = <T,>(key: string, fallback: T): T => (device?.options[key] as T | undefined) ?? fallback;
@@ -116,7 +123,7 @@ export function ElrsView({ onOpenEdgeTx }: { onOpenEdgeTx: () => void }) {
 
   const at = (stage: string, index: number): number => {
     if (done) return 100;
-    if (!busy || busy === 'read' || !s.progress) return 0;
+    if (!busy || busy === 'read' || busy === 'putBack' || !s.progress) return 0;
     const now = ['download', 'check', 'write', 'finish'].indexOf(s.progress.stage);
     return index < now ? 100 : index === now ? Math.max(3, s.progress.percent) : 0;
   };
@@ -129,14 +136,15 @@ export function ElrsView({ onOpenEdgeTx }: { onOpenEdgeTx: () => void }) {
 
   const percent = s.progress?.percent ?? 0;
   const title = busy === 'read' ? t('firmware:elrsView.state.reading', { percent })
+    : busy === 'putBack' ? t('firmware:elrsView.fc.puttingBack')
     : busy === 'update' ? t('firmware:elrsView.state.updating')
     : busy === 'save' ? t('firmware:elrsView.state.saving')
     : done ? t(done.path ? 'firmware:elrsView.state.saved' : done.again ? 'firmware:elrsView.state.reinstalled' : 'firmware:elrsView.state.done')
     : deviceName || t(file ? 'firmware:elrsView.state.pickModel' : `firmware:elrsView.group.${group}.waiting`);
-  const subtitle = busy === 'read' ? t('firmware:elrsView.state.readingSub')
+  const subtitle = busy === 'read' || busy === 'putBack' ? t(way === 'fc' ? 'firmware:elrsView.fc.readingSub' : 'firmware:elrsView.state.readingSub')
     : busy === 'update' ? t('firmware:elrsView.state.keepPower')
     : done?.path ? done.path
-    : done ? t(`firmware:elrsView.restart.${done.restarts === 'power' ? (group === 'radio' ? 'radio' : 'power') : 'self'}`)
+    : done ? t(`firmware:elrsView.restart.${done.restarts === 'running' ? 'running' : done.restarts === 'power' ? (group === 'radio' ? 'radio' : 'power') : 'self'}`)
     : device ? (upToDate ? t(catalog?.offline ? 'firmware:elrsView.state.sameInstalled' : version === catalog?.stable[0] ? 'firmware:elrsView.state.haveLatest' : 'firmware:elrsView.state.upToDate') : t('firmware:elrsView.state.found'))
     : file ? t('firmware:elrsView.state.settingsLeft') : t('firmware:elrsView.state.stepsLeft');
 
@@ -196,6 +204,16 @@ export function ElrsView({ onOpenEdgeTx }: { onOpenEdgeTx: () => void }) {
                     </select>
                   </Field>
                 </div>
+                {way === 'fc' && (
+                  <div className="min-w-[190px]">
+                    <Field label={t('firmware:elrsView.fc.receiverPort')}>
+                      <select value={s.fcPort ?? ''} onChange={(e) => s.pickFcPort(Number(e.target.value) || null)} disabled={!!busy} className={FIELD}>
+                        <option value="">{t('firmware:elrsView.fc.search')}</option>
+                        {FC_PORTS.map((n) => <option key={n} value={n}>{`SERIAL${n}`}</option>)}
+                      </select>
+                    </Field>
+                  </div>
+                )}
                 {busy === 'read'
                   ? <button type="button" onClick={() => void window.electronAPI.elrsUpdateCancel()} className="h-10 px-4 rounded-lg border border-subtle bg-surface-input text-sm font-medium text-content hover:bg-surface-raised">{t('common:cancel')}</button>
                   : <button type="button" {...ui('button', { variant: 'primary' })} onClick={() => void s.readUsb()} disabled={!s.port || !!busy} className="h-10 px-4 rounded-lg text-sm font-semibold bg-blue-600 hover:bg-blue-500 text-white disabled:bg-surface-raised disabled:text-content-secondary">{t(`firmware:elrsView.group.${group}.read`)}</button>}
@@ -256,7 +274,7 @@ export function ElrsView({ onOpenEdgeTx }: { onOpenEdgeTx: () => void }) {
                     {isTx
                       ? <NumberField label={t('firmware:elrsView.telemetry')} min={50} max={10000} value={s.changes.telemetryMs ?? option('tlm-interval', DEFAULTS.telemetryMs)} onChange={(telemetryMs) => s.change({ telemetryMs })} />
                       : <NumberField label={t('firmware:elrsView.baud')} min={9600} max={5250000} value={s.changes.serialBaud ?? option('rcvr-uart-baud', DEFAULTS.serialBaud)} onChange={(serialBaud) => s.change({ serialBaud })} />}
-                    {group === 'rx' && (
+                    {group === 'rx' && way !== 'fc' && (
                       <Field label={t('firmware:elrsView.rxAsTx')}>
                         <select value={s.rxAsTx ?? ''} onChange={(e) => s.pickRxAsTx((e.target.value || null) as ElrsRxAsTx | null)} className={FIELD}>
                           <option value="">{t('firmware:elrsView.rxAsTxOff')}</option>
@@ -311,7 +329,10 @@ export function ElrsView({ onOpenEdgeTx }: { onOpenEdgeTx: () => void }) {
                 {s.firmwareHere === 'ready' ? t('firmware:elrsView.firmwareReady', { version }) : s.firmwareHere === 'failed' ? <>{t('firmware:elrsView.firmwareFailed', { version })} <button type="button" onClick={() => s.pickVersion(version)} className="text-blue-400 underline">{t('common:retry')}</button></> : t('firmware:elrsView.firmwareLoading', { version, percent: !busy && s.progress ? s.progress.percent : 0 })}
               </Fact>
             )}
-            {!done && !file && device && kindFits && (
+            {way === 'fc' && !done && <Fact icon={AlertTriangle} tone="amber">{t('firmware:elrsView.fc.propsOff')}</Fact>}
+            {way === 'fc' && s.leftOver && !busy && <Fact icon={AlertTriangle} tone="amber">{t('firmware:elrsView.fc.leftOver')} <button type="button" onClick={() => void s.putBack()} disabled={!s.port} className="text-blue-400 underline disabled:opacity-50">{t('firmware:elrsView.fc.putBack')}</button></Fact>}
+            {!done && device && way === 'fc' && target && <Fact icon={KeyRound} tone={target.platform === 'esp8285' ? 'ok' : 'amber'}>{t(target.platform === 'esp8285' ? 'firmware:elrsView.fc.settingsKept' : 'firmware:elrsView.fc.settingsLost')}</Fact>}
+            {!done && !file && device && way !== 'fc' && kindFits && (
               <Fact icon={KeyRound} tone={changed ? 'blue' : 'ok'}>{t(changed ? 'firmware:elrsView.settingsChanged' : 'firmware:elrsView.settingsKept')}</Fact>
             )}
             {!done && device && way === 'etx' && !busy && <Fact icon={Power} tone="amber">{t('firmware:elrsView.radioPaused')}</Fact>}

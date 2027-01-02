@@ -387,7 +387,7 @@
     "slowRates": "Durum açısı {{attitude}} Hz, konum {{position}} Hz.",
     "slowAsk": "Daha hızlı veri iste",
     "slowAsking": "İsteniyor...",
-    "slowAskTip": "Yalnızca bu oturum için. Araçtan durum açısını ve konumu daha sık, ESC verisini daha seyrek ister. Hiçbir parametre değişmez.",
+    "slowAskTip": "Bu görünüm açıkken ESC verisi yerine daha hızlı yönelim ve konum ister, sonra hızları geri alır. Bundan sonra ArduDeck bunu kendiliğinden yapar. Hiçbir parametre değişmez.",
     "slowLinkFull": "İstekten sonra da yavaş. Telsiz bağlantısı büyük olasılıkla dolu.",
     "slowFailed": "Araca istek gönderilemedi. Bağlantıyı kontrol edin.",
     "slowHide": "Gizle",
@@ -401,7 +401,10 @@
     "loadingBuildings": "Binalar yükleniyor...",
     "heightUnverified": "Arazi yüklenmedi: görüntü yüksekliği doğrulanmadı, göstergelere göre uçun",
     "loading3dTiles": "3D Tiles yükleniyor...",
-    "tiles3dUnavailable": "3D Tiles kullanılamıyor (API anahtarını veya URL adresini kontrol edin)"
+    "tiles3dUnavailable": "3D Tiles kullanılamıyor (API anahtarını veya URL adresini kontrol edin)",
+    "oldPicture": "Eski görüntü: {{seconds}} sn'dir yeni veri yok",
+    "stopped": "Sentetik görüş sürekli hata verdiği için durduruldu.",
+    "startAgain": "Yeniden başlat"
   },
   "view": {
     "clickToActivate": "Aktif yapmak için tıkla",
@@ -519,5 +522,24 @@
     "hover": "ASILI",
     "roi": "ROI",
     "dist": "MSF"
+  },
+  "fcOsd": {
+    "title": "Uçuş kontrolcüsünün OSD'si",
+    "serial": "Seri",
+    "tcp": "TCP",
+    "port": "Port",
+    "choosePort": "Port seçin",
+    "baud": "Baud hızı",
+    "host": "Adres",
+    "hideOwnHud": "Bu sırada ArduDeck HUD'unu gizle",
+    "start": "Göster",
+    "stop": "Durdur",
+    "state": {
+      "waiting": "Bağlandı, ilk görüntü bekleniyor",
+      "live": "Canlı",
+      "silent": "Uçuş kontrolcüsü çizmeyi bıraktı",
+      "lost": "Bağlantı yok, yeniden deneniyor"
+    },
+    "hint": "Uçuş kontrolcüsünün ikinci bir portu gerekir, ArduDeck'in bağlı olduğu değil. ArduPilot: SERIALx_PROTOCOL 42 ve OSD_TYPE 5, ardından yeniden başlatın. INAV ve Betaflight: o portta MSP DisplayPort."
   }
 }

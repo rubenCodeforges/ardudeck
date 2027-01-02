@@ -372,7 +372,8 @@
     "auxUploadDiffers": "Subida no confirmada: lo que tiene el vehículo difiere de lo enviado (elemento {{items}}). Vuelve a subirlo antes de volar.",
     "clearUnconfirmed": "Borrado no confirmado: el vehículo no respondió. Descarga para comprobar antes de volar.",
     "exportLogTitle": "Exportar registro",
-    "joystickOwnsSticks": "El joystick tiene los mandos. Suéltalo primero en la página Entrada."
+    "joystickOwnsSticks": "El joystick tiene los mandos. Suéltalo primero en la página Entrada.",
+    "signingNeedsFirstLink": "El primer enlace con el vehículo está caído. La clave solo se envía por ahí, nunca por un enlace adicional."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Formato de clave no válido",
@@ -792,6 +793,10 @@
     "switchedManual": "Enlace principal: {{to}}",
     "linkLost": "{{link}} perdido",
     "linkRegained": "{{link}} recuperado",
-    "noOpenLink": "No hay ningún enlace abierto al vehículo"
+    "noOpenLink": "No hay ningún enlace abierto al vehículo",
+    "keyFound": "{{link}}: clave de firma encontrada, los paquetes se firman en este enlace",
+    "keyMissing": "{{link}} exige paquetes firmados y ninguna de tus claves guardadas sirve",
+    "keyMissingHint": "Introduce la clave de ese servidor en la firma MAVLink. Hasta entonces, por este enlace solo llegan heartbeats.",
+    "signingStopped": "{{link}} ya no envía paquetes firmados, la firma está desactivada en este enlace"
   }
 }

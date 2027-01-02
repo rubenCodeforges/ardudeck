@@ -2,11 +2,13 @@ import { describe, it, expect, afterEach } from 'vitest';
 import dgram from 'dgram';
 import { gunzipSync } from 'node:zlib';
 import { buildGuideSnapshot, requestedChunks } from './link-guides.js';
+import { clientHello, finishHello, LINK_SECRET_BYTES, newLinkKeyPair, parseFrame, type LinkSession } from './link-secure.js';
 import { phoneRelay } from './mavlink-tee.js';
 import type { MapGuide } from '../shared/guide-types.js';
 
 const PORT = 14587;
-const TOKEN = 'abc123';
+const TOKEN = Buffer.alloc(LINK_SECRET_BYTES, 7).toString('base64url');
+const WRONG = Buffer.alloc(LINK_SECRET_BYTES, 8).toString('base64url');
 
 const runway: MapGuide = {
   id: 'rwy', name: 'Runway 18/36', kind: 'line', role: 'takeoff', color: '#22c55e', visible: true, holes: [],
@@ -59,9 +61,23 @@ describe('guides over Link', () => {
     const sock = dgram.createSocket('udp4');
     sockets.push(sock);
     await new Promise<void>((r) => sock.bind(0, () => r()));
-    const say = (s: string) => sock.send(`ADPAIR1 ${s}`, PORT, '127.0.0.1');
+    const secret = Buffer.from(token, 'base64url');
+    const keys = newLinkKeyPair();
+    let session: LinkSession | null = null;
+    const say = (s: string) => {
+      const line = Buffer.from(`ADPAIR1 ${s}`);
+      sock.send(session ? session.seal(line) : line, PORT, '127.0.0.1');
+    };
     const state = { rev: '', total: 0, parts: new Map<number, Buffer>(), lists: [] as string[][], lost: false, data: 0 };
-    sock.on('message', (msg) => {
+    sock.on('message', (datagram) => {
+      const got = parseFrame(datagram);
+      if (got?.type === 'W') {
+        session = finishHello(secret, keys, got.body);
+        if (session) say('HELLO Test phone');
+        return;
+      }
+      const msg = got?.type === 'D' ? session?.open(got.body) : datagram;
+      if (!msg) return;
       const text = msg.toString('latin1');
       const announce = /^ADPAIR1 GUIDES (\w+)$/.exec(text);
       if (announce && announce[1] !== state.rev) {
@@ -83,7 +99,7 @@ describe('guides over Link', () => {
         state.lists.push(read([...state.parts.keys()].sort((a, b) => a - b).map((k) => state.parts.get(k)!)).map((g) => g.id));
       }
     });
-    say(`${token} Test phone`);
+    sock.send(clientHello(secret, keys), PORT, '127.0.0.1');
     return { state, say };
   }
 
@@ -114,7 +130,7 @@ describe('guides over Link', () => {
     const snapshot = buildGuideSnapshot([runway]);
     phoneRelay.setGuides(snapshot);
     await phoneRelay.start({ listenPort: PORT, pairToken: TOKEN });
-    const { state, say } = await phone('wrong');
+    const { state, say } = await phone(WRONG);
     say(`GGET ${snapshot.rev}`);
     await new Promise((r) => setTimeout(r, 1300));
     expect(state).toMatchObject({ rev: '', data: 0 });

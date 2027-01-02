@@ -372,7 +372,8 @@
     "auxUploadDiffers": "Upload nicht bestätigt: der Inhalt im Fahrzeug weicht vom Gesendeten ab (Element {{items}}). Vor dem Flug erneut hochladen.",
     "clearUnconfirmed": "Löschen nicht bestätigt: das Fahrzeug hat nicht geantwortet. Vor dem Flug herunterladen und prüfen.",
     "exportLogTitle": "Protokoll exportieren",
-    "joystickOwnsSticks": "Der Joystick hat die Steuerung. Zuerst auf der Eingabe-Seite abgeben."
+    "joystickOwnsSticks": "Der Joystick hat die Steuerung. Zuerst auf der Eingabe-Seite abgeben.",
+    "signingNeedsFirstLink": "Die erste Verbindung zum Fahrzeug ist weg. Der Schlüssel wird nur dort gesendet, nie über eine weitere Verbindung."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Ungültiges Schlüsselformat",
@@ -792,6 +793,10 @@
     "switchedManual": "Hauptverbindung ist jetzt {{to}}",
     "linkLost": "{{link}} verloren",
     "linkRegained": "{{link}} wieder da",
-    "noOpenLink": "Keine offene Verbindung zum Fahrzeug"
+    "noOpenLink": "Keine offene Verbindung zum Fahrzeug",
+    "keyFound": "{{link}}: Signaturschlüssel gefunden, Pakete werden auf dieser Verbindung signiert",
+    "keyMissing": "{{link}} verlangt signierte Pakete, und keiner deiner gespeicherten Schlüssel passt",
+    "keyMissingHint": "Gib den Schlüssel dieses Servers unter MAVLink-Signierung ein. Bis dahin kommen hier nur Heartbeats an.",
+    "signingStopped": "{{link}} sendet keine signierten Pakete mehr, die Signierung ist auf dieser Verbindung aus"
   }
 }

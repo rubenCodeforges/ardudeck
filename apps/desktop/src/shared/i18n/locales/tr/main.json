@@ -372,7 +372,8 @@
     "auxUploadDiffers": "Yükleme doğrulanmadı: araçtaki içerik gönderilenden farklı ({{items}}. öğe). Uçmadan önce yeniden yükle.",
     "clearUnconfirmed": "Silme doğrulanmadı: araç yanıt vermedi. Uçmadan önce indirip kontrol et.",
     "exportLogTitle": "Günlüğü Dışa Aktar",
-    "joystickOwnsSticks": "Kontrol joystickte. Önce Giriş sayfasında bırak."
+    "joystickOwnsSticks": "Kontrol joystickte. Önce Giriş sayfasında bırak.",
+    "signingNeedsFirstLink": "Araçla ilk bağlantı kesik. Anahtar yalnızca oradan gönderilir, ek bir bağlantıdan asla gönderilmez."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Geçersiz anahtar biçimi",
@@ -792,6 +793,10 @@
     "switchedManual": "Ana bağlantı artık {{to}}",
     "linkLost": "{{link}} koptu",
     "linkRegained": "{{link}} geri geldi",
-    "noOpenLink": "Araca açık bağlantı yok"
+    "noOpenLink": "Araca açık bağlantı yok",
+    "keyFound": "{{link}}: imza anahtarı bulundu, bu bağlantıda paketler imzalanıyor",
+    "keyMissing": "{{link}} imzalı paket istiyor ve kayıtlı anahtarlarınızdan hiçbiri uymuyor",
+    "keyMissingHint": "O sunucunun anahtarını MAVLink imzalama bölümüne girin. O zamana kadar bu bağlantıdan yalnızca heartbeat gelir.",
+    "signingStopped": "{{link}} artık imzalı paket göndermiyor, bu bağlantıda imzalama kapalı"
   }
 }

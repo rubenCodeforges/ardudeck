@@ -27,6 +27,18 @@
  * so both see all responses - same behavior as mavlink-router fan-out).
  */
 import dgram from 'dgram';
+import { randomBytes } from 'node:crypto';
+import {
+  acceptReveal,
+  answerHello,
+  joinOffer,
+  LINK_SECRET_BYTES,
+  newLinkKeyPair,
+  parseFrame,
+  parseJoinRequest,
+  type LinkKeyPair,
+  type LinkSession,
+} from './link-secure.js';
 import { requestedChunks, type GuideSnapshot } from './link-guides.js';
 import {
   serializeV2,
@@ -49,6 +61,8 @@ export interface TeeLearned extends TeeEndpoint {
 
 export interface TeeJoinRequest extends TeeEndpoint {
   name: string;
+  /** Six digits both screens show; equal digits prove nobody sits in between. */
+  code: string;
   requestedAt: number;
   lastSeen: number;
 }
@@ -61,15 +75,30 @@ export interface TeeStatus {
   forwardedBytes: number;
   injectedBytes: number;
   lastError: string | null;
-  /** Pairing mode: only senders that said hello with this token are served. */
+  /** Pairing mode: the QR secret. Only senders that prove they know it are served, always encrypted. */
   pairToken: string | null;
   allowCommands: boolean;
   /** Devices that found this station by its beacon and wait for the pilot to allow them. */
   pending: TeeJoinRequest[];
+  /** A device with an ArduDeck from before the encrypted link tried to pair just now. */
+  outdated: { host: string; at: number } | null;
 }
 
-// Wire protocol, shared with the mobile app. Client: "ADPAIR1 <token> <name>" (QR) or "ADPAIR1 REQ <name>" (beacon).
-// Desktop: "OK ro|rw", "PENDING", "TOKEN <token>", "DENIED", "KICKED", "BYE", each prefixed "ADPAIR1 ".
+interface PendingJoin extends Omit<TeeJoinRequest, 'code'> {
+  commit: Buffer;
+  keys: LinkKeyPair;
+  /** Set once the client showed the key it committed to; only then the pilot sees the request. */
+  accepted: { session: LinkSession; code: string } | null;
+}
+
+interface SessionSlot {
+  live: LinkSession | null;
+  /** Answered but unproven: a replayed hello must not replace the live session. */
+  next: { cpub: Buffer; reply: Buffer; session: LinkSession; at: number } | null;
+}
+
+// Pairing lines travel inside the encrypted link (link-secure.ts), shared with the mobile app.
+// Client: "HELLO <name>". Desktop: "OK ro|rw", "SECRET <qr secret>", "DENIED", "KICKED", "BYE", each prefixed "ADPAIR1 ".
 // Markers: desktop "GUIDES <rev>", client "GGET <rev> [i,j]", desktop "GDATA <rev> <i> <n> <bytes>" (gzip JSON, see link-guides.ts).
 const PAIR_MAGIC = 'ADPAIR1 ';
 const PAIR_NAME_MAX = 40;
@@ -78,6 +107,16 @@ const GUIDE_BURST = 16;
 const GUIDE_BURST_GAP_MS = 10;
 const MAX_LEARNED = 8;
 const MAX_PENDING = 8;
+const MAX_SESSIONS = 32;
+/**
+ * Each new join request is one guess at the six digits for someone sitting in between, so they are
+ * counted for the whole network: addresses are easily faked, and a repeat of the same request is free.
+ */
+const MAX_NEW_JOINS = 10;
+const NEW_JOINS_WINDOW_MS = 60_000;
+/** After a kick the new secret is repeated this long, so one lost packet locks nobody out. */
+const SECRET_REPEAT_MS = 60_000;
+const OUTDATED_NOTICE_MS = 30_000;
 const PENDING_TTL_MS = 10_000;
 /** A learned client that stops talking (no heartbeat) for this long is
  * dropped. Without expiry, failed connection attempts pile up dead
@@ -155,7 +194,11 @@ class MavlinkTee {
   private allowCommands = true;
   /** Kicked senders, refused until the next start (a fresh token). */
   private blocked = new Set<string>();
-  private pending = new Map<string, TeeJoinRequest>();
+  private pending = new Map<string, PendingJoin>();
+  private sessions = new Map<string, SessionSlot>();
+  private outdated: { host: string; at: number } | null = null;
+  private newJoins: number[] = [];
+  private secretChangedAt = 0;
   private changeListener: (() => void) | null = null;
   private injector: ((data: Uint8Array) => void) | null = null;
   private guides: GuideSnapshot | null = null;
@@ -190,6 +233,9 @@ class MavlinkTee {
     this.allowCommands = opts.allowCommands ?? !this.pairToken;
     this.blocked.clear();
     this.pending.clear();
+    this.sessions.clear();
+    this.outdated = null;
+    this.secretChangedAt = 0;
     this.forwardedBytes = 0;
     this.injectedBytes = 0;
     this.lastError = null;
@@ -211,8 +257,8 @@ class MavlinkTee {
         const now = Date.now();
         const ep = { host: rinfo.address, port: rinfo.port };
 
-        if (msg.length > PAIR_MAGIC.length && msg.toString('latin1', 0, PAIR_MAGIC.length) === PAIR_MAGIC) {
-          this.handleHello(msg.toString('utf8', PAIR_MAGIC.length), key, ep, now);
+        if (this.pairToken) {
+          this.handlePaired(msg, key, ep, now);
           return;
         }
 
@@ -221,16 +267,11 @@ class MavlinkTee {
         if (existing) {
           existing.lastSeen = now;
         } else if (!explicit) {
-          // Pairing mode serves only senders that presented the token.
-          if (this.pairToken) return;
           this.learn(key, { ...ep, connectedAt: now, lastSeen: now });
           // Answer a scanner on the spot rather than up to HEARTBEAT_MS later.
           this.sendHeartbeatTo(ep);
         }
-        const out = this.allowCommands ? new Uint8Array(msg) : readOnlyFrames(msg);
-        if (!out || out.length === 0) return;
-        this.injectedBytes += out.length;
-        this.injector?.(out);
+        this.inject(msg);
       });
       socket.bind(listenPort, () => {
         this.socket = socket;
@@ -263,66 +304,163 @@ class MavlinkTee {
     this.learned.set(key, entry);
   }
 
-  private handleHello(body: string, key: string, ep: TeeEndpoint, now: number): void {
-    if (!this.pairToken) return;
-    if (body.startsWith('GGET ')) {
-      const paired = this.learned.get(key);
-      if (!paired) return;
-      paired.lastSeen = now;
-      this.sendGuides(ep, body.slice(5));
+  private inject(msg: Uint8Array): void {
+    const out = this.allowCommands ? new Uint8Array(msg) : readOnlyFrames(msg);
+    if (!out || out.length === 0) return;
+    this.injectedBytes += out.length;
+    this.injector?.(out);
+  }
+
+  /** Pairing mode: nothing is served or obeyed that does not come out of an encrypted session. */
+  private handlePaired(msg: Buffer, key: string, ep: TeeEndpoint, now: number): void {
+    const got = parseFrame(msg);
+    if (!got) {
+      if (msg.toString('latin1', 0, PAIR_MAGIC.length) === PAIR_MAGIC) this.refuseOutdated(ep, now);
       return;
     }
-    if (body.startsWith('REQ ')) {
-      this.handleJoinRequest(body.slice(4).trim().slice(0, PAIR_NAME_MAX), key, ep, now);
+    switch (got.type) {
+      case 'H':
+        this.handleHello(got.body, key, ep, now);
+        return;
+      case 'R':
+        this.handleJoinRequest(got.body, key, ep, now);
+        return;
+      case 'V':
+        this.handleReveal(got.body, key, now);
+        return;
+      case 'D': {
+        const plain = this.open(key, got.body);
+        if (plain) this.handlePlain(plain, key, ep, now);
+        return;
+      }
+      default:
+    }
+  }
+
+  private open(key: string, body: Buffer): Buffer | null {
+    const slot = this.sessions.get(key);
+    if (!slot) return null;
+    const plain = slot.live?.open(body) ?? null;
+    if (plain || !slot.next) return plain;
+    const first = slot.next.session.open(body);
+    if (first) {
+      slot.live = slot.next.session;
+      slot.next = null;
+    }
+    return first;
+  }
+
+  private handlePlain(plain: Buffer, key: string, ep: TeeEndpoint, now: number): void {
+    const paired = this.learned.get(key);
+    if (paired) paired.lastSeen = now;
+    if (plain.toString('latin1', 0, PAIR_MAGIC.length) !== PAIR_MAGIC) {
+      if (paired) this.inject(plain);
       return;
     }
-    const space = body.indexOf(' ');
-    const token = (space < 0 ? body : body.slice(0, space)).trim();
-    if (token !== this.pairToken) return;
-    const name = space < 0 ? undefined : body.slice(space + 1).trim().slice(0, PAIR_NAME_MAX) || undefined;
-    const existing = this.learned.get(key);
-    if (existing) {
-      existing.lastSeen = now;
-      if (name) existing.name = name;
+    const line = plain.toString('utf8', PAIR_MAGIC.length);
+    if (line.startsWith('GGET ')) {
+      if (paired) this.sendGuides(ep, line.slice(5));
+      return;
+    }
+    if (!line.startsWith('HELLO')) return;
+    const name = line.slice(6).trim().slice(0, PAIR_NAME_MAX) || undefined;
+    if (paired) {
+      if (name) paired.name = name;
     } else {
       this.learn(key, { ...ep, name, connectedAt: now, lastSeen: now });
       this.sendHeartbeatTo(ep);
       this.changed();
     }
+    if (now - this.secretChangedAt < SECRET_REPEAT_MS) this.welcome(ep);
+    else this.sendAck(ep);
+  }
+
+  private refuseOutdated(ep: TeeEndpoint, now: number): void {
+    this.socket?.send(Buffer.from(`${PAIR_MAGIC}DENIED`, 'latin1'), ep.port, ep.host, () => {});
+    const known = this.outdated?.host === ep.host;
+    this.outdated = { host: ep.host, at: now };
+    if (!known) this.changed();
+  }
+
+  private slotFor(key: string): SessionSlot | null {
+    const existing = this.sessions.get(key);
+    if (existing) return existing;
+    if (this.sessions.size >= MAX_SESSIONS) return null;
+    const slot: SessionSlot = { live: null, next: null };
+    this.sessions.set(key, slot);
+    return slot;
+  }
+
+  private handleHello(body: Buffer, key: string, ep: TeeEndpoint, now: number): void {
+    const secret = this.pairToken;
+    if (!secret) return;
+    const slot = this.sessions.get(key);
+    // The answer got lost: repeat it, a second one would leave the two sides with different keys.
+    if (slot?.next && body.subarray(0, slot.next.cpub.length).equals(slot.next.cpub)) {
+      slot.next.at = now;
+      this.sendRaw(ep, slot.next.reply);
+      return;
+    }
+    const answer = answerHello(Buffer.from(secret, 'base64url'), body);
+    if (!answer) return;
+    const target = slot ?? this.slotFor(key);
+    if (!target) return;
+    target.next = { ...answer, at: now };
+    this.sendRaw(ep, answer.reply);
+  }
+
+  private handleJoinRequest(body: Buffer, key: string, ep: TeeEndpoint, now: number): void {
+    const req = parseJoinRequest(body);
+    if (!req || this.learned.has(key)) return;
+    const existing = this.pending.get(key);
+    if (existing) {
+      // Never replaced: what the pilot compared must be what gets allowed.
+      if (!existing.commit.equals(req.commit)) return;
+      existing.lastSeen = now;
+      this.sendRaw(ep, joinOffer(existing.commit, existing.keys));
+      return;
+    }
+    this.newJoins = this.newJoins.filter((at) => at > now - NEW_JOINS_WINDOW_MS);
+    if (this.pending.size >= MAX_PENDING || this.newJoins.length >= MAX_NEW_JOINS) return;
+    this.newJoins.push(now);
+    const keys = newLinkKeyPair();
+    const name = req.name.trim().slice(0, PAIR_NAME_MAX) || ep.host;
+    this.pending.set(key, { ...ep, name, commit: req.commit, keys, accepted: null, requestedAt: now, lastSeen: now });
+    this.sendRaw(ep, joinOffer(req.commit, keys));
+  }
+
+  private handleReveal(body: Buffer, key: string, now: number): void {
+    const req = this.pending.get(key);
+    if (!req) {
+      // Approved already; the answer was lost, so repeat it.
+      const paired = this.learned.get(key);
+      if (paired) this.welcome(paired);
+      return;
+    }
+    req.lastSeen = now;
+    if (req.accepted) return;
+    req.accepted = acceptReveal(req.commit, req.keys, body);
+    if (req.accepted) this.changed();
+  }
+
+  private welcome(ep: TeeEndpoint): void {
+    this.sendNotice(ep, `SECRET ${this.pairToken}`);
     this.sendAck(ep);
   }
 
-  private handleJoinRequest(name: string, key: string, ep: TeeEndpoint, now: number): void {
-    const paired = this.learned.get(key);
-    if (paired) {
-      // Approved already; the TOKEN notice was lost, so repeat it.
-      paired.lastSeen = now;
-      this.sendNotice(ep, `TOKEN ${this.pairToken}`);
-      this.sendAck(ep);
-      return;
-    }
-    const existing = this.pending.get(key);
-    if (existing) {
-      existing.lastSeen = now;
-      if (name) existing.name = name;
-    } else {
-      if (this.pending.size >= MAX_PENDING) return;
-      this.pending.set(key, { ...ep, name: name || ep.host, requestedAt: now, lastSeen: now });
-      this.changed();
-    }
-    this.sendNotice(ep, 'PENDING');
-  }
-
-  /** The pilot allowed a beacon join request: hand over the token, start serving. */
-  approve(host: string, port: number): TeeStatus {
+  /** The pilot compared the digits and allowed a join request: hand over the secret, start serving. */
+  approve(host: string, port: number, code: string): TeeStatus {
     const key = `${host}:${port}`;
     const req = this.pending.get(key);
-    if (req && this.pairToken) {
+    if (req?.accepted && req.accepted.code === code && this.pairToken) {
+      const slot = this.slotFor(key);
+      if (!slot) return this.status();
+      slot.live = req.accepted.session;
+      slot.next = null;
       this.pending.delete(key);
       const now = Date.now();
       this.learn(key, { host, port, name: req.name, connectedAt: now, lastSeen: now });
-      this.sendNotice({ host, port }, `TOKEN ${this.pairToken}`);
-      this.sendAck({ host, port });
+      this.welcome({ host, port });
       this.sendHeartbeatTo({ host, port });
       this.changed();
     }
@@ -331,20 +469,34 @@ class MavlinkTee {
 
   deny(host: string, port: number): TeeStatus {
     const key = `${host}:${port}`;
-    if (this.pending.delete(key)) {
-      this.sendNotice({ host, port }, 'DENIED');
+    const req = this.pending.get(key);
+    if (req) {
+      this.pending.delete(key);
+      if (req.accepted) this.sendRaw({ host, port }, req.accepted.session.seal(Buffer.from(`${PAIR_MAGIC}DENIED`, 'latin1')));
       this.blocked.add(key);
       this.changed();
     }
     return this.status();
   }
 
-  private sendNotice(ep: TeeEndpoint, body: string): void {
-    const socket = this.socket;
-    if (!socket) return;
-    socket.send(Buffer.from(`${PAIR_MAGIC}${body}`, 'latin1'), ep.port, ep.host, (err) => {
+  private sendRaw(ep: TeeEndpoint, data: Uint8Array): void {
+    this.socket?.send(data, ep.port, ep.host, (err) => {
       if (err) this.lastError = err.message;
     });
+  }
+
+  /** To a paired device always encrypted; without a session nothing leaves. */
+  private sendTo(ep: TeeEndpoint, data: Uint8Array): void {
+    if (!this.pairToken) {
+      this.sendRaw(ep, data);
+      return;
+    }
+    const session = this.sessions.get(`${ep.host}:${ep.port}`)?.live;
+    if (session) this.sendRaw(ep, session.seal(data));
+  }
+
+  private sendNotice(ep: TeeEndpoint, body: string): void {
+    this.sendTo(ep, Buffer.from(`${PAIR_MAGIC}${body}`, 'latin1'));
   }
 
   private sendAck(ep: TeeEndpoint): void {
@@ -369,13 +521,10 @@ class MavlinkTee {
     const wanted = snapshot && requestedChunks(request, snapshot);
     if (!snapshot || !wanted) return;
     const burst = (from: number): void => {
-      const socket = this.socket;
-      if (!socket || this.guides !== snapshot) return;
+      if (!this.socket || this.guides !== snapshot) return;
       for (const i of wanted.slice(from, from + GUIDE_BURST)) {
         const head = Buffer.from(`${PAIR_MAGIC}GDATA ${snapshot.rev} ${i} ${snapshot.chunks.length} `, 'latin1');
-        socket.send(Buffer.concat([head, snapshot.chunks[i]!]), ep.port, ep.host, (err) => {
-          if (err) this.lastError = err.message;
-        });
+        this.sendTo(ep, Buffer.concat([head, snapshot.chunks[i]!]));
       }
       if (from + GUIDE_BURST < wanted.length) setTimeout(() => burst(from + GUIDE_BURST), GUIDE_BURST_GAP_MS);
     };
@@ -389,12 +538,19 @@ class MavlinkTee {
     return this.status();
   }
 
-  /** Drop a client and refuse it until the next start. */
+  /** Drop a client for good: it knows the QR secret, so everyone else gets a new one. */
   kick(host: string, port: number): TeeStatus {
     const key = `${host}:${port}`;
     if (this.pairToken) this.sendNotice({ host, port }, 'KICKED');
     this.learned.delete(key);
+    this.sessions.delete(key);
     this.blocked.add(key);
+    if (this.pairToken) {
+      this.pairToken = randomBytes(LINK_SECRET_BYTES).toString('base64url');
+      this.secretChangedAt = Date.now();
+      for (const ep of this.learned.values()) this.sendNotice(ep, `SECRET ${this.pairToken}`);
+      for (const slot of this.sessions.values()) slot.next = null;
+    }
     this.changed();
     return this.status();
   }
@@ -405,6 +561,8 @@ class MavlinkTee {
       this.heartbeatTimer = null;
     }
     if (this.pairToken) for (const ep of this.learned.values()) this.sendNotice(ep, 'BYE');
+    this.sessions.clear();
+    this.outdated = null;
     const socket = this.socket;
     this.socket = null;
     this.listenPort = null;
@@ -431,11 +589,7 @@ class MavlinkTee {
   }
 
   private sendHeartbeatTo(ep: TeeEndpoint): void {
-    const socket = this.socket;
-    if (!socket) return;
-    socket.send(this.heartbeatFrame(), ep.port, ep.host, (err) => {
-      if (err) this.lastError = err.message;
-    });
+    this.sendTo(ep, this.heartbeatFrame());
   }
 
   /** Heartbeat every endpoint, configured or learned; no-op unless running. */
@@ -449,20 +603,11 @@ class MavlinkTee {
 
   /** Called with every raw inbound vehicle chunk; no-op unless running. */
   forward(data: Uint8Array): void {
-    const socket = this.socket;
-    if (!socket) return;
+    if (!this.socket) return;
     this.forwardedBytes += data.length;
     this.expireLearned();
-    for (const ep of this.endpoints) {
-      socket.send(data, ep.port, ep.host, (err) => {
-        if (err) this.lastError = err.message;
-      });
-    }
-    for (const ep of this.learned.values()) {
-      socket.send(data, ep.port, ep.host, (err) => {
-        if (err) this.lastError = err.message;
-      });
-    }
+    for (const ep of this.endpoints) this.sendTo(ep, data);
+    for (const ep of this.learned.values()) this.sendTo(ep, data);
   }
 
   private expireLearned(): void {
@@ -480,6 +625,14 @@ class MavlinkTee {
         dropped = true;
       }
     }
+    for (const [key, slot] of this.sessions) {
+      if (slot.next && slot.next.at < now - PENDING_TTL_MS) slot.next = null;
+      if (!slot.next && !this.learned.has(key)) this.sessions.delete(key);
+    }
+    if (this.outdated && this.outdated.at < now - OUTDATED_NOTICE_MS) {
+      this.outdated = null;
+      dropped = true;
+    }
     if (dropped) queueMicrotask(() => this.changed());
   }
 
@@ -495,7 +648,9 @@ class MavlinkTee {
       lastError: this.lastError,
       pairToken: this.socket ? this.pairToken : null,
       allowCommands: this.allowCommands,
-      pending: [...this.pending.values()].map((r) => ({ ...r })),
+      pending: [...this.pending.values()].flatMap(({ host, port, name, requestedAt, lastSeen, accepted }) =>
+        accepted ? [{ host, port, name, requestedAt, lastSeen, code: accepted.code }] : []),
+      outdated: this.outdated && { ...this.outdated },
     };
   }
 }

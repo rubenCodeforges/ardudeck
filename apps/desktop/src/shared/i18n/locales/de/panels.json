@@ -454,7 +454,12 @@
     "vtolDialogNote": "Steigt im Schwebeflug mit Q-Modi (NAV_VTOL_TAKEOFF). Die Transition in den Vorwärtsflug erfolgt danach manuell.",
     "vtolDialogPrompt": "Senkrecht steigen auf",
     "vtolFailed": "VTOL-Startbefehl fehlgeschlagen",
-    "waitingGps": "Warte auf GPS/EKF ({{waited}}s): fix={{fix}} sats={{sats}} hdop={{hdop}}"
+    "waitingGps": "Warte auf GPS/EKF ({{waited}}s): fix={{fix}} sats={{sats}} hdop={{hdop}}",
+    "qGuidedTitle": "{{param}} für diesen Start auf {{value}} setzen?",
+    "qGuidedMessage": "{{param}} steht jetzt auf {{current}}. Der Senkrechtstart funktioniert nur mit {{value}}. Der neue Wert bleibt nach dem Flug gespeichert: In Guided schwebt das Flugzeug dann am Ziel, statt zu kreisen.",
+    "qGuidedUnknown": "{{param}} wurde noch nicht gelesen. Der Senkrechtstart funktioniert nur mit {{value}}. Der Wert bleibt nach dem Flug gespeichert: In Guided schwebt das Flugzeug dann am Ziel, statt zu kreisen.",
+    "qGuidedConfirm": "Setzen und starten",
+    "qGuidedDeclined": "Start abgebrochen, nichts wurde geändert"
   },
   "velocityPanel": {
     "down": "Ab",

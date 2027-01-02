@@ -8,6 +8,8 @@ import { portProblem } from '../firmware/esp32-flasher.js';
 import { trackFlash } from '../firmware/flash-running.js';
 import { ElrsError, firmwarePackage, getCatalog } from './catalog.js';
 import { findWifiDevice, readUsbDevice } from './device.js';
+import { restoreNow, unrestored } from './fc-passthrough.js';
+import { readThroughController } from './fc-receiver.js';
 import { buildFile, runJob } from './updater.js';
 
 export function registerElrsIpcHandlers(mainWindow: BrowserWindow): void {
@@ -21,7 +23,10 @@ export function registerElrsIpcHandlers(mainWindow: BrowserWindow): void {
     try {
       return { ok: true, value: await work() };
     } catch (err) {
-      if (err instanceof ElrsError) return { ok: false, code: err.code, detail: err.detail };
+      if (err instanceof ElrsError) {
+        console.warn('[elrs] stopped:', err.code, err.detail ?? ''); // i18n-exempt
+        return { ok: false, code: err.code, detail: err.detail };
+      }
       console.warn('[elrs]', err); // i18n-exempt
       return { ok: false, code: 'other', detail: err instanceof Error ? err.message : String(err) };
     }
@@ -49,11 +54,16 @@ export function registerElrsIpcHandlers(mainWindow: BrowserWindow): void {
     return null;
   }));
   ipcMain.handle(IPC_CHANNELS.ELRS_FIND_WIFI, (_e, kind: ElrsKind) => findWifiDevice(kind));
-  ipcMain.handle(IPC_CHANNELS.ELRS_READ_USB, (_e, way: 'usb' | 'etx', port: string) =>
+  ipcMain.handle(IPC_CHANNELS.ELRS_READ_USB, (_e, way: 'usb' | 'etx' | 'fc', port: string, fcPort?: number) =>
     onDevice(port, async (signal) => {
       reading = running;
-      try { return await readUsbDevice(way, port, (percent) => progress({ stage: 'read', percent }), signal); } finally { reading = null; }
+      try {
+        if (way === 'fc') return await readThroughController(port, fcPort, progress, signal);
+        return await readUsbDevice(way, port, (percent) => progress({ stage: 'read', percent }), signal);
+      } finally { reading = null; }
     }));
+  ipcMain.handle(IPC_CHANNELS.ELRS_FC_LEFT_OVER, async () => (await unrestored()) !== null);
+  ipcMain.handle(IPC_CHANNELS.ELRS_FC_PUT_BACK, (_e, port: string) => onDevice(port, async () => { await restoreNow(port); return null; }));
   ipcMain.handle(IPC_CHANNELS.ELRS_UPDATE, (_e, job: ElrsJob) =>
     trackFlash(() => onDevice(job.way === 'wifi' ? undefined : job.port, (signal) => runJob(job, progress, signal))));
   ipcMain.handle(IPC_CHANNELS.ELRS_SAVE_FILE, (_e, job: ElrsJob, name: string) => onDevice(undefined, async () => {

@@ -1,7 +1,10 @@
 /**
  * ardudeck:// deep-link handling.
  *
- * Two actions are handled:
+ * Every link first goes through `handleDeepLink`, which opens nothing until the
+ * renderer says that no vehicle is armed. New actions belong in `route`, behind it.
+ *
+ * Actions:
  *   ardudeck://install?slug=<slug>&name=<name>&key=<license-key>
  *     - validate the key's signature offline, then hand to the renderer to
  *       confirm with the user before installing. Without a key the renderer
@@ -19,19 +22,27 @@
  *       without a value just opens it in Parameters. The link is untrusted:
  *       names and values are validated here, the renderer checks them against
  *       the vehicle's own parameter list.
+ *   ardudeck://cockpit?c=<cockpit>&s=<instrument>,<instrument>&look=<look>&colors=<scheme>
+ *     Also `setup=`, the whole of it: see shared/cockpit-setup.ts.
+ *     - show a printed cockpit with these instruments on the Housings page. Only
+ *       shown: the user's own cockpit changes when they say so there.
  */
 
-import { app, BrowserWindow } from 'electron';
+import { createServer } from 'node:http';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import { verifyLicenseKey } from './license-validator.js';
 import { openAreaEditorWindow } from '../area-editor-window.js';
 import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
+import type { CockpitLink } from '../../shared/cockpit-types.js';
+import { decodeSetup } from '../../shared/cockpit-setup.js';
 
 const PROTOCOL = 'ardudeck';
 
 let getWindow: (() => BrowserWindow | null) | null = null;
 // A deep link can arrive before the window/renderer is ready (cold start via
-// the link). Hold the most recent one and flush it once the renderer loads.
-let pending: { channel: string; payload: unknown } | null = null;
+// the link). Hold the most recent one and ask once the renderer loads.
+let waiting: { id: number; link: URL } | null = null;
+let lastId = 0;
 
 /**
  * Register the protocol and OS-level entry points. Call once, before the app
@@ -39,6 +50,13 @@ let pending: { channel: string; payload: unknown } | null = null;
  */
 export function setupDeepLinks(resolveWindow: () => BrowserWindow | null): void {
   getWindow = resolveWindow;
+
+  ipcMain.handle(IPC_CHANNELS.EXTERNAL_LINK_ALLOW, (event, id: number) => {
+    if (event.sender !== getWindow?.()?.webContents || waiting?.id !== id) return;
+    const { link } = waiting;
+    waiting = null;
+    route(link);
+  });
 
   // In dev (unpackaged), the OS must launch electron with the app path as an
   // argument for the protocol to resolve to this project.
@@ -83,11 +101,7 @@ export function deliverDeepLinkUrl(url: string): void {
 
 /** Flush any deep link captured before the renderer was ready. */
 export function flushPendingDeepLink(): void {
-  if (pending) {
-    const p = pending;
-    pending = null;
-    deliver(p.channel, p.payload);
-  }
+  ask();
 }
 
 function handleDeepLink(url: string): void {
@@ -98,7 +112,17 @@ function handleDeepLink(url: string): void {
     console.warn('[DeepLink] Unparseable URL:', url);
     return;
   }
+  waiting = { id: ++lastId, link: parsed };
+  ask();
+}
 
+/** The renderer knows every vehicle's armed state; it answers on EXTERNAL_LINK_ALLOW, or not at all. */
+function ask(): void {
+  const win = getWindow?.();
+  if (waiting && win && !win.webContents.isLoading()) win.webContents.send(IPC_CHANNELS.EXTERNAL_LINK_ASK, waiting.id);
+}
+
+function route(parsed: URL): void {
   switch (parsed.host) {
     case 'install':
       handleInstall(parsed);
@@ -108,6 +132,9 @@ function handleDeepLink(url: string): void {
       return;
     case 'params':
       handleParams(parsed);
+      return;
+    case 'cockpit':
+      handleCockpit(parsed);
       return;
     default:
       console.warn('[DeepLink] Unknown action:', parsed.host);
@@ -197,12 +224,53 @@ function handleParams(parsed: URL): void {
   deliver(IPC_CHANNELS.PARAM_DEEP_LINK, { changes, open, source });
 }
 
-function deliver(channel: string, payload: unknown): void {
-  const win = getWindow?.();
-  if (!win || win.webContents.isLoading()) {
-    pending = { channel, payload };
+const LINK_NAME_RE = /^[a-z0-9][a-z0-9_-]{0,39}$/i;
+const MAX_LINK_FACES = 12;
+
+function handleCockpit(parsed: URL): void {
+  const cockpit = parsed.searchParams.get('c') ?? '';
+  const faces = (parsed.searchParams.get('s') ?? '').split(',').filter(Boolean);
+  const look = parsed.searchParams.get('look') || undefined;
+  const colors = parsed.searchParams.get('colors') || undefined;
+  if (faces.length > MAX_LINK_FACES || ![cockpit, ...faces, look ?? 'x', colors ?? 'x'].every((n) => LINK_NAME_RE.test(n))) {
+    console.warn('[DeepLink] cockpit: rejected link');
     return;
   }
+  const packed = parsed.searchParams.get('setup');
+  const setup = packed ? decodeSetup(packed) : undefined;
+  if (setup === null) {
+    console.warn('[DeepLink] cockpit: rejected setup');
+    return;
+  }
+  const link: CockpitLink = { cockpit, faces, look, colors, setup };
+  deliver(IPC_CHANNELS.COCKPIT_DEEP_LINK, link);
+}
+
+const DEV_LINK_PORT = 47312;
+const LOCAL_PAGE_RE = /^http:\/\/(127\.0\.0\.1|localhost):\d+$/;
+
+/**
+ * Development only: macOS gives an unpackaged build no scheme, so a page on this
+ * computer asks http://127.0.0.1:47312/cockpit?... for what ardudeck://cockpit?... opens.
+ */
+export function serveDevCockpitLinks(): void {
+  const server = createServer((req, res) => {
+    const origin = req.headers.origin ?? '';
+    const query = /^\/cockpit\?(.*)$/.exec(req.url ?? '')?.[1];
+    if (req.method !== 'GET' || !LOCAL_PAGE_RE.test(origin) || query === undefined) {
+      res.writeHead(404).end();
+      return;
+    }
+    handleDeepLink(`${PROTOCOL}://cockpit?${query}`);
+    res.writeHead(204, { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' }).end();
+  });
+  server.on('error', (err) => console.warn('[DeepLink] dev links unavailable:', err.message));
+  server.listen(DEV_LINK_PORT, '127.0.0.1');
+}
+
+function deliver(channel: string, payload: unknown): void {
+  const win = getWindow?.();
+  if (!win) return;
   if (win.isMinimized()) win.restore();
   win.focus();
   win.webContents.send(channel, payload);

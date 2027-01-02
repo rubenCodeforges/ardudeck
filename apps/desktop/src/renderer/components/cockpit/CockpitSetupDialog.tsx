@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Check, Loader2, X } from 'lucide-react';
@@ -21,9 +21,10 @@ import { ensureForward } from '../instrument-displays/display-api';
 import { SimTest } from './SimTest';
 import { testedSource, useSimTest } from './sim-test';
 import { askCockpit, cockpitReady, feedCockpit, pairCockpit, restartCockpit, sendCockpit } from './cockpit-api';
-import { COCKPIT_BOARDS, COCKPIT_CHIPS, boardConfig, outputsOf, sharesWithoutCs, type Cockpit, type CockpitBoard } from './cockpit-model';
+import { COCKPIT_BOARDS, COCKPIT_CHIPS, boardConfig, outputsOf, sharesWithoutCs, type Cockpit, type CockpitBoard, type PictureFix } from './cockpit-model';
 import { useBoardModel } from './board-model';
 import { WiringDrawing } from './WiringDrawing';
+import { PictureFixes } from './PictureFixes';
 
 const STAGES = ['download', 'erase', 'write', 'verify', 'info'] as const;
 const LAST = 3;
@@ -33,24 +34,29 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const boardName = (id: string) => ESP32_BOARDS.find((b) => b.id === id)?.name ?? id;
 
-export function CockpitSetupDialog({ kit, at, from, onClose }: { kit: Cockpit; /** Port of the board it was opened for. */ from?: string; /** Only the last step, for a board that has the cockpit already. */ at: 'start' | 'data'; onClose: () => void }): JSX.Element {
+/** One display from the display setup: the earlier steps are done there, so this one flashes as soon as the board is ready. */
+export interface SingleDisplay { chip?: string; mac?: string; boardId: string; steps: string[]; onBack: () => void }
+
+export function CockpitSetupDialog({ kit, at, from, single, onClose }: { single?: SingleDisplay; kit: Cockpit; /** Port of the board it was opened for. */ from?: string; /** Only the last step, for a board that has the cockpit already. */ at: 'start' | 'data'; onClose: () => void }): JSX.Element {
   const { t } = useTranslation();
-  const [step, setStep] = useState(at === 'data' ? LAST : 0);
+  const [step, setStep] = useState(at === 'data' ? LAST : single ? 1 : 0);
+  const [wiring, setWiring] = useState(false); const [touch, setTouch] = useState<CockpitHello['touch']>(); const [fixing, setFixing] = useState<'' | 'busy' | 'failed'>('');
   const linked = useCockpitStore((s) => s.board); const usb = useUsbBoards((s) => s.boards);
-  const [seen] = useState(() => { const b = usb.find((x) => x.port === from) ?? usb.find((x) => x.port === linked?.port) ?? usb.find((x) => x.fw === 'cockpit') ?? usb[0]; return b && { port: b.port, chip: b.chip, mac: b.mac ?? b.hello?.mac }; });
+  const [seen] = useState(() => { const b = usb.find((x) => x.port === from) ?? usb.find((x) => x.port === linked?.port) ?? usb.find((x) => x.fw === 'cockpit') ?? (single ? undefined : usb[0]); if (single && from) return { port: from, chip: single.chip ?? b?.chip, mac: single.mac ?? b?.mac }; return b && { port: b.port, chip: b.chip, mac: b.mac ?? b.hello?.mac }; });
   const board = useEsp32Board(COCKPIT_CHIPS, step <= 1, seen);
   const { detect } = board; const port = board.port || (at === 'data' ? seen?.port ?? '' : ''); const variant = board.port || !seen?.chip ? board.variant : variantForChip(COCKPIT_CHIPS, seen.chip) ?? board.variant;
   const { flash, progress, log, error, run } = useTemplateFlash();
   const chip = COCKPIT_BOARDS.find((b) => b.chip === variant) ?? COCKPIT_BOARDS[0]!;
-  const found = detect.state === 'found' ? detect.variant : null; const mac = (detect.state === 'found' ? detect.mac : undefined) ?? (port === seen?.port ? seen?.mac : undefined); const boardId = useBoardModel(chip, mac);
+  const found = detect.state === 'found' ? detect.variant : null; const mac = (detect.state === 'found' ? detect.mac : undefined) ?? (port === seen?.port ? seen?.mac : undefined); const model = useBoardModel(chip, mac); const boardId = single && chip.boards.includes(single.boardId) ? single.boardId : model;
   const tooMany = outputsOf(kit) > chip.outputs;
   const noCs = sharesWithoutCs(kit, !chip.pins.hud.own);
   const grid = <BoardGrid small chips={found ? [found] : at === 'data' ? [variant] : COCKPIT_CHIPS} only={COCKPIT_BOARDS.flatMap((b) => b.boards)} value={boardId ?? ''} detected={found} onPick={(id, c) => { usePickedBoards.getState().pick(id, mac); board.setVariant(c); }} />;
+  const title = t(single ? 'displays:setup.title' : 'companion:cockpit.setup.title');
   const labels = [t('companion:flashSetup.step.board'), t('companion:cockpit.setup.wiring'), t('companion:flashSetup.step.flash'), t(`companion:cockpit.source.${kit.source}`)];
 
   const start = () => {
     setStep(2);
-    const config = boardConfig(kit, t(`companion:cockpit.preset.${kit.cabin}.name`));
+    const config = boardConfig(kit, t(`companion:cockpit.preset.${kit.cabin}.name`), variant);
     return run({ templateId: 'esp32-cockpit', port, detectedChip: variant }, async () => {
       let hello: CockpitHello | null = null;
       // Over one port that stays open: opening it for every question would restart the board.
@@ -65,9 +71,24 @@ export function CockpitSetupDialog({ kit, at, from, onClose }: { kit: Cockpit; /
       useUsbBoards.getState().put(port, { state: 'read', fw: 'cockpit', ver: hello.ver, chip: variant, mac: hello.mac.toLowerCase(), hello: { ...hello, cfg: config } });
       await wait(RESTART_MS);
       const after = await askCockpit(port);
+      if (config.touch) setTouch(after?.touch ?? { state: 'searching' });
       if (after?.error) throw new Error(t('companion:cockpit.setup.screenError', { error: after.error }));
       await window.electronAPI.cockpitIdentify(port).catch(() => null);
     });
+  };
+  /** Changes the picture on the board that was just flashed; it is kept only when the board took it. */
+  const fix = async (p: PictureFix) => {
+    setFixing('busy');
+    const right = (k: Cockpit): Cockpit => ({ ...k, screens: k.screens.map((s, i) => (i ? s : { ...s, ...p })) });
+    const config = boardConfig(right(kit), t(`companion:cockpit.preset.${kit.cabin}.name`), variant);
+    const { ok } = await sendCockpit(port, { screens: config.screens });
+    if (ok) {
+      const store = useCockpitStore.getState(); const plan = store.single;
+      if (plan) store.setSingle({ ...plan, screens: plan.screens.map((s, i) => (i ? s : { ...s, ...p })) });
+      if (store.kit.screens.length === 1 && store.kit.screens[0]?.type === kit.screens[0]?.type) store.setKit(right);
+      store.setSent(JSON.stringify(config));
+    }
+    setFixing(ok ? '' : 'failed');
   };
   const next = () => {
     if (step === 1) void whileFlashing(start);
@@ -75,14 +96,17 @@ export function CockpitSetupDialog({ kit, at, from, onClose }: { kit: Cockpit; /
     else onClose();
   };
   const blocked = step === 0 ? !boardId || tooMany || noCs : step === 1 ? !board.ready || tooMany || noCs || !cockpitReady() : step === 2 && flash !== 'done';
-  const back = step === 0 ? onClose : step === 2 ? (flash === 'error' ? () => setStep(1) : null) : step === LAST && flash !== 'done' ? null : () => setStep(step - 1);
+  const otherChip = !!single && !chip.boards.includes(single.boardId);
+  const starts = !!single && step === 1 && !blocked && port === from && !otherChip && (!single.chip || variant === single.chip); const auto = useRef(false);
+  useEffect(() => { if (starts && !auto.current) { auto.current = true; void whileFlashing(start); } }, [starts]);
+  const back = single && step === 1 ? single.onBack : step === 0 ? onClose : step === 2 ? (flash === 'error' ? () => setStep(1) : null) : step === LAST && flash !== 'done' ? null : () => setStep(step - 1);
 
   return createPortal(
     <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div role="dialog" aria-modal="true" aria-label={t('companion:cockpit.setup.title')} className="mx-4 flex max-h-[92vh] w-full max-w-[1060px] flex-col overflow-hidden rounded-2xl border border-subtle bg-surface-solid shadow-2xl">
+      <div role="dialog" aria-modal="true" aria-label={title} className="mx-4 flex max-h-[92vh] w-full max-w-[1060px] flex-col overflow-hidden rounded-2xl border border-subtle bg-surface-solid shadow-2xl">
         <div className="flex items-center gap-6 border-b border-subtle px-6 py-4">
-          <h2 className="flex-1 text-sm font-semibold text-content">{t('companion:cockpit.setup.title')}</h2>
-          {at === 'data' ? <span className="text-xs font-semibold text-content">{labels[LAST]}</span> : <SetupSteps labels={labels} index={step} />}
+          <h2 className="flex-1 text-sm font-semibold text-content">{title}</h2>
+          {at === 'data' ? <span className="text-xs font-semibold text-content">{labels[LAST]}</span> : single ? <SetupSteps labels={[...single.steps, labels[LAST]!]} index={single.steps.length - (step === LAST ? 0 : 1)} /> : <SetupSteps labels={labels} index={step} />}
           <button type="button" onClick={() => leaveUnlessFlashing(onClose)} aria-label={t('common:close')} className="rounded-lg p-1.5 text-content-secondary hover:bg-surface hover:text-content"><X className="h-4 w-4" /></button>
         </div>
         <div className="min-h-[400px] flex-1 overflow-y-auto px-6 py-4">
@@ -98,7 +122,8 @@ export function CockpitSetupDialog({ kit, at, from, onClose }: { kit: Cockpit; /
           )}
           {step === 1 && (
             <div className="space-y-3">
-              {boardId && <WiringDrawing kit={kit} board={chip} boardId={boardId} />}
+              {otherChip && boardId && board.port && <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">{t('displays:screen.otherBoard', 'You planned this display for the {{planned}}, but an {{plugged}} is plugged in. Its pins are different: wire it as shown here.', { planned: boardName(single.boardId), plugged: chip.chip })}</p>}
+              {boardId ? <WiringDrawing kit={kit} board={chip} boardId={boardId} /> : single && grid}
             </div>
           )}
           {step === 2 && (
@@ -107,6 +132,14 @@ export function CockpitSetupDialog({ kit, at, from, onClose }: { kit: Cockpit; /
                 <FlashStages labels={STAGES.map((s) => t(s === 'info' ? 'companion:cockpit.setup.testPicture' : `companion:flashSetup.stage.${s}`))} active={flash === 'done' ? STAGES.length : flash === 'error' ? -1 : STAGES.indexOf(progress.stage)} percent={progress.percent} writeIndex={2} />
                 <FlashBar percent={flash === 'done' ? 100 : progress.percent} />
                 <FlashLog lines={log} open={flash === 'error'} />
+                {flash === 'done' && touch && <p role="status" className={`pt-2 text-sm ${touch.state === 'ok' ? 'text-content' : 'text-amber-600 dark:text-amber-400'}`}>{touch.state === 'ok' ? t('displays:touch.ok', 'Touch found: {{chip}}', { chip: touch.chip ?? '' }) : touch.state === 'unknown' ? t('displays:touch.unknown', 'Touch chip not recognised: {{chip}}', { chip: touch.chip ?? '' }) : t('displays:touch.none', 'No touch sensor found. Check its SDA and SCL wires.')}</p>}
+                {flash === 'done' && single && kit.screens[0] && (
+                  <div className="space-y-2 pt-3">
+                    <p className="text-sm font-medium text-content">{t('displays:fix.title', 'Picture mirrored or colours wrong?')}</p>
+                    <PictureFixes value={kit.screens[0]} disabled={fixing === 'busy'} onChange={(p) => void fix(p)} />
+                    {fixing === 'failed' && <p role="alert" className="text-xs text-red-500">{t('companion:cockpit.board.data.silent')}</p>}
+                  </div>
+                )}
                 {flash === 'error' && (
                   <div role="alert" className="flex items-center gap-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-500">
                     <span className="flex-1 whitespace-pre-line">{error}</span>
@@ -118,15 +151,17 @@ export function CockpitSetupDialog({ kit, at, from, onClose }: { kit: Cockpit; /
                 {boardId && <BoardArt id={boardId} scale={2.2} />}
                 {flash === 'running' ? <Loader2 className="h-5 w-5 animate-spin text-blue-500" /> : flash === 'done' ? <Check className="h-5 w-5 text-green-500" /> : <X className="h-5 w-5 text-red-500" />}
                 <p className="text-center text-xs text-content-secondary">{flash === 'done' ? t('companion:cockpit.setup.flashed') : t(`companion:flashSetup.${flash === 'running' ? 'keepOpen' : 'failedHint'}`)}</p>
+                {flash === 'done' && <p className="text-center text-xs text-content-secondary">{t('displays:flash.black', 'Screen stays black? Check VCC, LED and the wires.')} <button type="button" aria-expanded={wiring} onClick={() => setWiring((v) => !v)} className="font-medium text-blue-600 hover:underline dark:text-blue-400">{t('housings:wiring.title')}</button></p>}
               </div>
             </div>
           )}
+          {step === 2 && wiring && boardId && <div className="mt-4"><WiringDrawing kit={kit} board={chip} boardId={boardId} /></div>}
           {step === LAST && (boardId ? <Data kit={kit} board={chip} boardId={boardId} port={port} /> : <div className="space-y-4"><p className="text-sm font-medium text-content">{t('companion:wire.whichBoard')}</p>{grid}</div>)}
         </div>
         <div className="flex items-center justify-end gap-2 border-t border-subtle px-6 py-3">
           {step === 1 && (!cockpitReady() || !board.ready) && <p role="status" className="mr-auto text-xs text-amber-600 dark:text-amber-400">{t(!cockpitReady() ? 'companion:cockpit.setup.restart' : board.busy ? 'companion:flashSetup.reading' : 'companion:cockpit.setup.plugToFlash')}</p>}
           {back && <button type="button" onClick={back} className="rounded-lg bg-surface px-4 py-1.5 text-sm text-content hover:bg-surface-raised">{step ? t('common:back') : t('common:cancel')}</button>}
-          <button type="button" disabled={blocked} onClick={next} className="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-40">{step === 1 ? t('companion:cockpit.board.flash') : step < LAST ? t('companion:cockpit.setup.next', { step: labels[step + 1] }) : t('companion:flashSetup.finish')}</button>
+          <button type="button" disabled={blocked} onClick={next} className="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-40">{step === 1 ? t(single ? 'displays:setup.step.flash' : 'companion:cockpit.board.flash') : step < LAST ? t('companion:cockpit.setup.next', { step: labels[step + 1] }) : t('companion:flashSetup.finish')}</button>
         </div>
       </div>
     </div>, document.body);

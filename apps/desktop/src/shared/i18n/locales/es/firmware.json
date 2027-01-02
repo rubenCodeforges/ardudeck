@@ -338,7 +338,8 @@
       "wifi": "Wi-Fi",
       "usb": "Adaptador USB",
       "usbCable": "Cable USB",
-      "file": "Guardar archivo"
+      "file": "Guardar archivo",
+      "fc": "A través del controlador de vuelo"
     },
     "connectTitle": "Conectar",
     "connectSub": "Sigue estos pasos",
@@ -352,7 +353,7 @@
       "rx": {
         "wifi": {
           "1": "Apaga tu emisora.",
-          "2": "Enciende la aeronave y espera un minuto. El receptor abre su propio Wi-Fi.",
+          "2": "Enciende la aeronave y espera un minuto. El receptor abre su propio Wi-Fi. Más rápido: mantén pulsado su botón hasta que el LED indique Wi-Fi (parpadeo muy rápido o verde pulsante) y suéltalo enseguida. Tarda unos 2 segundos en ExpressLRS 3.3 y unos 5 en versiones más nuevas.",
           "3": "Conéctate al Wi-Fi ExpressLRS RX. La contraseña es expresslrs."
         },
         "usb": {
@@ -365,6 +366,11 @@
           "2": "Emisora apagada, aeronave encendida. Tras un minuto el receptor abre su Wi-Fi.",
           "3": "Conéctate al Wi-Fi ExpressLRS RX. La contraseña es expresslrs.",
           "4": "Abre 10.0.0.1 en el navegador y sube allí el archivo."
+        },
+        "fc": {
+          "1": "Quita las hélices. Deja que el receptor se conecte una vez a tu emisora y luego apágala. Si aún no tiene emisora, léelo antes de que pase un minuto desde que recibe alimentación.",
+          "2": "Conecta el cable USB al controlador de vuelo. El receptor también necesita alimentación: si su luz sigue apagada, conecta la batería.",
+          "3": "Elige el controlador de vuelo y el puerto donde está el receptor, y léelo. El controlador se reinicia para ello y recupera sus ajustes."
         }
       },
       "module": {
@@ -459,7 +465,8 @@
     "restart": {
       "self": "Comprueba el archivo y se reinicia solo. Mantenlo encendido hasta que vuelva.",
       "power": "Desconéctalo y enciéndelo de nuevo para iniciar la nueva versión.",
-      "radio": "Desconecta el cable y apaga y enciende la emisora."
+      "radio": "Desconecta el cable y apaga y enciende la emisora.",
+      "running": "El receptor ha vuelto y funciona con la nueva versión."
     },
     "fileSecret": "Tu frase de enlace y la contraseña Wi-Fi están en este archivo. No lo compartas.",
     "firmwareReady": "{{version}} está en este ordenador, no hace falta internet",
@@ -504,13 +511,34 @@
       "other": "Algo salió mal: {{detail}}",
       "unreadable": "No se pudieron leer sus ajustes, así que no se escribió nada. Usa Wi-Fi para este.",
       "phraseForOlder": "Una versión anterior olvida el enlace. Escribe primero tu frase en Ajustes.",
-      "readFailed": "La lectura se interrumpió. No se escribió nada. Desconéctalo, apágalo y enciéndelo, y vuelve a leer."
+      "readFailed": "La lectura se interrumpió. No se escribió nada. Desconéctalo, apágalo y enciéndelo, y vuelve a leer.",
+      "fcSilent": "Ningún controlador de vuelo respondió en este puerto. Elige otro puerto, o desconéctalo y vuelve a conectarlo.",
+      "fcOther": "Por ahora solo funciona con ArduPilot. Usa Wi-Fi o un adaptador USB.",
+      "fcArmed": "El vehículo está armado. Desármalo primero.",
+      "fcNoReceiver": "Ningún puerto serie de este controlador está configurado para un receptor (SERIALx_PROTOCOL 23).",
+      "fcSettings": "El controlador de vuelo no aceptó el ajuste {{detail}}.",
+      "fcNoAnswer": "El receptor del puerto {{detail}} no respondió. Deja que se conecte una vez a tu emisora, apágala y vuelve a leer. Si sigue sin responder: ¿es el puerto correcto y están conectados sus dos cables, RX y TX?",
+      "radioOn": "El receptor está conectado a una emisora. Apágala e inténtalo de nuevo.",
+      "modelUnknown": "ArduDeck no sabe con certeza qué modelo es {{detail}}, así que no se escribió nada. Usa Wi-Fi para este.",
+      "fcNotFound": "Ningún receptor respondió en ningún puerto. Deja que se conecte una vez a tu emisora, apágala y vuelve a leer. Si sigue sin responder, revisa sus dos cables de señal: su TX va a un pad RX del controlador de vuelo y su RX a un pad TX.",
+      "rxMavlink": "El receptor del puerto {{detail}} está en modo MAVLink, por eso su actualización no se puede iniciar por sus cables. Dos formas: 1. Wi-Fi: en tu emisora abre la página de ExpressLRS, WiFi Connectivity, Enable Rx WiFi, y elige Wi-Fi aquí. 2. Desde ExpressLRS 4: apaga el receptor, pon Link Mode en Normal en la emisora, deja que se conecten una vez, apaga la emisora y vuelve a leer. Después ponlo de nuevo en MAVLink. En 3.5 y 3.6, pon en su lugar Protocol en CRSF dentro de Other Devices."
     },
     "goingBack": "Es una versión anterior. Puede restablecer otros ajustes del dispositivo, como modelos y pines.",
     "radioPaused": "¿No vas a actualizar ahora? Desconecta la emisora y apágala y enciéndela. ELRS está en pausa hasta entonces.",
     "listChecked": "{{version}} es la versión más reciente. Comprobado: {{time}}.",
     "listOld": "No se puede acceder al servidor de ExpressLRS. Esta lista de versiones es del {{time}}.",
-    "checkAgain": "Comprobar de nuevo"
+    "checkAgain": "Comprobar de nuevo",
+    "fc": {
+      "propsOff": "Sin hélices y con la emisora apagada. El controlador de vuelo se reinicia una o dos veces, y una más por cada puerto que ArduDeck tenga que revisar.",
+      "readingSub": "No se escribe nada en el receptor",
+      "leftOver": "El controlador de vuelo aún tiene ajustes de una actualización interrumpida, así que su receptor puede no funcionar.",
+      "putBack": "Restaurarlos",
+      "puttingBack": "Restaurando los ajustes",
+      "settingsKept": "ArduDeck lee sus ajustes antes de escribir y los conserva",
+      "settingsLost": "Este receptor no entrega sus ajustes por esta vía. Si usas una frase de vinculación, escríbela en Ajustes; si no, puede que tengas que vincularlo de nuevo.",
+      "receiverPort": "El receptor está en",
+      "search": "Buscarlo por mí"
+    }
   },
   "edgetxUpdate": {
     "title": "EdgeTX en esta emisora",

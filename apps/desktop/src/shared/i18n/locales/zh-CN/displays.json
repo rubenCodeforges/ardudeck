@@ -65,7 +65,8 @@
       "wide": "2.4 英寸宽屏",
       "cyd": "CYD 2.8 英寸"
     },
-    "coming": "即将推出"
+    "coming": "即将推出",
+    "otherBoard": "你为 {{planned}} 规划了此显示屏，但当前连接的是 {{plugged}}。它的引脚不同，请按此处所示接线。"
   },
   "board": {
     "kind": {
@@ -109,7 +110,8 @@
     "skipTest": "跳过",
     "details": "详情",
     "startingTool": "正在启动刷写工具并擦除开发板，最多可能需要一分钟。",
-    "keepOpen": "请保持 ArduDeck 打开并保持板子连接，总共约一分钟。"
+    "keepOpen": "请保持 ArduDeck 打开并保持板子连接，总共约一分钟。",
+    "black": "屏幕一直是黑的？请检查 VCC、LED 和接线。"
   },
   "inputs": {
     "name": "名称",
@@ -197,7 +199,12 @@
       "stay": "停留在第一页"
     },
     "follows": "显示开发板当前所在的页面。点击某个页面即可在开发板上显示。",
-    "noShow": "开发板没有显示该页面。请检查连接。"
+    "noShow": "开发板没有显示该页面。请检查连接。",
+    "title": "页面",
+    "page": "第 {{n}} 页",
+    "add": "添加页面",
+    "remove": "移除此页面",
+    "how": "轻点显示屏进入下一页，长按返回第一页。"
   },
   "alerts": {
     "battery": "电池 Failsafe",
@@ -243,7 +250,8 @@
     "noAnswer": "{{link}}，无响应",
     "useAs": "用作 {{name}}",
     "addBoard": "添加此显示屏",
-    "notAdded": "尚未加入你的显示屏列表"
+    "notAdded": "尚未加入你的显示屏列表",
+    "plannedFor": "规划用于：{{board}}"
   },
   "wifi": {
     "joining": "正在连接 Wi-Fi 网络 {{ssid}}",
@@ -342,7 +350,7 @@
     "board": "ESP32 板子",
     "boardText": "DevKitC、C3 SuperMini 或 XIAO S3",
     "screen": "屏幕",
-    "screenText": "目前支持 1.28 英寸，更多尺寸即将推出",
+    "screenText": "1.28 至 3.5 英寸",
     "housing": "外壳",
     "housingText": "可打印的 STL 文件"
   },
@@ -360,5 +368,22 @@
     "throttle": "油门",
     "useAll": "使用全部七个",
     "previewOnly": "此开发板需要更新固件才能显示这些仪表。点击一个可在预览中查看。"
+  },
+  "fix": {
+    "title": "画面镜像或颜色不对？",
+    "mirror": "镜像",
+    "negative": "反转颜色",
+    "swapRB": "交换红色和蓝色"
+  },
+  "extra": {
+    "touch": "触摸",
+    "full": "{{chip}} 上没有剩余引脚可用于：{{name}}。",
+    "fits": "可用于：{{chips}}。",
+    "resistive": "固件暂时无法读取此显示屏的触摸传感器。"
+  },
+  "touch": {
+    "ok": "已找到触摸芯片：{{chip}}",
+    "unknown": "无法识别触摸芯片：{{chip}}",
+    "none": "未找到触摸传感器。请检查 SDA 和 SCL 接线。"
   }
 }

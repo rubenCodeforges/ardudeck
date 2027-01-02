@@ -1,5 +1,6 @@
 {
   "altFrameReset": "默认高度参考已重置为 Home（载具拒绝了相对地形的设置）。",
+  "linkIgnoredArmed": "已忽略来自 ArduDeck 外部的链接：有载具已解锁或状态未知。",
   "cliExit": {
     "body": "离开 CLI 选项卡会发送 exit 指令，导致飞控重新启动（2 至 4 秒）。",
     "leave": "离开并重新启动",

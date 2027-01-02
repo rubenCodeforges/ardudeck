@@ -338,7 +338,8 @@
       "wifi": "Wi-Fi",
       "usb": "Adaptateur USB",
       "usbCable": "Câble USB",
-      "file": "Enregistrer le fichier"
+      "file": "Enregistrer le fichier",
+      "fc": "Par le contrôleur de vol"
     },
     "connectTitle": "Connecter",
     "connectSub": "Suis ces étapes",
@@ -352,7 +353,7 @@
       "rx": {
         "wifi": {
           "1": "Éteins ta radio.",
-          "2": "Alimente l'appareil et attends une minute. Le récepteur ouvre son propre Wi-Fi.",
+          "2": "Alimente l'appareil et attends une minute. Le récepteur ouvre son propre Wi-Fi. Plus rapide : maintiens son bouton jusqu’à ce que la LED indique le Wi-Fi (clignotement très rapide ou vert pulsé), puis relâche aussitôt. Il faut environ 2 secondes avec ExpressLRS 3.3 et environ 5 avec les versions plus récentes.",
           "3": "Rejoins le Wi-Fi ExpressLRS RX. Le mot de passe est expresslrs."
         },
         "usb": {
@@ -365,6 +366,11 @@
           "2": "Radio éteinte, appareil alimenté. Après une minute, le récepteur ouvre son Wi-Fi.",
           "3": "Rejoins le Wi-Fi ExpressLRS RX. Le mot de passe est expresslrs.",
           "4": "Ouvre 10.0.0.1 dans ton navigateur et envoie le fichier."
+        },
+        "fc": {
+          "1": "Retire les hélices. Laisse le récepteur se connecter une fois à ta radio, puis éteins-la. S’il n’a pas encore de radio, lis-le dans la minute qui suit sa mise sous tension.",
+          "2": "Branche le câble USB sur le contrôleur de vol. Le récepteur doit aussi être alimenté : si sa LED reste éteinte, branche la batterie.",
+          "3": "Choisis le contrôleur de vol et le port du récepteur, puis lis-le. Le contrôleur redémarre pour cela et retrouve ses réglages."
         }
       },
       "module": {
@@ -459,7 +465,8 @@
     "restart": {
       "self": "Il vérifie le fichier et redémarre seul. Laisse-le alimenté jusqu'à son retour.",
       "power": "Débranche-le et rallume-le pour démarrer la nouvelle version.",
-      "radio": "Débranche le câble, puis éteins et rallume la radio."
+      "radio": "Débranche le câble, puis éteins et rallume la radio.",
+      "running": "Le récepteur est revenu et utilise la nouvelle version."
     },
     "fileSecret": "Ta phrase d'appairage et ton mot de passe Wi-Fi sont dans ce fichier. Ne le partage pas.",
     "firmwareReady": "{{version}} est sur cet ordinateur, internet inutile",
@@ -504,13 +511,34 @@
       "other": "Un problème est survenu : {{detail}}",
       "unreadable": "Ses réglages n'ont pas pu être lus, rien n'a donc été écrit. Utilise le Wi-Fi pour celui-ci.",
       "phraseForOlder": "Une version plus ancienne oublie l'appairage. Saisis d'abord ta phrase dans Réglages.",
-      "readFailed": "La lecture s'est interrompue. Rien n'a été écrit. Débranche, éteins et rallume, puis relis."
+      "readFailed": "La lecture s'est interrompue. Rien n'a été écrit. Débranche, éteins et rallume, puis relis.",
+      "fcSilent": "Aucun contrôleur de vol n’a répondu sur ce port. Choisis un autre port, ou débranche-le puis rebranche-le.",
+      "fcOther": "Cela ne fonctionne pour l’instant qu’avec ArduPilot. Utilise le Wi-Fi ou un adaptateur USB.",
+      "fcArmed": "Le véhicule est armé. Désarme-le d’abord.",
+      "fcNoReceiver": "Aucun port série de ce contrôleur n’est configuré pour un récepteur (SERIALx_PROTOCOL 23).",
+      "fcSettings": "Le contrôleur de vol n’a pas accepté le réglage {{detail}}.",
+      "fcNoAnswer": "Le récepteur du port {{detail}} n’a pas répondu. Laisse-le se connecter une fois à ta radio, éteins-la et relance la lecture. S’il reste muet : est-ce le bon port, et ses deux fils RX et TX sont-ils branchés ?",
+      "radioOn": "Le récepteur est connecté à une radio. Éteins la radio et réessaie.",
+      "modelUnknown": "ArduDeck ne sait pas avec certitude quel modèle est {{detail}}, rien n’a donc été écrit. Utilise le Wi-Fi pour celui-ci.",
+      "fcNotFound": "Aucun récepteur n’a répondu sur aucun port. Laisse-le se connecter une fois à ta radio, éteins-la et relance la lecture. S’il reste muet, vérifie ses deux fils de signal : son TX va sur un pad RX du contrôleur de vol, son RX sur un pad TX.",
+      "rxMavlink": "Le récepteur du port {{detail}} est en mode MAVLink, sa mise à jour ne peut donc pas être lancée par ses fils. Deux solutions : 1. Wi-Fi : sur ta radio, ouvre la page ExpressLRS, WiFi Connectivity, Enable Rx WiFi, puis choisis Wi-Fi ici. 2. À partir d’ExpressLRS 4 : éteins le récepteur, mets Link Mode sur Normal sur ta radio, laisse-les se connecter une fois, éteins la radio et relance la lecture. Remets ensuite MAVLink. En 3.5 et 3.6, règle plutôt Protocol sur CRSF sous Other Devices."
     },
     "goingBack": "C'est une version plus ancienne. Elle peut réinitialiser d'autres réglages, comme les modèles et les broches.",
     "radioPaused": "Pas de mise à jour maintenant ? Débranche la radio, éteins-la et rallume-la. ELRS est en pause jusque-là.",
     "listChecked": "{{version}} est la version la plus récente. Vérifié : {{time}}.",
     "listOld": "Le serveur ExpressLRS est injoignable. Cette liste de versions date du {{time}}.",
-    "checkAgain": "Vérifier à nouveau"
+    "checkAgain": "Vérifier à nouveau",
+    "fc": {
+      "propsOff": "Hélices retirées, radio éteinte. Le contrôleur de vol redémarre une ou deux fois, et une fois de plus pour chaque port à explorer.",
+      "readingSub": "Rien n’est écrit sur le récepteur",
+      "leftOver": "Le contrôleur de vol a encore des réglages d’une mise à jour interrompue, son récepteur peut donc ne pas fonctionner.",
+      "putBack": "Les rétablir",
+      "puttingBack": "Rétablissement des réglages",
+      "settingsKept": "ArduDeck lit ses réglages avant d’écrire et les conserve",
+      "settingsLost": "Ce récepteur ne donne pas ses réglages par cette voie. Si tu utilises une phrase d’appairage, saisis-la dans Réglages, sinon tu devras peut-être l’appairer de nouveau.",
+      "receiverPort": "Le récepteur est sur",
+      "search": "Le chercher pour moi"
+    }
   },
   "edgetxUpdate": {
     "title": "EdgeTX sur cette radio",

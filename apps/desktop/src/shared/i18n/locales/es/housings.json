@@ -331,5 +331,13 @@
       },
       "forum": "Abrir el foro"
     }
+  },
+  "link": {
+    "offer": "Esta es la cabina que elegiste. Úsala para configurar y flashear la placa.",
+    "offerBoards": "Esta es la cabina que elegiste. Tiene dos placas: configura y flashea una y luego la otra.",
+    "use": "Usar esta cabina",
+    "useBoard": "Configurar la placa {{letter}}",
+    "done": "La página Cabina muestra ahora esta cabina.",
+    "doneBoard": "La página Cabina muestra ahora las pantallas de la placa {{letter}}."
   }
 }

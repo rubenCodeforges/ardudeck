@@ -1,5 +1,6 @@
 {
   "altFrameReset": "Standard-Höhenbezug auf Home zurückgesetzt (geländebezogen wurde vom Fahrzeug abgelehnt).",
+  "linkIgnoredArmed": "Link von außerhalb von ArduDeck ignoriert: Ein Fahrzeug ist scharf oder sein Zustand ist unbekannt.",
   "cliExit": {
     "body": "Beim Verlassen des CLI-Tabs wird ein exit-Befehl gesendet, der einen Neustart des Flugcontrollers auslöst (2-4 Sekunden).",
     "leave": "Verlassen und neu starten",

@@ -18,7 +18,7 @@ export function DisplayShelf({ kit, setKit, onPicked }: { kit: Cockpit; setKit: 
       <div className="mb-3 flex items-baseline gap-3"><Heading>{t('companion:cockpit.displays.title')}</Heading><p className="text-xs text-content-secondary">{t('companion:cockpit.displays.lead', { count: MAX_SCREENS })}</p></div>
       <div className="flex items-end justify-between gap-1 overflow-x-auto">
         {MODULES.map((m) => {
-          const n = kit.screens.filter((s) => s.type === m.id).length; const name = inch(m);
+          const n = kit.screens.filter((s) => s.type === m.id).length; const name = [inch(m), m.mark].filter(Boolean).join(' ');
           return (
             <div key={m.id} className={`flex min-w-[104px] flex-col items-center gap-2 rounded-xl border px-1.5 pb-2 pt-3 ${n ? 'border-blue-500 bg-blue-600/10' : 'border-transparent'}`}>
               <button type="button" disabled={full} aria-label={t('companion:cockpit.displays.add', { name })} onClick={() => add(m.id)} className={`rounded ${n ? '' : 'opacity-80'} enabled:hover:opacity-100`}><ModuleArt module={m} rot={0} face={faceThatFits(kit.screens.find((s) => s.type === m.id)?.face ?? 'fighter', { type: m.id, rot: 0 })} scale={SCALE} live={false} /></button>

@@ -146,6 +146,18 @@ export async function targetIdFor(product: string, firmware: string): Promise<st
   return (same.find((x) => x.raw.firmware.toUpperCase().replace(/_TX$/, '_RX') === base) ?? (same.length === 1 ? same[0] : undefined))?.id ?? null;
 }
 
+/** Receivers carry the name from their own firmware's time: the RP4TD of 3.3.1 says "RM RP4-TD 2400", today's list "RM RP4TD 2400". */
+const plainName = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** The receivers that call themselves this on their wires: their short name, or the full one. */
+export async function receiversNamed(name: string): Promise<{ id: string; raw: RawTarget }[]> {
+  const receivers = eachTarget((await load()).targets).filter((x) => x.group.startsWith('rx'));
+  const exact = receivers.filter((x) => x.raw.lua_name === name || x.raw.product_name === name);
+  if (exact.length) return exact;
+  const plain = plainName(name);
+  return plain ? receivers.filter((x) => plainName(x.raw.lua_name ?? '') === plain || plainName(x.raw.product_name) === plain) : [];
+}
+
 const downloads = new Map<string, { promise: Promise<Buffer>; listeners: Set<(percent: number) => void> }>();
 
 async function download(hash: string, onPercent: (percent: number) => void): Promise<Buffer> {

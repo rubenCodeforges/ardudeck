@@ -65,7 +65,8 @@
       "wide": "2.4 in 와이드",
       "cyd": "CYD 2.8 in"
     },
-    "coming": "출시 예정"
+    "coming": "출시 예정",
+    "otherBoard": "이 디스플레이는 {{planned}}용으로 계획했지만 {{plugged}}이(가) 연결되어 있습니다. 핀이 다르므로 여기 표시된 대로 배선하세요."
   },
   "board": {
     "kind": {
@@ -109,7 +110,8 @@
     "skipTest": "건너뛰기",
     "details": "세부 정보",
     "startingTool": "Flash 도구를 시작하고 보드를 지우는 중입니다. 최대 1분 정도 걸릴 수 있습니다.",
-    "keepOpen": "ArduDeck을 열어 두고 보드 연결을 유지하세요. 전체 과정은 약 1분 소요됩니다."
+    "keepOpen": "ArduDeck을 열어 두고 보드 연결을 유지하세요. 전체 과정은 약 1분 소요됩니다.",
+    "black": "화면이 계속 검은색인가요? VCC, LED와 배선을 확인하세요."
   },
   "inputs": {
     "name": "이름",
@@ -198,7 +200,12 @@
       "stay": "첫 번째 페이지 유지"
     },
     "follows": "보드에 표시 중인 페이지를 보여 줍니다. 페이지를 클릭하면 보드에 표시됩니다.",
-    "noShow": "보드가 해당 페이지를 표시하지 않았습니다. 연결을 확인하세요."
+    "noShow": "보드가 해당 페이지를 표시하지 않았습니다. 연결을 확인하세요.",
+    "title": "페이지",
+    "page": "페이지 {{n}}",
+    "add": "페이지 추가",
+    "remove": "이 페이지 제거",
+    "how": "디스플레이를 탭하면 다음 페이지로 넘어갑니다. 길게 누르면 첫 페이지로 돌아갑니다."
   },
   "alerts": {
     "battery": "배터리 Failsafe",
@@ -244,7 +251,8 @@
     "noAnswer": "{{link}}, 응답 없음",
     "useAs": "{{name}}(으)로 사용",
     "addBoard": "이 디스플레이 추가",
-    "notAdded": "아직 디스플레이 목록에 없습니다"
+    "notAdded": "아직 디스플레이 목록에 없습니다",
+    "plannedFor": "계획된 보드: {{board}}"
   },
   "wifi": {
     "joining": "Wi-Fi 네트워크 {{ssid}}에 연결 중",
@@ -343,7 +351,7 @@
     "board": "ESP32 보드",
     "boardText": "DevKitC, C3 SuperMini 또는 XIAO S3",
     "screen": "화면",
-    "screenText": "현재 1.28 in 지원, 더 많은 크기 추가 예정",
+    "screenText": "1.28~3.5인치",
     "housing": "하우징",
     "housingText": "출력용 STL 파일"
   },
@@ -361,5 +369,22 @@
     "throttle": "Throttle",
     "useAll": "7개 모두 사용",
     "previewOnly": "이 기능을 사용하려면 이 보드에 더 최신 Firmware가 필요합니다. 클릭하면 미리보기에서 확인할 수 있습니다."
+  },
+  "fix": {
+    "title": "화면이 좌우로 뒤집혔거나 색이 잘못되었나요?",
+    "mirror": "좌우 반전",
+    "negative": "색 반전",
+    "swapRB": "빨강과 파랑 바꾸기"
+  },
+  "extra": {
+    "touch": "터치",
+    "full": "{{chip}}에 다음을 위한 남은 핀이 없습니다: {{name}}.",
+    "fits": "사용 가능한 보드: {{chips}}.",
+    "resistive": "펌웨어가 아직 이 디스플레이의 터치 센서를 읽을 수 없습니다."
+  },
+  "touch": {
+    "ok": "터치 감지됨: {{chip}}",
+    "unknown": "알 수 없는 터치 칩: {{chip}}",
+    "none": "터치 센서를 찾을 수 없습니다. SDA와 SCL 배선을 확인하세요."
   }
 }

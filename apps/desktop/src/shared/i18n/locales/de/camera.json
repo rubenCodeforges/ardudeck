@@ -387,7 +387,7 @@
     "slowRates": "Lage {{attitude}} Hz, Position {{position}} Hz.",
     "slowAsk": "Schnellere Daten anfordern",
     "slowAsking": "Wird angefordert...",
-    "slowAskTip": "Nur für diese Sitzung. Fordert vom Fahrzeug Lage und Position schneller an und dafür weniger ESC-Daten. Es werden keine Parameter geändert.",
+    "slowAskTip": "Tauscht ESC-Daten gegen schnellere Lage und Position, solange diese Ansicht offen ist, und stellt die Raten danach zurück. Ab dann macht ArduDeck das von selbst. Parameter werden nicht geändert.",
     "slowLinkFull": "Auch nach der Anfrage zu langsam. Die Funkverbindung ist vermutlich ausgelastet.",
     "slowFailed": "Die Anfrage ging nicht raus. Prüfe die Verbindung.",
     "slowHide": "Ausblenden",
@@ -401,7 +401,10 @@
     "loadingBuildings": "Gebäude werden geladen...",
     "heightUnverified": "Gelände nicht geladen: Sichthöhe nicht geprüft, nach Instrumenten fliegen",
     "loading3dTiles": "3D Tiles werden geladen...",
-    "tiles3dUnavailable": "3D Tiles nicht verfügbar (Schlüssel oder URL prüfen)"
+    "tiles3dUnavailable": "3D Tiles nicht verfügbar (Schlüssel oder URL prüfen)",
+    "oldPicture": "Altes Bild: seit {{seconds}} s keine neuen Daten",
+    "stopped": "Synthetic Vision fällt immer wieder aus und wurde angehalten.",
+    "startAgain": "Neu starten"
   },
   "view": {
     "clickToActivate": "Klicken zum Aktivieren",
@@ -519,5 +522,24 @@
     "hover": "SCHWEBE",
     "roi": "ROI",
     "dist": "DIST"
+  },
+  "fcOsd": {
+    "title": "OSD des Flight Controllers",
+    "serial": "Seriell",
+    "tcp": "TCP",
+    "port": "Port",
+    "choosePort": "Port wählen",
+    "baud": "Baudrate",
+    "host": "Adresse",
+    "hideOwnHud": "ArduDecks eigenes HUD solange ausblenden",
+    "start": "Anzeigen",
+    "stop": "Stoppen",
+    "state": {
+      "waiting": "Verbunden, warte auf das erste Bild",
+      "live": "Live",
+      "silent": "Der Flight Controller zeichnet nicht mehr",
+      "lost": "Keine Verbindung, neuer Versuch läuft"
+    },
+    "hint": "Braucht einen zweiten Port am Flight Controller, nicht den, über den ArduDeck verbunden ist. ArduPilot: SERIALx_PROTOCOL 42 und OSD_TYPE 5, dann neu starten. INAV und Betaflight: MSP DisplayPort auf diesem Port."
   }
 }

@@ -1,5 +1,6 @@
 {
   "altFrameReset": "Se restableció la referencia de altitud predeterminada a Home (el vehículo rechazó la referencia al terreno).",
+  "linkIgnoredArmed": "Enlace externo a ArduDeck ignorado: hay un vehículo armado o su estado es desconocido.",
   "cliExit": {
     "body": "Al salir de la pestaña CLI se enviará un comando de salida que reinicia el controlador de vuelo (2-4 segundos).",
     "leave": "Salir y reiniciar",

@@ -454,7 +454,12 @@
     "vtolDialogNote": "Q modlarıyla yukarı hover yapar (NAV_VTOL_TAKEOFF). İleri uçuşa geçiş sonrasında manueldir.",
     "vtolDialogPrompt": "Şu irtifaya dikey tırman:",
     "vtolFailed": "VTOL kalkış komutu başarısız",
-    "waitingGps": "GPS/EKF bekleniyor ({{waited}} sn): fix={{fix}} uydu={{sats}} hdop={{hdop}}"
+    "waitingGps": "GPS/EKF bekleniyor ({{waited}} sn): fix={{fix}} uydu={{sats}} hdop={{hdop}}",
+    "qGuidedTitle": "Bu kalkış için {{param}} {{value}} yapılsın mı?",
+    "qGuidedMessage": "{{param}} şu anda {{current}}. Dikey kalkış yalnızca {{value}} ile çalışır. Yeni değer uçuştan sonra araçta kalır: Guided'da varışta daire çizmek yerine hover yapar.",
+    "qGuidedUnknown": "{{param}} henüz okunmadı. Dikey kalkış yalnızca {{value}} ile çalışır. Değer uçuştan sonra araçta kalır: Guided'da varışta daire çizmek yerine hover yapar.",
+    "qGuidedConfirm": "Ayarla ve kalk",
+    "qGuidedDeclined": "Kalkış iptal edildi, hiçbir şey değiştirilmedi"
   },
   "velocityPanel": {
     "down": "Aşağı",

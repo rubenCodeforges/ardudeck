@@ -21,7 +21,7 @@ describe('modules', () => {
     expect(a.x >= g.x && a.y >= g.y && a.x + a.w <= g.x + g.w + 0.01 && a.y + a.h <= g.y + g.h + 0.01).toBe(true);
     expect(a.w / m.px.w).toBeCloseTo(a.h / m.px.h, 3);
     expect(m.pin[0] + (m.pins.length - 1) * 2.54).toBeLessThan(m.w);
-    expect(m.pins.includes('CS')).toBe(!m.noCs);
+    expect(m.pins.some((p) => p.endsWith('CS'))).toBe(!m.noCs);
   });
   it('four quarter turns end where they began', () => {
     const m = MODULES[4]!; let b = m.active; let board = m;

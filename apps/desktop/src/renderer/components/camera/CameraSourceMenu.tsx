@@ -11,6 +11,7 @@ import { WfbngSetupGuide } from './WfbngSetupGuide';
 import type { CameraSourceConfig, GimbalControlMode } from '../../../shared/camera-types';
 import { DEFAULT_GIMBAL_CONFIG } from '../../../shared/camera-types';
 import { useTranslation } from 'react-i18next';
+import { FlipHorizontal2, FlipVertical2 } from 'lucide-react';
 
 interface CameraSourceMenuProps {
   vehicleKey: string | null;
@@ -270,12 +271,32 @@ function SourceRow({ source, selected, onSelect, onChange, onRemove, onOpenSetti
           {t('camera:sourceMenu.lowLatency')}
         </label>
       </div>
+      <div className="mt-1 flex flex-wrap items-center gap-1 text-[10px] text-content-secondary" title={t('camera:settings.orientationHint')}>
+        <span className="mr-1">{t('camera:settings.orientation')}</span>
+        <TurnButton on={source.mirror === true} tip={t('camera:settings.mirrorTip')} onClick={() => onChange({ mirror: source.mirror ? undefined : true })}>
+          <FlipHorizontal2 className="h-3 w-3" />
+          {t('camera:settings.label.mirror')}
+        </TurnButton>
+        <TurnButton on={source.flip === true} tip={t('camera:settings.flipTip')} onClick={() => onChange({ flip: source.flip ? undefined : true })}>
+          <FlipVertical2 className="h-3 w-3" />
+          {t('camera:settings.label.flip')}
+        </TurnButton>
+        <select
+          value={source.rotateDeg ?? 0}
+          onChange={(e) => onChange({ rotateDeg: (Number(e.target.value) || undefined) as CameraSourceConfig['rotateDeg'] })}
+          aria-label={t('camera:settings.label.rotation')}
+          title={t('camera:settings.label.rotation')}
+          className="rounded bg-surface-input px-1 py-0.5 text-content"
+        >
+          {[0, 90, 180, 270].map((d) => <option key={d} value={d}>{d}°</option>)}
+        </select>
+      </div>
       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] text-content-secondary">
         <label className="flex items-center gap-1" title={t('camera:sourceMenu.arGuidesTip')}>
-          <input type="checkbox" checked={source.arGuides ?? false} onChange={(e) => onChange({ arGuides: e.target.checked || undefined })} className="accent-fuchsia-500" />
+          <input type="checkbox" checked={source.arGuides !== false} onChange={(e) => onChange({ arGuides: e.target.checked ? undefined : false })} className="accent-fuchsia-500" />
           {t('camera:sourceMenu.arGuides')}
         </label>
-        {source.arGuides && (
+        {source.arGuides !== false && (
           <>
             <NumberField label={t('camera:sourceMenu.mountTilt')} tip={t('camera:sourceMenu.mountTiltTip')} unit="°" step={1} value={source.mountPitchDeg} onChange={(v) => onChange({ mountPitchDeg: v })} />
             <NumberField label={t('camera:sourceMenu.yawTrim')} tip={t('camera:sourceMenu.yawTrimTip')} unit="°" step={0.5} value={source.arYawTrimDeg} onChange={(v) => onChange({ arYawTrimDeg: v })} />
@@ -283,8 +304,21 @@ function SourceRow({ source, selected, onSelect, onChange, onRemove, onOpenSetti
           </>
         )}
       </div>
-      {source.arGuides && <div className="mt-1 text-[10px] text-content-tertiary">{t('camera:sourceMenu.arCalibrateHint')}</div>}
+      {source.arGuides !== false && <div className="mt-1 text-[10px] text-content-tertiary">{t('camera:sourceMenu.arCalibrateHint')}</div>}
     </div>
+  );
+}
+
+function TurnButton({ on, tip, onClick, children }: { on: boolean; tip: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      onClick={onClick}
+      title={tip}
+      aria-pressed={on}
+      className={`flex items-center gap-1 rounded border px-1.5 py-0.5 transition-colors ${
+        on ? 'border-blue-500/60 bg-blue-500/10 text-content' : 'border-subtle text-content-secondary hover:bg-surface-raised'
+      }`}
+    >{children}</button>
   );
 }
 

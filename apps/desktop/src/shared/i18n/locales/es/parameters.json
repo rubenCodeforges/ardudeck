@@ -242,7 +242,9 @@
     "useSingleMotor": "Usar un motor (recomendado)",
     "whatIs": "¿Qué es el mezclador de motores?",
     "whatIsMulti": "El mezclador de motores le dice a tu controlador de vuelo cómo debe responder cada motor cuando mueves los sticks. Elige un preajuste que coincida con la forma de tu frame.",
-    "whatIsPlane": "El mezclador de motores controla cómo responden tus motores al acelerador. La mayoría de los aviones tienen un solo motor: las superficies de control se encargan de la dirección."
+    "whatIsPlane": "El mezclador de motores controla cómo responden tus motores al acelerador. La mayoría de los aviones tienen un solo motor: las superficies de control se encargan de la dirección.",
+    "placeholder": "Solo reserva el sitio: este motor queda apagado en este perfil",
+    "spinsInTransition": "Apagado en vuelo, gira al {{percent}} % durante la transición"
   },
   "mspConfigView": {
     "errors": {

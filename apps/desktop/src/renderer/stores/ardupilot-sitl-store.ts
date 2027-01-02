@@ -5,6 +5,7 @@
  * process lifecycle, binary downloads, and configuration.
  */
 
+import { pilotEndedFlight } from '../lib/external-link-guard';
 import { clampTopSpeedKmh, supportsTopSpeed } from '../../shared/sitl-top-speed';
 import { create } from 'zustand';
 import { t as i18nT } from '../../shared/i18n/index.js';
@@ -575,6 +576,8 @@ export const useArduPilotSitlStore = create<ArduPilotSitlStore>()(
           if (get().flightGearRunning) {
             await get().stopFlightGear();
           }
+
+          pilotEndedFlight();
 
           await window.electronAPI.ardupilotSitlStop();
           set({ isRunning: false, isStopping: false, runningHome: null, externalPhysics: null });

@@ -1,9 +1,11 @@
 import type { HousingCatalog, HousingItem, HousingPart, HousingScreen, HousingUse, PrintLevel } from '../../../shared/instrument-display-types';
-import { COCKPIT_BOARDS, faceThatFits, type BezelHole, type CabinId, type Cockpit, type CockpitBoard, type PanelScreen } from '../cockpit/cockpit-model';
-import { moduleOf, type Rot } from '../cockpit/display-modules';
-import type { FaceId } from '../cockpit/faces';
+import { ARCS, COCKPIT_BOARDS, FACES, SINGLES, areasOfBezel, faceThatFits, type BezelHole, type CabinId, type Cockpit, type CockpitBoard, type PanelScreen } from '../cockpit/cockpit-model';
+import { moduleOf, mounted, type Rot } from '../cockpit/display-modules';
+import { FORM_FACES, type FaceId } from '../cockpit/faces';
 import { DIALS, DIAL_STYLES, dialsOf } from '../cockpit/dials';
-import type { Area } from '../cockpit/areas';
+import { MIN_AREA_PX, type Area } from '../cockpit/areas';
+import type { CockpitLink } from '../../../shared/cockpit-types';
+import type { SetupScreen } from '../../../shared/cockpit-setup';
 
 /** Board ids the housings are drawn for, with their printed names. */
 export const HOUSING_BOARDS: { id: string; name: string; chip: string }[] = [
@@ -43,7 +45,7 @@ export function ranked(list: HousingItem[], mine: Mine): HousingItem[] {
   return [...list].sort((a, b) => score(b, mine) - score(a, mine) || off(a) - off(b) || USES.indexOf(a.use) - USES.indexOf(b.use));
 }
 
-export interface Shown { face: FaceId; areas?: Area[]; rot: Rot }
+export interface Shown { /** This opening of the cockpit has no display. */ empty?: true; face: FaceId; areas?: Area[]; rot: Rot }
 
 /** A display in a housing keeps the colours of the instrument displays, whatever the cockpit looks like. */
 export const HOUSING_LOOK = 'plain' as const;
@@ -52,7 +54,7 @@ const PAGE_DIALS = [...DIALS, ...DIAL_STYLES.flatMap(dialsOf)];
 /** The cockpit instrument that draws the same thing as a page of the round display. */
 const PAGE_FACE: Record<string, FaceId> = { attitude: 'adi', heading: 'hsi', speed: 'asi', altitude: 'alt', vsi: 'vsi', battery: 'gauge-batt' };
 /** What a display without a plan of its own shows. */
-const SAMPLE_FACE: Record<string, FaceId> = { 'gc9a01-128': 'adi', 'st7789-13': 'adi', 'st7789-154': 'hsi', 'st7735-18': 'systems', 'st7789-20': 'glass', 'ili9341-24': 'map', 'ili9341-28': 'fighter', 'st7796-35': 'sixpack' };
+const SAMPLE_FACE: Record<string, FaceId> = { 'gc9a01-128': 'adi', 'st7789-13': 'adi', 'st7789-154': 'hsi', 'st7735-18': 'systems', 'st7789-20': 'glass', 'ili9341-24': 'map', 'ili9341-28': 'fighter', 'st7796-35': 'sixpack', 'st7796-35-35002': 'sixpack' };
 const sameHoles = (a: BezelHole[] | undefined, b: NonNullable<HousingScreen['bezel']>): boolean =>
   a?.length === b.length && a.every((h, i) => (['face', 'x', 'y', 'w', 'h'] as const).every((k) => h[k] === b[i]![k]));
 
@@ -82,10 +84,58 @@ export function kitsFor(item: HousingItem, pictures: Shown[]): Cockpit[] {
   return Array.from({ length: item.boardCount }, (_, b) => {
     const screens: PanelScreen[] = item.screens
       .map((s, i) => ({ s, i }))
-      .filter(({ s }) => s.board === b)
+      .filter(({ s, i }) => s.board === b && !pictures[i]?.empty)
       .sort((x, y) => x.s.cs - y.s.cs)
       .map(({ s, i }) => ({ type: s.module, face: pictures[i]?.face ?? 'fighter', areas: pictures[i]?.areas, rot: pictures[i]?.rot }));
-    return { cabin: item.slug ? CABIN_OF[item.slug] ?? 'fighter' : 'fighter', screens, hud: null, source: 'fc' };
+    return { cabin: item.slug ? CABIN_OF[item.slug] ?? 'fighter' : 'fighter', screens, hud: null, source: 'fc' as const };
+  }).filter((kit) => kit.screens.length > 0);
+}
+/** The boards that drive a display. */
+export const boardsOf = (item: HousingItem, pictures: Shown[]): number[] => [...new Set(item.screens.flatMap((s, i) => (pictures[i]?.empty ? [] : [s.board])))].sort((a, b) => a - b);
+
+const LINK_FACES: FaceId[] = [...FACES, ...SINGLES, ...PAGE_DIALS];
+/** A cockpit's screens in reading order, which is also the order they are wired in. */
+const inOrder = (item: HousingItem) => item.screens.map((s, i) => ({ s, i })).sort((a, b) => a.s.board - b.s.board || a.s.cs - b.s.cs);
+
+const known = (name: string): FaceId | undefined => [...LINK_FACES, ...FORM_FACES, ...ARCS].find((f) => f === name);
+/** The screens of a link's setup. An instrument this ArduDeck does not know keeps the cockpit's own; null when they are not for this cockpit. */
+function setupPictures(item: HousingItem, screens: (SetupScreen | null)[]): Shown[] | null {
+  const order = inOrder(item); if (item.kind !== 'cockpit' || screens.length !== order.length) return null;
+  const out: Shown[] = [];
+  order.forEach(({ s, i }, k) => {
+    const wanted = screens[k]; if (!wanted) { out[i] = { empty: true, face: (s.face ?? 'fighter') as FaceId, rot: rotFor(s) }; return; }
+    const { face, areas } = wanted; const bezel = s.bezel as BezelHole[] | undefined; const own = (bezel?.[0]?.face ?? s.face ?? 'fighter') as FaceId; const rot = rotFor(s);
+    const on = mounted({ type: s.module, rot }); const roomy = areas?.every((a) => a.w * on.w >= MIN_AREA_PX - 1 && a.h * on.h >= MIN_AREA_PX - 1);
+    out[i] = areas && roomy ? { face: known(areas[0]!.face) ?? own, areas: areas.map((a, j) => ({ ...a, face: known(a.face) ?? bezel?.[j]?.face ?? own })), rot } : { face: known(face) ?? own, rot };
+  });
+  return out;
+}
+
+/** The instruments of a link in the openings of this cockpit; a name it does not know, or one too small to read there, keeps the cockpit's own. Null when they are not for this cockpit. */
+export function linkedPictures(item: HousingItem, link: CockpitLink): Shown[] | null {
+  const whole = link.setup && setupPictures(item, link.setup.screens); if (whole) return whole;
+  const openings = item.screens.reduce((n, s) => n + (s.bezel?.length ?? 1), 0);
+  if (item.kind !== 'cockpit' || link.faces.length !== openings) return null;
+  const names = [...link.faces]; const out: Shown[] = [];
+  for (const { s, i } of inOrder(item)) {
+    const rot = rotFor(s); const take = (own: FaceId): FaceId => { const name = names.shift(); return LINK_FACES.find((f) => f === name) ?? own; };
+    if (s.bezel) {
+      const on = mounted({ type: s.module, rot });
+      const areas = areasOfBezel((s.bezel as BezelHole[]).map((h) => ({ ...h, face: take(h.face) })), on.w, on.h);
+      out[i] = { face: areas[0]!.face, areas, rot };
+    } else {
+      const own = (s.face as FaceId | undefined) ?? 'fighter'; const want = take(own);
+      out[i] = { face: faceThatFits(want, { type: s.module, rot }) === want ? want : faceThatFits(own, { type: s.module, rot }), rot };
+    }
+  }
+  return out;
+}
+
+/** The screens of one board of this cockpit, for the Cockpit page. */
+export function screensOf(item: HousingItem, pictures: Shown[], board: number): PanelScreen[] {
+  return inOrder(item).filter(({ s, i }) => s.board === board && !pictures[i]!.empty).map(({ s, i }) => {
+    const { face, areas, rot } = pictures[i]!; const bezel = s.bezel as BezelHole[] | undefined;
+    return { type: s.module, rot, face, ...(areas ? { areas } : {}), ...(bezel ? { bezel } : {}) };
   });
 }
 

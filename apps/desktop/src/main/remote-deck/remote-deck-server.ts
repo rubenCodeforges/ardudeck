@@ -1,5 +1,5 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes } from 'node:crypto';
 import { app } from 'electron';
 import { networkInterfaces } from 'node:os';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { IPC_CHANNELS } from '../../shared/ipc-channels.js';
 import type { RemoteDeckClientInfo, RemoteDeckLayout, RemoteDeckStatus } from '../../shared/ipc-channels.js';
 import { addRemoteSink, getAllWindows, getLastMapOverlaysMirror, getLastMissionMirror, getLastViewSettingsMirror } from '../window-manager.js';
 import { resolveTileBytes } from '../tile-cache.js';
-import { imageContentType } from '../tile-image.js';
+import { DeckChannel, deckTileKeys, openTileRequest, sealTile, DECK_NONCE_BYTES, type DeckTileKeys } from './deck-secure.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -22,6 +22,9 @@ const MAX_BUFFERED_BYTES = 2 * 1024 * 1024;
 const MAX_CLIENTS = 8;
 const PROXY_TIMEOUT_MS = 10_000;
 const TILE_PREFIX = '/tile-cache/';
+const MAX_UNPROVEN = 16;
+const PROVE_TIMEOUT_MS = 5000;
+const MAX_CLIENT_MESSAGE_BYTES = 64 * 1024;
 /** Custom WS close code telling the phone it was intentionally kicked by the host (do not auto-reconnect). */
 export const WS_CLOSE_KICKED = 4001;
 
@@ -147,6 +150,7 @@ function summarizeDevice(ua: string | undefined): string {
 interface ClientRecord {
   id: string;
   ws: WebSocket;
+  channel: DeckChannel;
   address: string;
   view: string;
   connectedAt: number;
@@ -162,6 +166,8 @@ class RemoteDeckServer {
   private clients = new Map<string, ClientRecord>();
   private nextClientNum = 1;
   private token = '';
+  private tileKeys: DeckTileKeys | null = null;
+  private unproven = 0;
   private port = 0;
   private heartbeat: NodeJS.Timeout | null = null;
   private pingTimer: NodeJS.Timeout | null = null;
@@ -204,13 +210,14 @@ class RemoteDeckServer {
 
   async start(): Promise<RemoteDeckStatus> {
     if (this.http) return this.status();
-    this.token = randomBytes(18).toString('base64url');
+    this.token = randomBytes(32).toString('base64url');
+    this.tileKeys = deckTileKeys(this.token);
     const http = createServer((req, res) => void this.serve(req, res));
-    const wss = new WebSocketServer({ noServer: true });
+    const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_CLIENT_MESSAGE_BYTES });
     http.on('upgrade', (req, socket, head) => {
       const url = new URL(req.url ?? '/', 'http://deck');
-      if (url.pathname !== '/ws' || !this.tokenOk(url.searchParams.get('k'))) {
-        socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
+      if (url.pathname !== '/ws' || this.unproven >= MAX_UNPROVEN) {
+        socket.write('HTTP/1.1 503 Service Unavailable\r\n\r\n');
         socket.destroy();
         return;
       }
@@ -222,9 +229,8 @@ class RemoteDeckServer {
         socket.destroy();
         return;
       }
-      const view = (url.searchParams.get('view') ?? '').slice(0, 120);
       const device = summarizeDevice(req.headers['user-agent']);
-      wss.handleUpgrade(req, socket, head, (ws) => this.accept(ws, address, view, device, preview));
+      wss.handleUpgrade(req, socket, head, (ws) => this.greet(ws, address, device, preview));
     });
     this.port = await listen(http, PREFERRED_PORT);
     this.http = http;
@@ -252,11 +258,14 @@ class RemoteDeckServer {
       }
     }
     this.clients.clear();
+    // Whoever has not proven itself yet has nothing to say goodbye to.
+    for (const ws of this.wss?.clients ?? []) if (ws.readyState === ws.OPEN) ws.terminate();
     this.wss?.close();
     this.wss = null;
     const http = this.http;
     this.http = null;
     this.token = '';
+    this.tileKeys = null;
     if (http) await new Promise<void>((resolve) => http.close(() => resolve()));
     if (wasRunning) this.notifyStatus();
     return this.status();
@@ -276,11 +285,46 @@ class RemoteDeckServer {
     return this.status();
   }
 
-  private tokenOk(given: string | null): boolean {
-    if (!given || !this.token) return false;
-    const a = Buffer.from(given);
-    const b = Buffer.from(this.token);
-    return a.length === b.length && timingSafeEqual(a, b);
+  /**
+   * The page proves it knows the link's secret by sealing its first message with keys made from it
+   * and a fresh number from each side. The secret itself is never sent, not even by the browser.
+   */
+  private greet(ws: WebSocket, address: string, device: string, preview: boolean): void {
+    this.unproven += 1;
+    let waiting = true;
+    const settle = (): void => {
+      if (!waiting) return;
+      waiting = false;
+      this.unproven -= 1;
+      clearTimeout(timer);
+    };
+    const timer = setTimeout(() => ws.terminate(), PROVE_TIMEOUT_MS);
+    const serverNonce = randomBytes(DECK_NONCE_BYTES);
+    let channel: DeckChannel | null = null;
+    const onMessage = (raw: unknown, isBinary: boolean): void => {
+      if (!channel) {
+        const nonce = isBinary ? null : clientNonce(String(raw));
+        if (!nonce || !this.token) {
+          ws.terminate();
+          return;
+        }
+        channel = new DeckChannel(this.token, serverNonce, nonce);
+        return;
+      }
+      const text = isBinary && Buffer.isBuffer(raw) ? channel.open(raw) : null;
+      const view = text === null ? null : helloView(text);
+      if (view === null || (!preview && this.deviceCount() >= MAX_CLIENTS)) {
+        ws.terminate();
+        return;
+      }
+      ws.off('message', onMessage);
+      settle();
+      this.accept(ws, channel, address, view, device, preview);
+    };
+    ws.on('message', onMessage);
+    ws.on('close', settle);
+    ws.on('error', settle);
+    ws.send(JSON.stringify({ t: 'nonce', n: serverNonce.toString('base64url') }));
   }
 
   private deviceCount(): number {
@@ -289,11 +333,12 @@ class RemoteDeckServer {
     return n;
   }
 
-  private accept(ws: WebSocket, address: string, view: string, device: string, preview: boolean): void {
+  private accept(ws: WebSocket, channel: DeckChannel, address: string, view: string, device: string, preview: boolean): void {
     const id = `c${this.nextClientNum++}`;
-    const rec: ClientRecord = { id, ws, address, view, connectedAt: Date.now(), device, isAlive: true, preview };
+    const rec: ClientRecord = { id, ws, channel, address, view, connectedAt: Date.now(), device, isAlive: true, preview };
     this.clients.set(id, rec);
     this.notifyStatus();
+    ws.send(channel.seal(toJson({ t: 'hb', ts: Date.now() })));
 
     const drop = () => {
       if (this.clients.delete(id)) this.notifyStatus();
@@ -303,11 +348,16 @@ class RemoteDeckServer {
     });
     ws.on('close', drop);
     ws.on('error', drop);
-    ws.on('message', (raw) => {
+    ws.on('message', (raw, isBinary) => {
+      const text = isBinary && Buffer.isBuffer(raw) ? channel.open(raw) : null;
+      if (text === null) {
+        ws.terminate();
+        return;
+      }
       rec.isAlive = true;
       let msg: { t?: string; id?: unknown; m?: unknown; view?: unknown };
       try {
-        msg = JSON.parse(String(raw)) as typeof msg;
+        msg = JSON.parse(text) as typeof msg;
       } catch {
         return;
       }
@@ -329,7 +379,7 @@ class RemoteDeckServer {
       }
       void Promise.resolve(value)
         .then((v) => {
-          if (ws.readyState === ws.OPEN) ws.send(toJson({ t: 'res', id: msg.id, v: v ?? null }));
+          if (ws.readyState === ws.OPEN) ws.send(channel.seal(toJson({ t: 'res', id: msg.id, v: v ?? null })));
         })
         .catch(() => {});
     });
@@ -365,9 +415,9 @@ class RemoteDeckServer {
   }
 
   private sendAll(data: string): void {
-    for (const { ws } of this.clients.values()) {
+    for (const { ws, channel } of this.clients.values()) {
       // A phone on a weak link falls behind: drop frames rather than queue stale telemetry.
-      if (ws.readyState === ws.OPEN && ws.bufferedAmount < MAX_BUFFERED_BYTES) ws.send(data);
+      if (ws.readyState === ws.OPEN && ws.bufferedAmount < MAX_BUFFERED_BYTES) ws.send(channel.seal(data));
     }
   }
 
@@ -383,11 +433,13 @@ class RemoteDeckServer {
     try {
       if (path.startsWith(TILE_PREFIX)) {
         // Gated: a cache miss is fetched from the internet, so an open endpoint would be a proxy for anyone on the network.
-        if (!this.tokenOk(url.searchParams.get('k'))) {
+        const keys = this.tileKeys;
+        const request = keys && openTileRequest(keys, path.slice(TILE_PREFIX.length));
+        if (!keys || !request) {
           res.writeHead(401).end();
           return;
         }
-        await serveTile(path.slice(TILE_PREFIX.length), res, isHead);
+        await serveTile(keys, request, res);
       } else if (devUrl) await proxy(devUrl, req.url ?? '/', res, isHead);
       else await serveFile(path, res, isHead);
     } catch {
@@ -397,19 +449,35 @@ class RemoteDeckServer {
   }
 }
 
-async function serveTile(rest: string, res: ServerResponse, isHead: boolean): Promise<void> {
-  const { status, body } = await resolveTileBytes(`tile-cache://${rest}`);
+function clientNonce(text: string): Buffer | null {
+  try {
+    const msg = JSON.parse(text) as { t?: unknown; n?: unknown };
+    const nonce = msg.t === 'nonce' && typeof msg.n === 'string' ? Buffer.from(msg.n, 'base64url') : null;
+    return nonce?.length === DECK_NONCE_BYTES ? nonce : null;
+  } catch {
+    return null;
+  }
+}
+
+function helloView(text: string): string | null {
+  try {
+    const msg = JSON.parse(text) as { t?: unknown; view?: unknown };
+    return msg.t === 'hello' ? String(msg.view ?? '').slice(0, 120) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The tile's address and picture are both sealed: a map tile gives away where the vehicle is. */
+async function serveTile(keys: DeckTileKeys, request: { rest: string; nonce: Buffer }, res: ServerResponse): Promise<void> {
+  const { status, body } = await resolveTileBytes(`tile-cache://${request.rest}`);
   if (body === null) {
     res.writeHead(status).end();
     return;
   }
-  const bytes = new Uint8Array(body);
-  res.writeHead(status, {
-    'Content-Type': imageContentType(bytes),
-    'Content-Length': String(bytes.byteLength),
-    'Cache-Control': 'max-age=3600',
-  });
-  res.end(isHead ? undefined : bytes);
+  const sealed = sealTile(keys, request.nonce, new Uint8Array(body));
+  res.writeHead(status, { 'Content-Type': 'application/octet-stream', 'Content-Length': String(sealed.length), 'Cache-Control': 'no-store' });
+  res.end(sealed);
 }
 
 async function serveFile(pathname: string, res: ServerResponse, isHead: boolean): Promise<void> {

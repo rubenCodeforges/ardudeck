@@ -1,3 +1,4 @@
+import { pilotEndedFlight } from '../../lib/external-link-guard';
 import { ControlBanner } from '../input/take-control';
 import { ControllerNotice, ControllerPill } from '../input/ControllerShell';
 import { DisplayNotice } from '../instrument-displays/DisplayNotice';
@@ -115,7 +116,7 @@ export function AppShell({ children }: AppShellProps) {
           {/* Connection status */}
           {primaryConnected ? (
             <button
-              onClick={osInfo.available ? openOsLinkSettings : disconnect}
+              onClick={osInfo.available ? openOsLinkSettings : () => { pilotEndedFlight(); void disconnect(); }}
               title={osInfo.available ? t('connection:osLink.pillTitle') : connectionState.isStale ? t('layout:appShell.staleDisconnect', { seconds: staleSeconds }) : t('layout:appShell.clickToDisconnect')}
               className={`group flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-surface border transition-colors cursor-pointer ${
                 connectionState.isStale

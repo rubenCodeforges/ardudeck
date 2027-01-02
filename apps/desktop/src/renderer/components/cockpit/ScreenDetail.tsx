@@ -10,11 +10,12 @@ import { useCockpitStore } from '../../stores/cockpit-store';
 import { housingCatalog } from '../instrument-displays/display-api';
 import { currentBezel } from '../housings/housing-model';
 import { areasOfBezel, bearingsOf, divide, facesFor, isArc, nextFace, toggleBearing, withFace, type PanelScreen } from './cockpit-model';
-import { CUTOUT_PLAY_MM, mounted } from './display-modules';
+import { chipLabel, CUTOUT_PLAY_MM, mounted } from './display-modules';
 import { fitOf, surfaceOf, smallestOf, wholeFor, type Fit } from './face-fit';
 import { hasCompass, sourcesOfPicture, type Kind } from './face-sources';
 import { DIALS, DIAL_STYLES, dialsOf, isDial } from './dials';
 import { FORM_FACES, formOf, type FaceId, type HudId } from './faces';
+import { PictureFixes } from './PictureFixes';
 import { MonitorMatchDialog } from './MonitorMatchDialog';
 import { useMonitorScale } from './monitor-scale';
 import { Chips, Face, Heading, ModuleArt, mm, useScreenLabel } from './parts';
@@ -64,7 +65,7 @@ const SPLIT_ICON_PX = 30;
 function SplitPicker({ screen, round, wide, ratio, value, onPick }: { screen: PanelScreen; round: boolean; wide: boolean; ratio: number; value: 'full' | SplitId | 'own'; onPick: (id: 'full' | SplitId) => void }): JSX.Element {
   const { t } = useTranslation(); const w = ratio > 1 ? SPLIT_ICON_PX : SPLIT_ICON_PX * ratio; const h = w / ratio;
   const clip = useId(); const icon = (boxes: Omit<Area, 'face'>[]) => <svg width={w} height={h} aria-hidden><clipPath id={clip}><circle cx={w / 2} cy={h / 2} r={w / 2} /></clipPath><g clipPath={round ? `url(#${clip})` : undefined}>{round && isRing(boxes) ? <><path d={`M${w * 0.2} ${h * 0.82}A${w * 0.44} ${h * 0.44} 0 0 1 ${w * 0.2} ${h * 0.18}M${w * 0.8} ${h * 0.82}A${w * 0.44} ${h * 0.44} 0 0 0 ${w * 0.8} ${h * 0.18}`} fill="none" stroke="currentColor" strokeWidth="3" opacity=".75" /><circle cx={w / 2} cy={h / 2} r={w * 0.28} fill="currentColor" opacity=".75" /></> : boxes.map((b, i) => <rect key={i} x={b.x * w + 1} y={b.y * h + 1} width={b.w * w - 2} height={b.h * h - 2} rx="1.5" fill="currentColor" opacity=".75" />)}</g></svg>;
-  const items: { id: 'full' | SplitId | 'own'; boxes: Omit<Area, 'face'>[] }[] = [{ id: 'full', boxes: [{ x: 0, y: 0, w: 1, h: 1 }] }, ...splitIds(round).map((id) => ({ id, boxes: SPLITS[id](wide) })), ...(value === 'own' && screen.areas ? [{ id: 'own' as const, boxes: screen.areas }] : [])];
+  const items: { id: 'full' | SplitId | 'own'; boxes: Omit<Area, 'face'>[] }[] = [{ id: 'full', boxes: [{ x: 0, y: 0, w: 1, h: 1 }] }, ...splitIds(round).map((id) => ({ id, boxes: SPLITS[id](wide, ratio < 1) })), ...(value === 'own' && screen.areas ? [{ id: 'own' as const, boxes: screen.areas }] : [])];
   return (
     <div role="radiogroup" aria-label={t('companion:cockpit.areas.title')} className="flex flex-wrap gap-1.5">
       {items.map(({ id, boxes }) => <button key={id} type="button" role="radio" aria-checked={id === value} onClick={() => { if (id !== 'own') onPick(id); }} className={`flex min-w-[76px] flex-col items-center justify-end gap-1.5 rounded-lg border px-2 pb-1.5 pt-2 text-xs ${id === value ? 'border-blue-500 bg-blue-600/10 font-medium text-content' : 'border-subtle text-content-secondary hover:bg-surface-raised'}`}>{icon(boxes)}{t(`companion:cockpit.areas.${id}`)}</button>)}
@@ -111,14 +112,14 @@ export function ScreenDetail({ screen, title, badge, patch }: { screen: PanelScr
   return (
     <section className="rounded-2xl border border-subtle bg-surface p-5">
       <div className="mb-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <h3 className="flex-1 text-sm font-semibold text-content">{title} <span className="font-normal text-content-secondary">{inch(m)} {m.chip.toUpperCase()}</span>{badge && <span className="ml-3 align-middle">{badge}</span>}</h3>
+        <h3 className="flex-1 text-sm font-semibold text-content">{title} <span className="font-normal text-content-secondary">{inch(m)} {chipLabel(m)}</span>{badge && <span className="ml-3 align-middle">{badge}</span>}</h3>
         <span className="flex items-center gap-2 text-xs text-content-secondary">{t('companion:cockpit.detail.turned')}<Chips label={t('companion:cockpit.detail.turned')} items={[0, 1, 2, 3].map((r) => ({ id: String(r), label: `${r * 90}°` }))} value={String(rot)} onPick={(r) => patch({ rot: Number(r) })} /></span>
       </div>
       <div className="space-y-5">
             <div className="space-y-2">
               <Heading>{t('companion:cockpit.areas.title')}</Heading>
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <SplitPicker screen={screen} round={on.round} wide={on.w > on.h} ratio={on.w / on.h} value={areas ? splitOf(areas, on.w > on.h) ?? 'own' : 'full'} onPick={pickSplit} />
+                <SplitPicker screen={screen} round={on.round} wide={on.w > on.h} ratio={on.w / on.h} value={areas ? splitOf(areas, on.w > on.h, on.h > on.w) ?? 'own' : 'full'} onPick={pickSplit} />
                 {areas && area && (
                   <div className="flex gap-1.5">
                     {([[true, Columns2, 'cutSide'], [false, Rows2, 'cutStack']] as const).map(([up, Icon, key]) => <button key={key} type="button" title={t(`companion:cockpit.areas.${key}`)} aria-label={t(`companion:cockpit.areas.${key}`)} disabled={isRing(areas) || areas.length >= MAX_AREAS || !canSplit(area, up, on.w, on.h)} onClick={() => cut(up)} className="rounded-lg border border-subtle p-2 text-content-secondary hover:bg-surface-raised disabled:opacity-40"><Icon className="h-4 w-4" /></button>)}
@@ -150,6 +151,7 @@ export function ScreenDetail({ screen, title, badge, patch }: { screen: PanelScr
         {matching && <MonitorMatchDialog scale={scale} view={monitor.view} onSave={monitor.save} onClose={() => setMatching(false)} />}
         <details className="group border-t border-subtle pt-3">
           <summary className="flex cursor-pointer list-none items-center gap-1.5 text-xs font-medium text-content-secondary hover:text-content"><ChevronRight className="h-3.5 w-3.5 transition-transform group-open:rotate-90" />{t('companion:cockpit.steps.details')}</summary>
+          <div className="mt-4 space-y-2"><Heading>{t('displays:fix.title', 'Picture mirrored or colours wrong?')}</Heading><PictureFixes value={screen} onChange={patch} /></div>
           <div className="mt-4 grid grid-cols-2 gap-10">
             <div className="space-y-3"><Heading>{t('companion:cockpit.data.title')}</Heading><Sources face={screen.face} areas={screen.areas} on={on} /></div>
             <div><dl className="space-y-1.5 text-xs">{facts.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="shrink-0 text-content-secondary">{k}</dt><dd className="text-right tabular-nums text-content">{v}</dd></div>)}</dl>

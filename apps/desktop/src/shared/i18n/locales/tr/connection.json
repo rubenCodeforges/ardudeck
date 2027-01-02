@@ -251,11 +251,15 @@
     "noVehicle": "Bağlı araç yok",
     "join": "Katıl",
     "waiting": "Onay bekleniyor",
+    "compareCode": "Diğer ekranda bu numara görünmelidir",
+    "codeMatches": "Numaralar aynı",
+    "checkCode": "Numaraları karşılaştırın",
     "connecting": "Bağlanıyor",
     "hint": "O istasyondaki pilotun sana izin vermesi gerekir. Komutlara izin vermedikçe salt okunur katılırsın.",
     "fail": {
       "denied": "{{name}} isteği reddetti.",
       "timeout": "{{name}} isteğe yanıt vermedi.",
+      "noAnswer": "{{name}} yanıt vermiyor. Her iki bilgisayarda da en yeni ArduDeck olmalı ve ikisi aynı ağda bulunmalıdır.",
       "other": "{{name}} ile bağlantı kurulamadı.",
       "noVehicle": "{{name}} istasyonuna katıldın ama araç verisi gelmiyor. Orada bir araç bağlı mı?"
     },

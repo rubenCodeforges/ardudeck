@@ -31,6 +31,7 @@ import { ModeAnnunciator } from './flight-modes/ModeAnnunciator';
 import { ModePicker } from './flight-modes/ModePicker';
 import { modeMetaFor, modeSubline, isPilotThrottleMode, MISSION_MODES } from '../../../shared/flight-mode-meta';
 import { executeTakeoff, presentTakeoff } from './takeoff-strategies';
+import { askTakeoffParam } from '../../stores/takeoff-param-consent-store';
 import { InFlightAdjust } from './InFlightAdjust';
 import {
   altitudeValueFromMeters,
@@ -1049,6 +1050,7 @@ function MavlinkFlightControl({ mavTypeOverride }: { mavTypeOverride?: number })
         sitlRcStart:        window.electronAPI.ardupilotSitlRcStart,
         sitlRcSend:         window.electronAPI.ardupilotSitlRcSend,
       },
+      confirmParam: askTakeoffParam,
       setStatus: setStatusMsg,
       waitForState,
     });

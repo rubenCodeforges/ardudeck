@@ -28,6 +28,7 @@ import { mediaDir } from './media-library.js';
 import { bridgeFailureReason, buildWfbngSdp, buildWfbngFfmpegArgs, wfbngPort, wfbngShouldTranscode } from './wfbng.js';
 import { needsH264Relay, buildH264RelayArgs, buildRepairArgs, encoderChain } from './h264-relay.js';
 import { wfbngReceiver } from './wfbng-receiver.js';
+import { orientationFilter, orientationInputArgs, type CameraOrientation } from '../../shared/camera-orientation.js';
 import type {
   CameraSourceConfig,
   CameraStartResult,
@@ -79,12 +80,19 @@ interface Recording {
   proc: ChildProcess;
   filePath: string;
   hubPath: string;
+  orientation: CameraOrientation;
   /** Waiting for the stream to come back after it dropped. */
   retry?: ReturnType<typeof setTimeout>;
   done?: boolean;
 }
 
 const RECORD_RETRY_MS = 1500;
+
+/** How long a feed nobody shows keeps running, so switching panels does not rebuild the link. */
+const FEED_LINGER_MS = 30_000;
+
+/** Result for a start the user switched away from. Not a failure, so it is not reported as one. */
+const CANCELLED_START: CameraStartResult = { ok: false, cancelled: true };
 
 export class MediaEngine {
   /** Startup progress for the Vision panel; set by the IPC layer. */
@@ -97,6 +105,17 @@ export class MediaEngine {
   /** In-flight start() per source id, so concurrent starts of the same feed
       (Vision panel + OSD backdrop + grid tile all mount at once) run once. */
   private starting = new Map<string, Promise<CameraStartResult>>();
+  /** Views showing each feed. It is only stopped once the last one is gone. */
+  private holders = new Map<string, Set<string>>();
+  private lingerTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** Feeds stopped while still starting: the start must not leave a bridge running that nobody watches. */
+  private abandoned = new Set<string>();
+  /** Bridge of a feed that is still starting, so a stop can end it and free its UDP port. */
+  private startingIngest = new Map<string, ChildProcess>();
+  /** Stops per feed, so a start that waited can tell it was stopped again meanwhile. */
+  private stopCount = new Map<string, number>();
+  /** Stops in progress. The next bridge waits for them, or it finds the UDP port still bound. */
+  private stopping = new Set<Promise<void>>();
   private ffmpegPath: string | null = null;
   private mediamtxPath: string | null = null;
   private hubReady = false;
@@ -450,10 +469,35 @@ export class MediaEngine {
     const live = this.sessions.get(source.id);
     if (live && live.session.status === 'live') return { ok: true, session: live.session };
     const inflight = this.starting.get(source.id);
+    // Stopped and wanted again before that start ended: its bridge is already gone, so begin anew,
+    // unless it was stopped once more while waiting here.
+    if (inflight && this.abandoned.has(source.id)) {
+      const stops = this.stopCount.get(source.id);
+      await inflight.catch(() => undefined);
+      if (this.stopCount.get(source.id) !== stops) return CANCELLED_START;
+      return this.start(source, resolvedUrl);
+    }
     if (inflight) return inflight;
-    const p = this.doStart(source, resolvedUrl).finally(() => { this.starting.delete(source.id); });
+    const p = this.runStart(source, resolvedUrl);
     this.starting.set(source.id, p);
     return p;
+  }
+
+  private async runStart(source: CameraSourceConfig, resolvedUrl?: string): Promise<CameraStartResult> {
+    let cancelled = false;
+    try {
+      const result = await this.doStart(source, resolvedUrl);
+      cancelled = this.abandoned.has(source.id);
+      return cancelled ? CANCELLED_START : result;
+    } finally {
+      this.startingIngest.delete(source.id);
+      this.starting.delete(source.id);
+      this.abandoned.delete(source.id);
+      if (cancelled) {
+        await this.stop(source.id);
+        this.releaseReceiverIfUnused();
+      }
+    }
   }
 
   private async doStart(source: CameraSourceConfig, resolvedUrl?: string): Promise<CameraStartResult> {
@@ -486,6 +530,8 @@ export class MediaEngine {
 
     this.onPhase?.(source.id, 'connecting');
     if (needsBridge) {
+      await Promise.all(this.stopping);
+      if (this.abandoned.has(source.id)) return CANCELLED_START;
       if (!this.ffmpegPath) return { ok: false, error: t('main:media.ffmpegRequiredUdp') };
       let args: string[];
       if (source.kind === 'wfbng') {
@@ -527,7 +573,9 @@ export class MediaEngine {
       // enough) splits the command and the process never starts.
       ingest = spawn(this.ffmpegPath, args, { stdio: ['ignore', 'ignore', 'pipe'] });
       ingest.stderr?.on('data', (d: Buffer) => { ingestOutput = (ingestOutput + d.toString()).slice(-8000); });
+      this.startingIngest.set(source.id, ingest);
       this.superviseIngest(source, resolvedUrl, ingest);
+      if (this.abandoned.has(source.id)) killProc(ingest);
     } else {
       // rtsp / srt / mavlink-rtsp — hub pulls directly.
       const added = await this.addHubPath(name, url, source.rtspTransport ?? 'tcp');
@@ -537,7 +585,12 @@ export class MediaEngine {
     // Wait until the path is actually publishing before handing back the WHEP
     // url — MediaMTX returns 404 on a read of a path that isn't streaming yet,
     // so this prevents the renderer from racing the source connection.
-    const ready = await this.waitPathReady(name, 12000);
+    const bridge = ingest;
+    const ready = await this.waitPathReady(
+      name,
+      12000,
+      bridge && (() => bridge.exitCode === null && bridge.signalCode === null),
+    );
     if (!ready) {
       // Surface mediamtx's actual source-pull error (DNS, refused, 404, 401,
       // timeout) rather than a generic message.
@@ -702,7 +755,87 @@ export class MediaEngine {
     }, WATCHDOG_TICK_MS);
   }
 
+  /** Start a feed for one view. Several views can show the same feed; they share one session. */
+  async acquire(source: CameraSourceConfig, resolvedUrl: string | undefined, holder: string): Promise<CameraStartResult> {
+    this.cancelLinger(source.id);
+    const held = this.holders.get(source.id) ?? new Set<string>();
+    held.add(holder);
+    this.holders.set(source.id, held);
+    await this.stopLingeringOnPort(source, resolvedUrl);
+    return this.start(source, resolvedUrl);
+  }
+
+  /** One view let go of a feed. `linger` keeps it running for a while in case a view comes back to it. */
+  async release(sourceId: string, holder: string, linger: boolean): Promise<void> {
+    const held = this.holders.get(sourceId);
+    held?.delete(holder);
+    if (held && held.size > 0) return;
+    this.holders.delete(sourceId);
+    this.cancelLinger(sourceId);
+    if (linger) this.lingerThenStop(sourceId);
+    else await this.stop(sourceId);
+  }
+
+  /** A window closed or reloaded without letting go of its feeds. */
+  releaseAllFrom(holderPrefix: string): void {
+    for (const [sourceId, held] of [...this.holders]) {
+      for (const holder of [...held]) if (holder.startsWith(holderPrefix)) void this.release(sourceId, holder, true);
+    }
+  }
+
+  private lingerThenStop(sourceId: string): void {
+    this.lingerTimers.set(sourceId, setTimeout(() => {
+      // A recording goes on until the user ends it, whatever panel is open.
+      if (this.recordings.has(sourceId)) {
+        this.lingerThenStop(sourceId);
+        return;
+      }
+      this.lingerTimers.delete(sourceId);
+      void this.stop(sourceId);
+    }, FEED_LINGER_MS));
+  }
+
+  private cancelLinger(sourceId: string): void {
+    const timer = this.lingerTimers.get(sourceId);
+    if (timer) clearTimeout(timer);
+    this.lingerTimers.delete(sourceId);
+  }
+
+  /** Two bridged feeds cannot share a UDP port, so one that is only lingering makes way. */
+  private async stopLingeringOnPort(source: CameraSourceConfig, resolvedUrl: string | undefined): Promise<void> {
+    if (source.kind !== 'wfbng' && source.kind !== 'rtp-udp' && source.kind !== 'rubyfpv') return;
+    const port = wfbngPort(resolvedUrl ?? source.url);
+    for (const id of [...this.lingerTimers.keys()]) {
+      const other = this.sessions.get(id);
+      if (id === source.id || !other?.ingest || wfbngPort(other.resolvedUrl ?? other.source?.url) !== port) continue;
+      this.cancelLinger(id);
+      await this.stop(id);
+    }
+  }
+
   async stop(sourceId: string): Promise<void> {
+    const done = this.doStop(sourceId);
+    this.stopping.add(done);
+    try {
+      await done;
+    } finally {
+      this.stopping.delete(done);
+    }
+  }
+
+  /** The dongle receiver goes once no feed uses it or is starting up. */
+  private releaseReceiverIfUnused(): void {
+    if (this.starting.size > 0) return;
+    if (![...this.sessions.values()].some((s) => s.usesWfbReceiver)) wfbngReceiver.stop();
+  }
+
+  private async doStop(sourceId: string): Promise<void> {
+    this.stopCount.set(sourceId, (this.stopCount.get(sourceId) ?? 0) + 1);
+    if (this.starting.has(sourceId)) {
+      this.abandoned.add(sourceId);
+      const pending = this.startingIngest.get(sourceId);
+      if (pending) await killProcAndWait(pending);
+    }
     const active = this.sessions.get(sourceId);
     if (!active) return;
     active.session.status = 'stopped';
@@ -713,9 +846,7 @@ export class MediaEngine {
     if (active.configuredPath) await this.removeHubPath(active.configuredPath);
     this.sessions.delete(sourceId);
     // Last dongle-mode session gone -> release the dongle receiver.
-    if (active.usesWfbReceiver && ![...this.sessions.values()].some((s) => s.usesWfbReceiver)) {
-      wfbngReceiver.stop();
-    }
+    if (active.usesWfbReceiver) this.releaseReceiverIfUnused();
   }
 
   /** Live feeds as loopback RTSP, for a cargo that reads frames itself: camera feeds first, then published streams (Vision). */
@@ -738,14 +869,16 @@ export class MediaEngine {
   }
 
   /** Grab a single JPEG frame from a live session. */
-  async snapshot(sourceId: string): Promise<CameraMediaActionResult> {
+  async snapshot(sourceId: string, orientation: CameraOrientation = {}): Promise<CameraMediaActionResult> {
     const active = this.sessions.get(sourceId);
     if (!active?.session.path) return { ok: false, error: t('main:media.noStreamSnapshot') };
     if (!this.ffmpegPath) return { ok: false, error: t('main:media.ffmpegRequiredSnapshot') };
     const filePath = join(mediaDir('photos'), `snapshot_${stamp()}.jpg`);
+    const filter = orientationFilter(orientation);
     return new Promise((resolve) => {
       const p = spawn(this.ffmpegPath as string, [
         '-y', '-rtsp_transport', 'tcp', '-i', this.rtspUrl(active.session.path as string),
+        ...(filter ? ['-vf', filter] : []),
         '-frames:v', '1', '-q:v', '2', filePath,
       ], { stdio: 'ignore' });
       p.on('exit', (code) => resolve(code === 0 ? { ok: true, filePath } : { ok: false, error: t('main:media.snapshotFailed') }));
@@ -754,7 +887,7 @@ export class MediaEngine {
   }
 
   /** Toggle recording for a session. Returns the file when recording starts. */
-  async toggleRecord(sourceId: string): Promise<CameraMediaActionResult> {
+  async toggleRecord(sourceId: string, orientation: CameraOrientation = {}): Promise<CameraMediaActionResult> {
     if (this.recordings.has(sourceId)) {
       const filePath = await this.endRecording(sourceId);
       return { ok: true, ...(filePath ? { filePath } : {}) };
@@ -762,7 +895,7 @@ export class MediaEngine {
     const active = this.sessions.get(sourceId);
     if (!active?.session.path) return { ok: false, error: t('main:media.noStreamRecord') };
     if (!this.ffmpegPath) return { ok: false, error: t('main:media.ffmpegRequiredRecord') };
-    const rec = { hubPath: active.session.path } as Recording;
+    const rec = { hubPath: active.session.path, orientation } as Recording;
     this.recordings.set(sourceId, rec);
     this.spawnRecorder(rec);
     return { ok: true, filePath: rec.filePath };
@@ -773,6 +906,7 @@ export class MediaEngine {
     const previous = rec.filePath;
     const filePath = join(mediaDir('videos'), `recording_${stamp()}.mp4`);
     const p = spawn(this.ffmpegPath as string, [
+      ...orientationInputArgs(rec.orientation),
       '-rtsp_transport', 'tcp', '-i', this.rtspUrl(rec.hubPath),
       '-c', 'copy', '-f', 'mp4', filePath,
     ], { stdio: ['pipe', 'ignore', 'ignore'] });

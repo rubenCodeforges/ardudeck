@@ -12,6 +12,13 @@ import { CAN_COLORS, DISPLAY_BOARDS, boardFits, chipId, defaultConfig, findBoard
 import { DOOM_ON_BOARD_KEY, displayLinkReady, ensureForward, firmwarePath, hello, sendConfig, syncUsbFeed, watchWifi } from './display-api';
 import { leaveUnlessFlashing, whileFlashing } from '../../stores/flash-guard-store';
 import { CaseRow } from './CaseRow';
+import { useCockpitStore } from '../../stores/cockpit-store';
+import { CockpitSetupDialog } from '../cockpit/CockpitSetupDialog';
+import { ScreenWiring } from '../cockpit/ScreenWiring';
+import { PagedDetail } from '../cockpit/PagedDetail';
+import { COCKPIT_BOARDS, PRESETS, extraPins, faceThatFits, type Cockpit, type PanelScreen } from '../cockpit/cockpit-model';
+import { MODULES, chipLabel as screenChip } from '../cockpit/display-modules';
+import { ESP32_BOARDS, usePickedBoards } from '../companion/esp32-boards';
 import { FlashBar, FlashLog, FlashStages, SetupSteps } from './FlashParts';
 import { AlertsEditor, InputsEditor, PagesEditor } from './editors';
 import { BoardArt, ScreenArt, type ScreenShape } from './BoardArt';
@@ -20,15 +27,24 @@ import { BLK_COLOR, BoardPinout, SCREEN_NAMES, printedName } from './BoardPinout
 type Step = 'board' | 'screen' | 'flash' | 'inputs' | 'instruments' | 'alerts';
 const STEPS_NEW: Step[] = ['board', 'screen', 'flash', 'inputs', 'instruments', 'alerts'];
 const STEPS_OFFLINE: Step[] = ['board', 'screen', 'inputs', 'instruments', 'alerts'];
+/** Every screen but the round one runs the cockpit firmware, which has its own flashing steps. */
+const STEPS_OTHER: Step[] = ['board', 'screen', 'inputs', 'instruments', 'flash'];
 const STEPS_FLASH_AS: Step[] = ['board', 'screen', 'flash', 'inputs'];
 
-/** Screens the firmware drives; each new one needs its own build. */
-const SCREENS: { id: string; shape: ScreenShape; name: string; driver: string; res: string; ready: boolean }[] = [
-  { id: 'gc9a01', shape: 'round', name: '1.28 in round', driver: 'GC9A01', res: '240 × 240', ready: true },
-  { id: 'st7789-13', shape: 'square', name: '1.3 in square', driver: 'ST7789', res: '240 × 240', ready: false },
-  { id: 'ili9341-24', shape: 'wide', name: '2.4 in wide', driver: 'ILI9341', res: '320 × 240', ready: false },
-  { id: 'cyd', shape: 'cyd', name: 'CYD 2.8 in', driver: 'ILI9341', res: '320 × 240', ready: false },
+/** Every screen the Cockpit page offers, so both pages say the same. The gauge firmware drives the round one only. */
+const SCREENS: { id: string; shape: ScreenShape; inch?: string; driver: string; res: string; state: 'ready' | 'cockpit' | 'coming' }[] = [
+  ...MODULES.map((m) => ({ id: m.id, shape: (m.round ? 'round' : m.px.w === m.px.h ? 'square' : 'wide') as ScreenShape, inch: m.inch, driver: screenChip(m), res: `${m.px.w} × ${m.px.h}`, state: m.round ? 'ready' as const : 'cockpit' as const })),
+  { id: 'cyd', shape: 'cyd', driver: 'ILI9341', res: '240 × 320', state: 'coming' },
 ];
+const ROUND = MODULES.find((m) => m.round)!;
+const freshScreen = (id: string): PanelScreen => ({ type: id, face: faceThatFits('fighter', { type: id }) });
+const SOURCES: Cockpit['source'][] = ['fc', 'bridge', 'usb', 'wifi'];
+const cockpitBoard = (id: string | undefined) => COCKPIT_BOARDS.find((b) => !!id && b.boards.includes(id));
+/** The plugged-in chip when it is not the planned board's, so the pins differ. */
+function otherBoard(planned: string | undefined, plugged: string | undefined): string | null {
+  const want = cockpitBoard(planned)?.chip; const have = chipLabel(chipId(plugged));
+  return want && have && want !== have ? have : null;
+}
 type FlashStage = 'detect' | 'erase' | 'write' | 'verify' | 'colour';
 const FLASH_STAGES: FlashStage[] = ['detect', 'erase', 'write', 'verify', 'colour'];
 
@@ -95,7 +111,16 @@ export function DisplaySetupDialog(): JSX.Element | null {
   const chip = chipId(setup?.chip);
   const offline = !!setup && !setup.port;
   const waiting = useInstrumentDisplayStore((s) => (setup?.asId ? s.displays.find((d) => d.id === setup.asId) : undefined));
-  const STEPS = offline ? STEPS_OFFLINE : setup?.asId ? STEPS_FLASH_AS : STEPS_NEW;
+  const [screenId, setScreenId] = useState(ROUND.id);
+  const [wireBoard, setWireBoard] = useState<string | null>(null);
+  const [flashing, setFlashing] = useState(false);
+  const other = screenId !== ROUND.id;
+  const cockpit = useCockpitStore((s) => s.kit);
+  const plan = useCockpitStore((s) => s.single);
+  const planned = plan?.screens[0]?.type === screenId ? plan.screens[0] : freshScreen(screenId);
+  const kit: Cockpit = { ...cockpit, screens: [planned], hud: null, source: plan?.source ?? cockpit.source, extras: planned === plan?.screens[0] ? plan.extras : undefined };
+  const setPlan = (p: { screen?: Partial<PanelScreen>; source?: Cockpit['source']; extras?: Cockpit['extras'] }) => useCockpitStore.getState().setSingle({ screens: [{ ...planned, ...p.screen }], source: p.source ?? kit.source, extras: p.extras ?? kit.extras, board: wireBoard ?? boardId });
+  const STEPS = other ? (offline ? STEPS_OTHER.slice(0, -1) : STEPS_OTHER) : offline ? STEPS_OFFLINE : setup?.asId ? STEPS_FLASH_AS : STEPS_NEW;
   const [step, setStep] = useState<Step>('screen');
   const [boardId, setBoardId] = useState<string>(DISPLAY_BOARDS[0]!.id);
   const [config, setConfig] = useState<DisplayConfig>(() => defaultConfig('', DISPLAY_BOARDS[0]!.id));
@@ -116,7 +141,13 @@ export function DisplaySetupDialog(): JSX.Element | null {
     if (!setup) return;
     started.current = false;
     keptSettings.current = false;
-    setStep('board');
+    const before = useCockpitStore.getState().single; const again = !setup.asId && MODULES.some((m) => m.id === before?.screens[0]?.type) ? before : null;
+    const fitting = again && !otherBoard(again.board, setup.chip);
+    setScreenId(again?.screens[0]?.type ?? ROUND.id);
+    setWireBoard((fitting && again.board) || null);
+    // Planned for another board, it opens at the wiring, which says so.
+    setStep(!again || !setup.at || (setup.at === 'flash' && !again.board) ? 'board' : fitting && setup.at !== 'wiring' ? 'instruments' : 'screen');
+    setFlashing(!!fitting && !!again.board && setup.at === 'flash');
     setStage('detect');
     setProgress(0);
     setLog([]);
@@ -251,22 +282,33 @@ export function DisplaySetupDialog(): JSX.Element | null {
   };
 
   if (!setup) return null;
+  const wired = wireBoard ?? boardId;
+  const mismatch = planned === plan?.screens[0] ? otherBoard(plan?.board, setup.chip) : null;
+  const flashOther = () => {
+    usePickedBoards.getState().pick(wired, setup.mac || undefined);
+    setPlan({});
+    // The Cockpit page then edits this screen live, unless it holds a design of the user's own.
+    const now = JSON.stringify(cockpit);
+    if (PRESETS.some((p) => JSON.stringify(p.cockpit) === now)) useCockpitStore.getState().setKit(kit);
+    setFlashing(true);
+  };
+  if (flashing) return <CockpitSetupDialog kit={kit} at="start" from={setup.port} single={{ chip: COCKPIT_BOARDS.find((b) => b.chip === chipLabel(chip))?.chip, mac: setup.mac || undefined, boardId: wired, steps: STEPS.map((s) => t(`displays:setup.step.${s}`)), onBack: () => setFlashing(false) }} onClose={() => { close(); useNavigationStore.getState().setView('companion', useCockpitStore.getState().kit.screens.every((s) => s.type === screenId) ? 'cockpit' : 'displays'); }} />;
   const index = STEPS.indexOf(step);
   const last = index === STEPS.length - 1;
-  const canNext = step === 'board' ? boardFits(board, chip) : step === 'screen' ? true : step === 'flash' ? stage === 'done' && colourOk === true : step === 'inputs' ? config.name.trim().length > 0 : step === 'instruments' ? config.pages.length > 0 : true;
+  const canNext = step === 'board' ? boardFits(board, chip) : step === 'screen' ? true : step === 'flash' ? stage === 'done' && colourOk === true : other ? true : step === 'inputs' ? config.name.trim().length > 0 : step === 'instruments' ? config.pages.length > 0 : true;
   const subtitle = offline ? t('displays:setup.offlineSubtitle')
-    : waiting ? t('displays:setup.flashAsSubtitle', { name: waiting.config.name, chip: setup.chip, port: setup.port })
+    : waiting && !other ? t('displays:setup.flashAsSubtitle', { name: waiting.config.name, chip: setup.chip, port: setup.port })
     : t('displays:setup.subtitle', { chip: setup.chip, port: setup.port });
 
   return (
     <div className="fixed inset-0 z-[3000] flex items-center justify-center bg-black/60 backdrop-blur-sm">
-      <div className="flex max-h-[92vh] w-full max-w-[880px] flex-col overflow-hidden rounded-2xl border border-subtle bg-surface-solid shadow-2xl mx-4">
+      <div className={`flex max-h-[92vh] w-full ${other ? 'max-w-[1060px]' : 'max-w-[880px]'} flex-col overflow-hidden rounded-2xl border border-subtle bg-surface-solid shadow-2xl mx-4`}>
         <div className="flex items-center gap-6 border-b border-subtle px-6 py-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-sm font-semibold text-content">{t(offline ? 'displays:setup.offlineTitle' : 'displays:setup.title')}</h2>
             <p className="mt-0.5 truncate text-[11px] text-content-secondary">{subtitle}</p>
           </div>
-          <SetupSteps labels={STEPS.map((s) => t(`displays:setup.step.${s}`))} index={index} />
+          <SetupSteps labels={[...STEPS.map((s) => t(`displays:setup.step.${s}`)), ...(other && !offline ? [t(`companion:cockpit.source.${kit.source}`)] : [])]} index={index} />
           <button type="button" onClick={() => leaveUnlessFlashing(close)} aria-label={t('common:close')} className="rounded-lg p-1.5 text-content-secondary hover:bg-surface hover:text-content"><X className="h-4 w-4" /></button>
         </div>
 
@@ -289,7 +331,7 @@ export function DisplaySetupDialog(): JSX.Element | null {
                   const fits = boardFits(b, chip);
                   const active = b.id === boardId;
                   return (
-                    <button key={b.id} type="button" onClick={() => setBoardId(b.id)}
+                    <button key={b.id} type="button" onClick={() => { setBoardId(b.id); setWireBoard(null); }}
                       className={`flex flex-col rounded-xl border p-3 text-left transition-colors ${active ? 'border-blue-500 bg-blue-600/10' : 'border-subtle bg-surface hover:bg-surface-raised'} ${fits ? '' : 'opacity-50'}`}>
                       <div className="flex justify-end text-[9px] font-semibold uppercase tracking-wider">
                         <span className={fits ? 'text-green-500' : 'text-amber-500'}>{fits ? chipLabel(b.chips[0]) : t('displays:board.needs', { chip: chipLabel(b.chips[0]) })}</span>
@@ -306,17 +348,18 @@ export function DisplaySetupDialog(): JSX.Element | null {
 
           {step === 'screen' && (
             <div className="space-y-4">
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-5 gap-2">
                 {SCREENS.map((sc) => (
-                  <div key={sc.id} className={`flex flex-col items-center gap-2 rounded-xl border p-3 text-center ${sc.ready ? 'border-blue-500 bg-blue-600/10' : 'border-subtle opacity-60'}`}>
-                    <ScreenArt shape={sc.shape} size={56} />
-                    <div className="text-sm font-semibold text-content">{t(`displays:screen.kind.${sc.shape}`, sc.name)}</div>
+                  <button key={sc.id} type="button" disabled={sc.state === 'coming'} aria-pressed={sc.id === screenId} onClick={() => setScreenId(sc.id)} className={`flex flex-col items-center gap-1.5 rounded-xl border p-2.5 text-center ${sc.id === screenId ? 'border-blue-500 bg-blue-600/10' : `border-subtle ${sc.state === 'coming' ? 'opacity-60' : 'hover:bg-surface-raised'}`}`}>
+                    <span className={sc.shape === 'wide' || sc.shape === 'cyd' ? 'rotate-90' : ''}><ScreenArt shape={sc.shape} size={40} /></span>
+                    <div className="text-sm font-semibold text-content">{sc.inch && sc.state !== 'ready' ? t('companion:cockpit.inch', { size: sc.inch }) : t(`displays:screen.kind.${sc.shape}`)}</div>
                     <div className="text-[11px] text-content-secondary">{t('displays:board.note.driverRes', { driver: sc.driver, res: sc.res })}</div>
-                    {!sc.ready && <span className="rounded-full bg-surface-raised px-2 py-0.5 text-[10px] font-medium text-content-secondary">{t('displays:screen.coming', 'Coming')}</span>}
-                  </div>
+                    {sc.state === 'coming' && <span className="rounded-full bg-surface-raised px-2 py-0.5 text-[10px] font-medium text-content-secondary">{t('displays:screen.coming')}</span>}
+                  </button>
                 ))}
               </div>
-              <Wiring board={board} />
+              {other && mismatch && <p role="alert" className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">{t('displays:screen.otherBoard', 'You planned this display for the {{planned}}, but an {{plugged}} is plugged in. Its pins are different: wire it as shown here.', { planned: ESP32_BOARDS.find((b) => b.id === plan?.board)?.name ?? '', plugged: mismatch })}</p>}
+              {other ? <ScreenWiring kit={kit} onExtras={(extras) => setPlan({ extras })} value={wired} onBoard={setWireBoard} only={offline ? undefined : COCKPIT_BOARDS.find((b) => b.chip === chipLabel(chip))?.chip} /> : <Wiring board={board} />}
             </div>
           )}
 
@@ -373,7 +416,17 @@ export function DisplaySetupDialog(): JSX.Element | null {
             </div>
           )}
 
-          {step === 'inputs' && (
+          {other && step === 'inputs' && (
+            <div role="radiogroup" aria-label={t('companion:cockpit.dataFrom')} className="space-y-3">
+              <div className="text-sm font-semibold text-content">{t('companion:cockpit.dataFrom')}</div>
+              <div className="grid grid-cols-4 gap-2">
+                {SOURCES.map((id) => <button key={id} type="button" role="radio" aria-checked={kit.source === id} onClick={() => setPlan({ source: id })} className={`rounded-xl border p-4 text-sm font-medium text-content ${kit.source === id ? 'border-blue-500 bg-blue-600/10' : 'border-subtle hover:bg-surface-raised'}`}>{t(`companion:cockpit.source.${id}`)}</button>)}
+              </div>
+              {kit.source === 'bridge' && <p className="text-xs text-content-secondary">{t('companion:cockpit.bridge.about')}</p>}
+            </div>
+          )}
+          {other && step === 'instruments' && <PagedDetail key={screenId} touch={extraPins(kit, cockpitBoard(wired) ?? COCKPIT_BOARDS[0]!).on.includes('touch')} screen={planned} title="" patch={(screen) => setPlan({ screen })} />}
+          {!other && step === 'inputs' && (
             <div className="space-y-4">
               <label className="flex items-center gap-3 text-xs text-content-secondary">
                 {t('displays:inputs.name')}
@@ -386,7 +439,7 @@ export function DisplaySetupDialog(): JSX.Element | null {
             </div>
           )}
 
-          {step === 'instruments' && <PagesEditor config={{ ...config, screen: { ...config.screen, board: boardId } }} onChange={patch} port={setup?.port} />}
+          {!other && step === 'instruments' && <PagesEditor config={{ ...config, screen: { ...config.screen, board: boardId } }} onChange={patch} port={setup?.port} />}
           {step === 'alerts' && <AlertsEditor config={config} onChange={patch} />}
         </div>
 
@@ -398,7 +451,7 @@ export function DisplaySetupDialog(): JSX.Element | null {
             <button type="button" onClick={close} className="rounded-lg bg-surface px-4 py-1.5 text-sm text-content hover:bg-surface-raised">{t('displays:cancel')}</button>
           )}
           <button type="button" disabled={!canNext || saving}
-            onClick={() => (last ? void finish() : setStep(STEPS[index + 1]!))}
+            onClick={() => (other && step === 'instruments' ? (offline ? (setPlan({}), close()) : flashOther()) : last ? void finish() : setStep(STEPS[index + 1]!))}
             className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-40">
             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             {t(last ? (offline ? 'displays:setup.save' : 'displays:setup.finish') : `displays:setup.next.${STEPS[index + 1]}`)}

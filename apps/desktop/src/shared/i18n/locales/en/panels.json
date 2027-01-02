@@ -454,7 +454,12 @@
     "vtolDialogNote": "Hovers up using Q-modes (NAV_VTOL_TAKEOFF). Forward-flight transition is manual after.",
     "vtolDialogPrompt": "Climb vertically to",
     "vtolFailed": "VTOL takeoff command failed",
-    "waitingGps": "Waiting for GPS/EKF ({{waited}}s): fix={{fix}} sats={{sats}} hdop={{hdop}}"
+    "waitingGps": "Waiting for GPS/EKF ({{waited}}s): fix={{fix}} sats={{sats}} hdop={{hdop}}",
+    "qGuidedTitle": "Set {{param}} to {{value}} for this takeoff?",
+    "qGuidedMessage": "{{param}} is {{current}} now. The vertical takeoff only works with {{value}}. The new value stays on the vehicle after the flight: in Guided it then arrives hovering instead of circling.",
+    "qGuidedUnknown": "{{param}} has not been read yet. The vertical takeoff only works with {{value}}. The value stays on the vehicle after the flight: in Guided it then arrives hovering instead of circling.",
+    "qGuidedConfirm": "Set and take off",
+    "qGuidedDeclined": "Takeoff cancelled, nothing was changed"
   },
   "velocityPanel": {
     "down": "Down",

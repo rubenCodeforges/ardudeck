@@ -564,7 +564,8 @@
     "sub": "Sous-marin",
     "tracker": "Antenna tracker",
     "unknown": "Inconnu",
-    "vtol": "VTOL"
+    "vtol": "VTOL",
+    "wind": "Vent {{speed}}"
   },
   "trafficAltFilter": {
     "ceiling": "Plafond <v>{{m}} m</v> <ft>({{ft}} ft)</ft>",
@@ -870,12 +871,15 @@
     "modeReadOnly": "Lecture seule",
     "modeCommands": "Commandes",
     "requestDetail": "{{host}} a trouvé cette station sur le réseau",
+    "compareCode": "N'autorisez que si l'autre écran affiche le même numéro.",
+    "outdated": "{{host}} utilise un ancien ArduDeck qui ne prend pas en charge la liaison chiffrée. Mettez-le à jour pour vous connecter.",
     "allow": "Autoriser",
     "deny": "Refuser",
     "topBarLabel": "Liaison",
     "topBarIdleTitle": "Relier un téléphone ou un autre ArduDeck à cette liaison véhicule",
     "popoverTitle": "Relier un téléphone ou un ordinateur",
     "scanHintShort": "Téléphone : scannez dans l'application ArduDeck (Connexion, Scanner le QR).",
+    "appVersionHint": "Nécessite la dernière version de l'app ArduDeck. Une version plus ancienne ne reconnaît pas ce code.",
     "sameNetworkShort": "Même WiFi, ou le partage de connexion du téléphone.",
     "sharingAs": "Partagé sous {{name}}",
     "off": "Désactivé",

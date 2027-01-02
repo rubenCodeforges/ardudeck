@@ -372,7 +372,8 @@
     "auxUploadDiffers": "上傳未確認：載具中的內容與傳送的不一致（第 {{items}} 項）。起飛前請重新上傳。",
     "clearUnconfirmed": "清除未確認：載具沒有回應。起飛前請下載檢查。",
     "exportLogTitle": "匯出日誌",
-    "joystickOwnsSticks": "搖桿正在控制。請先在輸入裝置頁面釋放。"
+    "joystickOwnsSticks": "搖桿正在控制。請先在輸入裝置頁面釋放。",
+    "signingNeedsFirstLink": "與飛行器的第一條連線已中斷。金鑰只透過該連線傳送，絕不透過附加連線傳送。"
   },
   "licenseValidator": {
     "invalidKeyFormat": "金鑰格式無效",
@@ -792,6 +793,10 @@
     "switchedManual": "主鏈路已設為 {{to}}",
     "linkLost": "{{link}} 中斷",
     "linkRegained": "{{link}} 已恢復",
-    "noOpenLink": "沒有與載具的可用鏈路"
+    "noOpenLink": "沒有與載具的可用鏈路",
+    "keyFound": "{{link}}：已找到簽章金鑰，此連線的封包將加上簽章",
+    "keyMissing": "{{link}} 要求已簽章的封包，但沒有已儲存的金鑰相符",
+    "keyMissingHint": "請在 MAVLink 簽章中輸入該伺服器的金鑰。在此之前，此連線只會收到心跳。",
+    "signingStopped": "{{link}} 不再傳送已簽章的封包，此連線的簽章已關閉"
   }
 }

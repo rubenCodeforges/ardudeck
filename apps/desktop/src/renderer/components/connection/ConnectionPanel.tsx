@@ -1,3 +1,4 @@
+import { pilotEndedFlight } from '../../lib/external-link-guard';
 import { useFlightStack } from '../../hooks/useFlightStack';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -1331,7 +1332,7 @@ export function ConnectionPanel() {
 
         {/* Connect/Disconnect button */}
         {primaryLinkUp || connectionState.isWaitingForHeartbeat ? (
-          <button onClick={disconnect} className="btn btn-danger w-full">
+          <button onClick={() => { pilotEndedFlight(); void disconnect(); }} className="btn btn-danger w-full">
             {t('common:disconnect')}
           </button>
         ) : (

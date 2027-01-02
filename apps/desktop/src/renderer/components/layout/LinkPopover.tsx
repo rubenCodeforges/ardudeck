@@ -3,12 +3,13 @@ import { useTranslation } from 'react-i18next';
 import QRCode from 'qrcode';
 import type { PhonePairRequest, PhonePairStatus } from '../../../shared/ipc-channels';
 import { Toggle } from '../mavlink-config/quick-setup-ui';
+import { splitCode } from '../../utils/pair-code';
 import { ForwardSection } from './ForwardSection';
 
 const QR_PX = 168;
 
 function pairUrl(status: PhonePairStatus, address: string): string {
-  const params = new URLSearchParams({ host: address, port: String(status.port), k: status.token, name: status.hostname });
+  const params = new URLSearchParams({ host: address, port: String(status.port), v: '2', s: status.token, name: status.hostname });
   return `ardudeck://relay?${params.toString()}`;
 }
 
@@ -96,11 +97,18 @@ export function LinkPopover({ status, onStatus, embedded = false }: { status: Ph
             </div>
           )}
 
+          {status?.outdatedHost && (
+            <p className="rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-content ring-1 ring-amber-500/50">
+              {t('map:phonePair.outdated', { host: status.outdatedHost })}
+            </p>
+          )}
+
           <div className="flex flex-col items-center gap-2 rounded-lg bg-surface-raised/60 py-3">
             <div className="rounded-md bg-white p-1.5" style={{ width: QR_PX + 12, height: QR_PX + 12 }}>
               {qr && <img src={qr} width={QR_PX} height={QR_PX} alt={t('map:remoteDeck.qrAlt')} />}
             </div>
             <div className="text-[11px] text-content-secondary">{t('map:phonePair.scanHintShort')}</div>
+            <div className="px-3 text-center text-[11px] text-content-tertiary">{t('map:phonePair.appVersionHint')}</div>
             {addresses.length > 1 ? (
               <select
                 value={chosen ?? ''}
@@ -174,7 +182,7 @@ export function JoinRequestRow({ request, onDone }: { request: PhonePairRequest;
     setBusy(true);
     try {
       const next = allow
-        ? await window.electronAPI.phonePairApprove(request.host, request.port)
+        ? await window.electronAPI.phonePairApprove(request.host, request.port, request.code)
         : await window.electronAPI.phonePairDeny(request.host, request.port);
       onDone?.(next);
     } finally {
@@ -182,12 +190,14 @@ export function JoinRequestRow({ request, onDone }: { request: PhonePairRequest;
     }
   };
   return (
-    <div className="flex items-center justify-between gap-2 rounded-lg bg-amber-500/10 px-2.5 py-1.5 ring-1 ring-amber-500/50 text-xs">
+    <div className="space-y-2 rounded-lg bg-amber-500/10 px-2.5 py-2 ring-1 ring-amber-500/50 text-xs">
       <div className="min-w-0">
         <div className="font-medium text-content truncate">{request.name}</div>
         <div className="text-[11px] text-content-tertiary truncate">{t('map:phonePair.requestDetail', { host: request.host })}</div>
       </div>
-      <div className="flex items-center gap-1.5 shrink-0">
+      <div className="font-mono text-xl font-semibold tracking-widest text-content">{splitCode(request.code)}</div>
+      <p className="text-[11px] text-content-secondary">{t('map:phonePair.compareCode')}</p>
+      <div className="flex items-center justify-end gap-1.5">
         <button
           type="button"
           disabled={busy}

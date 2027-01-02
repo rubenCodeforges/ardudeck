@@ -20,6 +20,7 @@ import type { CameraSourceConfig } from '../../../shared/camera-types';
 import { useActiveVehicleStore } from '../../stores/active-vehicle-store';
 import { useCameraStore, osdBackdropSource } from '../../stores/camera-store';
 import { useCameraStream } from '../camera/useCameraStream';
+import { FeedVideo } from '../camera/FeedVideo';
 import { CameraSourceMenu } from '../camera/CameraSourceMenu';
 import { FPV_SCENE_BG } from '../../utils/osd/osd-scene';
 
@@ -77,7 +78,7 @@ function OsdFeedVideo({ source }: { source: CameraSourceConfig }) {
   const { status, error } = useCameraStream(source, videoRef);
   return (
     <>
-      <video ref={videoRef} className="h-full w-full object-cover" muted playsInline autoPlay />
+      <FeedVideo source={source} videoRef={videoRef} fit="cover" />
       {status !== 'live' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-black/50 text-center">
           {status === 'starting' ? (

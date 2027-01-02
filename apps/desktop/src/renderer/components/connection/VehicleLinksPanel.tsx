@@ -1,3 +1,4 @@
+import { pilotEndedFlight } from '../../lib/external-link-guard';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SerialPortInfo } from '@ardudeck/comms';
@@ -291,7 +292,7 @@ export function VehicleLinksPanel(): JSX.Element {
                 m={m}
                 pinned={pinned === m.id}
                 onUse={() => pinBondLink(m.id)}
-                onRemove={m.isOrigin ? null : () => { void window.electronAPI?.removeTransport?.(m.id); }}
+                onRemove={m.isOrigin ? null : () => { pilotEndedFlight(m.id); void window.electronAPI?.removeTransport?.(m.id); }}
               />
             ))}
           </div>

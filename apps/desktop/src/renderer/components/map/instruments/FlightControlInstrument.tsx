@@ -30,6 +30,7 @@ import { useArduPilotSitlStore } from '../../../stores/ardupilot-sitl-store';
 import { useSettingsStore } from '../../../stores/settings-store';
 import { getVehicleClass, VEHICLE_CAPABILITIES, encodePx4CustomMode } from '../../../../shared/telemetry-types';
 import { executeTakeoff, presentTakeoff } from '../../panels/takeoff-strategies';
+import { askTakeoffParam } from '../../../stores/takeoff-param-consent-store';
 import { DraftNumberInput } from '../../../hooks/useNumericDraft';
 import {
   altitudeValueFromMeters,
@@ -203,6 +204,7 @@ export function FlightControlInstrument({ variant = 'full' }: { variant?: Flight
         sitlRcStart: window.electronAPI.ardupilotSitlRcStart,
         sitlRcSend: window.electronAPI.ardupilotSitlRcSend,
       },
+      confirmParam: askTakeoffParam,
       setStatus: (s) => setStatusMsg(s),
       waitForState,
     });

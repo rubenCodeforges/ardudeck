@@ -251,11 +251,15 @@
     "noVehicle": "No vehicle connected",
     "join": "Join",
     "waiting": "Waiting for approval",
+    "compareCode": "The other screen must show this number",
+    "codeMatches": "The numbers match",
+    "checkCode": "Compare the numbers",
     "connecting": "Connecting",
     "hint": "The pilot at that station must allow you. You join read-only unless they allow commands.",
     "fail": {
       "denied": "{{name}} declined the request.",
       "timeout": "{{name}} did not answer the request.",
+      "noAnswer": "{{name}} does not answer. Both computers need the newest ArduDeck and the same network.",
       "other": "Could not reach {{name}}.",
       "noVehicle": "Joined {{name}}, but no vehicle data arrives. Is it connected to a vehicle?"
     },

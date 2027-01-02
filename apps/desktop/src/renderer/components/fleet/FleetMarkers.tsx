@@ -62,10 +62,13 @@ const LABEL_GAP = 4;
 const LABEL_H = 20;
 /** The active vehicle's marker carries the full readout box to its east. */
 const ACTIVE_LABEL = { w: 110, h: 54 };
+/** With the wind in it the box has one line more. */
+const WIND_LABEL_H = 64;
 
-/** The active marker's wind arrow and its speed, as TacticalVehicleIcon draws them: distance from the marker's centre, px. */
-const WIND_ARROW = { r: 43, w: 30, h: 30 };
-const WIND_SPEED = { r: 70, w: 76, h: 22 };
+/** The active marker's wind arrow, as TacticalVehicleIcon draws it: distance from the marker's centre, px. */
+const WIND_ARROW = { r: 55, w: 30, h: 30 };
+/** Where the arrow ends and the readout box may begin. */
+const WIND_ARROW_END = 73;
 const WIND_STEP_DEG = 5;
 
 /** Where the active vehicle's wind comes from, in steps so the labels are not placed again on every sample; null while no arrow shows. */
@@ -74,11 +77,19 @@ const selectWindFrom = (s: ReturnType<typeof useTelemetryStore.getState>): numbe
 
 function windBoxes(x: number, y: number, windFrom: number): Box[] {
   const a = (windFrom * Math.PI) / 180;
-  return [WIND_ARROW, WIND_SPEED].map(({ r, w, h }) => {
-    const cx = x - r * Math.sin(a);
-    const cy = y + r * Math.cos(a);
-    return { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2, key: 'wind' };
-  });
+  const { r, w, h } = WIND_ARROW;
+  const cx = x + r * Math.sin(a);
+  const cy = y - r * Math.cos(a);
+  return [{ x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2, key: 'wind' }];
+}
+
+/** The readout box behind the wind arrow: it goes round the vehicle with the wind. */
+function windLabel(windFrom: number): { left: number; top: number; west: boolean } {
+  const a = (windFrom * Math.PI) / 180;
+  const { w } = ACTIVE_LABEL;
+  const h = WIND_LABEL_H;
+  const r = WIND_ARROW_END + (Math.abs(Math.sin(a)) * w + Math.abs(Math.cos(a)) * h) / 2;
+  return { left: ICON_CENTER + r * Math.sin(a) - w / 2, top: ICON_CENTER - r * Math.cos(a) - h / 2, west: Math.sin(a) < -0.3 };
 }
 
 function chipWidth(v: FleetVehicle, leader: boolean): number {
@@ -248,13 +259,15 @@ function useMarkerLod(
       if (windFrom !== null) obstacles.push(...windBoxes(active.x, active.y, windFrom));
       const ox = active.x - ICON_CENTER;
       const oy = active.y - ICON_CENTER;
-      const cands = labelCandidates(ICON_SIZE, ACTIVE_LABEL.w, ACTIVE_LABEL.h);
-      const boxOf = (c: (typeof cands)[number]): Box => ({ x0: ox + c.left, y0: oy + c.top, x1: ox + c.left + ACTIVE_LABEL.w, y1: oy + c.top + ACTIVE_LABEL.h });
+      const cands = labelCandidates(ICON_SIZE, ACTIVE_LABEL.w, windFrom !== null ? WIND_LABEL_H : ACTIVE_LABEL.h);
+      const labelH = windFrom !== null ? WIND_LABEL_H : ACTIVE_LABEL.h;
+      const boxOf = (c: (typeof cands)[number]): Box => ({ x0: ox + c.left, y0: oy + c.top, x1: ox + c.left + ACTIVE_LABEL.w, y1: oy + c.top + labelH });
       const free = (c: (typeof cands)[number]) => !obstacles.some((b) => b.key && overlaps(boxOf(c), b));
+      const behindArrow = windFrom !== null ? windLabel(windFrom) : null;
       if (!free(cands[lastSideRef.current]!)) lastSideRef.current = Math.max(0, cands.findIndex(free));
-      const pick = cands[lastSideRef.current]!;
+      const pick = behindArrow && free(behindArrow) ? behindArrow : cands[lastSideRef.current]!;
       obstacles.push(boxOf(pick));
-      lod[active.v.key] = { tier: 'full', label: { x: pick.west ? ICON_SIZE + LABEL_GAP : pick.left, top: pick.top, west: pick.west } };
+      lod[active.v.key] = { tier: 'full', label: { x: pick.west ? ICON_SIZE - pick.left - ACTIVE_LABEL.w : pick.left, top: pick.top, west: pick.west } };
     }
     const order = pts
       .filter((p) => p.v.key !== activeKey && lod[p.v.key] && !lod[p.v.key]!.offset && lod[p.v.key]!.tier !== 'dot')

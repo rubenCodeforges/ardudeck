@@ -263,11 +263,12 @@ function MotorLayoutDiagram({
   );
 }
 
-const MAX_MOTORS = 8;
+/** INAV's MAX_SUPPORTED_MOTORS. */
+const MAX_MOTORS = 12;
 
 // Mixing value bar visualization
 function MixBar({ value, color, label }: { value: number; color: string; label: string }) {
-  const percentage = Math.abs(value) * 100;
+  const percentage = Math.min(100, Math.abs(value) * 100);
   const isNegative = value < 0;
 
   return (
@@ -343,12 +344,12 @@ export default function MotorMixerTab() {
         // CLI fallback for legacy boards
         const cliResult = await window.electronAPI?.mspReadMmixCli();
         if (cliResult) {
-          result = cliResult.map(m => ({
-            throttle: m.throttle,
-            roll: m.roll,
-            pitch: m.pitch,
-            yaw: m.yaw,
-          }));
+          // The row's own number is the motor number, so a gap stays a gap.
+          const count = Math.max(0, ...cliResult.filter((m) => m.throttle !== 0).map((m) => m.index + 1));
+          result = Array.from({ length: Math.min(count, MAX_MOTORS) }, (_, i) => {
+            const m = cliResult.find((row) => row.index === i);
+            return { throttle: m?.throttle ?? 0, roll: m?.roll ?? 0, pitch: m?.pitch ?? 0, yaw: m?.yaw ?? 0 };
+          });
         }
       }
 
@@ -758,11 +759,18 @@ export default function MotorMixerTab() {
                           label={t('common:throttle')}
                           value={motor.throttle * 1000}
                           onChange={(v) => updateMotor(motor.index, { throttle: v / 1000 })}
-                          min={0}
+                          min={currentPlatform === 'airplane' || motor.throttle < 0 ? -2000 : 0}
                           max={1000}
                           step={10}
                           formatValue={(v: number) => (v / 1000).toFixed(2)}
                         />
+                        {motor.throttle <= 0 && (
+                          <p className="text-xs text-content-secondary">
+                            {motor.throttle <= -1.05
+                              ? t('parameters:motorMixerTab.spinsInTransition', { percent: Math.round((-motor.throttle - 1) * 100) })
+                              : t('parameters:motorMixerTab.placeholder')}
+                          </p>
+                        )}
                         <CompactSlider
                           label={t('common:roll')}
                           value={(motor.roll + 1) * 500}

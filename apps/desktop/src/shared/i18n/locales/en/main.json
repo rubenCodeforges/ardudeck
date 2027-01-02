@@ -372,7 +372,8 @@
     "auxUploadDiffers": "Upload not confirmed: what the vehicle holds differs from what was sent (item {{items}}). Upload again before flying.",
     "clearUnconfirmed": "Clear not confirmed: the vehicle did not answer. Download to check before flying.",
     "exportLogTitle": "Export Log",
-    "joystickOwnsSticks": "The joystick has the sticks. Release it on the Input page first."
+    "joystickOwnsSticks": "The joystick has the sticks. Release it on the Input page first.",
+    "signingNeedsFirstLink": "The first link to the vehicle is down. The key is only sent there, never over an extra link."
   },
   "licenseValidator": {
     "invalidKeyFormat": "Invalid key format",
@@ -792,6 +793,10 @@
     "switchedManual": "Primary link set to {{to}}",
     "linkLost": "{{link}} lost",
     "linkRegained": "{{link}} regained",
-    "noOpenLink": "No open link to the vehicle"
+    "noOpenLink": "No open link to the vehicle",
+    "keyFound": "{{link}}: signing key found, packets are signed on this link",
+    "keyMissing": "{{link}} asks for signed packets, and none of your saved signing keys fits",
+    "keyMissingHint": "Enter the key of that server under MAVLink signing. Until then only heartbeats arrive on this link.",
+    "signingStopped": "{{link}} no longer sends signed packets, signing is off on this link"
   }
 }

@@ -11,6 +11,7 @@
  * virtual RC sender.
  */
 
+import { pilotEndedFlight } from '../lib/external-link-guard';
 import { create } from 'zustand';
 import { t } from '../../shared/i18n/index.js';
 import { persist } from 'zustand/middleware';
@@ -295,6 +296,7 @@ export const usePx4SitlStore = create<Px4SitlStore>()(
         appendConsole('\n--- Stopping PX4 SITL ---\n');
 
         try {
+          pilotEndedFlight();
           await window.electronAPI.px4SitlStop();
           set({ isRunning: false, isStopping: false, pid: null });
           appendConsole('SITL stopped.\n');

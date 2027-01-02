@@ -1,5 +1,6 @@
 {
   "altFrameReset": "기본 고도 기준이 홈으로 초기화되었습니다(기체가 지형 기준 고도를 거부했습니다).",
+  "linkIgnoredArmed": "ArduDeck 외부 링크를 무시했습니다. 기체가 Armed 상태이거나 상태를 알 수 없습니다.",
   "cliExit": {
     "body": "CLI 탭을 나가면 exit 명령이 전송되어 FC가 재부팅됩니다(2~4초).",
     "leave": "나가기 및 재부팅",

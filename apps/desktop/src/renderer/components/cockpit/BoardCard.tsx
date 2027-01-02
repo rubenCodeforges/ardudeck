@@ -25,13 +25,13 @@ const PUSH_MS = 1200;
 type Config = ReturnType<typeof boardConfig>;
 export function parseSent(sent: string): Config | null { try { return JSON.parse(sent) as Config; } catch { return null; } }
 /** What the firmware has to report: 2 for divided screens and a bridge on board, 3 for very small areas and instruments, 5 for the RC gauge and for any version of a page at any size, 6 for the dials of the instrument displays. */
-export const boardTooOld = (config: Config, areas = 0): boolean => { const all = config.screens.flatMap((s) => s.areas ?? []); const tiny = all.some((a) => (a.zoom ?? 100) < 50 || Math.min(a.w, a.h, a.clip?.w ?? a.w, a.clip?.h ?? a.h) < 40); const latest = config.screens.some((s) => s.layout === 'gauge-rc') || all.some((a) => a.layout === 'gauge-rc' || a.form || (a.layout.startsWith('arc-') && (a.zoom || a.clip)) || (a.zoom ?? 100) < 20); const dials = [...config.screens, ...all].some((s) => isDial(s.layout)); return areas < (dials ? 6 : latest ? 5 : tiny ? 3 : all.length || config.bridge ? 2 : 0); };
+export const boardTooOld = (config: Config, areas = 0): boolean => { const all = config.screens.flatMap((s) => s.areas ?? []); const tiny = all.some((a) => (a.zoom ?? 100) < 50 || Math.min(a.w, a.h, a.clip?.w ?? a.w, a.clip?.h ?? a.h) < 40); const latest = config.screens.some((s) => s.layout === 'gauge-rc') || all.some((a) => a.layout === 'gauge-rc' || a.form || (a.layout.startsWith('arc-') && (a.zoom || a.clip)) || (a.zoom ?? 100) < 20); const dials = [...config.screens, ...all].some((s) => isDial(s.layout)); return areas < (config.touch ? 7 : dials ? 6 : latest ? 5 : tiny ? 3 : all.length || config.bridge ? 2 : 0); };
 
 /** Keeps the plugged-in board on the cockpit of this page. Other displays than it is wired for wait for a click. */
 function useBoardSync(kit: Cockpit, paused: boolean): { state: 'same' | 'sending' | 'changed' | 'failed' | 'old'; send: () => void; bad: boolean } {
   const { t } = useTranslation(); const board = useCockpitStore((s) => s.board); const sent = useCockpitStore((s) => s.sent);
   const [busy, setBusy] = useState(false); const [failed, setFailed] = useState('');
-  const config = boardConfig(kit, t(`companion:cockpit.preset.${kit.cabin}.name`)); const now = JSON.stringify(config); const same = now === sent; const was = parseSent(sent);
+  const config = boardConfig(kit, t(`companion:cockpit.preset.${kit.cabin}.name`), board?.chip); const now = JSON.stringify(config); const same = now === sent; const was = parseSent(sent);
   const bad = sharesWithoutCs(kit); const port = board?.port; const old = !!port && boardTooOld(config, board?.areas); const auto = !!port && !same && !bad && !old && !paused && portsReady() && !!was && sameWiring(was, config) && !busy && failed !== now;
   const send = async () => {
     if (!port) return; setBusy(true); const { ok } = await sendCockpit(port, config);

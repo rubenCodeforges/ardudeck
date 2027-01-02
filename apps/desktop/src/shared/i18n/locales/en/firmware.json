@@ -338,7 +338,8 @@
       "wifi": "Wi-Fi",
       "usb": "USB adapter",
       "usbCable": "USB cable",
-      "file": "Save file"
+      "file": "Save file",
+      "fc": "Through the flight controller"
     },
     "connectTitle": "Connect it",
     "connectSub": "Follow these steps",
@@ -352,7 +353,7 @@
       "rx": {
         "wifi": {
           "1": "Turn your radio off.",
-          "2": "Power the aircraft and wait a minute. The receiver opens its own Wi-Fi.",
+          "2": "Power the aircraft and wait a minute. The receiver opens its own Wi-Fi. Faster: hold its button until the LED shows Wi-Fi (very fast blinking, or pulsing green), then let go at once. That takes about 2 seconds on ExpressLRS 3.3 and about 5 on newer versions.",
           "3": "Join the Wi-Fi ExpressLRS RX. The password is expresslrs."
         },
         "usb": {
@@ -365,6 +366,11 @@
           "2": "Radio off, aircraft powered. After a minute the receiver opens its Wi-Fi.",
           "3": "Join the Wi-Fi ExpressLRS RX. The password is expresslrs.",
           "4": "Open 10.0.0.1 in your browser and upload the file there."
+        },
+        "fc": {
+          "1": "Take the props off. Let the receiver connect to your radio once, then turn the radio off. If it has no radio yet, read it within a minute of giving it power.",
+          "2": "Plug the USB cable into the flight controller. The receiver must have power too: if its light stays off, plug the battery in.",
+          "3": "Pick the flight controller and the port the receiver is on, then read it. The flight controller restarts for it and gets its settings back."
         }
       },
       "module": {
@@ -459,7 +465,8 @@
     "restart": {
       "self": "It checks the file and restarts by itself. Keep it powered until it is back.",
       "power": "Unplug it and power it again to start the new version.",
-      "radio": "Unplug the cable, then turn the radio off and on."
+      "radio": "Unplug the cable, then turn the radio off and on.",
+      "running": "The receiver is back and runs the new version."
     },
     "fileSecret": "Your binding phrase and Wi-Fi password are stored in this file. Do not share it.",
     "firmwareReady": "{{version}} is on this computer, no internet needed",
@@ -504,13 +511,34 @@
       "other": "Something went wrong: {{detail}}",
       "unreadable": "Its saved settings could not be read, so nothing was written. Use Wi-Fi for this one.",
       "phraseForOlder": "An older version forgets the binding. Enter your binding phrase in Settings first.",
-      "readFailed": "Reading stopped halfway. Nothing was written. Unplug it, power it off and on, and read it again."
+      "readFailed": "Reading stopped halfway. Nothing was written. Unplug it, power it off and on, and read it again.",
+      "fcSilent": "No flight controller answered on this port. Pick another port, or unplug it and plug it in again.",
+      "fcOther": "This only works with ArduPilot so far. Use Wi-Fi or a USB adapter.",
+      "fcArmed": "The vehicle is armed. Disarm it first.",
+      "fcNoReceiver": "No serial port of this flight controller is set up for a receiver (SERIALx_PROTOCOL 23).",
+      "fcSettings": "The flight controller did not take the setting {{detail}}.",
+      "fcNoAnswer": "The receiver on port {{detail}} did not answer. Let it connect to your radio once, turn the radio off and read again. If it stays silent: is this the right port, and are both of its wires connected, RX and TX?",
+      "radioOn": "The receiver is connected to a radio. Turn the radio off and try again.",
+      "modelUnknown": "ArduDeck does not know for sure which model {{detail}} is, so nothing was written. Use Wi-Fi for this one.",
+      "fcNotFound": "No receiver answered on any port. Let it connect to your radio once, turn the radio off and read again. If it stays silent, check its two signal wires: its TX goes to an RX pad of the flight controller, its RX to a TX pad.",
+      "rxMavlink": "The receiver on port {{detail}} runs in MAVLink mode, so its update cannot be started over its wires. Two ways: 1. Wi-Fi: on your radio open the ExpressLRS page, WiFi Connectivity, Enable Rx WiFi, then pick Wi-Fi here. 2. From ExpressLRS 4 on: turn the receiver off, set Link Mode to Normal on your radio, let the two connect once, turn the radio off and read again. Set it back to MAVLink afterwards. On 3.5 and 3.6, set Protocol to CRSF under Other Devices instead."
     },
     "goingBack": "This is an older version. It can reset the device's other settings, like models and pins.",
     "radioPaused": "Not updating now? Unplug the radio and switch it off and on. Its ELRS is paused until then.",
     "listChecked": "{{version}} is the newest release. Checked {{time}}.",
     "listOld": "The ExpressLRS server can't be reached. This version list is from {{time}}.",
-    "checkAgain": "Check again"
+    "checkAgain": "Check again",
+    "fc": {
+      "propsOff": "Props off, radio off. The flight controller restarts once or twice, and once more for each port ArduDeck has to search.",
+      "readingSub": "Nothing is written to the receiver",
+      "leftOver": "The flight controller still has settings from an update that broke off, so its receiver may not work.",
+      "putBack": "Put them back",
+      "puttingBack": "Putting the settings back",
+      "settingsKept": "ArduDeck reads its settings before it writes, and keeps them",
+      "settingsLost": "This receiver does not give its settings over this way. If you use a binding phrase, enter it in Settings, otherwise you may have to bind again.",
+      "receiverPort": "Receiver is on",
+      "search": "Find it for me"
+    }
   },
   "edgetxUpdate": {
     "title": "EdgeTX on this radio",

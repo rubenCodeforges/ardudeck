@@ -251,11 +251,15 @@
     "noVehicle": "Aucun véhicule connecté",
     "join": "Rejoindre",
     "waiting": "En attente d'autorisation",
+    "compareCode": "L'autre écran doit afficher ce numéro",
+    "codeMatches": "Les numéros correspondent",
+    "checkCode": "Comparez les numéros",
     "connecting": "Connexion",
     "hint": "Le pilote de cette station doit vous autoriser. Vous rejoignez en lecture seule, sauf s'il autorise les commandes.",
     "fail": {
       "denied": "{{name}} a refusé la demande.",
       "timeout": "{{name}} n'a pas répondu à la demande.",
+      "noAnswer": "{{name}} ne répond pas. Les deux ordinateurs doivent avoir la dernière version d'ArduDeck et être sur le même réseau.",
       "other": "Impossible de joindre {{name}}.",
       "noVehicle": "Connecté à {{name}}, mais aucune donnée véhicule n'arrive. Un véhicule y est-il connecté ?"
     },

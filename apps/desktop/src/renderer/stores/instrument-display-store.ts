@@ -45,6 +45,8 @@ export interface DisplaySetup {
   usbSerial?: string;
   /** A waiting display to flash onto this board. */
   asId?: string;
+  /** Where the saved display opens; left out, at the first step. */
+  at?: 'wiring' | 'instruments' | 'flash';
 }
 
 interface InstrumentDisplayState {

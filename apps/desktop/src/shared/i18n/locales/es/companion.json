@@ -999,6 +999,8 @@
       "stack": "Apiladas",
       "three": "Tres",
       "grid": "Cuatro",
+      "five": "Cinco",
+      "six": "Seis",
       "own": "Propia",
       "area": "Zona {{n}}: {{what}}",
       "border": "Arrastre para cambiar el tamaño",

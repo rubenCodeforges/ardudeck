@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import { subscribeTerrainChanged, tileVersionSuffix } from '../../stores/tile-source-store';
-import { resolveTileCacheUrl } from '../../utils/tile-cache-url';
+import { loadTileInto } from '../../utils/tile-cache-url';
 import {
   decodeTerrarium,
   getSharedLookupTable,
@@ -88,12 +88,10 @@ function createTerrainGridLayer(
       const img = new Image();
       img.crossOrigin = 'anonymous';
 
-      const url = resolveTileCacheUrl(
-        TERRAIN_TILE_URL
-          .replace('{z}', String(coords.z))
-          .replace('{x}', String(coords.x))
-          .replace('{y}', String(coords.y)) + tileVersionSuffix(),
-      );
+      const url = TERRAIN_TILE_URL
+        .replace('{z}', String(coords.z))
+        .replace('{x}', String(coords.x))
+        .replace('{y}', String(coords.y)) + tileVersionSuffix();
 
       img.onload = () => {
         const ctx = canvas.getContext('2d');
@@ -168,7 +166,7 @@ function createTerrainGridLayer(
         done(new Error('Tile load failed'), canvas); // i18n-exempt: internal
       };
 
-      img.src = url;
+      loadTileInto(img, url);
       return canvas;
     },
   });

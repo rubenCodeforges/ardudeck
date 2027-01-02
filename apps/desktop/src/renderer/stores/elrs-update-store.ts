@@ -1,12 +1,15 @@
 import { create } from 'zustand';
 import type { ElrsCatalog, ElrsChanges, ElrsDevice, ElrsErrorCode, ElrsJob, ElrsKind, ElrsProgress, ElrsRegion, ElrsRxAsTx, ElrsTarget, ElrsWay } from '../../shared/elrs-types';
+import { useConnectionStore } from './connection-store';
 import { useFlashGuard, whileFlashing } from './flash-guard-store';
+import { useTelemetryStore } from './telemetry-store';
 
 export type ElrsGroup = 'rx' | 'module' | 'radio';
 export type ElrsWayOrFile = ElrsWay | 'file';
 
 export const WAYS: Record<ElrsGroup, ElrsWayOrFile[]> = {
-  rx: ['wifi', 'usb', 'file'],
+  // Through the flight controller: only from source until it has updated a real receiver.
+  rx: import.meta.env.DEV ? ['wifi', 'fc', 'usb', 'file'] : ['wifi', 'usb', 'file'],
   module: ['usb', 'wifi', 'file'],
   radio: ['etx', 'wifi', 'file'],
 };
@@ -17,6 +20,7 @@ export const DEFAULTS = { wifiAfter: 60, serialBaud: 420000, lockOnFirst: true, 
 
 const REGION_KEY = 'ardudeck.elrs.region';
 const ADVANCED_KEY = 'ardudeck.elrs.advanced';
+const FC_PORT_KEY = 'ardudeck.elrs.fcPort';
 const savedRegion = (): ElrsRegion | null => {
   const v = localStorage.getItem(REGION_KEY);
   return v === 'LBT' || v === 'FCC' ? v : null;
@@ -36,22 +40,27 @@ interface State {
   /** Picked by hand where the device cannot say it. */
   targetId: string | null;
   port: string | null;
+  /** The flight controller's serial port the receiver is on; null lets ArduDeck look for it. */
+  fcPort: number | null;
   region: ElrsRegion | null;
   rxAsTx: ElrsRxAsTx | null;
   changes: ElrsChanges;
   settingsOpen: boolean;
   advancedOpen: boolean;
-  busy: 'read' | 'update' | 'save' | null;
+  busy: 'read' | 'update' | 'save' | 'putBack' | null;
   progress: ElrsProgress | null;
   failure: ElrsFailure | null;
-  done: { version: string; again?: boolean; restarts?: 'self' | 'power' | 'none'; path?: string } | null;
+  done: { version: string; again?: boolean; restarts?: 'self' | 'power' | 'none' | 'running'; path?: string } | null;
   misses: number;
+  /** A flight controller still has settings of a broken-off update. */
+  leftOver: boolean;
 
   loadCatalog: (refresh?: boolean) => Promise<void>;
   pickGroup: (group: ElrsGroup) => void;
   pickWay: (way: ElrsWayOrFile) => void;
   pickTarget: (id: string) => void;
   pickPort: (port: string) => void;
+  pickFcPort: (fcPort: number | null) => void;
   pickVersion: (version: string) => void;
   pickRegion: (region: ElrsRegion) => void;
   pickRxAsTx: (mode: ElrsRxAsTx | null) => void;
@@ -60,6 +69,8 @@ interface State {
   toggleAdvanced: () => void;
   lookOnWifi: () => Promise<void>;
   readUsb: () => Promise<void>;
+  checkLeftOver: () => Promise<void>;
+  putBack: () => Promise<void>;
   update: () => Promise<void>;
   save: (name: string) => Promise<void>;
   again: () => void;
@@ -93,6 +104,14 @@ function job(s: State): ElrsJob | null {
   return { targetId: target.id, version: s.version, region: s.region ?? 'FCC', rxAsTx: s.rxAsTx, changes, device: s.device, way: s.way, port: s.device && s.way !== 'wifi' ? s.device.address : undefined };
 }
 
+const samePort = (a: string, b: string) => a.replace('/dev/cu.', '/dev/tty.') === b.replace('/dev/cu.', '/dev/tty.');
+/** ArduDeck's own connection to this flight controller has to end first. */
+async function freeController(port: string): Promise<void> {
+  const { connectionState: c, disconnect } = useConnectionStore.getState();
+  // A reconnect under way would take the port at the controller's next restart.
+  if (c.isReconnecting || ((c.isConnected || c.isWaitingForHeartbeat) && c.portPath && samePort(c.portPath, port))) await disconnect();
+}
+
 const failed = (err: unknown): ElrsFailure => ({ code: 'other', detail: err instanceof Error ? err.message : String(err) });
 
 export const useElrsUpdate = create<State>((set, get) => {
@@ -110,8 +129,8 @@ export const useElrsUpdate = create<State>((set, get) => {
   };
 
   return {
-    group: 'rx', way: 'wifi', catalog: null, catalogError: null, version: null, firmwareHere: 'loading', port: null,
-    region: savedRegion(), advancedOpen: localStorage.getItem(ADVANCED_KEY) === '1', busy: null, ...freshDevice,
+    group: 'rx', way: 'wifi', catalog: null, catalogError: null, version: null, firmwareHere: 'loading', port: null, fcPort: Number(localStorage.getItem(FC_PORT_KEY)) || null,
+    region: savedRegion(), advancedOpen: localStorage.getItem(ADVANCED_KEY) === '1', busy: null, leftOver: false, ...freshDevice,
 
     loadCatalog: async (refresh) => {
       if (get().busy) return;
@@ -131,6 +150,7 @@ export const useElrsUpdate = create<State>((set, get) => {
     },
     pickTarget: (targetId) => set({ targetId, failure: null, done: null }),
     pickPort: (port) => set({ port, device: null, failure: null, done: null }),
+    pickFcPort: (fcPort) => { if (fcPort) localStorage.setItem(FC_PORT_KEY, String(fcPort)); else localStorage.removeItem(FC_PORT_KEY); set({ fcPort }); },
     pickVersion: (version) => { set({ version, failure: null, done: null }); void fetchFirmware(version); },
     pickRegion: (region) => { localStorage.setItem(REGION_KEY, region); set({ region, failure: null, done: null }); },
     pickRxAsTx: (rxAsTx) => set({ rxAsTx, failure: null, done: null }),
@@ -152,15 +172,32 @@ export const useElrsUpdate = create<State>((set, get) => {
         if (now.misses >= 2) set({ ...freshDevice }); else set({ misses: now.misses + 1 });
       }
     },
+    checkLeftOver: async () => { set({ leftOver: await window.electronAPI.elrsFcLeftOver().catch(() => false) }); },
+    putBack: async () => {
+      const { port, busy } = get();
+      if (busy || !port) return;
+      set({ busy: 'putBack', failure: null });
+      try {
+        await freeController(port);
+        const r = await window.electronAPI.elrsFcPutBack(port);
+        set({ busy: null, failure: r.ok ? null : r });
+      } catch (err) { set({ busy: null, failure: failed(err) }); }
+      await get().checkLeftOver();
+    },
     readUsb: async () => {
-      const { way, port, busy } = get();
-      if (busy || !port || (way !== 'usb' && way !== 'etx')) return;
+      const { way, port, busy, fcPort } = get();
+      if (busy || !port || (way !== 'usb' && way !== 'etx' && way !== 'fc')) return;
+      if (way === 'fc' && useConnectionStore.getState().connectionState.isConnected && useTelemetryStore.getState().flight.armed) { set({ failure: { code: 'fcArmed' } }); return; }
       set({ ...freshDevice, busy: 'read', progress: { stage: 'read', percent: 0 } });
       try {
-        const r = await window.electronAPI.elrsReadUsb(way, port);
+        if (way === 'fc') await freeController(port);
+        const r = await window.electronAPI.elrsReadUsb(way, port, fcPort ?? undefined);
         set({ busy: null, progress: null });
         if (r.ok) found(r.value); else if (r.code !== 'cancelled') set({ failure: r });
+        const at = r.ok ? r.value.fcPort : r.code === 'rxMavlink' ? Number(r.detail) : undefined;
+        if (at) get().pickFcPort(at);
       } catch (err) { set({ busy: null, progress: null, failure: failed(err) }); }
+      if (way === 'fc') await get().checkLeftOver();
     },
     update: async () => {
       const s = get();
@@ -168,10 +205,12 @@ export const useElrsUpdate = create<State>((set, get) => {
       if (s.busy || !j || missing(s)) return;
       set({ busy: 'update', failure: null, done: null, progress: { stage: 'download', percent: 0 } });
       try {
+        if (s.way === 'fc' && s.port) await freeController(s.port);
         const r = await whileFlashing(() => window.electronAPI.elrsUpdate(j));
         if (r.ok) set({ busy: null, done: { version: j.version, again: s.device?.version === j.version, restarts: r.value.restarts }, device: null, changes: {}, settingsOpen: false });
-        else set({ busy: null, progress: null, failure: r });
+        else set({ busy: null, progress: null, failure: r.code === 'cancelled' ? null : r });
       } catch (err) { set({ busy: null, progress: null, failure: failed(err) }); }
+      if (s.way === 'fc') await get().checkLeftOver();
     },
     save: async (name) => {
       const s = get();

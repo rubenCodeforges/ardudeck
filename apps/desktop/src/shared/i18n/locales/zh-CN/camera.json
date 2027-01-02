@@ -387,7 +387,7 @@
     "slowRates": "姿态 {{attitude}} Hz，位置 {{position}} Hz。",
     "slowAsk": "请求更快的数据",
     "slowAsking": "正在请求...",
-    "slowAskTip": "仅限本次会话。向飞行器请求更快的姿态和位置数据，并减少电调数据。不会更改任何参数。",
+    "slowAskTip": "此视图打开期间减少电调数据，换取更快的姿态和位置，之后恢复原来的速率。以后 ArduDeck 会自动执行。不会更改任何参数。",
     "slowLinkFull": "请求后仍然很慢，无线链路可能已满。",
     "slowFailed": "无法向飞行器发送请求，请检查链路。",
     "slowHide": "隐藏",
@@ -401,7 +401,10 @@
     "loadingBuildings": "正在加载建筑物...",
     "heightUnverified": "地形未加载：视图高度未经验证，请按仪表飞行",
     "loading3dTiles": "正在加载 3D Tiles...",
-    "tiles3dUnavailable": "3D Tiles 不可用（请检查 API 密钥或地址）"
+    "tiles3dUnavailable": "3D Tiles 不可用（请检查 API 密钥或地址）",
+    "oldPicture": "画面已过时：{{seconds}} 秒没有新数据",
+    "stopped": "合成视景反复出错，已停止。",
+    "startAgain": "重新启动"
   },
   "view": {
     "clickToActivate": "点击以设为使用中",
@@ -519,5 +522,24 @@
     "hover": "悬停",
     "roi": "ROI",
     "dist": "距离"
+  },
+  "fcOsd": {
+    "title": "飞控自带的 OSD",
+    "serial": "串口",
+    "tcp": "TCP",
+    "port": "端口",
+    "choosePort": "选择端口",
+    "baud": "波特率",
+    "host": "地址",
+    "hideOwnHud": "显示期间隐藏 ArduDeck 自己的 HUD",
+    "start": "显示",
+    "stop": "停止",
+    "state": {
+      "waiting": "已连接，等待第一幅画面",
+      "live": "实时",
+      "silent": "飞控已停止绘制",
+      "lost": "无连接，正在重试"
+    },
+    "hint": "需要飞控的第二个端口，而不是 ArduDeck 正在使用的端口。ArduPilot：设置 SERIALx_PROTOCOL 42 和 OSD_TYPE 5，然后重启。INAV 和 Betaflight：在该端口启用 MSP DisplayPort。"
   }
 }

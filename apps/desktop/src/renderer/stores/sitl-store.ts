@@ -5,6 +5,7 @@
  * process lifecycle, profiles, and output logging.
  */
 
+import { pilotEndedFlight } from '../lib/external-link-guard';
 import { create } from 'zustand';
 import { t } from '../../shared/i18n/index.js';
 import { persist } from 'zustand/middleware';
@@ -271,6 +272,7 @@ export const useSitlStore = create<SitlStore>()(
         appendOutput('\n--- Stopping SITL ---\n');
 
         try {
+          pilotEndedFlight();
           await window.electronAPI.sitlStop();
           set({ isRunning: false, isStopping: false });
           appendOutput('SITL stopped.\n');

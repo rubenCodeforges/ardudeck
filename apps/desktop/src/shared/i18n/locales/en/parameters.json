@@ -242,7 +242,9 @@
     "useSingleMotor": "Use Single Motor (Recommended)",
     "whatIs": "What is Motor Mixer?",
     "whatIsMulti": "Motor mixer tells your flight controller how each motor should respond when you move the sticks. Pick a preset that matches your frame shape.",
-    "whatIsPlane": "Motor mixer controls how your motor(s) respond to throttle. Most airplanes have one motor - control surfaces handle steering."
+    "whatIsPlane": "Motor mixer controls how your motor(s) respond to throttle. Most airplanes have one motor - control surfaces handle steering.",
+    "placeholder": "Holds the place only: this motor stays off in this profile",
+    "spinsInTransition": "Off in flight, turns at {{percent}}% during the transition"
   },
   "mspConfigView": {
     "errors": {

@@ -564,7 +564,8 @@
     "sub": "U-Boot",
     "tracker": "Antennen-Tracker",
     "unknown": "Unbekannt",
-    "vtol": "VTOL"
+    "vtol": "VTOL",
+    "wind": "Wind {{speed}}"
   },
   "trafficAltFilter": {
     "ceiling": "Obergrenze <v>{{m}} m</v> <ft>({{ft}} ft)</ft>",
@@ -870,12 +871,15 @@
     "modeReadOnly": "Nur lesen",
     "modeCommands": "Befehle",
     "requestDetail": "{{host}} hat diese Station im Netzwerk gefunden",
+    "compareCode": "Nur erlauben, wenn der andere Bildschirm dieselbe Zahl zeigt.",
+    "outdated": "{{host}} nutzt ein älteres ArduDeck, das die verschlüsselte Verbindung nicht kann. Bitte dort aktualisieren.",
     "allow": "Erlauben",
     "deny": "Ablehnen",
     "topBarLabel": "Link",
     "topBarIdleTitle": "Ein Telefon oder ein anderes ArduDeck mit dieser Fahrzeugverbindung koppeln",
     "popoverTitle": "Telefon oder Computer koppeln",
     "scanHintShort": "Telefon: in der ArduDeck-App scannen (Verbinden, QR scannen).",
+    "appVersionHint": "Braucht die neueste ArduDeck-App. Eine ältere erkennt diesen Code nicht.",
     "sameNetworkShort": "Gleiches WLAN oder der Hotspot des Telefons.",
     "sharingAs": "Geteilt als {{name}}",
     "off": "Aus",

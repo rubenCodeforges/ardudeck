@@ -18,7 +18,7 @@ import { setupBuildingCacheHandlers } from './building-cache.js';
 import { MODULE_SCHEME_PRIVILEGES, setupModuleProtocol } from './modules/module-protocol.js';
 import { ASSET_SCHEME_PRIVILEGES, setupAssetProtocol } from './terrain/asset-protocol.js';
 import { MEDIA_SCHEME_PRIVILEGES, setupMediaProtocol } from './media/media-library.js';
-import { setupDeepLinks, handleStartupArgs, flushPendingDeepLink, deliverDeepLinkUrl } from './modules/deep-link.js';
+import { setupDeepLinks, handleStartupArgs, flushPendingDeepLink, deliverDeepLinkUrl, serveDevCockpitLinks } from './modules/deep-link.js';
 import { initWindowManager, restoreDetachedWindows, setupWindowManagerIpc, getMainFullScreen, setMainFullScreen, registerSecondaryWindow } from './window-manager.js';
 import { createSplashWindow, splashSetStatus, closeSplash } from './splash-window.js';
 import { initMainI18n, setupI18nIpc } from './i18n-main.js';
@@ -390,6 +390,17 @@ function createWindow(splash?: BrowserWindow | null): BrowserWindow {
     frozenAt = 0;
   });
 
+  // Errors of the page go into the app log too: its own list is gone after a reload.
+  let pageErrors = 0;
+  mainWindow.webContents.on('console-message', (...args: unknown[]) => {
+    const event = args[0] as { level?: unknown; message?: unknown };
+    const level = typeof args[1] === 'number' ? args[1] : event.level;
+    const message = String(typeof args[2] === 'string' ? args[2] : event.message ?? '');
+    if ((level !== 3 && level !== 'error') || message.startsWith('Failed to load resource' /* i18n-exempt: browser text */) || pageErrors >= 500) return;
+    pageErrors++;
+    console.error(`[Page] ${message.slice(0, 2000)}`);
+  });
+
   // Recover from a renderer crash (also surfaces as a blank window) by reloading.
   mainWindow.webContents.on('render-process-gone', (_e, details) => {
     console.error('[Main] renderer process gone:', details.reason);
@@ -468,6 +479,7 @@ app.whenReady().then(() => {
     // Dev: macOS can't OS-register the scheme for an unpackaged build, so allow
     // testing the deep-link path by feeding a URL in directly.
     //   ARDUDECK_DEEPLINK="ardudeck://open?view=mission" npm run dev
+    if (isDev) serveDevCockpitLinks();
     if (isDev && process.env['ARDUDECK_DEEPLINK']) {
       deliverDeepLinkUrl(process.env['ARDUDECK_DEEPLINK']);
     }

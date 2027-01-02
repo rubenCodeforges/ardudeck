@@ -15,7 +15,6 @@ import { useMissionStore } from '../../stores/mission-store';
 import { useVehicleMissionView } from '../../stores/vehicle-mission-store';
 import { commandHasLocation, hasValidCoordinates, MAV_CMD, type MissionItem, type AltReferenceFrame } from '../../../shared/mission-types';
 import { splitMissionMarkers } from '../../utils/mission-markers';
-import { resolveTileCacheUrl } from '../../utils/tile-cache-url';
 import { useIpLocation } from '../../utils/ip-geolocation';
 import { useEditModeStore } from '../../stores/edit-mode-store';
 import { useSettingsStore } from '../../stores/settings-store';
@@ -3143,7 +3142,7 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
         ) : (
           <TileLayer
             key={currentLayer}
-            url={resolveTileCacheUrl(`tile-cache://${currentLayer}/{z}/{x}/{y}.png`)}
+            url={`tile-cache://${currentLayer}/{z}/{x}/{y}.png`}
             attribution={layerAttribution(currentLayer, cartoKey)}
             maxZoom={layer.maxZoom}
             maxNativeZoom={(layer as MapLayer).maxNativeZoom ?? layer.maxZoom}
@@ -3151,7 +3150,7 @@ const TelemetryMap2D = React.memo(function TelemetryMap2D() {
         )}
         {!moduleBase && currentLayer === 'dark' && !cartoKey && (
           <TileLayer
-            url={resolveTileCacheUrl(`tile-cache://${DARK_LABELS_LAYER}/{z}/{x}/{y}.png`)}
+            url={`tile-cache://${DARK_LABELS_LAYER}/{z}/{x}/{y}.png`}
             maxZoom={layer.maxZoom}
             maxNativeZoom={ESRI_CANVAS_MAX_NATIVE_ZOOM}
             zIndex={2}

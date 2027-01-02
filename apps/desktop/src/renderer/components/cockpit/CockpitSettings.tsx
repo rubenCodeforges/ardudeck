@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronRight } from 'lucide-react';
 import { useCockpitStore } from '../../stores/cockpit-store';
 import { useConnectionStore } from '../../stores/connection-store';
-import { HUDS, boardConfig, sameWiring, sharesWithoutCs, type Cockpit, type PanelScreen } from './cockpit-model';
+import { HUDS, boardConfig, hasExtra, sameWiring, sharesWithoutCs, type Cockpit, type PanelScreen } from './cockpit-model';
 import { BoardCard, COCKPIT_PUSH, boardTooOld, hasData, parseSent } from './BoardCard';
 import { LiveBadge, LiveToast } from '../instrument-displays/LiveOnBoard';
 import { BoardPage } from '../companion/PluggedBoard';
@@ -13,11 +13,13 @@ import { mounted } from './display-modules';
 import { CaseRow } from '../instrument-displays/CaseRow';
 import { CockpitSetupDialog } from './CockpitSetupDialog';
 import { DisplayShelf } from './DisplayShelf';
+import { ScreenWiring } from './ScreenWiring';
 import { Chips, Face, Heading, Hud, Toggle, useScreenLabel } from './parts';
 import { PanelEditor } from './PanelEditor';
 import { StyleCards } from './StyleCards';
 import { SchemePicker } from './SchemePicker';
-import { ScreenDetail, Sources } from './ScreenDetail';
+import { Sources } from './ScreenDetail';
+import { PagedDetail } from './PagedDetail';
 import { usePreviewIsLive, usePreviewSource } from './use-flight';
 
 /** Closer than this, two screens sit above each other rather than side by side. */
@@ -26,8 +28,8 @@ const SOURCES: Cockpit['source'][] = ['fc', 'bridge', 'usb', 'wifi'];
 
 /** The plugged-in board shows this cockpit, or will in a moment. */
 function useOnBoard(kit: Cockpit): boolean {
-  const port = useCockpitStore((s) => s.board?.port); const sent = useCockpitStore((s) => s.sent); const areas = useCockpitStore((s) => s.board?.areas); const fed = useCockpitStore((s) => hasData(s.data)); const was = parseSent(sent);
-  return !!port && fed && !!was && !boardTooOld(boardConfig(kit, ''), areas) && !sharesWithoutCs(kit) && sameWiring(was, boardConfig(kit, ''));
+  const port = useCockpitStore((s) => s.board?.port); const sent = useCockpitStore((s) => s.sent); const areas = useCockpitStore((s) => s.board?.areas); const fed = useCockpitStore((s) => hasData(s.data)); const chip = useCockpitStore((s) => s.board?.chip); const was = parseSent(sent); const config = boardConfig(kit, '', chip);
+  return !!port && fed && !!was && !boardTooOld(config, areas) && !sharesWithoutCs(kit) && sameWiring(was, config);
 }
 
 type StepId = 'displays' | 'screens' | 'panel';
@@ -68,6 +70,7 @@ export function CockpitSettings(): JSX.Element {
 
       {step === 'displays' && <>
         <DisplayShelf kit={kit} setKit={setKit} onPicked={setPicked} />
+        <ScreenWiring kit={kit} onExtras={(extras) => setKit((k) => ({ ...k, extras }))} />
         <StyleCards kit={kit} setKit={setKit} />
         <SchemePicker kit={kit} setKit={setKit} />
         <section className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-6 rounded-2xl border border-subtle bg-surface p-4">
@@ -97,7 +100,7 @@ export function CockpitSettings(): JSX.Element {
           </div>
           <div className="w-[230px] shrink-0"><Chips label={t('companion:cockpit.preview.shows')} value={live ? 'aircraft' : 'sample'} onPick={(wanted) => usePreviewSource.setState({ wanted })} items={[{ id: 'aircraft', label: t('companion:cockpit.preview.aircraft'), disabled: !connected, title: connected ? undefined : t('companion:cockpit.preview.connect') }, { id: 'sample', label: t('companion:cockpit.preview.sample') }]} /></div>
         </div>
-        {screen && <ScreenDetail key={index} screen={screen} title={name(index)} badge={onBoard ? <LiveBadge board={COCKPIT_PUSH} /> : undefined} patch={patch} />}
+        {screen && <PagedDetail key={index} touch={index === 0 && !!kit.extras?.includes('touch') && hasExtra(kit, 'touch')} screen={screen} title={name(index)} badge={onBoard ? <LiveBadge board={COCKPIT_PUSH} /> : undefined} patch={patch} />}
       {picked === 'hud' && kit.hud && (
         <section className="rounded-2xl border border-subtle bg-surface p-5">
           <div className="flex items-start gap-8">

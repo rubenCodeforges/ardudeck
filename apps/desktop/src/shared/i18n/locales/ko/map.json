@@ -564,7 +564,8 @@
     "sub": "잠수정",
     "tracker": "안테나 트래커",
     "unknown": "알 수 없음",
-    "vtol": "VTOL"
+    "vtol": "VTOL",
+    "wind": "바람 {{speed}}"
   },
   "trafficAltFilter": {
     "ceiling": "상한 <v>{{m}} m</v> <ft>({{ft}} ft)</ft>",
@@ -870,12 +871,15 @@
     "modeReadOnly": "읽기 전용",
     "modeCommands": "명령 허용",
     "requestDetail": "{{host}}이(가) 네트워크에서 이 지상국을 찾았습니다",
+    "compareCode": "다른 화면에 같은 번호가 표시될 때만 허용하세요.",
+    "outdated": "{{host}}의 ArduDeck은 이전 버전이라 암호화된 링크를 사용할 수 없습니다. 연결하려면 업데이트하세요.",
     "allow": "허용",
     "deny": "거부",
     "topBarLabel": "링크",
     "topBarIdleTitle": "휴대폰 또는 다른 ArduDeck을 이 기체 링크에 연결",
     "popoverTitle": "휴대폰 또는 컴퓨터 연결",
     "scanHintShort": "휴대폰: ArduDeck 앱(연결, QR 스캔)에서 스캔하세요.",
+    "appVersionHint": "최신 ArduDeck 앱이 필요합니다. 이전 버전은 이 코드를 인식하지 못합니다.",
     "sameNetworkShort": "같은 WiFi 또는 휴대폰 핫스팟을 사용하세요.",
     "sharingAs": "{{name}}(으)로 공유 중",
     "off": "꺼짐",

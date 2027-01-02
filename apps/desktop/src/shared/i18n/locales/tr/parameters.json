@@ -242,7 +242,9 @@
     "useSingleMotor": "Tek Motor Kullan (Önerilen)",
     "whatIs": "Motor Mixer nedir?",
     "whatIsMulti": "Motor mixer, çubukları hareket ettirdiğinde her motorun nasıl tepki vermesi gerektiğini uçuş kontrolcüne söyler. Frame şekline uyan bir ön ayar seç.",
-    "whatIsPlane": "Motor mixer, motor(lar)ının gaza nasıl tepki vereceğini belirler. Çoğu uçakta tek motor vardır, yönlendirmeyi kontrol yüzeyleri yapar."
+    "whatIsPlane": "Motor mixer, motor(lar)ının gaza nasıl tepki vereceğini belirler. Çoğu uçakta tek motor vardır, yönlendirmeyi kontrol yüzeyleri yapar.",
+    "placeholder": "Yalnızca yeri tutar: bu motor bu profilde kapalı kalır",
+    "spinsInTransition": "Uçuşta kapalı, geçiş sırasında %{{percent}} ile döner"
   },
   "mspConfigView": {
     "errors": {

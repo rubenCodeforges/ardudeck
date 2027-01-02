@@ -242,7 +242,9 @@
     "useSingleMotor": "使用单电机（建议）",
     "whatIs": "什么是电机混控？",
     "whatIsMulti": "电机混控告诉飞控：当你移动摇杆时，每颗电机该如何回应。请选择符合你机架形状的预设。",
-    "whatIsPlane": "电机混控控制你的电机如何回应油门。多数飞机只有一颗电机：由控制舵面负责转向。"
+    "whatIsPlane": "电机混控控制你的电机如何回应油门。多数飞机只有一颗电机：由控制舵面负责转向。",
+    "placeholder": "仅占位：此电机在此配置中保持关闭",
+    "spinsInTransition": "飞行中关闭，过渡期间以 {{percent}}% 转动"
   },
   "mspConfigView": {
     "errors": {

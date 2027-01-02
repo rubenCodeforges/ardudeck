@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LinkClientStatus, LinkStation } from '../../../shared/ipc-channels';
 import { useConnectionStore } from '../../stores/connection-store';
+import { splitCode } from '../../utils/pair-code';
 
+const JOIN_FAILURES = new Set(['denied', 'timeout', 'noAnswer']);
 const WAITING_STATES = new Set(['requesting', 'pending', 'connecting']);
 
 export function NearbyStations(): JSX.Element | null {
@@ -41,7 +43,7 @@ export function NearbyStations(): JSX.Element | null {
     const target = { host: st.host, port: st.port, name: st.name };
     const res = await window.electronAPI.linkJoin(target);
     if (!res.ok) {
-      if (res.reason !== 'cancelled') setError(t(`connection:nearby.fail.${res.reason === 'denied' || res.reason === 'timeout' ? res.reason : 'other'}`, { name: st.name }));
+      if (res.reason !== 'cancelled') setError(t(`connection:nearby.fail.${JOIN_FAILURES.has(res.reason) ? res.reason : 'other'}`, { name: st.name }));
       return;
     }
     const ok = await connect({
@@ -49,11 +51,13 @@ export function NearbyStations(): JSX.Element | null {
       udpMode: 'client',
       udpRemoteHost: st.host,
       udpRemotePort: st.port,
-      udpClientLocalPort: res.localPort,
       linkStation: target,
       protocol: 'mavlink',
     });
-    if (!ok) setError(t('connection:nearby.fail.noVehicle', { name: st.name }));
+    if (!ok) {
+      setError(t('connection:nearby.fail.noVehicle', { name: st.name }));
+      void window.electronAPI.linkJoinCancel();
+    }
   };
 
   const busyWith = client && WAITING_STATES.has(client.state) ? client.station : null;
@@ -68,12 +72,13 @@ export function NearbyStations(): JSX.Element | null {
         {stations.map((st) => {
           const waiting = busyWith?.host === st.host && busyWith.port === st.port;
           return (
-            <div key={st.id} className="flex items-center justify-between gap-2 rounded-lg bg-surface px-2.5 py-2 border border-subtle">
+            <div key={st.id} className="space-y-2 rounded-lg bg-surface px-2.5 py-2 border border-subtle">
+              <div className="flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-xs font-medium text-content truncate">{st.name}</div>
                 {waiting ? (
                   <div className="text-[11px] text-amber-500 truncate">
-                    {client?.state === 'connecting' ? t('connection:nearby.connecting') : t('connection:nearby.waiting')}
+                    {client?.state === 'connecting' ? t('connection:nearby.connecting') : client?.code && !client.confirmed ? t('connection:nearby.checkCode') : t('connection:nearby.waiting')}
                   </div>
                 ) : (
                   <div className="text-[11px] text-content-tertiary truncate">
@@ -104,6 +109,24 @@ export function NearbyStations(): JSX.Element | null {
                 >
                   {t('connection:nearby.join')}
                 </button>
+              )}
+              </div>
+              {waiting && client?.code && (
+                <div className="space-y-2 border-t border-subtle pt-2">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[11px] text-content-secondary">{t('connection:nearby.compareCode')}</span>
+                    <span className="font-mono text-base font-semibold tracking-widest text-content">{splitCode(client.code)}</span>
+                  </div>
+                  {!client.confirmed && (
+                    <button
+                      type="button"
+                      onClick={() => void window.electronAPI.linkJoinConfirm(client.code!)}
+                      className="w-full px-3 py-1.5 rounded text-xs font-medium bg-blue-600/80 hover:bg-blue-500/80 text-white"
+                    >
+                      {t('connection:nearby.codeMatches')}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
           );

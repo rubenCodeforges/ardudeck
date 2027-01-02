@@ -338,7 +338,8 @@
       "wifi": "WLAN",
       "usb": "USB-Adapter",
       "usbCable": "USB-Kabel",
-      "file": "Datei speichern"
+      "file": "Datei speichern",
+      "fc": "Über den Flugcontroller"
     },
     "connectTitle": "Verbinden",
     "connectSub": "Folge diesen Schritten",
@@ -352,7 +353,7 @@
       "rx": {
         "wifi": {
           "1": "Schalte deine Fernsteuerung aus.",
-          "2": "Schalte das Fluggerät ein und warte eine Minute. Der Empfänger öffnet sein eigenes WLAN.",
+          "2": "Schalte das Fluggerät ein und warte eine Minute. Der Empfänger öffnet sein eigenes WLAN. Schneller: Halte seine Taste gedrückt, bis die LED WLAN anzeigt (sehr schnelles Blinken oder pulsierendes Grün), und lass dann sofort los. Das dauert bei ExpressLRS 3.3 etwa 2 Sekunden, bei neueren Versionen etwa 5.",
           "3": "Verbinde dich mit dem WLAN ExpressLRS RX. Das Passwort ist expresslrs."
         },
         "usb": {
@@ -365,6 +366,11 @@
           "2": "Fernsteuerung aus, Fluggerät an. Nach einer Minute öffnet der Empfänger sein WLAN.",
           "3": "Verbinde dich mit dem WLAN ExpressLRS RX. Das Passwort ist expresslrs.",
           "4": "Öffne 10.0.0.1 im Browser und lade die Datei dort hoch."
+        },
+        "fc": {
+          "1": "Nimm die Propeller ab. Lass den Empfänger einmal mit deinem Sender verbinden und schalte den Sender dann aus. Hat er noch keinen Sender, lies ihn innerhalb einer Minute nach dem Einschalten aus.",
+          "2": "Steck das USB-Kabel in den Flugcontroller. Auch der Empfänger braucht Strom: Bleibt seine LED aus, schließ den Akku an.",
+          "3": "Wähle den Flugcontroller und den Port, an dem der Empfänger hängt, und lies ihn aus. Der Flugcontroller startet dafür neu und bekommt seine Einstellungen zurück."
         }
       },
       "module": {
@@ -459,7 +465,8 @@
     "restart": {
       "self": "Es prüft die Datei und startet von selbst neu. Lass es an, bis es wieder da ist.",
       "power": "Stecke es ab und schalte es wieder ein, damit die neue Version startet.",
-      "radio": "Ziehe das Kabel ab und schalte die Fernsteuerung aus und wieder ein."
+      "radio": "Ziehe das Kabel ab und schalte die Fernsteuerung aus und wieder ein.",
+      "running": "Der Empfänger ist wieder da und läuft mit der neuen Version."
     },
     "fileSecret": "Deine Bindephrase und dein WLAN-Passwort stehen in dieser Datei. Gib sie nicht weiter.",
     "firmwareReady": "{{version}} ist auf diesem Computer, kein Internet nötig",
@@ -504,13 +511,34 @@
       "other": "Etwas ist schiefgegangen: {{detail}}",
       "unreadable": "Die gespeicherten Einstellungen waren nicht lesbar, deshalb wurde nichts geschrieben. Nimm für dieses Gerät WLAN.",
       "phraseForOlder": "Eine ältere Version vergisst die Bindung. Gib zuerst deine Bindephrase in den Einstellungen ein.",
-      "readFailed": "Das Auslesen brach ab. Es wurde nichts geschrieben. Zieh das Kabel ab, schalte das Gerät aus und wieder ein und lies es erneut aus."
+      "readFailed": "Das Auslesen brach ab. Es wurde nichts geschrieben. Zieh das Kabel ab, schalte das Gerät aus und wieder ein und lies es erneut aus.",
+      "fcSilent": "An diesem Port hat kein Flugcontroller geantwortet. Wähle einen anderen Port oder steck ihn neu ein.",
+      "fcOther": "Das geht bisher nur mit ArduPilot. Nimm WLAN oder einen USB-Adapter.",
+      "fcArmed": "Das Fahrzeug ist scharf. Entschärfe es zuerst.",
+      "fcNoReceiver": "An diesem Flugcontroller ist kein serieller Port für einen Empfänger eingestellt (SERIALx_PROTOCOL 23).",
+      "fcSettings": "Der Flugcontroller hat die Einstellung {{detail}} nicht übernommen.",
+      "fcNoAnswer": "Der Empfänger an Port {{detail}} hat nicht geantwortet. Lass ihn einmal mit deinem Sender verbinden, schalte den Sender aus und lies erneut. Bleibt er stumm: Ist das der richtige Port, und sind beide Leitungen angeschlossen, RX und TX?",
+      "radioOn": "Der Empfänger ist mit einem Sender verbunden. Schalte den Sender aus und versuch es noch einmal.",
+      "modelUnknown": "ArduDeck weiß nicht sicher, welches Modell {{detail}} ist, deshalb wurde nichts geschrieben. Nimm für diesen Empfänger WLAN.",
+      "fcNotFound": "An keinem Port hat ein Empfänger geantwortet. Lass ihn einmal mit deinem Sender verbinden, schalte den Sender aus und lies erneut. Bleibt er stumm, prüfe seine zwei Signalleitungen: Sein TX gehört an ein RX-Pad des Flugcontrollers, sein RX an ein TX-Pad.",
+      "rxMavlink": "Der Empfänger an Port {{detail}} läuft im MAVLink-Modus, deshalb lässt sich sein Update nicht über seine Kabel starten. Zwei Wege: 1. WLAN: Öffne an deinem Sender die ExpressLRS-Seite, WiFi Connectivity, Enable Rx WiFi, und wähle dann hier WLAN. 2. Ab ExpressLRS 4: Schalte den Empfänger aus, stelle am Sender Link Mode auf Normal, lass beide einmal verbinden, schalte den Sender aus und lies erneut. Stelle danach wieder auf MAVLink. Bei 3.5 und 3.6 stelle stattdessen unter Other Devices das Protocol auf CRSF."
     },
     "goingBack": "Das ist eine ältere Version. Sie kann andere Einstellungen des Geräts zurücksetzen, etwa Modelle und Pins.",
     "radioPaused": "Kein Update jetzt? Zieh das Kabel ab und schalte die Fernsteuerung aus und wieder ein. ELRS ist bis dahin angehalten.",
     "listChecked": "{{version}} ist die neueste Version. Geprüft: {{time}}.",
     "listOld": "Der ExpressLRS-Server ist nicht erreichbar. Diese Versionsliste ist vom {{time}}.",
-    "checkAgain": "Erneut prüfen"
+    "checkAgain": "Erneut prüfen",
+    "fc": {
+      "propsOff": "Propeller ab, Sender aus. Der Flugcontroller startet ein- bis zweimal neu, und einmal mehr für jeden Port, den ArduDeck absuchen muss.",
+      "readingSub": "Auf den Empfänger wird nichts geschrieben",
+      "leftOver": "Im Flugcontroller stehen noch Einstellungen von einem abgebrochenen Update, deshalb funktioniert sein Empfänger vielleicht nicht.",
+      "putBack": "Zurücksetzen",
+      "puttingBack": "Einstellungen werden zurückgesetzt",
+      "settingsKept": "ArduDeck liest die Einstellungen vor dem Schreiben aus und behält sie",
+      "settingsLost": "Dieser Empfänger gibt seine Einstellungen auf diesem Weg nicht heraus. Wenn du eine Binding-Phrase nutzt, trag sie unter Einstellungen ein, sonst musst du ihn eventuell neu binden.",
+      "receiverPort": "Empfänger ist an",
+      "search": "Für mich suchen"
+    }
   },
   "edgetxUpdate": {
     "title": "EdgeTX auf dieser Fernsteuerung",

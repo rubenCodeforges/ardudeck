@@ -19,6 +19,7 @@ import {
   findDongleLinux,
   findDongleWindows,
   buildReceiverArgs,
+  usbIdOf,
   isDongleOpenFailure,
   receiverDriverNote,
   WFB_DEFAULT_CHANNEL,
@@ -182,6 +183,7 @@ class WfbngReceiver {
       channel: this.channel,
       bandwidth: this.bandwidth,
       outputPort,
+      device: usbIdOf(dongle),
     }), { stdio: ['ignore', 'pipe', 'pipe'] });
 
     // stdout: periodic "stats wifi=N wfb=N rtp=N" keepalives -> status.

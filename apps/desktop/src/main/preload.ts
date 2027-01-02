@@ -3,11 +3,12 @@
  * Exposes safe APIs to the renderer process
  */
 
+import type { CameraOrientation } from '../shared/camera-orientation.js';
 import type { SettingSet } from '../shared/msp-setting-set-types.js';
 import type { MotorTestResult } from '../shared/msp-motor-test-types.js';
 import type { DisplayTarget, DisplayConfig, DisplayHello, HousingCatalog, DisplayPageReport, DisplayWifiNetwork } from '../shared/instrument-display-types.js';
 import type { BoardFirmware } from '../shared/board-firmware.js';
-import type { CockpitAsk, CockpitConfig, CockpitHello } from '../shared/cockpit-types.js';
+import type { CockpitAsk, CockpitConfig, CockpitHello, CockpitLink } from '../shared/cockpit-types.js';
 import type { DoomFrame, DoomGameData, DoomPrepareProgress, DoomPrepareResult } from '../shared/doom-types.js';
 import type { FleetParamReadResult, FleetParamWrite, FleetParamWriteResult, FleetParamProgress } from '../shared/fleet-param-types.js';
 import type { OsIntegrationInfo, OsLinksState, OsDiscoveredVehicle } from '../shared/ardudeck-os-types.js';
@@ -16,6 +17,7 @@ import type { GpsDiagEvent } from '../shared/gps-diagnostics-types.js';
 import { contextBridge, ipcRenderer, webUtils } from 'electron';
 import type { UserModel, UserModelsApi } from '../shared/scene-models/user-models.js';
 import { IPC_CHANNELS, type ConnectOptions, type ConnectionState, type ConsoleLogEntry, type SavedLayout, type SettingsStoreSchema, type MSPConnectOptions, type MSPConnectionState, type MSPTelemetryData, type SitlConfig, type SitlStatus, type SitlExitData, type VirtualRCState, type ArduPilotSitlConfig, type ArduPilotSitlStatus, type ArduPilotSitlExitData, type ArduPilotSitlStartedData, type ArduPilotFlightGearConfig, type ArduPilotSitlDownloadProgress, type ArduPilotSitlBinaryInfo, type ArduPilotFrameCatalog, type ArduPilotVehicleType, type ArduPilotSitlBuild, type ArduPilotReleaseTrack, type Px4SitlConfig, type Px4SitlStatus, type Px4SitlExitData, type Px4SitlStartedData, type Px4SitlDownloadProgress, type Px4SitlBinaryInfo, type Px4ReleaseTrack, type SwarmSitlConfig, type SwarmSitlStatus, type SwarmInstanceStatus, type SwarmSitlLogLine, type AppUpdateInfo, type SigningStatus, type TelemetrySpeed, type LegacyStreamConsentRequest, type StatusMessage, type TileCacheStats, type TileCacheDownloadProgress, type TileCacheSettings, type TileCacheDownloadRegion, type CompanionConnectOptions, type CompanionConnectionIpcState, type CompanionDiscoveryResult, type MeshScanOptions, type MeshSettings, type RemoteDeckStatus, type RemoteDeckLayout, type PhonePairStatus, type LinkStation, type LinkStationTarget, type LinkClientStatus, type LinkBondStatus, type LinkBondNotice, type CameraFeedbackIpc, type ViewSettingsMirrorSnapshot, type MeshNodeFound, type MeshTopology, type TransportInfoIpc, type VehicleInfoIpc, type SetActiveSelectionPayload, type VehicleCommand, type MissionVehicleProgress, type OrchestrationIntentIpc, type OrchestrationStatusIpc, type OrchestratorSource, type OrchestratorStatus, type CameraSourceConfig, type CameraStartResult, type CameraMediaActionResult, type CameraMediaItem, type MediaEngineStatus, type GimbalCommand, type CameraCommand, type VideoStreamInfoIpc, type GimbalAttitudeIpc, type GimbalInfoIpc, type FrameBlueprintResult, type FrameBlueprintRequest } from '../shared/ipc-channels.js';
+import type { FcOsdFrame, FcOsdLink, FcOsdStatus } from '../shared/fc-osd-types.js';
 import type { StickChannelMap } from '../shared/rc-map.js';
 import type { InavStickCheck, InavStickEvent } from '../shared/inav-stick-order.js';
 import type { SigningAuditSnapshot } from '../shared/signing-audit-types.js';
@@ -222,14 +224,15 @@ const api = {
     ipcRenderer.on(IPC_CHANNELS.CAMERA_START_PHASE, handler);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.CAMERA_START_PHASE, handler);
   },
-  cameraStart: (source: CameraSourceConfig, resolvedUrl?: string): Promise<CameraStartResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CAMERA_START, source, resolvedUrl),
-  cameraStop: (sourceId: string): Promise<void> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CAMERA_STOP, sourceId),
-  cameraSnapshot: (sourceId: string): Promise<CameraMediaActionResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CAMERA_SNAPSHOT, sourceId),
-  cameraRecordToggle: (sourceId: string): Promise<CameraMediaActionResult> =>
-    ipcRenderer.invoke(IPC_CHANNELS.CAMERA_RECORD_TOGGLE, sourceId),
+  cameraStart: (source: CameraSourceConfig, resolvedUrl?: string, view?: string): Promise<CameraStartResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CAMERA_START, source, resolvedUrl, view),
+  /** `linger` keeps the feed running for a while, for a view that may come back. */
+  cameraStop: (sourceId: string, view?: string, linger?: boolean): Promise<void> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CAMERA_STOP, sourceId, view, linger),
+  cameraSnapshot: (sourceId: string, orientation?: CameraOrientation): Promise<CameraMediaActionResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CAMERA_SNAPSHOT, sourceId, orientation),
+  cameraRecordToggle: (sourceId: string, orientation?: CameraOrientation): Promise<CameraMediaActionResult> =>
+    ipcRenderer.invoke(IPC_CHANNELS.CAMERA_RECORD_TOGGLE, sourceId, orientation),
   cameraRevealMedia: (filePath: string): Promise<void> =>
     ipcRenderer.invoke(IPC_CHANNELS.CAMERA_REVEAL_MEDIA, filePath),
   cameraMediaList: (): Promise<CameraMediaItem[]> =>
@@ -1528,8 +1531,10 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.ELRS_FETCH_FIRMWARE, version),
   elrsFindWifi: (kind: import('../shared/elrs-types.js').ElrsKind): Promise<import('../shared/elrs-types.js').ElrsDevice | null> =>
     ipcRenderer.invoke(IPC_CHANNELS.ELRS_FIND_WIFI, kind),
-  elrsReadUsb: (way: 'usb' | 'etx', port: string): Promise<import('../shared/elrs-types.js').ElrsResult<import('../shared/elrs-types.js').ElrsDevice>> =>
-    ipcRenderer.invoke(IPC_CHANNELS.ELRS_READ_USB, way, port),
+  elrsFcLeftOver: (): Promise<boolean> => ipcRenderer.invoke(IPC_CHANNELS.ELRS_FC_LEFT_OVER),
+  elrsFcPutBack: (port: string): Promise<import('../shared/elrs-types.js').ElrsResult<null>> => ipcRenderer.invoke(IPC_CHANNELS.ELRS_FC_PUT_BACK, port),
+  elrsReadUsb: (way: 'usb' | 'etx' | 'fc', port: string, fcPort?: number): Promise<import('../shared/elrs-types.js').ElrsResult<import('../shared/elrs-types.js').ElrsDevice>> =>
+    ipcRenderer.invoke(IPC_CHANNELS.ELRS_READ_USB, way, port, fcPort),
   elrsUpdate: (job: import('../shared/elrs-types.js').ElrsJob): Promise<import('../shared/elrs-types.js').ElrsResult<import('../shared/elrs-types.js').ElrsWritten>> =>
     ipcRenderer.invoke(IPC_CHANNELS.ELRS_UPDATE, job),
   elrsSaveFile: (job: import('../shared/elrs-types.js').ElrsJob, name: string): Promise<import('../shared/elrs-types.js').ElrsResult<{ path: string } | null>> =>
@@ -1716,6 +1721,19 @@ const api = {
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_TEST, target),
   instrumentDisplayIdentify: (target: DisplayTarget): Promise<{ ok: boolean; error?: string }> =>
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_IDENTIFY, target),
+  fcOsdStart: (link: FcOsdLink): Promise<FcOsdStatus> => ipcRenderer.invoke(IPC_CHANNELS.FC_OSD_START, link),
+  fcOsdStop: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.FC_OSD_STOP),
+  fcOsdStatus: (): Promise<FcOsdStatus> => ipcRenderer.invoke(IPC_CHANNELS.FC_OSD_STATUS),
+  onFcOsdFrame: (callback: (frame: FcOsdFrame) => void) => {
+    const handler = (_: unknown, frame: FcOsdFrame) => callback(frame);
+    ipcRenderer.on(IPC_CHANNELS.FC_OSD_FRAME, handler);
+    return () => { ipcRenderer.removeListener(IPC_CHANNELS.FC_OSD_FRAME, handler); };
+  },
+  onFcOsdStatus: (callback: (status: FcOsdStatus) => void) => {
+    const handler = (_: unknown, status: FcOsdStatus) => callback(status);
+    ipcRenderer.on(IPC_CHANNELS.FC_OSD_CHANGED, handler);
+    return () => { ipcRenderer.removeListener(IPC_CHANNELS.FC_OSD_CHANGED, handler); };
+  },
   instrumentDisplayUsbFeed: (port: string, on: boolean): Promise<boolean> =>
     ipcRenderer.invoke(IPC_CHANNELS.INSTRUMENT_DISPLAY_USB_FEED, port, on),
   instrumentDisplayRoi: (target: { lat: number; lon: number } | null): Promise<void> =>
@@ -1806,7 +1824,7 @@ const api = {
   phonePairStatus: (): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_STATUS),
   phonePairSetCommands: (allow: boolean): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_SET_COMMANDS, allow),
   phonePairKick: (host: string, port: number): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_KICK, host, port),
-  phonePairApprove: (host: string, port: number): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_APPROVE, host, port),
+  phonePairApprove: (host: string, port: number, code: string): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_APPROVE, host, port, code),
   phonePairDeny: (host: string, port: number): Promise<PhonePairStatus> => ipcRenderer.invoke(IPC_CHANNELS.PHONE_PAIR_DENY, host, port),
   onPhonePairStatusChanged: (callback: (status: PhonePairStatus) => void) => {
     const handler = (_: unknown, status: PhonePairStatus) => callback(status);
@@ -1815,8 +1833,9 @@ const api = {
   },
   linkNearbyWatch: (): Promise<LinkStation[]> => ipcRenderer.invoke(IPC_CHANNELS.LINK_NEARBY_WATCH),
   linkNearbyUnwatch: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.LINK_NEARBY_UNWATCH),
-  linkJoin: (target: LinkStationTarget): Promise<{ ok: true; localPort: number } | { ok: false; reason: string }> => ipcRenderer.invoke(IPC_CHANNELS.LINK_JOIN, target),
+  linkJoin: (target: LinkStationTarget): Promise<{ ok: true } | { ok: false; reason: string }> => ipcRenderer.invoke(IPC_CHANNELS.LINK_JOIN, target),
   linkJoinCancel: (): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.LINK_JOIN_CANCEL),
+  linkJoinConfirm: (code: string): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.LINK_JOIN_CONFIRM, code),
   linkClientStatus: (): Promise<LinkClientStatus> => ipcRenderer.invoke(IPC_CHANNELS.LINK_CLIENT_STATUS),
   onLinkClientChanged: (callback: (status: LinkClientStatus) => void) => {
     const handler = (_: unknown, status: LinkClientStatus) => callback(status);
@@ -3032,6 +3051,19 @@ const api = {
     const handler = (_: unknown, payload: { changes: Array<{ name: string; value: number }>; open: string[]; source: string }) => callback(payload);
     ipcRenderer.on(IPC_CHANNELS.PARAM_DEEP_LINK, handler);
     return () => ipcRenderer.removeListener(IPC_CHANNELS.PARAM_DEEP_LINK, handler);
+  },
+
+  onExternalLinkAsk: (callback: (id: number) => void) => {
+    const handler = (_: unknown, id: number) => callback(id);
+    ipcRenderer.on(IPC_CHANNELS.EXTERNAL_LINK_ASK, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.EXTERNAL_LINK_ASK, handler);
+  },
+  allowExternalLink: (id: number): Promise<void> => ipcRenderer.invoke(IPC_CHANNELS.EXTERNAL_LINK_ALLOW, id),
+
+  onCockpitDeepLink: (callback: (link: CockpitLink) => void) => {
+    const handler = (_: unknown, link: CockpitLink) => callback(link);
+    ipcRenderer.on(IPC_CHANNELS.COCKPIT_DEEP_LINK, handler);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.COCKPIT_DEEP_LINK, handler);
   },
 
   onNavDeepLinkOpen: (callback: (payload: { view: string }) => void) => {

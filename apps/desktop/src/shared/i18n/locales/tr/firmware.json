@@ -338,7 +338,8 @@
       "wifi": "Wi-Fi",
       "usb": "USB adaptörü",
       "usbCable": "USB kablosu",
-      "file": "Dosyayı kaydet"
+      "file": "Dosyayı kaydet",
+      "fc": "Uçuş kontrolcüsü üzerinden"
     },
     "connectTitle": "Bağla",
     "connectSub": "Bu adımları izle",
@@ -352,7 +353,7 @@
       "rx": {
         "wifi": {
           "1": "Kumandanı kapat.",
-          "2": "Hava aracına güç ver ve bir dakika bekle. Alıcı kendi Wi-Fi ağını açar.",
+          "2": "Hava aracına güç ver ve bir dakika bekle. Alıcı kendi Wi-Fi ağını açar. Daha hızlısı: LED Wi-Fi’ı gösterene kadar (çok hızlı yanıp sönme ya da nabız gibi yeşil) düğmesini basılı tut, sonra hemen bırak. ExpressLRS 3.3’te yaklaşık 2, daha yeni sürümlerde yaklaşık 5 saniye sürer.",
           "3": "ExpressLRS RX Wi-Fi ağına bağlan. Parola expresslrs."
         },
         "usb": {
@@ -365,6 +366,11 @@
           "2": "Kumanda kapalı, araç açık. Bir dakika sonra alıcı Wi-Fi ağını açar.",
           "3": "ExpressLRS RX Wi-Fi ağına bağlan. Parola expresslrs.",
           "4": "Tarayıcıda 10.0.0.1 adresini aç ve dosyayı oraya yükle."
+        },
+        "fc": {
+          "1": "Pervaneleri çıkar. Alıcının kumandana bir kez bağlanmasını bekle, sonra kumandayı kapat. Henüz kumandası yoksa, güç verdikten sonra bir dakika içinde oku.",
+          "2": "USB kablosunu uçuş kontrolcüsüne tak. Alıcının da güce ihtiyacı var: ışığı yanmıyorsa bataryayı bağla.",
+          "3": "Uçuş kontrolcüsünü ve alıcının bağlı olduğu portu seç, sonra oku. Kontrolcü bunun için yeniden başlar ve ayarlarını geri alır."
         }
       },
       "module": {
@@ -459,7 +465,8 @@
     "restart": {
       "self": "Dosyayı kontrol edip kendisi yeniden başlar. Geri gelene kadar gücünü kesme.",
       "power": "Yeni sürümün başlaması için çıkar ve yeniden güç ver.",
-      "radio": "Kabloyu çıkar, sonra kumandayı kapatıp aç."
+      "radio": "Kabloyu çıkar, sonra kumandayı kapatıp aç.",
+      "running": "Alıcı geri geldi ve yeni sürümle çalışıyor."
     },
     "fileSecret": "Bağlama ifaden ve Wi-Fi parolan bu dosyada saklanır. Paylaşma.",
     "firmwareReady": "{{version}} bu bilgisayarda, internet gerekmez",
@@ -504,13 +511,34 @@
       "other": "Bir sorun oluştu: {{detail}}",
       "unreadable": "Kayıtlı ayarları okunamadı, bu yüzden hiçbir şey yazılmadı. Bunun için Wi-Fi kullan.",
       "phraseForOlder": "Eski sürüm bağlantıyı unutur. Önce Ayarlar'da bağlama ifadeni gir.",
-      "readFailed": "Okuma yarıda kaldı. Hiçbir şey yazılmadı. Kabloyu çıkar, kapatıp aç ve yeniden oku."
+      "readFailed": "Okuma yarıda kaldı. Hiçbir şey yazılmadı. Kabloyu çıkar, kapatıp aç ve yeniden oku.",
+      "fcSilent": "Bu portta hiçbir uçuş kontrolcüsü yanıt vermedi. Başka bir port seç ya da çıkarıp yeniden tak.",
+      "fcOther": "Bu şimdilik yalnızca ArduPilot ile çalışır. Wi-Fi veya USB adaptörü kullan.",
+      "fcArmed": "Araç arm durumunda. Önce disarm et.",
+      "fcNoReceiver": "Bu uçuş kontrolcüsünde alıcı için ayarlanmış seri port yok (SERIALx_PROTOCOL 23).",
+      "fcSettings": "Uçuş kontrolcüsü {{detail}} ayarını kabul etmedi.",
+      "fcNoAnswer": "{{detail}} numaralı porttaki alıcı yanıt vermedi. Kumandana bir kez bağlanmasını bekle, kumandayı kapat ve yeniden oku. Hâlâ yanıt yoksa: doğru port bu mu ve iki kablosu da, RX ve TX, bağlı mı?",
+      "radioOn": "Alıcı bir kumandaya bağlı. Kumandayı kapatıp yeniden dene.",
+      "modelUnknown": "ArduDeck {{detail}} modelinin hangisi olduğundan emin değil, bu yüzden hiçbir şey yazılmadı. Bunun için Wi-Fi kullan.",
+      "fcNotFound": "Hiçbir portta alıcı yanıt vermedi. Kumandana bir kez bağlanmasını bekle, kumandayı kapat ve yeniden oku. Hâlâ yanıt yoksa iki sinyal kablosunu kontrol et: alıcının TX ucu uçuş kontrolcüsünün RX pedine, RX ucu TX pedine gider.",
+      "rxMavlink": "{{detail}} numaralı porttaki alıcı MAVLink modunda, bu yüzden güncellemesi kablolarından başlatılamıyor. İki yol var: 1. Wi-Fi: kumandanda ExpressLRS sayfasını, WiFi Connectivity, Enable Rx WiFi’ı aç, sonra burada Wi-Fi’ı seç. 2. ExpressLRS 4’ten itibaren: alıcıyı kapat, kumandada Link Mode’u Normal yap, ikisinin bir kez bağlanmasını bekle, kumandayı kapat ve yeniden oku. Sonra tekrar MAVLink yap. 3.5 ve 3.6’da bunun yerine Other Devices altında Protocol’ü CRSF yap."
     },
     "goingBack": "Bu daha eski bir sürüm. Modeller ve pinler gibi diğer ayarları sıfırlayabilir.",
     "radioPaused": "Şimdi güncellemeyecek misin? Kabloyu çıkar, kumandayı kapatıp aç. O zamana kadar ELRS duraklatılmıştır.",
     "listChecked": "{{version}} en yeni sürüm. Kontrol: {{time}}.",
     "listOld": "ExpressLRS sunucusuna ulaşılamıyor. Bu sürüm listesinin tarihi: {{time}}.",
-    "checkAgain": "Yeniden kontrol et"
+    "checkAgain": "Yeniden kontrol et",
+    "fc": {
+      "propsOff": "Pervaneler çıkarılmış, kumanda kapalı olmalı. Uçuş kontrolcüsü bir iki kez, ArduDeck’in araması gereken her port için de bir kez daha yeniden başlar.",
+      "readingSub": "Alıcıya hiçbir şey yazılmaz",
+      "leftOver": "Uçuş kontrolcüsünde yarıda kalan bir güncellemenin ayarları duruyor, bu yüzden alıcısı çalışmayabilir.",
+      "putBack": "Geri yükle",
+      "puttingBack": "Ayarlar geri yükleniyor",
+      "settingsKept": "ArduDeck yazmadan önce ayarlarını okur ve korur",
+      "settingsLost": "Bu alıcı bu yolla ayarlarını vermez. Eşleştirme ifadesi kullanıyorsan Ayarlar’a gir, yoksa yeniden eşleştirmen gerekebilir.",
+      "receiverPort": "Alıcının portu",
+      "search": "Benim için bul"
+    }
   },
   "edgetxUpdate": {
     "title": "Bu kumandadaki EdgeTX",

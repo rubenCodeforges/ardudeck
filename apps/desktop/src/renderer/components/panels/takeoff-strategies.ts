@@ -70,6 +70,9 @@ export interface TakeoffContext {
     sitlRcSend:         (state: { throttle?: number; roll?: number; pitch?: number; yaw?: number; aux1?: number; aux2?: number; aux3?: number; aux4?: number }) => Promise<void>;
   };
 
+  /** Ask the pilot before a parameter on the vehicle is changed; false = leave everything as it is. */
+  confirmParam: (ask: { param: string; current: number | null; next: number }) => Promise<boolean>;
+
   /** UI feedback channel. */
   setStatus: (status: { text: string; type: StatusType } | null) => void;
 
@@ -341,18 +344,11 @@ async function takeoffVtolRealHw(ctx: TakeoffContext): Promise<TakeoffOutcome> {
   const gps = await ensureGpsReady(ctx);
   if (!gps.ok) return gps;
 
-  const stab = await switchMode(ctx, ctx.capabilities.stabilizeModeNum, 'QStabilize');
-  if (!stab.ok) return stab;
-
-  const arm = await armIfNeeded(ctx);
-  if (!arm.ok) return arm;
-
-  const guided = await switchMode(ctx, ctx.capabilities.guidedModeNum, 'Guided');
-  if (!guided.ok) return guided;
-
+  // Settled before arming: nobody should read a question while the motors turn.
   const cur = ctx.getParam('Q_GUIDED_MODE');
-  const isOn = cur && typeof cur.value === 'number' && cur.value >= 1;
-  if (!isOn) {
+  if (!cur || cur.value < 1) {
+    const yes = await ctx.confirmParam({ param: 'Q_GUIDED_MODE', current: cur?.value ?? null, next: 1 });
+    if (!yes) return { ok: false, reason: t('panels:takeoff.qGuidedDeclined') };
     ctx.setStatus({ text: t('panels:takeoff.enablingQGuided'), type: 'info' });
     try {
       await ctx.api.setParameter('Q_GUIDED_MODE', 1, 2); // MAV_PARAM_TYPE_INT8
@@ -361,6 +357,15 @@ async function takeoffVtolRealHw(ctx: TakeoffContext): Promise<TakeoffOutcome> {
       console.warn('[Takeoff] Q_GUIDED_MODE write failed:', err);
     }
   }
+
+  const stab = await switchMode(ctx, ctx.capabilities.stabilizeModeNum, 'QStabilize');
+  if (!stab.ok) return stab;
+
+  const arm = await armIfNeeded(ctx);
+  if (!arm.ok) return arm;
+
+  const guided = await switchMode(ctx, ctx.capabilities.guidedModeNum, 'Guided');
+  if (!guided.ok) return guided;
 
   if (!ctx.getFlight().armed) {
     return { ok: false, reason: t('panels:takeoff.autoDisarmed') };

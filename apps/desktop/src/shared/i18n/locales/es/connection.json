@@ -251,11 +251,15 @@
     "noVehicle": "Sin vehículo conectado",
     "join": "Unirse",
     "waiting": "Esperando aprobación",
+    "compareCode": "La otra pantalla debe mostrar este número",
+    "codeMatches": "Los números coinciden",
+    "checkCode": "Compara los números",
     "connecting": "Conectando",
     "hint": "El piloto de esa estación debe permitirte unirte. Te unes en solo lectura salvo que permita comandos.",
     "fail": {
       "denied": "{{name}} rechazó la solicitud.",
       "timeout": "{{name}} no respondió a la solicitud.",
+      "noAnswer": "{{name}} no responde. Ambos ordenadores necesitan el ArduDeck más reciente y la misma red.",
       "other": "No se pudo contactar con {{name}}.",
       "noVehicle": "Unido a {{name}}, pero no llegan datos del vehículo. ¿Hay un vehículo conectado allí?"
     },

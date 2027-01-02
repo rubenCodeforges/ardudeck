@@ -7,6 +7,8 @@ import { DISPLAY_ALERTS, DISPLAY_BOARDS, boardFits, chipId, findBoard, firmwareD
 import { dropForward, ensureForward, hello, identify, pushLater, trySendConfig, testAlert, linkOf, refreshDisplay, showPageOnBoard } from './display-api';
 import { AlertsEditor, InputsEditor, PagesEditor, usePageCycle } from './editors';
 import { RoundPreview } from './RoundPreview';
+import { useCockpitStore } from '../../stores/cockpit-store';
+import { PlannedScreen } from './PlannedScreen';
 import { CaseRow } from './CaseRow';
 import { useNavigationStore } from '../../stores/navigation-store';
 import { LiveBadge, LiveToast } from './LiveOnBoard';
@@ -177,6 +179,7 @@ function DisplayCard({ display, selected, board: at, onSelect, onSection }: { di
 export function DisplaysSettings(): JSX.Element {
   const { t } = useTranslation();
   const displays = useInstrumentDisplayStore((s) => s.displays);
+  const planned = useCockpitStore((s) => !!s.single);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [section, setSection] = useState<Section>('instruments');
   const selected = displays.find((d) => d.id === selectedId) ?? displays[0] ?? null;
@@ -224,7 +227,8 @@ export function DisplaysSettings(): JSX.Element {
       <DisplayBoard at={at} />
       <LiveToast />
 
-      {displays.length === 0 ? <EmptyDisplays /> : (
+      <PlannedScreen usb={at.free ? at.usb : undefined} />
+      {displays.length === 0 ? !planned && <EmptyDisplays /> : (
       <>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-3">
         {displays.map((d) => (

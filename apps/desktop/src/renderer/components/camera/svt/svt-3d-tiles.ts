@@ -49,6 +49,8 @@ export interface Svt3dTilesSceneConfig {
 export interface Svt3dTilesLayer {
   object: THREE.Group;
   setAnchor(lat: number, lon: number, geoidUndulationM: number, heightOffsetM: number): void;
+  /** Maps the scene onto the tileset's own box (inside = -1..1 on every axis); false before the tileset is there. */
+  footprint(toBox: THREE.Matrix4, centre: THREE.Vector3): boolean;
   setQuality(quality: SvtQuality): void;
   update(camera: THREE.Camera, width: number, height: number): void;
   dispose(): void;
@@ -436,6 +438,17 @@ export function createSvt3dTilesLayer(
       anchored = true;
       forceTilesUpdate = true;
       callbacks.onChange();
+    },
+
+    footprint(toBox, centre) {
+      const box = new THREE.Box3();
+      const m = new THREE.Matrix4();
+      if (disposed || !anchored || !tiles.getOrientedBoundingBox(box, m) || box.isEmpty()) return false;
+      const size = box.getSize(new THREE.Vector3()).multiplyScalar(0.5).max(new THREE.Vector3(1, 1, 1));
+      m.multiply(new THREE.Matrix4().compose(box.getCenter(new THREE.Vector3()), new THREE.Quaternion(), size)).premultiply(tiles.group.matrixWorld);
+      centre.setFromMatrixPosition(m);
+      toBox.copy(m).invert();
+      return true;
     },
 
     setQuality(quality) {

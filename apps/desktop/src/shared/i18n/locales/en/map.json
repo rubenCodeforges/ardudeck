@@ -564,7 +564,8 @@
     "sub": "Submarine",
     "tracker": "Antenna Tracker",
     "unknown": "Unknown",
-    "vtol": "VTOL"
+    "vtol": "VTOL",
+    "wind": "Wind {{speed}}"
   },
   "trafficAltFilter": {
     "ceiling": "Ceiling <v>{{m}} m</v> <ft>({{ft}} ft)</ft>",
@@ -870,12 +871,15 @@
     "modeReadOnly": "Read-only",
     "modeCommands": "Commands",
     "requestDetail": "{{host}} found this station on the network",
+    "compareCode": "Allow only if the other screen shows the same number.",
+    "outdated": "{{host}} has an older ArduDeck that cannot use the encrypted link. Update it to connect.",
     "allow": "Allow",
     "deny": "Deny",
     "topBarLabel": "Link",
     "topBarIdleTitle": "Link a phone or another ArduDeck to this vehicle link",
     "popoverTitle": "Link a phone or computer",
     "scanHintShort": "Phone: scan in the ArduDeck app (Connect, Scan QR).",
+    "appVersionHint": "Needs the newest ArduDeck app. An older one does not recognise this code.",
     "sameNetworkShort": "Same WiFi, or the phone's hotspot.",
     "sharingAs": "Sharing as {{name}}",
     "off": "Off",

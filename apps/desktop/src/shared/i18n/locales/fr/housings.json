@@ -331,5 +331,13 @@
       },
       "forum": "Ouvrir le forum"
     }
+  },
+  "link": {
+    "offer": "Voici le cockpit que vous avez choisi. Utilisez-le pour configurer et flasher la carte.",
+    "offerBoards": "Voici le cockpit que vous avez choisi. Il a deux cartes : configurez et flashez l'une, puis l'autre.",
+    "use": "Utiliser ce cockpit",
+    "useBoard": "Configurer la carte {{letter}}",
+    "done": "La page Cockpit affiche maintenant ce cockpit.",
+    "doneBoard": "La page Cockpit affiche maintenant les écrans de la carte {{letter}}."
   }
 }

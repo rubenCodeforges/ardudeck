@@ -9,7 +9,7 @@
  * ever speaks getUserMedia or WHEP.
  */
 
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import type { CameraSourceConfig } from '../../../shared/camera-types';
 import { useCameraStore } from '../../stores/camera-store';
 import { playWhep } from './whep';
@@ -72,6 +72,13 @@ export function useCameraStream(
   const [health, setHealth] = useState<StreamHealth | null>(null);
   const [restartNonce, setRestartNonce] = useState(0);
   const retryAttemptRef = useRef(0);
+  const view = useId();
+  // Declared before the stream effect, so its cleanup has run by the time the stream lets go.
+  const leavingRef = useRef(false);
+  useEffect(() => {
+    leavingRef.current = false;
+    return () => { leavingRef.current = true; };
+  }, []);
   const onErrorRef = useRef(onError);
   onErrorRef.current = onError;
   const onLiveRef = useRef(onLive);
@@ -242,7 +249,7 @@ export function useCameraStream(
       reconnectAttempts += 1;
       try {
         if (!whepUrl || reconnectAttempts % RECHECK_SESSION_EVERY === 0) {
-          const result = await window.electronAPI.cameraStart(source, resolved);
+          const result = await window.electronAPI.cameraStart(source, resolved, view);
           if (cancelled) return;
           if (result.ok && result.session?.playback.kind === 'webrtc') whepUrl = result.session.playback.whepUrl;
         }
@@ -277,8 +284,9 @@ export function useCameraStream(
           return;
         }
 
-        const result = await window.electronAPI.cameraStart(source, resolved);
+        const result = await window.electronAPI.cameraStart(source, resolved, view);
         if (cancelled) return;
+        if (result.cancelled) { scheduleRestart(true); return; }
         if (!result.ok || !result.session) {
           fail(result.error ?? t('camera:stream.failed'));
           return;
@@ -312,7 +320,7 @@ export function useCameraStream(
       if (reconnectTimer) clearTimeout(reconnectTimer);
       dropPlayback();
       if (uvcStream) uvcStream.getTracks().forEach((t) => t.stop());
-      if (source.kind !== 'uvc') void window.electronAPI.cameraStop(source.id);
+      if (source.kind !== 'uvc') void window.electronAPI.cameraStop(source.id, view, leavingRef.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [source.id, source.kind, source.url, source.deviceId, source.rtspTransport, advertisedUri, restartNonce, reconnectRequest]);

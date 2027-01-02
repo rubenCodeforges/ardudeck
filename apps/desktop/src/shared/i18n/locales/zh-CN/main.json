@@ -372,7 +372,8 @@
     "auxUploadDiffers": "上传未确认：载具中的内容与发送的不一致（第 {{items}} 项）。起飞前请重新上传。",
     "clearUnconfirmed": "清除未确认：载具没有应答。起飞前请下载检查。",
     "exportLogTitle": "导出日志",
-    "joystickOwnsSticks": "摇杆正在控制。请先在输入设备页面释放。"
+    "joystickOwnsSticks": "摇杆正在控制。请先在输入设备页面释放。",
+    "signingNeedsFirstLink": "与飞行器的第一条链路已断开。密钥只通过该链路发送，绝不通过附加链路发送。"
   },
   "licenseValidator": {
     "invalidKeyFormat": "密钥格式无效",
@@ -792,6 +793,10 @@
     "switchedManual": "主链路已设为 {{to}}",
     "linkLost": "{{link}} 丢失",
     "linkRegained": "{{link}} 已恢复",
-    "noOpenLink": "没有与载具的可用链路"
+    "noOpenLink": "没有与载具的可用链路",
+    "keyFound": "{{link}}：已找到签名密钥，此链路上的数据包将签名",
+    "keyMissing": "{{link}} 要求签名数据包，但没有已保存的密钥匹配",
+    "keyMissingHint": "请在 MAVLink 签名中输入该服务器的密钥。在此之前，此链路只会收到心跳。",
+    "signingStopped": "{{link}} 不再发送签名数据包，此链路上的签名已关闭"
   }
 }

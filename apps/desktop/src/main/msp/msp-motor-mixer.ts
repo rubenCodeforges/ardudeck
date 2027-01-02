@@ -291,7 +291,7 @@ export async function getMotorMixer(): Promise<MSPMotorMixerRule[] | null> {
     try {
       const payload = await sendMspV2Request(MSP2.COMMON_MOTOR_MIXER, 1000);
       // Slots past the motor count are mixer_profile 2's (configurator inactiveData)
-      const limitedRules = deserializeMotorMixerRules(payload.slice(0, expectedMotorCount * 8));
+      const limitedRules = deserializeMotorMixerRules(payload.slice(0, expectedMotorCount * 8), ctx.motorThrottleOffset());
 
       ctx.sendLog('info', 'Motor mixer loaded via MSP', `${limitedRules.length} motors (expected ${expectedMotorCount})`); // i18n-exempt
       return limitedRules;
@@ -322,7 +322,7 @@ export async function setMotorMixer(rules: MSPMotorMixerRule[]): Promise<boolean
 
   let payloads: Uint8Array[];
   try {
-    payloads = buildMotorMixerSlotPayloads(rules, mixerConfig.numberOfMotors);
+    payloads = buildMotorMixerSlotPayloads(rules, mixerConfig.numberOfMotors, ctx.motorThrottleOffset());
   } catch (error) {
     ctx.sendLog('error', 'Motor mixer not saved', error instanceof Error ? error.message : String(error)); // i18n-exempt
     return false;
