@@ -96,7 +96,19 @@ export async function getInfo(ip: string): Promise<DroneBridgeInfo> {
 export async function getStats(ip: string): Promise<DroneBridgeStats> {
   const res = await fetchWithTimeout(`${baseUrl(ip)}/api/system/stats`);
   if (!res.ok) throw new Error(`DroneBridge API error: ${res.status} ${res.statusText}`);
-  return (await res.json()) as DroneBridgeStats;
+  const stats = (await res.json()) as Partial<DroneBridgeStats>;
+  // Firmware builds differ in which fields they report; fill in the gaps so the UI can rely on the type.
+  return {
+    read_bytes: stats.read_bytes ?? 0,
+    serial_dec_mav_msgs: stats.serial_dec_mav_msgs ?? 0,
+    tcp_connected: stats.tcp_connected ?? 0,
+    udp_connected: stats.udp_connected ?? 0,
+    udp_clients: stats.udp_clients ?? [],
+    current_client_ip: stats.current_client_ip ?? '',
+    esp_rssi: stats.esp_rssi ?? 0,
+    connected_sta: stats.connected_sta ?? [],
+    vehicle: stats.vehicle,
+  };
 }
 
 /**
