@@ -1,0 +1,19 @@
+{
+  "dashboard": {
+    "accCalStarted": "Началась калибровка акселерометра. Не перемещайте плату!",
+    "armedBadge": "ARMED",
+    "calibrateAcc": "Калибровать ACC",
+    "connectedOn": "{{variant}} {{version}} на {{board}}",
+    "cpuLoad": "Загрузка процессора",
+    "cycleTime": "Время цикла",
+    "disarmedBadge": "DISARMED",
+    "fix": "Тип фиксации",
+    "lastUpdate": "Последнее обновление в {{time}}",
+    "rebootConfirm": "Перезагрузить полётный контроллер?",
+    "refreshPorts": "Обновить порты",
+    "startTelemetry": "Запустить телеметрию",
+    "stopTelemetry": "Остановить телеметрию",
+    "subtitle": "Подключение плат с Betaflight, iNav или Cleanflight",
+    "used": "Использовано"
+  }
+}

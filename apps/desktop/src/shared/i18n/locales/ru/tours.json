@@ -1,0 +1,36 @@
+{
+  "activeTour": {
+    "nextFeature": "Следующая функция",
+    "nextTitle": "Далее: {{title}}"
+  },
+  "tourLaunchGate": {
+    "apNotInstalled": "ArduPilot SITL пока не установлен. Скачайте его в разделе SITL. После подключения показ продолжится автоматически.",
+    "apNotSupported": "ArduPilot SITL не поддерживается на этой платформе.",
+    "connectOwnFc": "Подключу свой контроллер",
+    "connectOwnToContinue": "Для продолжения подключите полётный контроллер.",
+    "failedToStartSitl": "Не удалось запустить SITL",
+    "goToSitlInstall": "Перейти к установке SITL",
+    "intro": "Для демонстрации этих функций нужен работающий полётный контроллер. Можно запустить симуляцию <b>{{sitl}}</b> или подключить свой контроллер.",
+    "launch": "Запустить {{sitl}}",
+    "needsVehicle": "Для обзора нужно подключение",
+    "notNow": "Не сейчас",
+    "startingSitl": "Запуск SITL…",
+    "tcpConnectionFailed": "SITL запущен, но подключиться по TCP не удалось"
+  },
+  "tourPanelsGate": {
+    "layoutAdjustment": "Изменение компоновки",
+    "missing": "Отсутствуют панели: <b>{{panels}}</b>",
+    "panelsNotInLayout": "В этом обзоре используются панели, которых нет в текущей компоновке.",
+    "recommendedLayout": "рекомендуемая компоновка",
+    "skipTour": "Пропустить обзор",
+    "switchPrompt": "Переключиться на компоновку <b>{{preset}}</b> для просмотра? Текущая компоновка сохранится. Её можно вернуть в меню компоновок.",
+    "switchTo": "Выбрать {{preset}}"
+  },
+  "tourPrompt": {
+    "dontOfferAgain": "Больше не предлагать обзоры",
+    "noThanks": "Нет, спасибо",
+    "quickTour": "Краткий обзор",
+    "remindLater": "Напомнить позже",
+    "showMe": "Показать"
+  }
+}

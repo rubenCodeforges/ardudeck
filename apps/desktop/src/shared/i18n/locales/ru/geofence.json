@@ -1,0 +1,40 @@
+{
+  "fenceListPanel": {
+    "aboveMaxAlt": "Выше максимальной высоты",
+    "alt": "Выс. {{value}}",
+    "belowMinAlt": "Ниже минимальной высоты",
+    "breachCount_one": "Нарушения ({{count}})",
+    "breachCount_other": "Нарушения ({{count}})",
+    "circleCount_one": "Круги ({{count}})",
+    "circleCount_other": "Круги ({{count}})",
+    "circleRadius": "Круг ({{radius}} m)",
+    "editHint": "Выберите зону здесь или на карте, чтобы переместить её, изменить форму или удалить.",
+    "exclusionZones": "Запретные зоны ({{count}})",
+    "fenceBreached": "Нарушена граница геозоны",
+    "inclusionZones": "Разрешённые зоны ({{count}})",
+    "mspUnsupported": "На платах iNav и Betaflight эта функция геозон недоступна. Можно построить зоны и сохранить их в файл для справки.",
+    "noExclusionZones": "Нет запретных зон",
+    "noInclusionZones": "Нет разрешённых зон",
+    "noReturnPoint": "Точка возврата не задана",
+    "outsideBoundary": "За границей зоны",
+    "polygonCount_one": "Многоугольники ({{count}})",
+    "polygonCount_other": "Многоугольники ({{count}})",
+    "polygonPts": "Многоугольник (вершин – {{count}})",
+    "returnPoint": "Точка возврата",
+    "radiusLabel": "Радиус",
+    "breachCount_few": "Нарушения ({{count}})",
+    "breachCount_many": "Нарушения ({{count}})",
+    "circleCount_few": "Круги ({{count}})",
+    "circleCount_many": "Круги ({{count}})",
+    "polygonCount_few": "Многоугольники ({{count}})",
+    "polygonCount_many": "Многоугольники ({{count}})"
+  },
+  "fenceMapOverlay": {
+    "clickToEdit": "Нажмите, чтобы изменить или удалить зону",
+    "delete": "Удалить",
+    "deleteZone": "Удалить зону (Del)",
+    "dragToMove": "Перетащите для перемещения всей зоны",
+    "rightClickDelete": "Щёлкните правой кнопкой для удаления",
+    "radiusHandle": "Радиус {{radius}} m\nДля изменения радиуса перетащите точку или прокрутите над ней колесо мыши."
+  }
+}

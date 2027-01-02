@@ -1,0 +1,42 @@
+{
+  "navigationRail": {
+    "cargo": "Расширения Cargo",
+    "cliTerminal": "Терминал CLI",
+    "companionComputer": "Бортовой компьютер",
+    "fleetVault": "Хранилище парка",
+    "luaGraphEditor": "Редактор графов Lua",
+    "osdTool": "Редактор OSD",
+    "parameters": "Параметры",
+    "themeDark": "Тёмная тема",
+    "themeLight": "Светлая тема",
+    "themeSystem": "Системная тема",
+    "trainer": "Тренажёр",
+    "locus": "Locus",
+    "weatherBriefing": "Метеосводка",
+    "productionLine": "Производственная линия"
+  },
+  "short": {
+    "calibration": "КАЛИБР.",
+    "cli": "CLI",
+    "companion": "БК",
+    "firmware": "ПРОШ.",
+    "inspector": "MAVLINK",
+    "library": "БИБЛ.",
+    "locus": "LOCUS",
+    "logs": "ЖУРНАЛ",
+    "lua-graph": "LUA",
+    "mission": "МИССИЯ",
+    "modules": "CARGO",
+    "osd": "OSD",
+    "parameters": "ПАРАМ.",
+    "production": "СБОРКА",
+    "radio-hud": "ПУЛЬТ",
+    "recording": "ЗАП.",
+    "settings": "НАСТР.",
+    "sitl": "SITL",
+    "telemetry": "ТЕЛЕМ.",
+    "trainer": "ТРЕНАЖ.",
+    "vault": "ПАРК",
+    "weather": "ПОГОДА"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "useFleet": {
+    "fleetCount": "Парк ({{count}})"
+  },
+  "useModeRequest": {
+    "noResponse": "Нет ответа",
+    "notSent": "Не отправлено",
+    "rejected": "Отклонено"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "preArmParamFix": {
+    "openInParameters": "Открыть в разделе «Параметры»",
+    "openParamTitle": "Открыть {{paramId}} в разделе «Параметры»"
+  },
+  "preflightCheckCard": {
+    "issues_one": "Проблемы ({{count}})",
+    "issues_other": "Проблемы ({{count}})",
+    "readyToArm": "Всё готово к ARM",
+    "recheck": "Проверить ещё раз",
+    "title": "Предполётные проверки",
+    "issues_few": "Проблемы ({{count}})",
+    "issues_many": "Проблемы ({{count}})"
+  },
+  "safetyConfigCard": {
+    "applied": "Применено",
+    "items_one": "Пункты ({{count}})",
+    "items_other": "Пункты ({{count}})",
+    "setsParamTip": "Установить для {{param}} значение {{value}}",
+    "severityAdvisory": "К сведению",
+    "severityCritical": "Не взлетайте",
+    "severityWarning": "Проверьте",
+    "title": "Настройки безопасности",
+    "writeFailed": "Ошибка записи. Откройте параметр вручную.",
+    "items_few": "Пункты ({{count}})",
+    "items_many": "Пункты ({{count}})"
+  }
+}
